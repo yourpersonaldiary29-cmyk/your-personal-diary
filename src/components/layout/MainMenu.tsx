@@ -44,7 +44,7 @@ export interface MainMenuProps {
 }
 
 export function MainMenu({ open, onClose, onShowShortcuts }: MainMenuProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, loggingOut: signingOut = false } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const guest = isGuestUser(user);
@@ -70,7 +70,10 @@ export function MainMenu({ open, onClose, onShowShortcuts }: MainMenuProps) {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
-      await logout();
+      // The confirmation stays open and busy while the sign-out runs, except when the "changes not
+      // uploaded yet" question opens: it closes then, so one dialog is on the screen at a time (the
+      // focus goes back to "Menu", where the question gives it back too: AuthContext LogoutOptions).
+      await logout({ onQuestion: () => setConfirmLogout(false) });
     } finally {
       setLoggingOut(false);
       setConfirmLogout(false);
@@ -79,6 +82,9 @@ export function MainMenu({ open, onClose, onShowShortcuts }: MainMenuProps) {
 
   const onLogoutClick = () => {
     onClose();
+    // A log-out already running - from here or from any other control (AuthContext `loggingOut`) - is not
+    // started again; the row shows it as busy.
+    if (signingOut) return;
     if (guest) void doLogout();
     else setConfirmLogout(true);
   };
@@ -121,8 +127,16 @@ export function MainMenu({ open, onClose, onShowShortcuts }: MainMenuProps) {
             </li>
           )}
           <li>
-            <button type="button" className="main-menu__item main-menu__item--logout" onClick={onLogoutClick}>
-              <ShellIcon name="logout" />
+            <button
+              type="button"
+              className="main-menu__item main-menu__item--logout"
+              aria-busy={signingOut || undefined}
+              aria-disabled={signingOut || undefined}
+              onClick={onLogoutClick}
+            >
+              {/* The spinner takes the icon's box (`.shell-icon`: 1.5rem on the phone), so the row's word
+                  does not move while busy. */}
+              {signingOut ? <span className="spinner__circle shell-icon" aria-hidden="true" /> : <ShellIcon name="logout" />}
               <span>{guest ? tr('mobile.guest.endTour') : T.logout}</span>
             </button>
           </li>

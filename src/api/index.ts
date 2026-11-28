@@ -213,6 +213,17 @@ export const server = {
 };
 
 // Auth -----------------------------------------------------------------------
+
+/**
+ * How long a sign-out waits for the server's answer to POST /api/auth/logout: the budget of a request a
+ * person waits for (as GET_TIMEOUT_MS and KEY_FETCH_TIMEOUT_MS of the offline engine). The log-out
+ * controls are busy meanwhile, for the whole app (AuthContext `loggingOut`); a request that never answers
+ * (a half-dead connection) then fails as a lost connection does and the sign-out goes on locally, as for
+ * any failed logout request - so no log-out can stay busy for ever. The limit is the api client's abort of
+ * the request: it holds because every transport rejects when `init.signal` aborts (the ApiTransport
+ * contract in ./client.ts - fetch, and the phone's local core, mobile/host/core-client.ts).
+ */
+export const LOGOUT_TIMEOUT_MS = 10_000;
 export const auth = {
   register: (body: RegisterRequest) =>
     request<AuthResponse>('/api/auth/register', { method: 'POST', body, anonymous: true }),
@@ -240,7 +251,7 @@ export const auth = {
     request<ResetPasswordResponse>('/api/auth/reset-password', { method: 'POST', body, anonymous: true }),
   /** Accounts registered on this computer (login screen). Answered only over loopback: 403 from a phone. */
   accounts: () => request<AccountsResponse>('/api/auth/accounts', { anonymous: true }),
-  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+  logout: () => request<void>('/api/auth/logout', { method: 'POST', timeoutMs: LOGOUT_TIMEOUT_MS }),
   me: () => request<{ user: UserProfile; session: SessionInfo }>('/api/auth/me'),
   /** Locks this session on the server (lock screen): data routes answer 423 until verifyPassword succeeds. */
   lock: () => request<void>('/api/auth/lock', { method: 'POST' }),

@@ -36,7 +36,7 @@ import { ST } from './texts';
 import { useOwnerAccess } from './useOwnerCard';
 
 export function AccountSection() {
-  const { user, logout, refreshUser } = useAuth();
+  const { user, logout, refreshUser, loggingOut: signingOut = false } = useAuth();
   const { announce } = useAnnouncer();
   const toast = useToast();
   const hosted = useHostedServer();
@@ -75,7 +75,10 @@ export function AccountSection() {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
-      await logout();
+      // The confirmation stays open and busy while the sign-out runs, except when the "changes not
+      // uploaded yet" question opens: it closes then, so one dialog is on the screen at a time (the
+      // focus goes back to "Log out", where the question gives it back too: AuthContext LogoutOptions).
+      await logout({ onQuestion: () => setLogoutOpen(false) });
     } finally {
       setLoggingOut(false);
       setLogoutOpen(false);
@@ -166,7 +169,10 @@ export function AccountSection() {
           <Button variant="secondary" onClick={() => setPasswordOpen(true)}>
             {ST.changePassword}
           </Button>
-          <Button variant="secondary" onClick={() => setLogoutOpen(true)}>
+          {/* While a log-out runs - from here or from any other control, also after the confirmation closed
+              for the question or after "Delete them and sign out" - the button is busy (spinner, aria-busy,
+              clicks ignored, focus kept) and starts nothing (AuthContext `loggingOut`). */}
+          <Button variant="secondary" loading={signingOut} onClick={() => setLogoutOpen(true)}>
             {ST.logoutAction}
           </Button>
         </>

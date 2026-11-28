@@ -35,7 +35,7 @@ import { useAnnouncer } from '@/context/AnnouncerContext';
 import { useAuth } from '@/context/AuthContext';
 import { getPhoneSecurity, useLock } from '@/context/LockContext';
 import { useOfflineNow } from '@/components/sync/hooks';
-import { setLockScreenUp } from '@/components/sync/syncGate';
+import { markDiaryUnlocked, setLockScreenUp } from '@/components/sync/syncGate';
 import { offline } from '@/offline';
 import { getOfflinePlatform } from '@/offline/seams';
 import { getCurrentLocale, tr } from '@/i18n/runtime';
@@ -47,7 +47,7 @@ export const OFFLINE_UNLOCK_ATTEMPTS = 3;
 
 export default function LockScreen() {
   const { locked, unlock, unlockOffline, uploadPrompt } = useLock();
-  const { verifyPassword, logout, user } = useAuth();
+  const { verifyPassword, logout, user, loggingOut = false } = useAuth();
   const { announce } = useAnnouncer();
   const base = useId();
   const descId = `lock-${base}-desc`;
@@ -175,8 +175,12 @@ export default function LockScreen() {
     }
   };
 
-  // The sign-out question offers no "Review" while the lock screen is up.
+  // The sign-out question offers no "Review" while the lock screen is up; and the lock coming up answers a
+  // question that was open before it "Stay signed in" (src/context/SyncContext.tsx, `onLockScreenUp`). The
+  // body (not the cleanup, which also runs at a remount while locked) says when the diary is unlocked, however
+  // that happened: the next lock is then another lock, which also answers a question asked under this one.
   useEffect(() => {
+    if (!locked) markDiaryUnlocked();
     setLockScreenUp(locked);
     return () => setLockScreenUp(false);
   }, [locked]);
@@ -316,7 +320,9 @@ export default function LockScreen() {
               {tr('mobile.lock.biometric')}
             </Button>
           )}
-          <Button variant="ghost" onClick={() => void logout()}>
+          {/* While a sign-out runs (one at a time, AuthContext `loggingOut`: for example the lock came up
+              after "Delete them and sign out" while the server is asked) the button is busy and starts nothing. */}
+          <Button variant="ghost" loading={loggingOut} onClick={() => void logout()}>
             {T.logout}
           </Button>
         </div>

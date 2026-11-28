@@ -56,6 +56,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { t, type Locale } from '@shared/i18n';
 import type { LoginRequest, RegisterRequest, ServerInfo, UserProfile } from '@shared/types';
@@ -137,6 +138,16 @@ export interface LogoutOptions {
    * happens next ("Create an account" opens the registration page).
    */
   notice?: 'auto' | 'none';
+  /**
+   * Called just before the "changes not uploaded yet" question opens (src/components/sync/syncGate.ts,
+   * `signOutDecision`), and only then. A caller that keeps its own "Log out?" confirmation open and busy
+   * while the sign-out runs closes it here, so that ONE dialog is on the screen at a time. Its state
+   * change is committed synchronously (flushSync), the Dialog's effects included: the native dialog is
+   * closed and the focus is back at its opener before the question opens (the question then gives the
+   * focus back there) - otherwise the closed confirmation's <dialog> would stay modal until the next
+   * effects run, under the open question.
+   */
+  onQuestion?: () => void;
 }
 
 export interface AuthContextValue extends AuthState {
@@ -149,8 +160,18 @@ export interface AuthContextValue extends AuthState {
    * server has no guest mode (the desktop). Optional only for test doubles of the context.
    */
   startGuest?: () => Promise<UserProfile>;
-  /** Ends the session on the server, clears the token, navigates home and leaves a notice (see LogoutOptions). */
+  /**
+   * Ends the session on the server, clears the token, navigates home and leaves a notice (see
+   * LogoutOptions). One sign-out at a time: a call while one runs starts nothing and returns the running
+   * one (its options are ignored) - whichever control, page or mount it comes from.
+   */
   logout: (options?: LogoutOptions) => Promise<void>;
+  /**
+   * True from the start of a `logout()` until it is over (also while "changes not uploaded yet" waits
+   * for the answer, and after "Delete them and sign out" while the server is asked). The log-out
+   * controls show it as busy and start nothing meanwhile. Optional only for test doubles of the context.
+   */
+  loggingOut?: boolean;
   /**
    * Forgets the session on this device only, without asking the server - for when the server has
    * already ended it (the account was deleted): clears the token and becomes anonymous. No
@@ -231,6 +252,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const guestRef = useRef(false);
   guestRef.current = isGuestUser(state.user);
   const suppressUnauthorized = useRef(false);
+  /** The sign-out that runs now, if any (`logout` below: one at a time). */
+  const logoutRun = useRef<Promise<void> | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   /**
    * The password of a login / registration the server has just accepted, held only until the offline
    * engine's start effect below runs for that session (the next render) and hands it to
@@ -495,13 +519,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return withGuestName(user, getCurrentLocale());
   }, []);
 
-  const logout = useCallback(
-    async ({ notice: noticeMode = 'auto' }: LogoutOptions = {}) => {
+  const runLogout = useCallback(
+    async ({ notice: noticeMode = 'auto', onQuestion }: LogoutOptions = {}) => {
       const wasGuest = guestRef.current;
       const userId = userIdRef.current;
       // Changes still on this device (section 4.8): uploaded first when online; when some are left,
       // the user decides before anything is signed out ("Stay signed in" / "Review" end here).
-      const answer = !wasGuest && userId ? await signOutDecision(userId) : null;
+      const beforeQuestion = onQuestion ? () => flushSync(onQuestion) : undefined;
+      const answer = !wasGuest && userId ? await signOutDecision(userId, beforeQuestion) : null;
       if (answer?.decision === 'stay') return;
       if (answer?.decision === 'keep' && userId) {
         // The upload before the sign-out was answered 401: the session had already ended elsewhere, and
@@ -542,6 +567,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       navigate(keptChanges ? '/login' : '/');
     },
     [becomeAnonymous, navigate],
+  );
+
+  // One sign-out at a time, for every caller (the Settings card, the Menu, the lock screen...): once the
+  // "Log out?" confirmation has closed for the question, nothing modal covers the page - after "Delete
+  // them and sign out" not even the question - while the server is asked (at most LOGOUT_TIMEOUT_MS,
+  // src/api/index.ts) and the copy is wiped. A second call then starts nothing (no second question about
+  // changes already answered) and waits for the running one; `loggingOut` lets the controls show that it
+  // runs. A question still open when the lock screen comes up is answered "stay" (SyncContext), so the
+  // lock screen's "Log out" is not held by it.
+  const logout = useCallback(
+    (options?: LogoutOptions): Promise<void> => {
+      if (logoutRun.current) return logoutRun.current;
+      setLoggingOut(true);
+      const run = runLogout(options).finally(() => {
+        logoutRun.current = null;
+        setLoggingOut(false);
+      });
+      logoutRun.current = run;
+      return run;
+    },
+    [runLogout],
   );
 
   const endSession = useCallback(() => {
@@ -619,6 +665,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       startGuest,
       logout,
+      loggingOut,
       endSession,
       refreshUser,
       verifyPassword,
@@ -627,7 +674,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       notice,
       dismissNotice,
     }),
-    [state, user, login, register, startGuest, logout, endSession, refreshUser, verifyPassword, withPasswordCheck, unlockOffline, notice, dismissNotice],
+    [state, user, login, register, startGuest, logout, loggingOut, endSession, refreshUser, verifyPassword, withPasswordCheck, unlockOffline, notice, dismissNotice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

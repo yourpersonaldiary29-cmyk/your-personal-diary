@@ -78,11 +78,42 @@ export function confirmLogoutWithPending(prompt: LogoutPrompt): Promise<LogoutCh
 
 /** True while the lock screen is up (the sign-out dialog then offers no "Review"). */
 let lockScreenUp = false;
+const lockScreenUpListeners = new Set<() => void>();
+/**
+ * The lock screen says whether it is up. Only the step from "down" to "up" tells the listeners
+ * (`onLockScreenUp`): a re-render of a lock screen that is already up tells nobody.
+ */
 export function setLockScreenUp(up: boolean): void {
+  const rising = up && !lockScreenUp;
   lockScreenUp = up;
+  if (rising) for (const listener of [...lockScreenUpListeners]) listener();
 }
 export function isLockScreenUp(): boolean {
   return lockScreenUp;
+}
+/**
+ * Which lock this is: the count of real unlocks so far. The lock screen raises it when it sees the diary
+ * unlocked (`markDiaryUnlocked`, from the body of its effect - not from a cleanup, which also runs when the
+ * lock screen is mounted again while the diary stays locked). A question asked under the lock remembers the
+ * term; a later lock with another term is another lock (src/context/SyncContext.tsx). Plumbing only.
+ */
+let lockTerm = 0;
+export function markDiaryUnlocked(): void {
+  lockTerm += 1;
+}
+export function currentLockTerm(): number {
+  return lockTerm;
+}
+/**
+ * Called each time the lock screen comes up (the SyncProvider: the lock answers a question that was
+ * open before it, src/context/SyncContext.tsx). Plumbing of the dialogs only, no rule of the sign-out.
+ * Returns the unsubscribe function.
+ */
+export function onLockScreenUp(listener: () => void): () => void {
+  lockScreenUpListeners.add(listener);
+  return () => {
+    lockScreenUpListeners.delete(listener);
+  };
 }
 
 /** Waiting operations plus notes of the armed account (0 when the engine is off or armed for another account). */
@@ -148,8 +179,12 @@ export interface SignOutAnswer {
  * that is gone ends as a 401, not as a sign-out that deletes what is waiting. When the database cannot be
  * read, the count is unknown - never "nothing": the dialog then asks with the engine's count when one is
  * armed, and the sign-out deletes nothing that it could not read (`covered` is null).
+ *
+ * `beforeQuestion` is called right before the dialog is asked to open, and never otherwise; it changes
+ * nothing of the decision. A caller that shows its own "Log out?" closes it there: one dialog at a time
+ * (AuthContext's `LogoutOptions.onQuestion`).
  */
-export async function signOutDecision(userId: string): Promise<SignOutAnswer> {
+export async function signOutDecision(userId: string, beforeQuestion?: () => void): Promise<SignOutAnswer> {
   if (armedFor(userId) && changesOnDevice(userId) > 0 && getSyncStatus().phase !== 'offline') {
     try {
       await offline.drain();
@@ -163,6 +198,7 @@ export async function signOutDecision(userId: string): Promise<SignOutAnswer> {
   if (count <= 0) return { decision: 'wipe', count: 0, covered };
   // The session is gone (the api client drops the token at a 401 before anyone hears of it).
   if (!getToken()) return { decision: 'keep', count, covered };
+  beforeQuestion?.();
   const choice = await confirmLogoutWithPending({ count, allowReview: !isLockScreenUp() && armedFor(userId) });
   return { decision: choice === 'delete' ? 'wipe' : 'stay', count, covered };
 }
@@ -307,6 +343,8 @@ export function savedOnDevice(result: unknown, record?: { kind: 'entry' | 'habit
 export function __resetSyncGateForTests(): void {
   logoutConfirmer = null;
   lockScreenUp = false;
+  lockScreenUpListeners.clear();
+  lockTerm = 0;
   signedOutPending = null;
   lastKnown = null;
   lastSavedOnDeviceAt = Number.NEGATIVE_INFINITY;
