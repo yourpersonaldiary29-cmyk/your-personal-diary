@@ -21,6 +21,9 @@ const KIND_KEYS: Record<SyncOpKind, string> = {
   'log.set': 'shell.sync.kind.logSet',
   'log.delete': 'shell.sync.kind.logDelete',
   'settings.patch': 'shell.sync.kind.settings',
+  'calEvent.create': 'shell.sync.kind.calEventCreate',
+  'calEvent.update': 'shell.sync.kind.calEventUpdate',
+  'calEvent.delete': 'shell.sync.kind.calEventDelete',
 };
 
 /** "New entry", "Habit log"... */

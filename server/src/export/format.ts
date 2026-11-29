@@ -5,7 +5,7 @@
  */
 import { APP_NAME } from '@shared/constants';
 import { formatDate, formatNumber, formatTime, formatTimestamp, hasMessage, t, type Locale } from '@shared/i18n';
-import type { Entry, Habit, HabitLog, UserProfile } from '@shared/types';
+import type { CalendarEvent, Entry, Habit, HabitLog, UserProfile } from '@shared/types';
 
 /** Placeholder for values that were not reported. */
 export const MISSING = '—';
@@ -27,6 +27,7 @@ export type LabelName =
   | 'notes'
   | 'tags'
   | 'habits'
+  | 'calendarEvents'
   | 'name'
   | 'range'
   | 'exportedAt'
@@ -200,6 +201,34 @@ export function habitLogLine(locale: Locale, log: HabitLog, habit: Habit): strin
   const note = log.note.trim();
   if (note) line = t(locale, 'server.export.habitLog.note', { line, note });
   return line;
+}
+
+/**
+ * Time span of a calendar event: the start alone ("09:30"), or start and end in the locale's own
+ * range form ("09:30 - 10:00", "09:30〜10:00"), each time in the locale's clock convention.
+ */
+export function calendarEventTimeText(locale: Locale, event: CalendarEvent): string {
+  const start = timeText(locale, event.startTime);
+  if (!event.endTime) return start;
+  return t(locale, 'server.export.range.both', { from: start, to: timeText(locale, event.endTime) });
+}
+
+/**
+ * Heading of a calendar event in the TXT section and the PDF appendix, in the form of a titled entry
+ * heading: "07/09/2026 (Monday) | 09:30 - 10:00 | Dentist". `name` lets the PDF pass the name isolated.
+ */
+export function calendarEventHeading(locale: Locale, event: CalendarEvent, name: string = event.name): string {
+  return t(locale, 'server.export.entryHeading.titled', {
+    date: dateWithWeekday(locale, event.date),
+    time: calendarEventTimeText(locale, event),
+    title: name,
+  });
+}
+
+/** "Reminder: A day before", or null when the event has no reminder. */
+export function calendarEventReminderLine(locale: Locale, event: CalendarEvent): string | null {
+  if (event.reminder === 'none') return null;
+  return t(locale, 'server.export.label.calendarEventReminder', { when: t(locale, `calendar.event.reminder.${event.reminder}`) });
 }
 
 /** Normalises CRLF / CR to LF. */

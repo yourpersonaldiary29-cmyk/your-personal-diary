@@ -69,5 +69,12 @@ const messages: Record<string, string> = {
     'Этот браузер не поддерживает календарь хиджры, поэтому дата по хиджре и мусульманские праздники не показаны.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'День {index} из {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'За неделю',
+  'calendar.event.reminder.3d': 'За 3 дня',
+  'calendar.event.reminder.1d': 'За день',
+  'calendar.event.reminder.1h': 'За час',
+  'calendar.event.reminder.none': 'Без напоминания',
 };
 export default messages;

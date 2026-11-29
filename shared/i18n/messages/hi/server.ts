@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'अवधि',
   'server.export.label.exportedAt': 'निर्यात की तारीख',
   'server.export.label.entryCount': 'प्रविष्टियों की संख्या',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'कैलेंडर के कार्यक्रम',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'रिमाइंडर: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'महीना 1 से 12 के बीच की पूर्ण संख्या होना चाहिए',
   'server.calendar.fromAfterTo': 'शुरुआती तारीख अंतिम तारीख के बराबर या उससे पहले होनी चाहिए',
   'server.calendar.rangeTooLong': 'अनुरोधित अवधि बहुत लंबी है (अधिकतम {max} दिन)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'अनुरोध का मुख्य भाग कैलेंडर कार्यक्रम ऑब्जेक्ट होना चाहिए',
+  'server.calendarEvents.dateInvalid': 'कार्यक्रम की तारीख मान्य नहीं है',
+  'server.calendarEvents.nameRequired': 'कृपया कार्यक्रम का नाम दर्ज करें',
+  'server.calendarEvents.nameTooLong': 'कार्यक्रम का नाम बहुत लंबा है (अधिकतम {max} वर्ण)',
+  'server.calendarEvents.descriptionText': 'कार्यक्रम का विवरण टेक्स्ट होना चाहिए',
+  'server.calendarEvents.descriptionTooLong': 'कार्यक्रम का विवरण बहुत लंबा है (अधिकतम {max} वर्ण)',
+  'server.calendarEvents.startInvalid': 'शुरू होने का समय HH:MM प्रारूप में होना चाहिए',
+  'server.calendarEvents.endInvalid': 'समाप्ति का समय HH:MM प्रारूप में होना चाहिए',
+  'server.calendarEvents.endAfterStart': 'समाप्ति का समय शुरू होने के समय के बाद होना चाहिए',
+  'server.calendarEvents.reminderInvalid': 'रिमाइंडर का चुनाव मान्य नहीं है',
+  'server.calendarEvents.notFound': 'कैलेंडर का कार्यक्रम',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'अमान्य अवधि। अनुमत मान हैं: {values}',

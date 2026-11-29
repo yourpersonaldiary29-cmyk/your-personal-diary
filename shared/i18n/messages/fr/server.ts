@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Période',
   'server.export.label.exportedAt': 'Date de l’export',
   'server.export.label.entryCount': 'Nombre d’entrées',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Événements du calendrier',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Rappel : {when}',
   'server.export.field': '{label} : {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Le mois doit être un nombre entier entre 1 et 12',
   'server.calendar.fromAfterTo': 'La date de début doit être identique ou antérieure à la date de fin',
   'server.calendar.rangeTooLong': 'La période demandée est trop longue ({max} jours au maximum)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Le corps de la requête doit être un objet événement du calendrier',
+  'server.calendarEvents.dateInvalid': 'La date de l’événement n’est pas valide',
+  'server.calendarEvents.nameRequired': 'Veuillez saisir un nom pour l’événement',
+  'server.calendarEvents.nameTooLong': 'Le nom de l’événement est trop long ({max} caractères au maximum)',
+  'server.calendarEvents.descriptionText': 'La description de l’événement doit être du texte',
+  'server.calendarEvents.descriptionTooLong': 'La description de l’événement est trop longue ({max} caractères au maximum)',
+  'server.calendarEvents.startInvalid': 'L’heure de début doit être au format HH:MM',
+  'server.calendarEvents.endInvalid': 'L’heure de fin doit être au format HH:MM',
+  'server.calendarEvents.endAfterStart': 'L’heure de fin doit être après l’heure de début',
+  'server.calendarEvents.reminderInvalid': 'Le choix du rappel n’est pas valide',
+  'server.calendarEvents.notFound': 'l’événement du calendrier',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Période non valide. Les valeurs autorisées sont : {values}',

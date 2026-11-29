@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     'このブラウザーはヒジュラ暦に対応していないため、ヒジュラ暦の日付とイスラム教の祝祭日は表示されません。',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': '{count}日間のうち{index}日目',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': '1週間前',
+  'calendar.event.reminder.3d': '3日前',
+  'calendar.event.reminder.1d': '1日前',
+  'calendar.event.reminder.1h': '1時間前',
+  'calendar.event.reminder.none': 'リマインダーなし',
 };
 export default messages;

@@ -29,6 +29,9 @@ import {
   type SyncRef,
 } from '@shared/sync';
 import type { AppSettings, Entry, EntryInput, Habit, HabitLog } from '@shared/types';
+import type { ValidCalendarEventInput } from '@shared/calendar-events';
+import type { CalendarEvent, CalendarEventInput } from '@shared/types';
+import { createCalendarEvent, deleteCalendarEvent, rowToCalendarEvent, updateCalendarEvent } from '../db/calendar-events-repo';
 import type { DiaryDb } from '../db/database';
 import { createEntry, deleteEntry, rowToEntry, updateEntry, type EntryRow } from '../db/entries-repo';
 import { createHabit, deleteHabitLog, logHabit, setArchived, updateHabit } from '../db/habits-repo';
@@ -120,6 +123,26 @@ export function sameHabitFields(a: HabitFields | Habit, b: HabitFields | Habit):
   return stableJson(habitFieldsOf(a)) === stableJson(habitFieldsOf(b));
 }
 
+/**
+ * The content fields of a calendar event, normalised like the validator leaves them (description
+ * '', endTime null, reminder 'none' when absent): what an update replaces and what is compared.
+ */
+export function calEventInputOf(e: CalendarEventInput | CalendarEvent): ValidCalendarEventInput {
+  return {
+    date: e.date,
+    name: e.name,
+    description: e.description ?? '',
+    startTime: e.startTime,
+    endTime: e.endTime || null,
+    reminder: e.reminder ?? 'none',
+  };
+}
+
+/** Equal content: the payload is validated (trimmed, defaults filled in) like every stored event. */
+export function sameCalEventContent(a: CalendarEventInput | CalendarEvent, b: CalendarEventInput | CalendarEvent): boolean {
+  return stableJson(calEventInputOf(a)) === stableJson(calEventInputOf(b));
+}
+
 /** Equal logs; `null` = no log. */
 export function sameLog(a: LogFields | null, b: LogFields | null): boolean {
   if (a === null || b === null) return a === b;
@@ -133,6 +156,11 @@ export function sameLog(a: LogFields | null, b: LogFields | null): boolean {
 function entryRow(db: DiaryDb, id: number): Entry | null {
   const row = db.get<EntryRow>('SELECT * FROM entries WHERE id = ?', [id]);
   return row ? rowToEntry(row) : null;
+}
+
+function calEventRow(db: DiaryDb, id: number): CalendarEvent | null {
+  const row = db.get<Parameters<typeof rowToCalendarEvent>[0]>('SELECT * FROM calendar_events WHERE id = ?', [id]);
+  return row ? rowToCalendarEvent(row) : null;
 }
 
 function habitRow(db: DiaryDb, id: number): Habit | null {
@@ -343,6 +371,55 @@ export function applySyncOp(db: DiaryDb, op: SyncOp, now: string): ApplyResult {
       const record = Object.keys(toSave).length ? saveSettings(db, toSave) : before;
       const outcome = settingsOutcome(keys);
       return outcome === 'conflict-won' ? { outcome, record, replaced, keys } : { outcome, record, keys };
+    }
+
+    // Calendar events: the entry kinds' rules exactly (cid row, base = updatedAt, delete as an edit).
+    case 'calEvent.create': {
+      const known = cidTarget(db, 'calEvent', op.clientId);
+      if (known !== null) return { outcome: 'unchanged', record: calEventRow(db, known) };
+      const event = createCalendarEvent(db, calEventInputOf(op.payload), { at: ts });
+      recordCid(db, 'calEvent', op.clientId, event.id);
+      return { outcome: 'applied', record: event };
+    }
+
+    case 'calEvent.update': {
+      if (!epochOk) return { outcome: 'stale', record: null };
+      const id = resolveRef(db, 'calEvent', op.target, 'target');
+      const row = calEventRow(db, id);
+      if (!row) return { outcome: 'gone', record: null };
+      const outcome = decide({
+        exists: true,
+        same: sameCalEventContent(row, op.payload),
+        baseKnown: op.base !== undefined,
+        baseMatches: op.base === row.updatedAt,
+        ts,
+        storedAt: row.updatedAt,
+      });
+      if (outcome === 'applied' || outcome === 'conflict-won') {
+        const updated = updateCalendarEvent(db, id, calEventInputOf(op.payload), { at: nextVersion(row.updatedAt, ts) });
+        return outcome === 'conflict-won' ? { outcome, record: updated, replaced: row } : { outcome, record: updated };
+      }
+      return { outcome, record: row };
+    }
+
+    case 'calEvent.delete': {
+      if (!epochOk) return { outcome: 'stale', record: null };
+      const id = resolveRef(db, 'calEvent', op.target, 'target');
+      const row = calEventRow(db, id);
+      if (!row) return { outcome: 'unchanged', record: null };
+      const outcome = decide({
+        exists: true,
+        same: false,
+        baseKnown: op.base !== undefined,
+        baseMatches: op.base === row.updatedAt,
+        ts,
+        storedAt: row.updatedAt,
+      });
+      if (outcome === 'applied' || outcome === 'conflict-won') {
+        deleteCalendarEvent(db, id);
+        return outcome === 'conflict-won' ? { outcome, record: null, replaced: row } : { outcome, record: null };
+      }
+      return { outcome, record: row };
     }
   }
 }

@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': '範囲',
   'server.export.label.exportedAt': 'エクスポート日',
   'server.export.label.entryCount': '記録の件数',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'カレンダーの予定',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'リマインダー：{when}',
   'server.export.field': '{label}：{value}',
   'server.export.listSeparator': '、',
   'server.export.nameWithUsername': '{name}（{username}）',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': '月は1〜12の整数にしてください',
   'server.calendar.fromAfterTo': '開始日は終了日と同じか、それより前にしてください',
   'server.calendar.rangeTooLong': '指定された範囲が長すぎます（{max}日まで）',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'リクエスト本文はカレンダーの予定のオブジェクトにしてください',
+  'server.calendarEvents.dateInvalid': '予定の日付が正しくありません',
+  'server.calendarEvents.nameRequired': '予定の名前を入力してください',
+  'server.calendarEvents.nameTooLong': '予定の名前が長すぎます（{max}文字まで）',
+  'server.calendarEvents.descriptionText': '予定の説明はテキストにしてください',
+  'server.calendarEvents.descriptionTooLong': '予定の説明が長すぎます（{max}文字まで）',
+  'server.calendarEvents.startInvalid': '開始時刻はHH:MM形式にしてください',
+  'server.calendarEvents.endInvalid': '終了時刻はHH:MM形式にしてください',
+  'server.calendarEvents.endAfterStart': '終了時刻は開始時刻より後にしてください',
+  'server.calendarEvents.reminderInvalid': 'リマインダーの選択が正しくありません',
+  'server.calendarEvents.notFound': 'カレンダーの予定',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': '期間が正しくありません。指定できる値：{values}',

@@ -154,6 +154,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Időszak',
   'server.export.label.exportedAt': 'Az exportálás dátuma',
   'server.export.label.entryCount': 'Bejegyzések száma',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Naptáresemények',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Emlékeztető: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -423,6 +427,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'A hónapnak 1 és 12 közötti egész számnak kell lennie',
   'server.calendar.fromAfterTo': 'A kezdő dátum nem lehet későbbi a záró dátumnál',
   'server.calendar.rangeTooLong': 'A kért időszak túl hosszú (legfeljebb {max} nap)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'A kérés törzsének naptáresemény-objektumnak kell lennie',
+  'server.calendarEvents.dateInvalid': 'Az esemény dátuma érvénytelen',
+  'server.calendarEvents.nameRequired': 'Add meg az esemény nevét',
+  'server.calendarEvents.nameTooLong': 'Az esemény neve túl hosszú (legfeljebb {max} karakter)',
+  'server.calendarEvents.descriptionText': 'Az esemény leírásának szövegnek kell lennie',
+  'server.calendarEvents.descriptionTooLong': 'Az esemény leírása túl hosszú (legfeljebb {max} karakter)',
+  'server.calendarEvents.startInvalid': 'A kezdés időpontjának formátuma ÓÓ:PP legyen',
+  'server.calendarEvents.endInvalid': 'A befejezés időpontjának formátuma ÓÓ:PP legyen',
+  'server.calendarEvents.endAfterStart': 'A befejezés időpontja a kezdés utáni legyen',
+  'server.calendarEvents.reminderInvalid': 'Az emlékeztető választása érvénytelen',
+  'server.calendarEvents.notFound': 'a naptáresemény',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Érvénytelen időszak. A megengedett értékek: {values}',

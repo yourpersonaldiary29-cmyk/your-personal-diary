@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Interval',
   'server.export.label.exportedAt': 'Data exportului',
   'server.export.label.entryCount': 'Număr de însemnări',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Evenimente din calendar',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Memento: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Luna trebuie să fie un număr întreg între 1 și 12',
   'server.calendar.fromAfterTo': 'Data de început trebuie să fie aceeași cu data de sfârșit sau înaintea ei',
   'server.calendar.rangeTooLong': 'Intervalul cerut este prea lung (cel mult {max, plural, one {# zi} few {# zile} other {# de zile}})',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Conținutul cererii trebuie să fie un obiect de tip eveniment din calendar',
+  'server.calendarEvents.dateInvalid': 'Data evenimentului nu este validă',
+  'server.calendarEvents.nameRequired': 'Introdu un nume pentru eveniment',
+  'server.calendarEvents.nameTooLong': 'Numele evenimentului este prea lung (cel mult {max} caractere)',
+  'server.calendarEvents.descriptionText': 'Descrierea evenimentului trebuie să fie text',
+  'server.calendarEvents.descriptionTooLong': 'Descrierea evenimentului este prea lungă (cel mult {max} caractere)',
+  'server.calendarEvents.startInvalid': 'Ora de început trebuie să fie în formatul HH:MM',
+  'server.calendarEvents.endInvalid': 'Ora de sfârșit trebuie să fie în formatul HH:MM',
+  'server.calendarEvents.endAfterStart': 'Ora de sfârșit trebuie să fie după ora de început',
+  'server.calendarEvents.reminderInvalid': 'Alegerea mementoului nu este validă',
+  'server.calendarEvents.notFound': 'evenimentul din calendar',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Perioadă nevalidă. Valorile permise sunt: {values}',

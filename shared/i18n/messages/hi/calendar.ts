@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     'यह ब्राउज़र हिजरी कैलेंडर का समर्थन नहीं करता, इसलिए हिजरी तारीख और इस्लामी त्योहार नहीं दिखाए जा रहे हैं।',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'दिन {index} ({count} में से)',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'एक सप्ताह पहले',
+  'calendar.event.reminder.3d': '3 दिन पहले',
+  'calendar.event.reminder.1d': 'एक दिन पहले',
+  'calendar.event.reminder.1h': 'एक घंटा पहले',
+  'calendar.event.reminder.none': 'कोई रिमाइंडर नहीं',
 };
 export default messages;

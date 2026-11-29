@@ -13,7 +13,8 @@
  *   - ROUND TRIP: the fictional desktop data dir of mobile/test/fixtures is archived through the
  *     real route of a hosted server, restored with scripts/hosted/restore-archive.mjs (passphrase on
  *     stdin, never an argument), and a hosted server booted on the restored dir with the fixture's
- *     device key (DIARY_DEVICE_KEY) signs the fixture account in and shows its 50 entries;
+ *     device key (DIARY_DEVICE_KEY) signs the fixture account in and shows its 50 entries and the
+ *     calendar event written before the archive;
  *   - the restore tool refuses a non-empty target, a wrong passphrase, a changed / cut-off file
  *     and a passphrase given as an argument - and writes nothing then.
  * Fictional data only.
@@ -372,6 +373,15 @@ describe('round trip: fixture data dir -> real route -> restore-archive.mjs -> h
     const a = await boot({ dataDir, env: { DIARY_OWNER_ID: manifest.account.id } });
     const login = await a.anon().post('/api/auth/login', { username: manifest.account.username, password: manifest.account.password });
     expect(login.status).toBe(200);
+    // A calendar event is written before the archive and must come back with the diary file. The
+    // archive takes the files as they are on the volume, so wait until the debounced save wrote it.
+    const diaryFile = path.join(dataDir, 'users', `${manifest.account.id}.mpd`);
+    const savedBefore = fs.statSync(diaryFile).mtimeMs;
+    const event = { date: '2026-12-03', name: 'אירוע בארכיון', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d' };
+    const createdEvent = await a.as((login.body as AuthResponse).token).post('/api/calendar/events', event);
+    expect(createdEvent.status).toBe(201);
+    for (let i = 0; i < 100 && fs.statSync(diaryFile).mtimeMs === savedBefore; i++) await new Promise((r) => setTimeout(r, 100));
+    expect(fs.statSync(diaryFile).mtimeMs).not.toBe(savedBefore);
     const made = await a.as((login.body as AuthResponse).token).post('/api/server/archive', { password: manifest.account.password, passphrase: PASSPHRASE });
     expect(made.status).toBe(201);
     const res = made.body as ServerArchiveResult;
@@ -410,6 +420,8 @@ describe('round trip: fixture data dir -> real route -> restore-archive.mjs -> h
     expect(again.status).toBe(200);
     const entries = (await b.as((again.body as AuthResponse).token).get('/api/entries?limit=1000')).body as EntryPage;
     expect(entries.total).toBe(manifest.content.entries);
+    const events = (await b.as((again.body as AuthResponse).token).get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body;
+    expect(events).toEqual([createdEvent.body]);
     // The key came from the secret: nothing was written as device.key.
     expect(fs.existsSync(path.join(target, 'device.key'))).toBe(false);
   });

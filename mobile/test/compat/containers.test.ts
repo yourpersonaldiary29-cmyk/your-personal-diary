@@ -198,6 +198,9 @@ describe('desktop -> phone: files written under Node open through the mobile shi
 
   it('the decrypted image opens in the sql.js browser build with the same rows the desktop wrote', async () => {
     const { plain } = container.decryptContainer(shimBytes(manifest.files.diary), diaryKey);
+    // The desktop's own copy of the image, taken BEFORE the phone opens it: `fromImage` may write into
+    // the bytes it is given (server/src/db/database.ts).
+    const pristine = Buffer.from(plain);
     const db = await DiaryDb.fromImage(plain);
     try {
       const entries = listEntriesFull(db, null, null);
@@ -209,8 +212,26 @@ describe('desktop -> phone: files written under Node open through the mobile shi
       const last = entries.find((entry) => entry.title === manifest.content.lastEntry?.title);
       expect(last?.body).toBe(manifest.content.lastEntry?.body);
       expect(last?.notes).toBe(manifest.content.lastEntry?.notes);
-      // Re-exported by the phone, the image is the one the desktop encrypted.
-      expect(nodeSha256(exportImage(db))).toBe(manifest.diary.plainSha256);
+      // Re-exported by the phone, the image is the one the desktop encrypted (the test above pins the
+      // fixture's own digest) plus what every opening ensures since calendar events
+      // (server/src/db/schema.ts ENSURE_SQL): the empty table calendar_events and its index, one page
+      // each - and nothing else. So it is byte for byte what the desktop build (Node, the Node build of
+      // sql.js) exports after it opened the same image.
+      const reExported = exportImage(db);
+      expect(nodeSha256(pristine)).toBe(manifest.diary.plainSha256);
+      const pageSize = (pristine[16] << 8) | pristine[17];
+      expect(reExported.length).toBe(manifest.diary.plainLength + 2 * pageSize);
+      expect(db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE tbl_name = 'calendar_events' ORDER BY name")).toEqual([
+        { name: 'calendar_events' },
+        { name: 'idx_calendar_events_date' },
+      ]);
+      expect(Number(db.scalar<number>('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
+      const onDesktop = await node.database.DiaryDb.fromImage(pristine);
+      try {
+        expect(nodeSha256(reExported)).toBe(nodeSha256(onDesktop.export()));
+      } finally {
+        onDesktop.close();
+      }
     } finally {
       db.close();
     }

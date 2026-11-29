@@ -248,6 +248,8 @@ export function serverRouter(deps: AppDeps): Router {
         : {}),
       // Offline sync (shared/sync.ts): hosted only, unless the kill switch DIARY_OFFLINE_SYNC=0 is set.
       ...(hosted && hosted.offlineSync !== false ? { offlineSync: 1 as const } : {}),
+      // Calendar events (/api/calendar/events): in every mode, so a newer app can tell an older server.
+      calendarEvents: 1 as const,
       // The required update (app version 1.1.0): only the platforms whose rule is on; absent while none is.
       ...(appUpdate ? { appUpdate } : {}),
     };

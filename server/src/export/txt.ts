@@ -4,7 +4,9 @@
  * Layout:
  *   header block (app name, owner, range, export date, entry count)
  *   one block per entry separated by a line of '─' characters
- *   optional habits section at the end (`includeHabits`)
+ *   optional habits section (`includeHabits`)
+ *   calendar events section at the end (only when the range has events): "date | start - end | name",
+ *   the description indented, "Reminder: <choice>" unless the event has no reminder
  *
  * Every label, date and number is rendered in `data.locale` through the
  * 'server.export.*' catalogue (see ./format.ts). Missing values are printed as
@@ -17,6 +19,8 @@ import type { ExportData } from './data';
 import {
   MISSING,
   appName,
+  calendarEventHeading,
+  calendarEventReminderLine,
   dateWithWeekday,
   emotionsText,
   exerciseText,
@@ -103,6 +107,23 @@ export function buildTxt(data: ExportData): string {
       } else {
         for (const log of logs) lines.push(`  ${habitLogLine(locale, log, habit)}`);
       }
+    }
+  }
+
+  // The calendar events of the range, after the habits; no section at all when there are none, so the
+  // file of a diary without events is exactly what it was before events existed.
+  if (data.calendarEvents.length > 0) {
+    lines.push('');
+    lines.push(TXT_SECTION_SEPARATOR);
+    lines.push(label(locale, 'calendarEvents'));
+    lines.push(TXT_SECTION_SEPARATOR);
+    for (const event of data.calendarEvents) {
+      lines.push('');
+      lines.push(calendarEventHeading(locale, event));
+      const description = normalizeNewlines(event.description).trim();
+      if (description) for (const line of description.split('\n')) lines.push(line ? `  ${line}` : '');
+      const reminder = calendarEventReminderLine(locale, event);
+      if (reminder) lines.push(`  ${reminder}`);
     }
   }
 

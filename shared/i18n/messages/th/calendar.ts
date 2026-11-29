@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     'เบราว์เซอร์นี้ไม่รองรับปฏิทินฮิจเราะห์ จึงไม่แสดงวันที่ตามปฏิทินฮิจเราะห์และวันหยุดของชาวมุสลิม',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'วันที่ {index} จาก {count} วัน',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': '1 สัปดาห์ก่อน',
+  'calendar.event.reminder.3d': '3 วันก่อน',
+  'calendar.event.reminder.1d': '1 วันก่อน',
+  'calendar.event.reminder.1h': '1 ชั่วโมงก่อน',
+  'calendar.event.reminder.none': 'ไม่มีการแจ้งเตือน',
 };
 export default messages;

@@ -155,6 +155,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Intervalo',
   'server.export.label.exportedAt': 'Data de exportação',
   'server.export.label.entryCount': 'Número de entradas',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Eventos do calendário',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Lembrete: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -424,6 +428,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'O mês tem de ser um número inteiro entre 1 e 12',
   'server.calendar.fromAfterTo': 'A data inicial tem de ser igual ou anterior à data final',
   'server.calendar.rangeTooLong': 'O intervalo pedido é demasiado longo (máximo de {max} dias)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'O corpo do pedido tem de ser um objeto de evento do calendário',
+  'server.calendarEvents.dateInvalid': 'A data do evento não é válida',
+  'server.calendarEvents.nameRequired': 'Introduza um nome para o evento',
+  'server.calendarEvents.nameTooLong': 'O nome do evento é demasiado longo (máximo de {max} carateres)',
+  'server.calendarEvents.descriptionText': 'A descrição do evento tem de ser texto',
+  'server.calendarEvents.descriptionTooLong': 'A descrição do evento é demasiado longa (máximo de {max} carateres)',
+  'server.calendarEvents.startInvalid': 'A hora de início tem de estar no formato HH:MM',
+  'server.calendarEvents.endInvalid': 'A hora de fim tem de estar no formato HH:MM',
+  'server.calendarEvents.endAfterStart': 'A hora de fim tem de ser posterior à hora de início',
+  'server.calendarEvents.reminderInvalid': 'A opção de lembrete não é válida',
+  'server.calendarEvents.notFound': 'o evento do calendário',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Período inválido. Os valores permitidos são: {values}',

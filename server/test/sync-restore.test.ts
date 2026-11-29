@@ -124,15 +124,22 @@ describe('carrySyncState', () => {
 });
 
 describe('restoreBackup (the module, a memory vault)', () => {
-  it('local mode: the fixture backup restores to exactly the image the desktop encrypted (no sync rows appear)', async () => {
+  it('local mode: the fixture backup restores to exactly the image the desktop encrypted, plus the ensured calendar_events table (no sync rows appear)', async () => {
     const m = manifest();
     const bytes = fs.readFileSync(path.join(FIXTURES, m.files.backupAccountPassword));
+    // The fixture itself is unchanged: the image the desktop encrypted, written before calendar events existed.
+    const { plain } = await decryptWithPassword(bytes, m.account.password);
+    expect(plain.length).toBe(m.backups.accountPassword.plainLength);
+    expect(sha256(plain)).toBe(m.backups.accountPassword.plainSha256);
     const vault = fakeVault(await DiaryDb.create()) as ReturnType<typeof fakeVault> & { db: DiaryDb };
     const info = await restoreBackup(vault, bytes, m.account.password);
     expect(info).toMatchObject({ entries: m.content.entries, habits: m.content.habits });
-    const image = exportImage(vault.db);
-    expect(image.length).toBe(m.backups.accountPassword.plainLength);
-    expect(sha256(image)).toBe(m.backups.accountPassword.plainSha256);
+    // Opening any diary ensures calendar_events (db/schema.ts ENSURE_SQL); nothing else is added: the restored
+    // image is byte for byte the fixture's image opened by this version.
+    const opened = await DiaryDb.fromImage(plain);
+    expect(Buffer.from(exportImage(vault.db)).equals(Buffer.from(exportImage(opened)))).toBe(true);
+    opened.close();
+    expect(vault.db.all("SELECT name FROM sqlite_master WHERE name = 'calendar_events'")).toEqual([{ name: 'calendar_events' }]);
     expect(metaRows(vault.db).filter((r) => r.key.startsWith('sync:'))).toEqual([]);
   }, 60_000);
 

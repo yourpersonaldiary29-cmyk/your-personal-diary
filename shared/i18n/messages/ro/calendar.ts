@@ -52,5 +52,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hijriUnsupported':
     'Acest browser nu acceptă calendarul hijri, de aceea data hijri și sărbătorile musulmane nu sunt afișate.',
   'calendar.extras.dayOf': 'Ziua {index} din {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Cu o săptămână înainte',
+  'calendar.event.reminder.3d': 'Cu 3 zile înainte',
+  'calendar.event.reminder.1d': 'Cu o zi înainte',
+  'calendar.event.reminder.1h': 'Cu o oră înainte',
+  'calendar.event.reminder.none': 'Fără memento',
 };
 export default messages;

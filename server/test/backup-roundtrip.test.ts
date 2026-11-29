@@ -251,3 +251,80 @@ describe('backup routes', () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe('calendar events in a backup', () => {
+  const RANGE = '/api/calendar/events?from=2026-09-01&to=2026-12-31';
+  const as = (app: TestApp, token: string) => ({
+    get: (url: string) => app.anon().get(url).set('Authorization', `Bearer ${token}`),
+    post: (url: string, body: object) => app.anon().post(url).set('Authorization', `Bearer ${token}`).send(body),
+  });
+
+  it('travel in the backup and come back exactly (ids, texts, times, reminder, timestamps) through the module and the routes', async () => {
+    const { app, ctx, api, auth, token } = await setup();
+    seed(ctx, 2);
+    const dentist = await as(app, token).post('/api/calendar/events', {
+      date: '2026-12-03',
+      name: 'רופא שיניים',
+      description: 'להביא את הכרטיס.\nשורה שנייה.',
+      startTime: '09:30',
+      endTime: '10:15',
+      reminder: '1d',
+    });
+    expect(dentist.status).toBe(201);
+    expect((await as(app, token).post('/api/calendar/events', { date: '2026-09-20', name: 'Party', startTime: '20:00', reminder: '1w' })).status).toBe(201);
+    const before = (await as(app, token).get(RANGE)).body;
+    expect(before).toHaveLength(2);
+
+    // The image itself holds the rows.
+    const backup = await createBackupBytes(ctx.vault, ctx.account, 'Backup2026');
+    const image = await DiaryDb.fromImage((await decryptWithPassword(backup, 'Backup2026')).plain);
+    expect(count(image, 'calendar_events')).toBe(2);
+    image.close();
+
+    // Changed after the backup: one deleted, one added. The restore brings back the backup's state.
+    ctx.db.run('DELETE FROM calendar_events WHERE id = ?', [dentist.body.id]);
+    ctx.db.run(
+      "INSERT INTO calendar_events (date, name, start_time, created_at, updated_at) VALUES ('2026-10-01', 'יימחק בשחזור', '08:00', 'x', 'x')",
+    );
+    await ctx.vault.persist();
+    const info = await restoreBackup(ctx.vault, backup, 'Backup2026');
+    expect(info).toMatchObject({ entries: 2, habits: 2 });
+    const fresh = (await auth.authenticate(token))!;
+    expect(count(fresh.db, 'calendar_events')).toBe(2);
+    expect((await as(app, token).get(RANGE)).body).toEqual(before);
+
+    // The same through the routes: stream a backup, empty the table, restore it as Base64.
+    const res = await api.post('/api/backup/create', { password: 'Backup2026' }).buffer(true).parse(binary);
+    expect(res.status).toBe(200);
+    fresh.db.run('DELETE FROM calendar_events');
+    expect((await as(app, token).get(RANGE)).body).toEqual([]);
+    const restored = await api.post('/api/backup/restore', { fileBase64: (res.body as Buffer).toString('base64'), password: 'Backup2026' });
+    expect(restored.status).toBe(200);
+    expect((await as(app, token).get(RANGE)).body).toEqual(before);
+  });
+
+  it('an old backup (made before calendar events, no table) restores to an empty, usable table and replaces the events', async () => {
+    const { app, ctx, token } = await setup();
+    expect((await as(app, token).post('/api/calendar/events', { date: '2026-12-03', name: 'Now', startTime: '09:30' })).status).toBe(201);
+
+    // The image of a 1.1.0 server: version 1, one entry, no calendar_events.
+    const old = await DiaryDb.create();
+    insertEntry(old, '2026-09-01', 'מגיבוי ישן');
+    old.exec('DROP INDEX IF EXISTS idx_calendar_events_date; DROP TABLE IF EXISTS calendar_events;');
+    expect(old.all("SELECT name FROM sqlite_master WHERE name = 'calendar_events'")).toEqual([]);
+    const plain = old.export();
+    old.close();
+    const { encryptContainer } = await import('../src/security/container');
+    const { deriveSecret, splitSecret, newSalt } = await import('../src/security/kdf');
+    const salt = newSalt();
+    const key = splitSecret(await deriveSecret('Backup2026', salt, FAST)).key;
+    const backup = encryptContainer(Buffer.from(plain), key, salt, FAST);
+
+    await expect(restoreBackup(ctx.vault, backup, 'Backup2026')).resolves.toMatchObject({ entries: 1, habits: 0 });
+    expect((await as(app, token).get(RANGE)).body).toEqual([]);
+    const created = await as(app, token).post('/api/calendar/events', { date: '2026-12-04', name: 'After', startTime: '10:00' });
+    expect(created.status).toBe(201);
+    expect((await as(app, token).get(RANGE)).body.map((e: { name: string }) => e.name)).toEqual(['After']);
+    expect((await as(app, token).get('/api/entries?limit=5')).body.total).toBe(1);
+  });
+});

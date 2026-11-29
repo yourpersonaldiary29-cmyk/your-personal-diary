@@ -50,5 +50,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hijriUnsupported':
     'Tento prohlížeč nepodporuje islámský kalendář, proto se islámské datum ani muslimské svátky nezobrazují.',
   'calendar.extras.dayOf': 'Den {index} z {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Týden předem',
+  'calendar.event.reminder.3d': '3 dny předem',
+  'calendar.event.reminder.1d': 'Den předem',
+  'calendar.event.reminder.1h': 'Hodinu předem',
+  'calendar.event.reminder.none': 'Bez připomínky',
 };
 export default messages;

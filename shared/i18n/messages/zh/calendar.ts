@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     '此浏览器不支持伊斯兰历，因此不显示伊斯兰历日期和穆斯林节日。',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': '第 {index} 天（共 {count} 天）',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': '提前一周',
+  'calendar.event.reminder.3d': '提前 3 天',
+  'calendar.event.reminder.1d': '提前一天',
+  'calendar.event.reminder.1h': '提前一小时',
+  'calendar.event.reminder.none': '不提醒',
 };
 export default messages;

@@ -730,6 +730,11 @@ export function labelOf(q: QueuedOp): OpLabel {
       return { kind: op.kind, habitName: q.hint?.habit?.name, date: op.date };
     case 'settings.patch':
       return { kind: op.kind, settingKeys: Object.keys(op.payload) };
+    // Calendar events: the kind only, until the engine learns them (nothing queues them yet).
+    case 'calEvent.create':
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return { kind: op.kind };
   }
 }
 

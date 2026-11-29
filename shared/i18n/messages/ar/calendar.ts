@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hijriUnsupported': 'لا يدعم هذا المتصفح التقويم الهجري، لذلك لا يُعرض التاريخ الهجري ولا الأعياد الإسلامية.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'اليوم {index} من {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'قبل أسبوع',
+  'calendar.event.reminder.3d': 'قبل 3 أيام',
+  'calendar.event.reminder.1d': 'قبل يوم',
+  'calendar.event.reminder.1h': 'قبل ساعة',
+  'calendar.event.reminder.none': 'بدون تذكير',
 };
 export default messages;

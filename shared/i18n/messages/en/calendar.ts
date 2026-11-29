@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     'This browser does not support the Hijri calendar, so the Hijri date and the Muslim holidays are not shown.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'Day {index} of {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'A week before',
+  'calendar.event.reminder.3d': '3 days before',
+  'calendar.event.reminder.1d': 'A day before',
+  'calendar.event.reminder.1h': 'An hour before',
+  'calendar.event.reminder.none': 'No reminder',
 };
 export default messages;

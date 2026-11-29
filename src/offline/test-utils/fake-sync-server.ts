@@ -822,6 +822,12 @@ export class FakeSyncServer {
         const outcome = settingsOutcome(keys);
         return outcome === 'conflict-won' ? { outcome, record: d.settings, replaced, keys } : { outcome, record: d.settings, keys };
       }
+      // Calendar events are not modelled yet (the engine package adds them): answered like a server
+      // that does not know the kind (400, field 'kind').
+      case 'calEvent.create':
+      case 'calEvent.update':
+      case 'calEvent.delete':
+        throw new ValidationFailure('kind', 'Bad request.');
     }
   }
 

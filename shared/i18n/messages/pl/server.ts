@@ -154,6 +154,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Zakres',
   'server.export.label.exportedAt': 'Data eksportu',
   'server.export.label.entryCount': 'Liczba wpisów',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Wydarzenia w kalendarzu',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Przypomnienie: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -420,6 +424,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Miesiąc musi być liczbą całkowitą od 1 do 12',
   'server.calendar.fromAfterTo': 'Data początkowa musi być taka sama jak data końcowa lub wcześniejsza',
   'server.calendar.rangeTooLong': 'Żądany zakres jest za długi (maks. {max} dni)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Treść żądania musi być obiektem wydarzenia w kalendarzu',
+  'server.calendarEvents.dateInvalid': 'Data wydarzenia jest nieprawidłowa',
+  'server.calendarEvents.nameRequired': 'Podaj nazwę wydarzenia',
+  'server.calendarEvents.nameTooLong': 'Nazwa wydarzenia jest za długa (maks. {max} znaków)',
+  'server.calendarEvents.descriptionText': 'Opis wydarzenia musi być tekstem',
+  'server.calendarEvents.descriptionTooLong': 'Opis wydarzenia jest za długi (maks. {max} znaków)',
+  'server.calendarEvents.startInvalid': 'Godzina rozpoczęcia musi mieć format GG:MM',
+  'server.calendarEvents.endInvalid': 'Godzina zakończenia musi mieć format GG:MM',
+  'server.calendarEvents.endAfterStart': 'Godzina zakończenia musi być późniejsza niż godzina rozpoczęcia',
+  'server.calendarEvents.reminderInvalid': 'Wybór przypomnienia jest nieprawidłowy',
+  'server.calendarEvents.notFound': 'wydarzenie w kalendarzu',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Nieprawidłowy okres. Dozwolone wartości: {values}',

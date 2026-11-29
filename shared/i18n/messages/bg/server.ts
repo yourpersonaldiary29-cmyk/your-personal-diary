@@ -154,6 +154,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Период',
   'server.export.label.exportedAt': 'Дата на експорта',
   'server.export.label.entryCount': 'Брой записи',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Събития в календара',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Напомняне: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -422,6 +426,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Месецът трябва да е цяло число от 1 до 12',
   'server.calendar.fromAfterTo': 'Началната дата трябва да е същата като крайната или преди нея',
   'server.calendar.rangeTooLong': 'Исканият период е твърде дълъг (до {max} дни)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Тялото на заявката трябва да е обект на събитие от календара',
+  'server.calendarEvents.dateInvalid': 'Датата на събитието не е валидна',
+  'server.calendarEvents.nameRequired': 'Моля, въведете име на събитието',
+  'server.calendarEvents.nameTooLong': 'Името на събитието е твърде дълго (до {max} знака)',
+  'server.calendarEvents.descriptionText': 'Описанието на събитието трябва да е текст',
+  'server.calendarEvents.descriptionTooLong': 'Описанието на събитието е твърде дълго (до {max} знака)',
+  'server.calendarEvents.startInvalid': 'Началният час трябва да е във формат ЧЧ:ММ',
+  'server.calendarEvents.endInvalid': 'Крайният час трябва да е във формат ЧЧ:ММ',
+  'server.calendarEvents.endAfterStart': 'Крайният час трябва да е след началния',
+  'server.calendarEvents.reminderInvalid': 'Изборът за напомняне не е валиден',
+  'server.calendarEvents.notFound': 'събитието в календара',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Невалиден период. Позволените стойности са: {values}',

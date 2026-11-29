@@ -21,6 +21,7 @@ import {
   type SyncRef,
 } from '@shared/sync';
 import type { AppSettings } from '@shared/types';
+import { validateCalendarEventInput } from '../db/calendar-events-repo';
 import { validateEntryInput } from '../db/entries-repo';
 import { validateHabitInput, validateHabitLogInput } from '../db/habits-repo';
 import { SETTING_KEYS, validateSetting } from '../db/settings-repo';
@@ -238,10 +239,18 @@ export function validateSyncOp(raw: unknown): SyncOp {
       return { ...common, kind, habit: syncRef(body.habit, 'habit'), date: logDate(body.date), ...logBase(body) };
     case 'settings.patch':
       return { ...common, kind, ...settingsBase(body), payload: settingsPayload(body.payload) };
+    // Calendar events: the routes' own validator (calendar-events-repo.ts), base = updatedAt like entries.
+    case 'calEvent.create':
+      return { ...common, kind, clientId: uuid(body.clientId, 'clientId'), payload: validateCalendarEventInput(body.payload) };
+    case 'calEvent.update':
+      return { ...common, kind, target: syncRef(body.target, 'target'), ...entryBase(body), payload: validateCalendarEventInput(body.payload) };
+    case 'calEvent.delete':
+      return { ...common, kind, target: syncRef(body.target, 'target'), ...entryBase(body) };
   }
 }
 
 /** True for the kinds that can grow the diary (the quota check, §3.4 step 3); deletes and archive always pass. */
 export function isGrowingKind(kind: SyncOpKind): boolean {
+  if (kind === 'calEvent.create' || kind === 'calEvent.update') return true;
   return kind === 'entry.create' || kind === 'entry.update' || kind === 'habit.create' || kind === 'habit.update' || kind === 'log.set' || kind === 'settings.patch';
 }

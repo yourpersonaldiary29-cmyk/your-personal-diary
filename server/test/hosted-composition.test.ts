@@ -375,7 +375,9 @@ describe('the owner is DIARY_OWNER_ID and nothing else (finding 6)', () => {
 
 describe('quota and device key', () => {
   it('refuses the write that would exceed the quota (507), keeps reads and deletions, refuses a larger restore (413)', async () => {
-    const { anon, as } = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(64 * 1024) } });
+    // 72 KB: an empty diary holds the ensured calendar_events table and its index (two pages) since calendar
+    // events; at 64 KB only 3 entries fitted. The 80 KB backup below must stay larger than quota + slack.
+    const { anon, as } = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(72 * 1024) } });
     const reg = (await anon().post('/api/auth/register', registerBody('ownertest'))).body as AuthResponse;
     const me = as(reg.token);
     let refused: { status: number; body: { code: string; message: string } } | null = null;

@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Range',
   'server.export.label.exportedAt': 'Export date',
   'server.export.label.entryCount': 'Number of entries',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Calendar events',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Reminder: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'The month must be a whole number between 1 and 12',
   'server.calendar.fromAfterTo': 'The start date must be on or before the end date',
   'server.calendar.rangeTooLong': 'The requested range is too long (up to {max} days)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'The request body must be a calendar event object',
+  'server.calendarEvents.dateInvalid': 'The date of the event is not valid',
+  'server.calendarEvents.nameRequired': 'Enter a name for the event',
+  'server.calendarEvents.nameTooLong': 'The event name may have at most {max} characters',
+  'server.calendarEvents.descriptionText': 'The event description must be text',
+  'server.calendarEvents.descriptionTooLong': 'The event description may have at most {max} characters',
+  'server.calendarEvents.startInvalid': 'The start time must be in the format HH:MM',
+  'server.calendarEvents.endInvalid': 'The end time must be in the format HH:MM',
+  'server.calendarEvents.endAfterStart': 'The end time must be after the start time',
+  'server.calendarEvents.reminderInvalid': 'The reminder choice is not valid',
+  'server.calendarEvents.notFound': 'the calendar event',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Invalid period. The allowed values are: {values}',

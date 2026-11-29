@@ -56,5 +56,12 @@ const messages: Record<string, string> = {
     'Ta przeglądarka nie obsługuje kalendarza hidżry, dlatego data hidżry i święta muzułmańskie nie są wyświetlane.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'Dzień {index} z {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Tydzień wcześniej',
+  'calendar.event.reminder.3d': '3 dni wcześniej',
+  'calendar.event.reminder.1d': 'Dzień wcześniej',
+  'calendar.event.reminder.1h': 'Godzinę wcześniej',
+  'calendar.event.reminder.none': 'Bez przypomnienia',
 };
 export default messages;

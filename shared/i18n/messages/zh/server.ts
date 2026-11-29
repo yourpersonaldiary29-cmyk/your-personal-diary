@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': '范围',
   'server.export.label.exportedAt': '导出日期',
   'server.export.label.entryCount': '记录数',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': '日历日程',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': '提醒：{when}',
   'server.export.field': '{label}：{value}',
   'server.export.listSeparator': '、',
   'server.export.nameWithUsername': '{name}（{username}）',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': '月份必须是 1 到 12 之间的整数',
   'server.calendar.fromAfterTo': '开始日期必须早于或等于结束日期',
   'server.calendar.rangeTooLong': '请求的范围过长（最多 {max} 天）',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': '请求正文必须是日历日程对象',
+  'server.calendarEvents.dateInvalid': '日程的日期无效',
+  'server.calendarEvents.nameRequired': '请输入日程名称',
+  'server.calendarEvents.nameTooLong': '日程名称过长（最多 {max} 个字符）',
+  'server.calendarEvents.descriptionText': '日程描述必须是文本',
+  'server.calendarEvents.descriptionTooLong': '日程描述过长（最多 {max} 个字符）',
+  'server.calendarEvents.startInvalid': '开始时间格式必须为 HH:MM',
+  'server.calendarEvents.endInvalid': '结束时间格式必须为 HH:MM',
+  'server.calendarEvents.endAfterStart': '结束时间必须晚于开始时间',
+  'server.calendarEvents.reminderInvalid': '提醒选项无效',
+  'server.calendarEvents.notFound': '该日历日程',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': '时间段无效。允许的值为：{values}',

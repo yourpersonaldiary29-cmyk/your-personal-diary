@@ -57,5 +57,12 @@ const messages: Record<string, string> = {
     'Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει το ισλαμικό ημερολόγιο, γι’ αυτό η ισλαμική ημερομηνία και οι μουσουλμανικές γιορτές δεν εμφανίζονται.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'Ημέρα {index} από {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Μία εβδομάδα πριν',
+  'calendar.event.reminder.3d': '3 ημέρες πριν',
+  'calendar.event.reminder.1d': 'Μία ημέρα πριν',
+  'calendar.event.reminder.1h': 'Μία ώρα πριν',
+  'calendar.event.reminder.none': 'Χωρίς υπενθύμιση',
 };
 export default messages;

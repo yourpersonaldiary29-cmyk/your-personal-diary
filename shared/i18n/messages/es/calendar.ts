@@ -67,5 +67,12 @@ const messages: Record<string, string> = {
     'Este navegador no es compatible con el calendario de la Hégira, así que no se muestran la fecha de la Hégira ni las festividades musulmanas.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'Día {index} de {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Una semana antes',
+  'calendar.event.reminder.3d': '3 días antes',
+  'calendar.event.reminder.1d': 'Un día antes',
+  'calendar.event.reminder.1h': 'Una hora antes',
+  'calendar.event.reminder.none': 'Sin recordatorio',
 };
 export default messages;

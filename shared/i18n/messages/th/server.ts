@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'ช่วงเวลา',
   'server.export.label.exportedAt': 'วันที่ส่งออก',
   'server.export.label.entryCount': 'จำนวนบันทึก',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'กิจกรรมในปฏิทิน',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'แจ้งเตือน: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'เดือนต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 12',
   'server.calendar.fromAfterTo': 'วันที่เริ่มต้นต้องเป็นวันเดียวกับหรือก่อนวันที่สิ้นสุด',
   'server.calendar.rangeTooLong': 'ช่วงที่ขอยาวเกินไป (ไม่เกิน {max} วัน)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'เนื้อหาของคำขอต้องเป็นออบเจ็กต์กิจกรรมในปฏิทิน',
+  'server.calendarEvents.dateInvalid': 'วันที่ของกิจกรรมไม่ถูกต้อง',
+  'server.calendarEvents.nameRequired': 'โปรดใส่ชื่อกิจกรรม',
+  'server.calendarEvents.nameTooLong': 'ชื่อกิจกรรมยาวเกินไป (ไม่เกิน {max} ตัวอักษร)',
+  'server.calendarEvents.descriptionText': 'คำอธิบายกิจกรรมต้องเป็นข้อความ',
+  'server.calendarEvents.descriptionTooLong': 'คำอธิบายกิจกรรมยาวเกินไป (ไม่เกิน {max} ตัวอักษร)',
+  'server.calendarEvents.startInvalid': 'เวลาเริ่มต้องอยู่ในรูปแบบ HH:MM',
+  'server.calendarEvents.endInvalid': 'เวลาสิ้นสุดต้องอยู่ในรูปแบบ HH:MM',
+  'server.calendarEvents.endAfterStart': 'เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม',
+  'server.calendarEvents.reminderInvalid': 'ตัวเลือกการแจ้งเตือนไม่ถูกต้อง',
+  'server.calendarEvents.notFound': 'กิจกรรมในปฏิทิน',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'ช่วงเวลาไม่ถูกต้อง ค่าที่อนุญาตคือ: {values}',

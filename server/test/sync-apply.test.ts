@@ -4,7 +4,9 @@
  * idempotent replays, "a replay after another device's later write never overwrites it", the
  * permanent clientId rows, `stale` after an epoch change, field-scoped archive, settings per key,
  * and the content-equality normalisation (text with a lone UTF-16 surrogate included: a replay is
- * still "unchanged"). Fictional data only ("Dana", "Morning walk").
+ * still "unchanged"), and the calendar event kinds `calEvent.*` (copies of the entry kinds: the
+ * permanent clientId row, base = `updatedAt`, every outcome, the same validator as the routes).
+ * Fictional data only ("Dana", "Morning walk", "Dentist").
  */
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -14,9 +16,11 @@ import {
   nextVersion,
   settingsOutcome,
   SYNC_MAX_OP_BYTES,
+  SYNC_OP_KINDS,
   type SyncOp,
 } from '@shared/sync';
-import type { Entry, EntryInput, Habit, HabitInput, HabitLog } from '@shared/types';
+import type { CalendarEvent, Entry, EntryInput, Habit, HabitInput, HabitLog } from '@shared/types';
+import { getCalendarEvent, listCalendarEvents, updateCalendarEvent, validateCalendarEventInput } from '../src/db/calendar-events-repo';
 import { DiaryDb } from '../src/db/database';
 import { countEntries, getEntry, updateEntry } from '../src/db/entries-repo';
 import { getHabit, listHabits } from '../src/db/habits-repo';
@@ -24,7 +28,7 @@ import { getMeta, getSettings } from '../src/db/settings-repo';
 import { ApiError } from '../src/errors';
 import { applySyncOp, type ApplyResult } from '../src/sync/apply';
 import { ensureSyncState } from '../src/sync/store';
-import { validateSyncOp, wellFormedDeep } from '../src/sync/validate';
+import { isGrowingKind, validateSyncOp, wellFormedDeep } from '../src/sync/validate';
 import { sampleEntry } from './helpers';
 
 const ACCOUNT = 'u_0123456789abcdef';
@@ -318,6 +322,309 @@ describe('entries', () => {
     const h = apiError(() => run(db, base(epoch, 'log.set', T(1), { habit: { clientId: randomUUID() }, date: '2026-10-20', payload: { value: 1 } })));
     expect({ status: h.status, key: h.key, field: h.field }).toEqual({ status: 400, key: 'server.sync.unknownClientId', field: 'habit' });
     expect(countEntries(db)).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Calendar events: calEvent.create / calEvent.update / calEvent.delete
+// ---------------------------------------------------------------------------
+
+function eventPayload(overrides: Record<string, unknown> = {}) {
+  return { date: '2026-12-03', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', ...overrides };
+}
+
+const countEvents = (db: DiaryDb) => Number(db.scalar<number>('SELECT COUNT(*) FROM calendar_events'));
+
+describe("calendar events: validateSyncOp uses the routes' validator", () => {
+  const epoch = '0123456789abcdef';
+
+  it('the payload is normalised exactly like the routes (trim, defaults): the same value as validateCalendarEventInput', () => {
+    const raw = eventPayload({ name: '  Dentist  ', description: undefined, endTime: '', reminder: undefined, colour: 'red' });
+    const create = validateSyncOp(base(epoch, 'calEvent.create', T(1), { clientId: randomUUID().toUpperCase(), payload: raw })) as Extract<SyncOp, { kind: 'calEvent.create' }>;
+    expect(create.payload).toEqual(validateCalendarEventInput(raw));
+    expect(create.payload).toEqual({ date: '2026-12-03', name: 'Dentist', description: '', startTime: '09:30', endTime: null, reminder: 'none' });
+    expect(create.clientId).toBe(create.clientId.toLowerCase());
+    const update = validateSyncOp(base(epoch, 'calEvent.update', T(1), { target: { id: 4 }, base: T(0), payload: raw })) as Extract<SyncOp, { kind: 'calEvent.update' }>;
+    expect(update).toMatchObject({ target: { id: 4 }, base: T(0), payload: create.payload });
+    const del = validateSyncOp(base(epoch, 'calEvent.delete', T(1), { target: { clientId: randomUUID() } })) as Extract<SyncOp, { kind: 'calEvent.delete' }>;
+    expect(del).not.toHaveProperty('base');
+    expect(del).not.toHaveProperty('payload');
+  });
+
+  it('every payload the routes refuse is refused with the same key and field, and the reverse', () => {
+    const bad: unknown[] = [
+      null,
+      [],
+      'x',
+      eventPayload({ date: '2026-02-30' }),
+      eventPayload({ date: '1969-12-31' }),
+      eventPayload({ date: '2201-01-01' }),
+      eventPayload({ name: '   ' }),
+      eventPayload({ name: 7 }),
+      eventPayload({ name: 'n'.repeat(101) }),
+      eventPayload({ description: 3 }),
+      eventPayload({ description: 'd'.repeat(2001) }),
+      eventPayload({ startTime: undefined }),
+      eventPayload({ startTime: '9:30' }),
+      eventPayload({ endTime: '24:00' }),
+      eventPayload({ endTime: '09:30' }),
+      eventPayload({ endTime: '09:00' }),
+      eventPayload({ reminder: '2w' }),
+      eventPayload({ reminder: '' }),
+    ];
+    for (const payload of bad) {
+      const route = apiError(() => validateCalendarEventInput(payload));
+      for (const [kind, extra] of [
+        ['calEvent.create', { clientId: randomUUID() }],
+        ['calEvent.update', { target: { id: 1 } }],
+      ] as const) {
+        const sync = apiError(() => validateSyncOp(base(epoch, kind, T(1), { ...extra, payload })));
+        expect({ kind, payload, got: { status: sync.status, code: sync.code, field: sync.field, key: sync.key, params: sync.params } }).toEqual({
+          kind,
+          payload,
+          got: { status: 400, code: 'VALIDATION', field: route.field, key: route.key, params: route.params },
+        });
+      }
+    }
+    // What the routes accept, the sync accepts - the longest texts and the year bounds included.
+    const good = [
+      eventPayload(),
+      eventPayload({ name: 'n'.repeat(100), description: 'd'.repeat(2000), endTime: null, reminder: 'none' }),
+      eventPayload({ date: '1970-01-01', startTime: '00:00', endTime: '23:59', reminder: '1w' }),
+      eventPayload({ date: '2200-12-31', reminder: '3d' }),
+      eventPayload({ reminder: '1h', description: 'line 1\nline 2' }),
+    ];
+    for (const payload of good) {
+      const op = validateSyncOp(base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload })) as Extract<SyncOp, { kind: 'calEvent.create' }>;
+      expect(op.payload).toEqual(validateCalendarEventInput(payload));
+    }
+  });
+
+  it('refuses a bad envelope of the calEvent kinds with server.sync.badRequest and the field', () => {
+    const cases: Array<[OpBody, string]> = [
+      [base(epoch, 'calEvent.create', T(1), { clientId: 'nope', payload: eventPayload() }), 'clientId'],
+      [base(epoch, 'calEvent.create', T(1), { payload: eventPayload() }), 'clientId'],
+      [base(epoch, 'calEvent.update', T(1), { payload: eventPayload() }), 'target'],
+      [base(epoch, 'calEvent.update', T(1), { target: { id: 1, clientId: randomUUID() }, payload: eventPayload() }), 'target'],
+      [base(epoch, 'calEvent.update', T(1), { target: { id: -3 }, payload: eventPayload() }), 'target'],
+      [base(epoch, 'calEvent.update', T(1), { target: { id: 1 }, base: { at: T(0) }, payload: eventPayload() }), 'base'],
+      [base(epoch, 'calEvent.delete', T(1), { target: { clientId: 'x' } }), 'target'],
+      [base(epoch, 'calEvent.delete', T(1), { target: { id: 1 }, base: 5 }), 'base'],
+      [base(epoch, 'calEvent.move', T(1), { target: { id: 1 } }), 'kind'],
+    ];
+    for (const [body, field] of cases) {
+      const e = apiError(() => validateSyncOp(body));
+      expect({ field, got: { status: e.status, field: e.field, key: e.key } }).toEqual({ field, got: { status: 400, field, key: 'server.sync.badRequest' } });
+    }
+  });
+
+  it('isGrowingKind: create and update are checked against the quota, delete always passes', () => {
+    expect(isGrowingKind('calEvent.create')).toBe(true);
+    expect(isGrowingKind('calEvent.update')).toBe(true);
+    expect(isGrowingKind('calEvent.delete')).toBe(false);
+    // The existing kinds are as they were.
+    const growing = SYNC_OP_KINDS.filter((k) => isGrowingKind(k));
+    expect(growing).toEqual(['entry.create', 'entry.update', 'habit.create', 'habit.update', 'log.set', 'settings.patch', 'calEvent.create', 'calEvent.update']);
+  });
+
+  it('SYNC_OP_KINDS: the three kinds are appended, the existing order is unchanged', () => {
+    expect(SYNC_OP_KINDS).toEqual([
+      'entry.create',
+      'entry.update',
+      'entry.delete',
+      'habit.create',
+      'habit.update',
+      'habit.archive',
+      'log.set',
+      'log.delete',
+      'settings.patch',
+      'calEvent.create',
+      'calEvent.update',
+      'calEvent.delete',
+    ]);
+  });
+});
+
+describe('calendar events: applySyncOp', () => {
+  it('calEvent.create: applied once with the edit time as createdAt/updatedAt and a permanent clientId row; the same operation again is unchanged (one row)', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const body = base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() });
+    const first = run(db, body);
+    expect(first.outcome).toBe('applied');
+    const ev = first.record as CalendarEvent;
+    expect(ev).toEqual({ id: ev.id, date: '2026-12-03', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', createdAt: T(1), updatedAt: T(1) });
+    expect(getMeta(db, `sync:cid:calEvent:${clientId}`)).toBe(String(ev.id));
+    // The ordinary routes' repository sees it.
+    expect(getCalendarEvent(db, ev.id)).toEqual(ev);
+    expect(run(db, body)).toEqual({ outcome: 'unchanged', record: ev });
+    // Even under a new opId (a coalesced resend keeps the clientId).
+    expect(run(db, { ...body, opId: randomUUID() })).toEqual({ outcome: 'unchanged', record: ev });
+    expect(countEvents(db)).toBe(1);
+  });
+
+  it('a device clock in the future is clamped to the server time', async () => {
+    const { db, epoch } = await freshDb();
+    const r = run(db, base(epoch, 'calEvent.create', '2030-01-01T00:00:00.000Z', { clientId: randomUUID(), payload: eventPayload() }));
+    expect(r.record).toMatchObject({ createdAt: NOW, updatedAt: NOW });
+  });
+
+  it('the clientId row survives deletion: create, delete, replayed create -> unchanged and no row', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const create = base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() });
+    const created = run(db, create).record as CalendarEvent;
+    expect(run(db, base(epoch, 'calEvent.delete', T(2), { target: { clientId }, base: created.updatedAt }))).toEqual({ outcome: 'applied', record: null });
+    expect(run(db, create)).toEqual({ outcome: 'unchanged', record: null });
+    expect(countEvents(db)).toBe(0);
+    expect(getMeta(db, `sync:cid:calEvent:${clientId}`)).toBe(String(created.id));
+  });
+
+  it('an event and an entry with the same clientId and the same id never mix (separate rows per kind)', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const entry = run(db, base(epoch, 'entry.create', T(1), { clientId, payload: entryPayload() }));
+    const ev = run(db, base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() }));
+    // Both are created (the entry's row does not make the event's create "unchanged"), both with id 1.
+    expect([entry.outcome, ev.outcome]).toEqual(['applied', 'applied']);
+    expect([(entry.record as Entry).id, (ev.record as CalendarEvent).id]).toEqual([1, 1]);
+    expect(getMeta(db, `sync:cid:entry:${clientId}`)).toBe('1');
+    expect(getMeta(db, `sync:cid:calEvent:${clientId}`)).toBe('1');
+    // An update of the event by that clientId changes the event only.
+    const upd = run(db, base(epoch, 'calEvent.update', T(2), { target: { clientId }, base: T(1), payload: eventPayload({ name: 'Dentist (moved)' }) }));
+    expect(upd.record).toMatchObject({ name: 'Dentist (moved)' });
+    expect(getEntry(db, 1).title).toBe('Morning walk');
+    // Deleting the event by that clientId leaves the entry.
+    expect(run(db, base(epoch, 'calEvent.delete', T(3), { target: { clientId }, base: (upd.record as CalendarEvent).updatedAt })).outcome).toBe('applied');
+    expect(countEntries(db)).toBe(1);
+    // A clientId the server knows only as an entry's is unknown for the event kinds.
+    const entryOnly = randomUUID();
+    run(db, base(epoch, 'entry.create', T(4), { clientId: entryOnly, payload: entryPayload() }));
+    const e = apiError(() => run(db, base(epoch, 'calEvent.update', T(5), { target: { clientId: entryOnly }, payload: eventPayload() })));
+    expect({ status: e.status, key: e.key, field: e.field }).toEqual({ status: 400, key: 'server.sync.unknownClientId', field: 'target' });
+  });
+
+  it('calEvent.update: applied with a matching base (by id or by clientId); the version moves forward', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() })).record as CalendarEvent;
+    const byClient = run(db, base(epoch, 'calEvent.update', T(2), { target: { clientId }, base: created.updatedAt, payload: eventPayload({ name: 'Dentist at noon', startTime: '12:00', endTime: null }) }));
+    expect(byClient.outcome).toBe('applied');
+    expect(byClient.record).toEqual({ ...created, name: 'Dentist at noon', startTime: '12:00', endTime: null, updatedAt: T(2) });
+    // A matching base but an edit time older than the stored version: still applied, version stored + 1 ms.
+    const byId = run(db, base(epoch, 'calEvent.update', T(0), { target: { id: created.id }, base: T(2), payload: eventPayload({ date: '2026-12-04' }) }));
+    expect(byId.outcome).toBe('applied');
+    expect(byId.record).toMatchObject({ date: '2026-12-04', updatedAt: '2026-10-20T12:02:00.001Z', createdAt: T(1) });
+  });
+
+  it('calEvent.update: unchanged for equal content - trimmed and defaulted like the route, whatever the base', async () => {
+    const { db, epoch } = await freshDb();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload({ description: undefined, endTime: null, reminder: undefined }) })).record as CalendarEvent;
+    expect(created).toMatchObject({ description: '', endTime: null, reminder: 'none' });
+    const same = run(db, base(epoch, 'calEvent.update', T(3), { target: { id: created.id }, base: 'stale-base', payload: eventPayload({ name: ' Dentist ', description: '  ', endTime: '', reminder: 'none' }) }));
+    expect(same).toEqual({ outcome: 'unchanged', record: created });
+    // Any one field differing is a change.
+    for (const change of [{ date: '2026-12-04' }, { name: 'Dentist!' }, { description: 'x' }, { startTime: '09:31' }, { endTime: '10:00' }, { reminder: '1h' }]) {
+      const { db: d2, epoch: e2 } = await freshDb();
+      const c2 = run(d2, base(e2, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+      expect({ change, outcome: run(d2, base(e2, 'calEvent.update', T(2), { target: { id: c2.id }, base: c2.updatedAt, payload: eventPayload(change) })).outcome }).toEqual({ change, outcome: 'applied' });
+    }
+  });
+
+  it('calEvent.update conflicts: the newer edit wins (replaced = the overwritten version); the older loses (record = the kept one)', async () => {
+    const { db, epoch } = await freshDb();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+    // Device B edits at T(3).
+    const b = run(db, base(epoch, 'calEvent.update', T(3), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'From B' }) })).record as CalendarEvent;
+    // Device A edited offline at T(2) from the old base: loses.
+    const lost = run(db, base(epoch, 'calEvent.update', T(2), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'From A' }) }));
+    expect(lost).toEqual({ outcome: 'conflict-lost', record: b });
+    expect(getCalendarEvent(db, created.id).name).toBe('From B');
+    // Device A edited offline at T(4): wins, and the server returns B's version once.
+    const won = run(db, base(epoch, 'calEvent.update', T(4), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'From A, later' }) }));
+    expect(won.outcome).toBe('conflict-won');
+    expect(won.replaced).toEqual(b);
+    expect(won.record).toMatchObject({ name: 'From A, later', updatedAt: T(4) });
+    // No base at all: the newer edit wins as well.
+    const noBase = run(db, base(epoch, 'calEvent.update', T(5), { target: { id: created.id }, payload: eventPayload({ name: 'No base' }) }));
+    expect(noBase.outcome).toBe('conflict-won');
+  });
+
+  it("a replay after another device's later write never overwrites it (lost 200, then a retry)", async () => {
+    const { db, epoch } = await freshDb();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+    const op = base(epoch, 'calEvent.update', T(2), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'From A' }) });
+    expect(run(db, op).outcome).toBe('applied');
+    expect(run(db, op).outcome).toBe('unchanged');
+    // The 200 was lost; meanwhile device B wrote through the ordinary route (server time later).
+    updateCalendarEvent(db, created.id, validateCalendarEventInput(eventPayload({ name: 'From B' })), { at: T(5) });
+    const retry = run(db, op);
+    expect(retry.outcome).toBe('conflict-lost');
+    expect(getCalendarEvent(db, created.id).name).toBe('From B');
+  });
+
+  it('calEvent.update of an event deleted on the server is gone, and nothing comes back', async () => {
+    const { db, epoch } = await freshDb();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+    run(db, base(epoch, 'calEvent.delete', T(2), { target: { id: created.id }, base: created.updatedAt }));
+    const gone = run(db, base(epoch, 'calEvent.update', T(9), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'Edited offline' }) }));
+    expect(gone).toEqual({ outcome: 'gone', record: null });
+    expect(countEvents(db)).toBe(0);
+    expect(run(db, base(epoch, 'calEvent.update', T(9), { target: { id: 404 }, payload: eventPayload() }))).toEqual({ outcome: 'gone', record: null });
+  });
+
+  it('calEvent.delete is an edit: unchanged when already gone; loses to a later change elsewhere; wins over an earlier one (replaced)', async () => {
+    const { db, epoch } = await freshDb();
+    expect(run(db, base(epoch, 'calEvent.delete', T(1), { target: { id: 77 } }))).toEqual({ outcome: 'unchanged', record: null });
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+    const b = run(db, base(epoch, 'calEvent.update', T(3), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'From B' }) })).record as CalendarEvent;
+    // A deleted at T(2) from the old base: B changed it later -> not deleted.
+    const lost = run(db, base(epoch, 'calEvent.delete', T(2), { target: { id: created.id }, base: created.updatedAt }));
+    expect(lost).toEqual({ outcome: 'conflict-lost', record: b });
+    expect(countEvents(db)).toBe(1);
+    // A deleted at T(4): the delete wins and B's version travels back.
+    const won = run(db, base(epoch, 'calEvent.delete', T(4), { target: { id: created.id }, base: created.updatedAt }));
+    expect(won).toEqual({ outcome: 'conflict-won', record: null, replaced: b });
+    expect(countEvents(db)).toBe(0);
+    // A delete from the shown version is applied even with an older edit time.
+    const c2 = run(db, base(epoch, 'calEvent.create', T(5), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+    expect(run(db, base(epoch, 'calEvent.delete', T(0), { target: { id: c2.id }, base: c2.updatedAt }))).toEqual({ outcome: 'applied', record: null });
+    expect(listCalendarEvents(db, '1970-01-01', '2200-12-31')).toEqual([]);
+  });
+
+  it('stale after an epoch change: updates and deletes are refused (by id and by clientId), creates still apply', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() })).record as CalendarEvent;
+    const old = 'ffffffffffffffff';
+    expect(run(db, base(old, 'calEvent.update', T(2), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'x' }) }))).toEqual({ outcome: 'stale', record: null });
+    expect(run(db, base(old, 'calEvent.update', T(2), { target: { clientId }, payload: eventPayload({ name: 'x' }) }))).toEqual({ outcome: 'stale', record: null });
+    expect(run(db, base(old, 'calEvent.delete', T(2), { target: { id: created.id } }))).toEqual({ outcome: 'stale', record: null });
+    expect(run(db, base(old, 'calEvent.create', T(2), { clientId: randomUUID(), payload: eventPayload() })).outcome).toBe('applied');
+    expect(getCalendarEvent(db, created.id).name).toBe('Dentist');
+    expect(countEvents(db)).toBe(2);
+  });
+
+  it('a reference to a clientId the server never saw: 400 server.sync.unknownClientId, nothing written', async () => {
+    const { db, epoch } = await freshDb();
+    const created = run(db, base(epoch, 'calEvent.create', T(1), { clientId: randomUUID(), payload: eventPayload() })).record as CalendarEvent;
+    for (const body of [
+      base(epoch, 'calEvent.update', T(2), { target: { clientId: randomUUID() }, payload: eventPayload({ name: 'x' }) }),
+      base(epoch, 'calEvent.delete', T(2), { target: { clientId: randomUUID() } }),
+    ]) {
+      const e = apiError(() => run(db, body));
+      expect({ kind: body.kind, got: { status: e.status, key: e.key, field: e.field } }).toEqual({ kind: body.kind, got: { status: 400, key: 'server.sync.unknownClientId', field: 'target' } });
+    }
+    expect(listCalendarEvents(db, '1970-01-01', '2200-12-31')).toEqual([created]);
+  });
+
+  it('text with a lone UTF-16 surrogate: the replay of an applied create and update is still unchanged', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const withLone = eventPayload({ name: 'Dentist \uD83C', description: '\uDE00 card' });
+    const made = run(db, base(epoch, 'calEvent.create', T(1), { clientId, payload: withLone })).record as CalendarEvent;
+    expect(made).toMatchObject({ name: 'Dentist �', description: '� card' });
+    expect(run(db, base(epoch, 'calEvent.update', T(2), { target: { clientId }, base: made.updatedAt, payload: withLone }))).toEqual({ outcome: 'unchanged', record: made });
   });
 });
 

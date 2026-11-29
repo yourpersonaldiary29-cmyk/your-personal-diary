@@ -169,7 +169,7 @@ The owner's words: the app notices by itself that there is no connection, keeps 
 
 ### 3.1 Storage: zero DDL, rows in `meta`
 
-`SCHEMA_VERSION` stays **1**. `applySchema` is untouched, and no statement runs when a diary is opened. Every row below is written lazily by the sync code, only in hosted mode. Each row is inside the user's encrypted diary and travels with backups.
+`SCHEMA_VERSION` stays **1**. The sync code adds no table and no statement that runs when a diary is opened. (Since the calendar events, `applySchema` runs the missing migrations and then always `ENSURE_SQL`: `CREATE TABLE IF NOT EXISTS calendar_events` and its index. That is DDL through `exec`, which does not mark the diary dirty, so opening an untouched diary still writes nothing, and the version stays 1 so that the previous server image can still open every diary; see `docs/API.md`, "אחסון - אפס שינוי סכימה".) Every row below is written lazily by the sync code, only in hosted mode. Each row is inside the user's encrypted diary and travels with backups.
 
 | Key | Value | Written by | Removed |
 |---|---|---|---|
@@ -177,11 +177,13 @@ The owner's words: the app notices by itself that there is no connection, keeps 
 | `sync:epoch` | 16 hex chars | first `GET /api/sync/key`; replaced by every restore | — |
 | `sync:cid:entry:<clientId>` | the entry id (decimal) | `entry.create` | never (it makes a replayed create recognisable, even after the entry was deleted) |
 | `sync:cid:habit:<clientId>` | the habit id | `habit.create` | never |
+| `sync:cid:calEvent:<clientId>` | the calendar event id | `calEvent.create` | never (like the entries' row; one row per kind, so an event and an entry with the same clientId or id never mix) |
 | `sync:t:habit:<id>` | ISO time of the last sync write to the habit | habit ops | pruned when older than 180 days (rows of deleted habits included); no existing route is touched |
 | `sync:t:log:<habitId>:<date>` | ISO time | log ops | pruned when older than 180 days |
 | `sync:t:set:<key>` | ISO time | `settings.patch` | never (about 20 rows at most) |
 
 - **Entries need no time row.** Their existing `updated_at` is both the version and the time, and every write path sets it (`entries-repo.ts:278`, `:335`).
+- **Calendar events need no time row either.** `calendar_events.updated_at` is the version, set by every write path (`calendar-events-repo.ts` `createCalendarEvent` / `updateCalendarEvent`), so the pruning statement below is unchanged.
 - **Size.** About 70 bytes per created record, plus about 60 bytes per synced log. That is far below the 10 MB quota (`config.ts:145`).
 - **Pruning.** At most once per open vault per process (tracked in a WeakSet of `DiaryDb`), on the first sync request, run this statement and nothing else:
   `DELETE FROM meta WHERE ((key >= 'sync:t:habit:' AND key < 'sync:t:habit;') OR (key >= 'sync:t:log:' AND key < 'sync:t:log;')) AND value < <now - 180 days>`
@@ -223,12 +225,17 @@ export type SyncOp = OpCommon & (
   | { kind: 'habit.archive'; target: SyncRef; base?: { archived: boolean }; payload: { archived: boolean } }
   | { kind: 'log.set'; habit: SyncRef; date: string; base?: LogFields | null; payload: LogFields }  // null = no log was there
   | { kind: 'log.delete'; habit: SyncRef; date: string; base?: LogFields | null }
-  | { kind: 'settings.patch'; base?: Partial<AppSettings>; payload: Partial<AppSettings> });
+  | { kind: 'settings.patch'; base?: Partial<AppSettings>; payload: Partial<AppSettings> }
+  // Added additively for the calendar events (copies of the entry kinds):
+  | { kind: 'calEvent.create'; clientId: string; payload: CalendarEventInput }
+  | { kind: 'calEvent.update'; target: SyncRef; base?: string; payload: CalendarEventInput }  // base = CalendarEvent.updatedAt seen
+  | { kind: 'calEvent.delete'; target: SyncRef; base?: string });
+// SYNC_OP_KINDS lists the kinds in this order; the three calEvent kinds are appended at the end.
 export type SyncOutcome = 'applied' | 'unchanged' | 'conflict-won' | 'conflict-lost' | 'gone' | 'stale';
 export interface SyncOpResult {
   opId: string; outcome: SyncOutcome;
-  record: Entry | Habit | HabitLog | AppSettings | null;               // current server state after the op
-  replaced?: Entry | Habit | HabitLog | Partial<AppSettings>;          // only for conflict-won: what was overwritten or deleted
+  record: Entry | Habit | HabitLog | AppSettings | CalendarEvent | null;               // current server state after the op
+  replaced?: Entry | Habit | HabitLog | Partial<AppSettings> | CalendarEvent;          // only for conflict-won: what was overwritten or deleted
   keys?: Partial<Record<keyof AppSettings, 'applied' | 'unchanged' | 'conflict-won' | 'conflict-lost'>>;
   serverNow: string; epoch: string;
 }
@@ -246,11 +253,11 @@ Notes on the contract:
 - `editedAt` is UTC ISO with milliseconds (`/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/`): the time of the user's edit, from the device clock plus the learned offset (§4.4).
 
 **Handler order**
-1. **Validate.** Check the shape, `v === 1`, the kind, the UUIDs and the date format. Check payloads with the existing validators (`validateEntryInput`, `validateHabitInput`, `validateHabitLogInput`, and `validateSetting` per key; unknown setting keys are ignored, as `saveSettings` does).
+1. **Validate.** Check the shape, `v === 1`, the kind, the UUIDs and the date format. Check payloads with the existing validators (`validateEntryInput`, `validateHabitInput`, `validateHabitLogInput`, `validateCalendarEventInput` - the routes' own, which runs the shared `checkCalendarEventInput` of `shared/calendar-events.ts` - and `validateSetting` per key; unknown setting keys are ignored, as `saveSettings` does).
    - Failure: 400 `VALIDATION` with `field`.
    - A `SyncRef` with an unknown `clientId`: 400 `server.sync.unknownClientId`.
 2. **Account.** `account !== ctx.user.id` gives 409 `FORBIDDEN` `server.sync.accountMismatch`.
-3. **Quota.** For `entry.create`, `entry.update`, `habit.create`, `habit.update`, `log.set` and `settings.patch`, when `diaryImageBytes(db) >= maxDiaryBytes`, answer 507 (`quotaExceeded`). Deletes and archive always pass.
+3. **Quota.** For `entry.create`, `entry.update`, `habit.create`, `habit.update`, `log.set`, `settings.patch`, `calEvent.create` and `calEvent.update`, when `diaryImageBytes(db) >= maxDiaryBytes`, answer 507 (`quotaExceeded`). Deletes and archive always pass.
 4. `result = db.transaction(() => apply(db, op, nowIso()))`. This is synchronous: no `await` inside, so no other request interleaves.
 5. **Persist.** `await vault.persist()`.
    - If it throws, or if `vault.isClosed` afterwards: 503 `IO` `server.sync.notSaved` with `Retry-After: 5`.
@@ -269,6 +276,9 @@ Notes on the contract:
 | `habit.archive` | The compare-and-set scope is `isArchived` only. A rename on another device and an archive here both survive. Time row as above. |
 | `log.set` / `log.delete` | Stale as above. Habit missing gives **gone**. The current log, or its absence, is compared with `base`, where `null` means "no log". `storedAt = sync:t:log:<habitId>:<date>` or `''`. Apply with `logHabit` or `deleteHabitLog`. `log.delete` of a missing log gives **unchanged**. |
 | `settings.patch` | Per key: unchanged if equal; otherwise compare-and-set against `base[key]` and time `sync:t:set:<key>`. Applied keys go through one `saveSettings` call. `keys` reports each key. The outcome is applied if any key applied, else conflict-lost if any key lost, else unchanged. The epoch is ignored: keys are stable. |
+| `calEvent.create` | Exactly like `entry.create`, with the row `sync:cid:calEvent:<clientId>` and `createCalendarEvent(db, payload, { at: ts })`. |
+| `calEvent.update` | Exactly like `entry.update`: stale, resolve (`'calEvent'` cid rows), gone, unchanged when the validated payload equals the row's six fields (`date, name, description, startTime, endTime, reminder`), `decide` with `base === row.updatedAt` and `storedAt = row.updatedAt`, then `updateCalendarEvent(db, id, payload, { at: nextVersion(row.updatedAt, ts) })`. |
+| `calEvent.delete` | Exactly like `entry.delete`: stale; missing gives **unchanged**; the delete is an edit (`decide`), `replaced = row` on conflict-won. |
 
 **`decide`**
 1. Not exists: **gone** (deletes handle "missing" themselves, see above).
@@ -280,7 +290,7 @@ Notes on the contract:
 `storedAt` of `''` (no time recorded: the record was written by an older app, or the time was pruned) is older than any queued change.
 
 **Repository changes**
-- `createEntry`, `updateEntry` and `createHabit` gain an optional last parameter `{ at?: string }`. The default is `nowIso()`, so local mode is unchanged.
+- `createEntry`, `updateEntry` and `createHabit` gain an optional last parameter `{ at?: string }`. The default is `nowIso()`, so local mode is unchanged. `createCalendarEvent` and `updateCalendarEvent` take the same parameter.
 - An entry created offline yesterday keeps yesterday's `created_at`.
 - A habit created offline keeps its `createdAt`, so `habitStartDate` counts the logs written offline.
 

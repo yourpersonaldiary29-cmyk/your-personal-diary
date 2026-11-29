@@ -1,10 +1,10 @@
 /**
- * JSON export - a machine-readable dump of the entries (and optionally the habits
- * with their logs) using exactly the shared `Entry` / `Habit` / `HabitLog` shapes.
+ * JSON export - a machine-readable dump of the entries, the calendar events and (optionally) the
+ * habits with their logs, using exactly the shared `Entry` / `CalendarEvent` / `Habit` / `HabitLog` shapes.
  * Pretty-printed with two spaces, UTF-8 without BOM.
  */
 import { APP_NAME, APP_VERSION } from '@shared/constants';
-import type { Entry, Habit, HabitLog } from '@shared/types';
+import type { CalendarEvent, Entry, Habit, HabitLog } from '@shared/types';
 import type { ExportData } from './data';
 
 export interface JsonExportDocument {
@@ -19,10 +19,15 @@ export interface JsonExportDocument {
   /** Present only when the export was requested with `includeHabits`. */
   habits?: Habit[];
   habitLogs?: HabitLog[];
+  /**
+   * The calendar events inside the range, ALWAYS present (an empty list when there are none), as the
+   * last key so every older part of the document stays as it was. Not `entries[].events`.
+   */
+  calendarEvents: CalendarEvent[];
 }
 
 export function buildJsonDocument(data: ExportData): JsonExportDocument {
-  const doc: JsonExportDocument = {
+  const doc: Omit<JsonExportDocument, 'calendarEvents'> = {
     app: APP_NAME,
     version: APP_VERSION,
     exportedAt: data.exportedAt,
@@ -38,7 +43,8 @@ export function buildJsonDocument(data: ExportData): JsonExportDocument {
     doc.habits = data.habits;
     doc.habitLogs = data.habitLogs;
   }
-  return doc;
+  // Last, after the optional habit keys.
+  return { ...doc, calendarEvents: data.calendarEvents };
 }
 
 export function exportJson(data: ExportData): Buffer {

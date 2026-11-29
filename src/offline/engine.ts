@@ -703,6 +703,11 @@ export function seenKeyOfRecord(q: QueuedOp): string {
       return `log:${q.hint?.displayId ?? ('id' in op.habit ? op.habit.id : 0)}:${op.date}`;
     case 'settings.patch':
       return 'settings';
+    // Calendar events (nothing queues them yet; the engine package wires them in): 'calEvent:<id>'.
+    case 'calEvent.create':
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return `calEvent:${q.hint?.displayId ?? q.localId ?? (op.kind !== 'calEvent.create' && 'id' in op.target ? op.target.id : 0)}`;
   }
 }
 

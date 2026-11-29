@@ -152,6 +152,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Aralık',
   'server.export.label.exportedAt': 'Dışa aktarma tarihi',
   'server.export.label.entryCount': 'Kayıt sayısı',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Takvim etkinlikleri',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Hatırlatıcı: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -415,6 +419,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Ay 1 ile 12 arasında bir tam sayı olmalıdır',
   'server.calendar.fromAfterTo': 'Başlangıç tarihi, bitiş tarihiyle aynı veya ondan önce olmalıdır',
   'server.calendar.rangeTooLong': 'İstenen aralık çok uzun (en fazla {max} gün)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'İstek gövdesi bir takvim etkinliği nesnesi olmalıdır',
+  'server.calendarEvents.dateInvalid': 'Etkinliğin tarihi geçerli değil',
+  'server.calendarEvents.nameRequired': 'Lütfen etkinlik için bir ad girin',
+  'server.calendarEvents.nameTooLong': 'Etkinlik adı çok uzun (en fazla {max} karakter)',
+  'server.calendarEvents.descriptionText': 'Etkinlik açıklaması metin olmalıdır',
+  'server.calendarEvents.descriptionTooLong': 'Etkinlik açıklaması çok uzun (en fazla {max} karakter)',
+  'server.calendarEvents.startInvalid': 'Başlangıç saati SS:DD (HH:MM) biçiminde olmalıdır',
+  'server.calendarEvents.endInvalid': 'Bitiş saati SS:DD (HH:MM) biçiminde olmalıdır',
+  'server.calendarEvents.endAfterStart': 'Bitiş saati başlangıç saatinden sonra olmalıdır',
+  'server.calendarEvents.reminderInvalid': 'Hatırlatma seçimi geçerli değil',
+  'server.calendarEvents.notFound': 'takvim etkinliği',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Geçersiz dönem. İzin verilen değerler: {values}',

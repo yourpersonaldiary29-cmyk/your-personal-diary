@@ -65,5 +65,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hijriUnsupported': 'Bu tarayıcı Hicri takvimi desteklemediği için Hicri tarih ve İslami bayramlar gösterilmiyor.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': '{count} günün {index}. günü',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Bir hafta önce',
+  'calendar.event.reminder.3d': '3 gün önce',
+  'calendar.event.reminder.1d': 'Bir gün önce',
+  'calendar.event.reminder.1h': 'Bir saat önce',
+  'calendar.event.reminder.none': 'Hatırlatıcı yok',
 };
 export default messages;

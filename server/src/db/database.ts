@@ -99,8 +99,14 @@ export class DiaryDb {
   }
 
   /**
-   * Database from a raw SQLite image (e.g. decrypted container). Runs migrations. Throws
-   * `NewerSchemaError` (db/schema.ts) for an image written by a newer version of the app.
+   * Database from a raw SQLite image (e.g. decrypted container). Runs migrations and ensures the
+   * tables of db/schema.ts ENSURE_SQL. Throws `NewerSchemaError` (db/schema.ts) for an image written
+   * by a newer version of the app.
+   *
+   * `image` belongs to the database afterwards: do not read or reuse it. sql.js keeps the memory of a
+   * Buffer as the database file (a Buffer's `slice` is a view, not a copy), so the opening itself (the
+   * ensured tables) and later writes change those bytes in place. A caller that needs the image as it
+   * was takes a copy first.
    */
   static async fromImage(image: Uint8Array): Promise<DiaryDb> {
     const SQL = await getSqlJs();

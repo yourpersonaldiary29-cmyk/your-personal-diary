@@ -7,7 +7,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { monthViewContaining } from '@shared/calendars/month-view';
-import type { AppSettings, CalendarDay, CalendarMonth, DaySummary, Entry, EntryPage, Habit, HabitLog, HabitWithProgress, SeedDemoResult } from '@shared/types';
+import type { AppSettings, CalendarDay, CalendarEvent, CalendarMonth, DaySummary, Entry, EntryPage, Habit, HabitLog, HabitWithProgress, SeedDemoResult, ServerInfo } from '@shared/types';
 import { closeNative, DANA, entryInput, habitInput, registerBoth, startContract, YOSSI, type ContractRig, type Side } from './contract-rig';
 
 let rig: ContractRig;
@@ -153,6 +153,42 @@ describe('contract: habits', () => {
     expect(((await rig.authed('/api/habits?includeArchived=true')).core.json as Habit[]).length).toBe(1);
     // The core raised habits-changed for the host's reminder scheduler.
     expect(rig.coreRig.events.filter((e) => e.name === 'habits-changed').length).toBeGreaterThan(5);
+  });
+});
+
+describe('contract: calendar events', () => {
+  it('create, list, update, delete - and the validation errors and the capability flag - agree', async () => {
+    const body = { date: '2026-12-03', name: 'רופא שיניים', description: 'להביא את הכרטיס', startTime: '09:30', endTime: '10:15', reminder: '1d' };
+    const created = await rig.authed('/api/calendar/events', { method: 'POST', body });
+    expect(created.core.status, JSON.stringify(created.core.json)).toBe(201);
+    ids.core.event = (created.core.json as CalendarEvent).id;
+    ids.desktop.event = (created.desktop.json as CalendarEvent).id;
+    const second = await rig.authed('/api/calendar/events', { method: 'POST', body: { date: '2026-12-03', name: 'Early', startTime: '07:00' } });
+    expect(second.core.status).toBe(201);
+
+    const list = await rig.authed('/api/calendar/events?from=2026-12-01&to=2026-12-31');
+    expect((list.core.json as CalendarEvent[]).map((e) => e.name)).toEqual(['Early', 'רופא שיניים']);
+    const updated = await rig.authed((side) => `/api/calendar/events/${idOf(side, 'event')}`, { method: 'PUT', body: { ...body, name: 'Edited', endTime: null, reminder: 'none' } });
+    expect(updated.core.json as CalendarEvent).toMatchObject({ name: 'Edited', endTime: null, reminder: 'none' });
+
+    const bad = await rig.authed('/api/calendar/events', { method: 'POST', locale: 'he', body: { ...body, endTime: '09:00' } });
+    expect(bad.core.status).toBe(400);
+    expect(bad.core.json).toMatchObject({ code: 'VALIDATION', field: 'endTime' });
+    await rig.authed('/api/calendar/events?from=2026-12-01', { locale: 'en' });
+    await rig.authed('/api/calendar/events?from=2026-01-01&to=2027-12-31', { locale: 'ar' });
+
+    const removed = await rig.authed((side) => `/api/calendar/events/${idOf(side, 'event')}`, { method: 'DELETE' });
+    expect(removed.core.status).toBe(204);
+    const missing = await rig.authed((side) => `/api/calendar/events/${idOf(side, 'event')}`, { method: 'DELETE', locale: 'ar' });
+    expect(missing.core.status).toBe(404);
+    // Leave the diary as the next scenarios expect it: no event.
+    const rest = (await rig.authed('/api/calendar/events?from=2026-12-01&to=2026-12-31')).core.json as CalendarEvent[];
+    expect(rest).toHaveLength(1);
+    await rig.authed((side) => `/api/calendar/events/${((side.name === 'core' ? second.core : second.desktop).json as CalendarEvent).id}`, { method: 'DELETE' });
+
+    const info = await rig.both('/api/server/info', {}, { volatile: ['port'] });
+    expect((info.core.json as ServerInfo).calendarEvents).toBe(1);
+    expect((info.desktop.json as ServerInfo).calendarEvents).toBe(1);
   });
 });
 

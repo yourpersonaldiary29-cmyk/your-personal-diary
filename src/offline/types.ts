@@ -2,7 +2,7 @@
  * Decrypted shapes of the offline engine: what the `ct` of each store holds (see ./store/types.ts),
  * plus the public types the UI package (WP-H10c) consumes.
  */
-import type { AppSettings, Entry, Habit, HabitFrequency, HabitLog } from '@shared/types';
+import type { AppSettings, CalendarEvent, Entry, Habit, HabitFrequency, HabitLog } from '@shared/types';
 import type { SyncOp, SyncOpKind, SyncOpResult } from '@shared/sync';
 
 /**
@@ -108,7 +108,7 @@ export interface SyncNote {
    * The other version: what the server kept (conflict-lost: `record`) or what this change overwrote or
    * deleted (conflict-won: `replaced`).
    */
-  other?: Entry | Habit | HabitLog | Partial<AppSettings> | AppSettings | null;
+  other?: Entry | Habit | HabitLog | Partial<AppSettings> | AppSettings | CalendarEvent | null;
   /** The server's message (rejected: 400 / 413). */
   message?: string;
 }

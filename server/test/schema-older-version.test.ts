@@ -107,6 +107,89 @@ describe('a database of an older schema version', () => {
   });
 });
 
+/**
+ * SQLite image of schema version 1 as the 1.1.0 server wrote it: the tables of migration 1 and no
+ * `calendar_events`. Made by the current code, then the ensured table and its index are dropped.
+ */
+async function versionOneImageWithoutCalendarEvents(fill?: (db: DiaryDb) => void): Promise<Uint8Array> {
+  const db = await DiaryDb.create();
+  fill?.(db);
+  db.exec('DROP INDEX IF EXISTS idx_calendar_events_date; DROP TABLE IF EXISTS calendar_events;');
+  const image = db.export();
+  db.close();
+  return image;
+}
+
+const tableNames = (db: DiaryDb): string[] =>
+  db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type IN ('table', 'index') AND name NOT LIKE 'sqlite_%' ORDER BY name").map((r) => r.name);
+
+describe('the calendar_events table is ensured on every opening (no version step)', () => {
+  it('a version-1 diary without the table opens with it, is still version 1 and is not marked dirty', async () => {
+    const image = await versionOneImageWithoutCalendarEvents((db) => {
+      db.run("INSERT INTO entries (date, time, title, created_at, updated_at) VALUES ('2026-09-07', '21:30', 'kept', 'x', 'x')");
+    });
+    const raw = new (await getSqlJs()).Database(image);
+    expect(raw.exec("SELECT name FROM sqlite_master WHERE name = 'calendar_events'")).toEqual([]);
+    raw.close();
+
+    const db = await DiaryDb.fromImage(image);
+    expect(SCHEMA_VERSION).toBe(1);
+    expect(currentVersion(db)).toBe(1);
+    expect(db.all('SELECT version FROM schema_version').map((r) => Number(r.version))).toEqual([1]);
+    expect(tableNames(db)).toEqual(expect.arrayContaining(['calendar_events', 'idx_calendar_events_date']));
+    expect(db.isDirty()).toBe(false);
+    expect(db.writeSequence).toBe(0);
+    expect(Number(db.scalar<number>('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
+    expect(db.all('SELECT title FROM entries')).toEqual([{ title: 'kept' }]);
+    // The table works at once.
+    db.run(
+      "INSERT INTO calendar_events (date, name, start_time, created_at, updated_at) VALUES ('2026-12-03', 'Dentist', '09:30', 'x', 'x')",
+    );
+    expect(db.all('SELECT description, end_time, reminder FROM calendar_events')).toEqual([{ description: '', end_time: null, reminder: 'none' }]);
+    db.close();
+  });
+
+  it('an image that already has events keeps them, and opening it again changes nothing', async () => {
+    const first = await DiaryDb.create();
+    first.run(
+      "INSERT INTO calendar_events (date, name, description, start_time, end_time, reminder, created_at, updated_at) VALUES ('2026-12-03', 'Dentist', 'Bring the card', '09:30', '10:00', '1d', 'c', 'u')",
+    );
+    const image = first.export();
+    first.close();
+    const db = await DiaryDb.fromImage(image);
+    expect(db.isDirty()).toBe(false);
+    expect(db.all('SELECT name, description, start_time, end_time, reminder FROM calendar_events')).toEqual([
+      { name: 'Dentist', description: 'Bring the card', start_time: '09:30', end_time: '10:00', reminder: '1d' },
+    ]);
+    const before = tableNames(db);
+    applySchema(db);
+    expect(tableNames(db)).toEqual(before);
+    expect(db.writeSequence).toBe(0);
+    db.close();
+  });
+
+  it('an image of version 0 gets the table too (after migration 1)', async () => {
+    const db = await DiaryDb.fromImage(await olderImage(false));
+    expect(tableNames(db)).toEqual(expect.arrayContaining(['calendar_events', 'entries', 'habits', 'legacy_note']));
+    db.close();
+  });
+
+  it('an old backup without the table is restored with an empty, usable table', async () => {
+    const { auth, as, register } = await boot();
+    const token = await register('dana');
+    const ctx = (await auth.authenticate(token))!;
+    const salt = newSalt();
+    const secret = await deriveSecret('Backup1pass', salt, FAST);
+    const { key } = splitSecret(secret);
+    const backup = encryptContainer(await versionOneImageWithoutCalendarEvents(), key, salt, FAST);
+    await expect(restoreBackup(ctx.vault, backup, 'Backup1pass')).resolves.toMatchObject({ entries: 0, habits: 0 });
+    expect(currentVersion(ctx.vault.db)).toBe(1);
+    expect((await as(token).get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body).toEqual([]);
+    const created = await as(token).post('/api/calendar/events', { date: '2026-12-03', name: 'Dentist', startTime: '09:30' });
+    expect(created.status).toBe(201);
+  });
+});
+
 describe('a diary of the current schema version', () => {
   it('opens after a restart without being rewritten, by password and by a remember-me session', async () => {
     const first = await boot();

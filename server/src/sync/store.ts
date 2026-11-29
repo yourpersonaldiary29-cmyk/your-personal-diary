@@ -8,6 +8,8 @@
  *   sync:epoch                        16 hex chars; replaced by every restore (restore.ts)
  *   sync:cid:entry:<clientId>         entry id of a synced create (never removed)
  *   sync:cid:habit:<clientId>         habit id of a synced create (never removed)
+ *   sync:cid:calEvent:<clientId>      calendar event id of a synced create (never removed; the
+ *                                     event's version is its own `updated_at`, so no time row)
  *   sync:t:habit:<id>                 ISO time of the last sync write to the habit (pruned after 180 days)
  *   sync:t:log:<habitId>:<date>       ISO time of the last sync write to the log (pruned after 180 days)
  *   sync:t:set:<key>                  ISO time of the last sync write to the setting (never pruned)
@@ -23,7 +25,7 @@ export const SYNC_KEY_BYTES = 32;
 /** Time rows (habits, logs) older than this are pruned; a pruned time counts as "older than any change". */
 export const SYNC_TIME_RETENTION_DAYS = 180;
 
-export type CidKind = 'entry' | 'habit';
+export type CidKind = 'entry' | 'habit' | 'calEvent';
 
 export const cidRow = (kind: CidKind, clientId: string): string => `sync:cid:${kind}:${clientId.toLowerCase()}`;
 export const habitTimeRow = (habitId: number): string => `sync:t:habit:${habitId}`;

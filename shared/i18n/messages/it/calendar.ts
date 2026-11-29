@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     'Questo browser non supporta il calendario islamico, perciò la data islamica e le festività musulmane non vengono mostrate.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'Giorno {index} di {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Una settimana prima',
+  'calendar.event.reminder.3d': '3 giorni prima',
+  'calendar.event.reminder.1d': 'Un giorno prima',
+  'calendar.event.reminder.1h': 'Un’ora prima',
+  'calendar.event.reminder.none': 'Nessun promemoria',
 };
 export default messages;

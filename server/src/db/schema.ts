@@ -94,6 +94,32 @@ const MIGRATIONS: Record<number, string> = {
   `,
 };
 
+/**
+ * Tables that are ensured on EVERY opening, after the migrations, without a version step.
+ *
+ * calendar_events is ensured without a version step so the 1.1.0 image can still open every diary
+ * (docs/API.md rollback rule); a future migration 2 must keep these IF NOT EXISTS statements and must
+ * not assume version 1 means no calendar_events.
+ *
+ * Plain DDL through `exec`, which does not mark the diary dirty (database.ts): opening an untouched
+ * diary writes nothing, and a diary that never gets a write keeps its file as it was (the table is
+ * ensured again at its next opening). Never inside a transaction, never together with VACUUM.
+ */
+export const ENSURE_SQL = `
+  CREATE TABLE IF NOT EXISTS calendar_events (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    date        TEXT    NOT NULL,                 -- YYYY-MM-DD
+    name        TEXT    NOT NULL,
+    description TEXT    NOT NULL DEFAULT '',
+    start_time  TEXT    NOT NULL,                 -- HH:MM
+    end_time    TEXT,                             -- HH:MM after start_time, NULL = no end time
+    reminder    TEXT    NOT NULL DEFAULT 'none',  -- '1w' | '3d' | '1d' | '1h' | 'none'
+    created_at  TEXT    NOT NULL,
+    updated_at  TEXT    NOT NULL                  -- ISO UTC, also the offline sync version
+  );
+  CREATE INDEX IF NOT EXISTS idx_calendar_events_date ON calendar_events(date, start_time);
+`;
+
 export function currentVersion(db: DiaryDb): number {
   const hasTable = db.get<{ n: number }>(
     "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='schema_version'",
@@ -104,19 +130,22 @@ export function currentVersion(db: DiaryDb): number {
 }
 
 /**
- * Applies all pending migrations. Safe to call on every open. Throws `NewerSchemaError` - before
- * anything is written - for a database of a newer schema version.
+ * Applies all pending migrations, then the ensured tables (`ENSURE_SQL`). Safe to call on every
+ * open. Throws `NewerSchemaError` - before anything is written - for a database of a newer schema
+ * version.
  */
 export function applySchema(db: DiaryDb): void {
   const from = currentVersion(db);
   if (from > SCHEMA_VERSION) throw new NewerSchemaError(from);
-  if (from === SCHEMA_VERSION) return;
-  db.transaction(() => {
-    for (let v = from + 1; v <= SCHEMA_VERSION; v++) {
-      const sql = MIGRATIONS[v];
-      if (!sql) throw new Error(`missing migration ${v}`);
-      db.exec(sql);
-      db.run('INSERT INTO schema_version(version) VALUES (?)', [v]);
-    }
-  });
+  if (from < SCHEMA_VERSION) {
+    db.transaction(() => {
+      for (let v = from + 1; v <= SCHEMA_VERSION; v++) {
+        const sql = MIGRATIONS[v];
+        if (!sql) throw new Error(`missing migration ${v}`);
+        db.exec(sql);
+        db.run('INSERT INTO schema_version(version) VALUES (?)', [v]);
+      }
+    });
+  }
+  db.exec(ENSURE_SQL);
 }

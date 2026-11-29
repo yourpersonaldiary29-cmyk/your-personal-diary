@@ -154,6 +154,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Διάστημα',
   'server.export.label.exportedAt': 'Ημερομηνία εξαγωγής',
   'server.export.label.entryCount': 'Αριθμός καταχωρίσεων',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Συμβάντα του μηνιαίου ημερολογίου',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Υπενθύμιση: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -424,6 +428,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Ο μήνας πρέπει να είναι ακέραιος αριθμός από 1 έως 12',
   'server.calendar.fromAfterTo': 'Η ημερομηνία έναρξης πρέπει να είναι ίδια με την ημερομηνία λήξης ή προγενέστερη',
   'server.calendar.rangeTooLong': 'Το διάστημα που ζητήθηκε είναι πολύ μεγάλο (έως {max} ημέρες)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Το σώμα του αιτήματος πρέπει να είναι αντικείμενο συμβάντος του μηνιαίου ημερολογίου',
+  'server.calendarEvents.dateInvalid': 'Η ημερομηνία του συμβάντος δεν είναι έγκυρη',
+  'server.calendarEvents.nameRequired': 'Γράψε ένα όνομα για το συμβάν',
+  'server.calendarEvents.nameTooLong': 'Το όνομα του συμβάντος είναι πολύ μεγάλο (έως {max} χαρακτήρες)',
+  'server.calendarEvents.descriptionText': 'Η περιγραφή του συμβάντος πρέπει να είναι κείμενο',
+  'server.calendarEvents.descriptionTooLong': 'Η περιγραφή του συμβάντος είναι πολύ μεγάλη (έως {max} χαρακτήρες)',
+  'server.calendarEvents.startInvalid': 'Η ώρα έναρξης πρέπει να έχει τη μορφή ΩΩ:ΛΛ',
+  'server.calendarEvents.endInvalid': 'Η ώρα λήξης πρέπει να έχει τη μορφή ΩΩ:ΛΛ',
+  'server.calendarEvents.endAfterStart': 'Η ώρα λήξης πρέπει να είναι μετά την ώρα έναρξης',
+  'server.calendarEvents.reminderInvalid': 'Η επιλογή υπενθύμισης δεν είναι έγκυρη',
+  'server.calendarEvents.notFound': 'το συμβάν του μηνιαίου ημερολογίου',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Μη έγκυρο διάστημα. Οι επιτρεπτές τιμές είναι: {values}',

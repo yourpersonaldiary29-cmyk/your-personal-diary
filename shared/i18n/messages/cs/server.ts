@@ -153,6 +153,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Rozsah',
   'server.export.label.exportedAt': 'Datum exportu',
   'server.export.label.entryCount': 'Počet záznamů',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Události v kalendáři',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Připomínka: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -421,6 +425,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Měsíc musí být celé číslo od 1 do 12',
   'server.calendar.fromAfterTo': 'Počáteční datum musí být stejné jako koncové, nebo dřívější',
   'server.calendar.rangeTooLong': 'Požadovaný rozsah je příliš dlouhý (nejvýše {max} dní)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Tělo požadavku musí být objekt události v kalendáři',
+  'server.calendarEvents.dateInvalid': 'Datum události není platné',
+  'server.calendarEvents.nameRequired': 'Zadej prosím název události',
+  'server.calendarEvents.nameTooLong': 'Název události je příliš dlouhý (nejvýše {max} znaků)',
+  'server.calendarEvents.descriptionText': 'Popis události musí být text',
+  'server.calendarEvents.descriptionTooLong': 'Popis události je příliš dlouhý (nejvýše {max} znaků)',
+  'server.calendarEvents.startInvalid': 'Čas začátku musí být ve formátu HH:MM',
+  'server.calendarEvents.endInvalid': 'Čas konce musí být ve formátu HH:MM',
+  'server.calendarEvents.endAfterStart': 'Čas konce musí být později než čas začátku',
+  'server.calendarEvents.reminderInvalid': 'Volba připomínky není platná',
+  'server.calendarEvents.notFound': 'událost v kalendáři',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Neplatné období. Povolené hodnoty: {values}',

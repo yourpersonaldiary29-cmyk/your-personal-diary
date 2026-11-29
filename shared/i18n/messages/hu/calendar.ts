@@ -51,5 +51,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hijriUnsupported':
     'Ez a böngésző nem támogatja a hidzsra naptárt, ezért a hidzsra dátum és a muszlim ünnepek nem jelennek meg.',
   'calendar.extras.dayOf': '{index}. nap ({count} napból)',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Egy héttel előtte',
+  'calendar.event.reminder.3d': '3 nappal előtte',
+  'calendar.event.reminder.1d': 'Egy nappal előtte',
+  'calendar.event.reminder.1h': 'Egy órával előtte',
+  'calendar.event.reminder.none': 'Nincs emlékeztető',
 };
 export default messages;

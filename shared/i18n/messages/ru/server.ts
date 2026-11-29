@@ -154,6 +154,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Диапазон',
   'server.export.label.exportedAt': 'Дата экспорта',
   'server.export.label.entryCount': 'Количество записей',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'События календаря',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Напоминание: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -422,6 +426,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Месяц должен быть целым числом от 1 до 12',
   'server.calendar.fromAfterTo': 'Начальная дата должна совпадать с конечной или быть раньше неё',
   'server.calendar.rangeTooLong': 'Запрошенный диапазон слишком длинный (не более {max} дней)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Тело запроса должно быть объектом события календаря',
+  'server.calendarEvents.dateInvalid': 'Дата события указана неверно',
+  'server.calendarEvents.nameRequired': 'Введите название события',
+  'server.calendarEvents.nameTooLong': 'Название события слишком длинное (не более {max} символов)',
+  'server.calendarEvents.descriptionText': 'Описание события должно быть текстом',
+  'server.calendarEvents.descriptionTooLong': 'Описание события слишком длинное (не более {max} символов)',
+  'server.calendarEvents.startInvalid': 'Время начала должно быть в формате ЧЧ:ММ',
+  'server.calendarEvents.endInvalid': 'Время окончания должно быть в формате ЧЧ:ММ',
+  'server.calendarEvents.endAfterStart': 'Время окончания должно быть позже времени начала',
+  'server.calendarEvents.reminderInvalid': 'Выбор напоминания указан неверно',
+  'server.calendarEvents.notFound': 'событие календаря',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Недопустимый период. Допустимые значения: {values}',

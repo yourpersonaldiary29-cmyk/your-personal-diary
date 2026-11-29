@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'Zeitraum',
   'server.export.label.exportedAt': 'Exportdatum',
   'server.export.label.entryCount': 'Anzahl der Einträge',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'Kalendertermine',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'Erinnerung: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'Der Monat muss eine ganze Zahl zwischen 1 und 12 sein',
   'server.calendar.fromAfterTo': 'Das Startdatum muss am oder vor dem Enddatum liegen',
   'server.calendar.rangeTooLong': 'Der angeforderte Zeitraum ist zu lang (höchstens {max} Tage)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'Der Inhalt der Anfrage muss ein Kalendertermin-Objekt sein',
+  'server.calendarEvents.dateInvalid': 'Das Datum des Termins ist ungültig',
+  'server.calendarEvents.nameRequired': 'Bitte gib einen Namen für den Termin ein',
+  'server.calendarEvents.nameTooLong': 'Der Name des Termins ist zu lang (höchstens {max} Zeichen)',
+  'server.calendarEvents.descriptionText': 'Die Beschreibung des Termins muss Text sein',
+  'server.calendarEvents.descriptionTooLong': 'Die Beschreibung des Termins ist zu lang (höchstens {max} Zeichen)',
+  'server.calendarEvents.startInvalid': 'Die Startzeit muss im Format HH:MM angegeben werden',
+  'server.calendarEvents.endInvalid': 'Die Endzeit muss im Format HH:MM angegeben werden',
+  'server.calendarEvents.endAfterStart': 'Die Endzeit muss nach der Startzeit liegen',
+  'server.calendarEvents.reminderInvalid': 'Die Auswahl für die Erinnerung ist ungültig',
+  'server.calendarEvents.notFound': 'der Kalendertermin',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'Ungültiger Zeitraum. Erlaubte Werte sind: {values}',

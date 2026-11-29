@@ -4,7 +4,7 @@
  * (This file also carries a small self-test so vitest accepts it.)
  */
 import { describe, expect, it } from 'vitest';
-import type { Entry, Habit } from '@shared/types';
+import type { CalendarEvent, Entry, Habit } from '@shared/types';
 import { DiaryDb } from '../src/db/database';
 import { addDays } from '../src/util/dates';
 
@@ -208,6 +208,39 @@ export function seedWalkingHabit(db: DiaryDb): number {
   insertLog(db, id, '2026-09-06', 15, false, 'קצר');
   insertLog(db, id, '2026-09-07', 45, true);
   return id;
+}
+
+export type CalendarEventSeed = Partial<Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>> & { date: string; name: string };
+
+/** Inserts one calendar_events row (start 09:00, no end, no description, no reminder unless given) and returns its id. */
+export function insertCalendarEvent(db: DiaryDb, seed: CalendarEventSeed): number {
+  const e = { description: '', startTime: '09:00', endTime: null, reminder: 'none' as const, ...seed };
+  const ts = `${e.date}T08:00:00.000Z`;
+  return db.run(
+    `INSERT INTO calendar_events (date, name, description, start_time, end_time, reminder, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [e.date, e.name, e.description, e.startTime, e.endTime, e.reminder, ts, ts],
+  ).lastId;
+}
+
+/**
+ * Three calendar events inside the Hebrew-entries range (inserted out of order on purpose) and one
+ * outside it (2026-10-01).
+ */
+export function seedHebrewCalendarEvents(db: DiaryDb): number[] {
+  return [
+    insertCalendarEvent(db, { date: '2026-09-06', name: 'פגישה עם דנה', startTime: '18:00', reminder: '1h' }),
+    insertCalendarEvent(db, {
+      date: '2026-09-06',
+      name: 'רופא שיניים',
+      description: 'להביא את הכרטיס.\nלשאול על הכתר.',
+      startTime: '09:30',
+      endTime: '10:15',
+      reminder: '1d',
+    }),
+    insertCalendarEvent(db, { date: '2026-09-05', name: 'יום הולדת לסבתא', startTime: '12:00', endTime: '15:00' }),
+    insertCalendarEvent(db, { date: '2026-10-01', name: 'חופשה', startTime: '07:00', reminder: '1w' }),
+  ];
 }
 
 describe('export fixtures', () => {

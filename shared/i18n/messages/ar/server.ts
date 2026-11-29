@@ -150,6 +150,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'النطاق',
   'server.export.label.exportedAt': 'تاريخ التصدير',
   'server.export.label.entryCount': 'عدد التدوينات',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'أحداث التقويم',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'تذكير: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': '، ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -412,6 +416,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'يجب أن يكون الشهر عددًا صحيحًا بين 1 و12',
   'server.calendar.fromAfterTo': 'يجب أن يكون تاريخ البدء في تاريخ الانتهاء نفسه أو قبله',
   'server.calendar.rangeTooLong': 'النطاق المطلوب طويل جدًا (الحد الأقصى {max} يوم)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'يجب أن يكون نص الطلب كائن حدث في التقويم',
+  'server.calendarEvents.dateInvalid': 'تاريخ الحدث غير صالح',
+  'server.calendarEvents.nameRequired': 'يُرجى إدخال اسم للحدث',
+  'server.calendarEvents.nameTooLong': 'اسم الحدث طويل جدًا (الحد الأقصى {max} حرف)',
+  'server.calendarEvents.descriptionText': 'يجب أن يكون وصف الحدث نصًا',
+  'server.calendarEvents.descriptionTooLong': 'وصف الحدث طويل جدًا (الحد الأقصى {max} حرف)',
+  'server.calendarEvents.startInvalid': 'يجب أن يكون وقت البدء بالصيغة HH:MM',
+  'server.calendarEvents.endInvalid': 'يجب أن يكون وقت الانتهاء بالصيغة HH:MM',
+  'server.calendarEvents.endAfterStart': 'يجب أن يكون وقت الانتهاء بعد وقت البدء',
+  'server.calendarEvents.reminderInvalid': 'خيار التذكير غير صالح',
+  'server.calendarEvents.notFound': 'الحدث في التقويم',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'فترة غير صالحة. القيم المسموح بها: {values}',

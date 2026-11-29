@@ -46,5 +46,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hebrewUnsupported': 'הדפדפן אינו תומך בלוח העברי, ולכן התאריך העברי והחגים היהודיים אינם מוצגים.',
   'calendar.extras.hijriUnsupported': 'הדפדפן אינו תומך בלוח ההג׳רי, ולכן התאריך ההג׳רי והחגים המוסלמיים אינם מוצגים.',
   'calendar.extras.dayOf': 'יום {index} מתוך {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'שבוע לפני',
+  'calendar.event.reminder.3d': '3 ימים לפני',
+  'calendar.event.reminder.1d': 'יום לפני',
+  'calendar.event.reminder.1h': 'שעה לפני',
+  'calendar.event.reminder.none': 'ללא תזכורת',
 };
 export default messages;

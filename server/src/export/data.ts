@@ -2,11 +2,13 @@
  * Loads everything an export needs from the diary database. The export module
  * deliberately runs its own SQL (instead of depending on the entries/habits
  * repositories) so that the exported file is a faithful dump of the table rows,
- * ordered by date and time.
+ * ordered by date and time. Calendar events are read through their repository (listCalendarEvents),
+ * which is exactly that: every row of `calendar_events` in the range, by date, start time and id.
  */
 import { DEFAULT_LOCALE, type Locale } from '@shared/i18n';
-import type { Entry, ExportRequest, Habit, HabitLog, UserProfile } from '@shared/types';
+import type { CalendarEvent, Entry, ExportRequest, Habit, HabitLog, UserProfile } from '@shared/types';
 import { type DiaryDb, jsonArray, numOrNull } from '../db/database';
+import { listCalendarEvents } from '../db/calendar-events-repo';
 import { loadHabits } from '../db/dataset';
 import { nowIso } from '../util/dates';
 
@@ -60,6 +62,11 @@ export interface ExportData {
   habits: Habit[];
   /** Habit logs inside the range when `includeHabits`, otherwise empty. Ascending by date. */
   habitLogs: HabitLog[];
+  /**
+   * The calendar events inside the range (ALWAYS collected, there is no flag), ascending by date,
+   * start time and id. NOT the entry field `Entry.events` ("significant events").
+   */
+  calendarEvents: CalendarEvent[];
 }
 
 function entryFromRow(r: ExportEntryRow): Entry {
@@ -137,8 +144,13 @@ export function loadHabitLogsForExport(db: DiaryDb, from: string | null, to: str
   return rows.map(logFromRow);
 }
 
+/** Calendar events inside the inclusive range (null = unbounded), ascending by date, start time, id. */
+export function loadCalendarEventsForExport(db: DiaryDb, from: string | null, to: string | null): CalendarEvent[] {
+  return listCalendarEvents(db, from ?? '0000-01-01', to ?? '9999-12-31');
+}
+
 /**
- * Collects entries (and habits when requested) for a validated export request.
+ * Collects entries, the calendar events (always) and the habits (when requested) for a validated export request.
  * `locale` is the language of the generated file (labels, headings, dates); default English.
  */
 export function collectExportData(
@@ -161,5 +173,6 @@ export function collectExportData(
     includeHabits,
     habits: includeHabits ? loadHabits(db, true) : [],
     habitLogs: includeHabits ? loadHabitLogsForExport(db, from, to) : [],
+    calendarEvents: loadCalendarEventsForExport(db, from, to),
   };
 }

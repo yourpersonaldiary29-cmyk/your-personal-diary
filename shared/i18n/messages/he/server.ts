@@ -149,6 +149,10 @@ const messages: Record<string, string> = {
   'server.export.label.range': 'טווח',
   'server.export.label.exportedAt': 'תאריך הייצוא',
   'server.export.label.entryCount': 'מספר רשומות',
+  // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
+  'server.export.label.calendarEvents': 'אירועים בלוח השנה',
+  // {when} = one of the calendar.event.reminder.* choices ("A day before")
+  'server.export.label.calendarEventReminder': 'תזכורת: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',
@@ -410,6 +414,19 @@ const messages: Record<string, string> = {
   'server.calendar.monthRange': 'החודש חייב להיות מספר שלם בין 1 ל-12',
   'server.calendar.fromAfterTo': 'תאריך ההתחלה חייב להיות לפני תאריך הסיום או שווה לו',
   'server.calendar.rangeTooLong': 'הטווח המבוקש ארוך מדי (עד {max} ימים)',
+
+  // Calendar events (db/calendar-events-repo.ts, shared/calendar-events.ts) ----------------------
+  'server.calendarEvents.bodyObject': 'גוף הבקשה חייב להיות אובייקט אירוע בלוח השנה',
+  'server.calendarEvents.dateInvalid': 'תאריך האירוע אינו תקין',
+  'server.calendarEvents.nameRequired': 'יש למלא שם לאירוע',
+  'server.calendarEvents.nameTooLong': 'שם האירוע יכול להכיל עד {max} תווים',
+  'server.calendarEvents.descriptionText': 'תיאור האירוע חייב להיות טקסט',
+  'server.calendarEvents.descriptionTooLong': 'תיאור האירוע יכול להכיל עד {max} תווים',
+  'server.calendarEvents.startInvalid': 'שעת ההתחלה חייבת להיות בפורמט HH:MM',
+  'server.calendarEvents.endInvalid': 'שעת הסיום חייבת להיות בפורמט HH:MM',
+  'server.calendarEvents.endAfterStart': 'שעת הסיום חייבת להיות אחרי שעת ההתחלה',
+  'server.calendarEvents.reminderInvalid': 'בחירת התזכורת אינה תקינה',
+  'server.calendarEvents.notFound': 'האירוע בלוח השנה',
 
   // Periods (routes/insights.ts, routes/stats.ts) -----------------------------------------------
   'server.insights.periodInvalid': 'תקופה לא חוקית. הערכים המותרים: {values}',

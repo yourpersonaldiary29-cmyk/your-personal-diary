@@ -3,7 +3,8 @@
  * (not reversed twice), Arabic is joined, and no language falls back to empty boxes (.notdef).
  *
  * Every `doc.text()` call is captured and laid out again with the same fontkit font pdfkit uses,
- * so the test sees the glyphs exactly as they end up on the page.
+ * so the test sees the glyphs exactly as they end up on the page. The calendar events appendix is
+ * checked the same way (names and descriptions in every script, the reminder words of the catalogue).
  */
 import PDFDocument from 'pdfkit';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -15,7 +16,7 @@ import { resolvePdfFontSet } from '../src/export/fonts';
 import { exportPdf } from '../src/export/pdf';
 import { toVisual } from '../src/export/rtl';
 import { toUserProfile } from '../src/security/session-types';
-import { insertEntry } from './export-fixtures.test';
+import { insertCalendarEvent, insertEntry } from './export-fixtures.test';
 import { TEST_ACCOUNT, cleanupTempDirs, testConfig } from './helpers';
 
 interface Glyph {
@@ -253,5 +254,107 @@ describe('PDF export scripts', () => {
     expect(text).toContain('DejaVuSans');
     expect(text).not.toMatch(/NotoSans|YuGothic|MicrosoftYaHei/);
     plain.close();
+  });
+});
+
+describe('PDF export: the calendar events appendix', () => {
+  let db: DiaryDb;
+  const cjk = resolvePdfFontSet(assetsDir);
+  const HE_NAME = 'רופא שיניים';
+  const HE_DESCRIPTION = 'להביא את הכרטיס (חשוב).';
+  const AR_NAME = 'موعد الطبيب';
+  const AR_DESCRIPTION = 'إحضار البطاقة 42 (مهم).';
+  const JA_NAME = '歯医者の予約';
+  const ZH_NAME = '看牙医';
+  const EN_NAME = 'Dentist (upstairs)!';
+  const reversed = (s: string) => Array.from(s).reverse().join('');
+
+  beforeAll(async () => {
+    db = await DiaryDb.create();
+    insertEntry(db, { date: '2026-09-01', title: 'שלום', body: HE_BODY });
+    insertCalendarEvent(db, { date: '2026-09-02', name: HE_NAME, description: HE_DESCRIPTION, startTime: '09:30', endTime: '10:15', reminder: '1d' });
+    insertCalendarEvent(db, { date: '2026-09-03', name: AR_NAME, description: AR_DESCRIPTION, startTime: '11:00', reminder: '1h' });
+    insertCalendarEvent(db, { date: '2026-09-04', name: JA_NAME, description: JA_BODY, startTime: '12:00', reminder: '3d' });
+    insertCalendarEvent(db, { date: '2026-09-05', name: ZH_NAME, description: ZH_BODY, startTime: '13:00', reminder: '1w' });
+    insertCalendarEvent(db, { date: '2026-09-06', name: EN_NAME, description: EN_BODY, startTime: '14:00' });
+  });
+  afterAll(() => db.close());
+
+  it('a Hebrew export: title, names, descriptions and reminder lines in visual order', async () => {
+    const lines = visualLines(await exportIn(db, 'he'), 'glyphs');
+    expect(lines).toContain(reversed('אירועים בלוח השנה'));
+    // The description is a paragraph of its own (direction of its first letter), the reminder a
+    // labelled line in the page's direction.
+    expect(lines).toContain(toVisual(HE_DESCRIPTION, 'rtl'));
+    expect(lines).toContain(toVisual('תזכורת: יום לפני', 'rtl'));
+    expect(lines).toContain(toVisual('תזכורת: שעה לפני', 'rtl'));
+    // The Hebrew name is drawn right-to-left inside its heading, never in logical order.
+    expect(lines.some((l) => l.includes(reversed(HE_NAME)))).toBe(true);
+    expect(lines.some((l) => l.includes(HE_NAME))).toBe(false);
+    // An English name keeps its "!" at its own end (isolated, like an entry title): at the left end
+    // of the right-to-left heading line.
+    expect(lines.some((l) => l.startsWith(EN_NAME))).toBe(true);
+    expect(lines).toContain(EN_BODY);
+  });
+
+  it('an English export: Hebrew and Arabic names and descriptions keep their own direction', async () => {
+    const calls = await exportIn(db, 'en');
+    const lines = visualLines(calls);
+    expect(lines).toContain('Calendar events');
+    expect(lines).toContain(toVisual(HE_DESCRIPTION, 'rtl'));
+    expect(lines).toContain(toVisual(AR_DESCRIPTION, 'rtl'));
+    expect(lines).toContain('Reminder: A day before');
+    expect(lines.some((l) => l.endsWith(`| ${reversed(HE_NAME)}`))).toBe(true);
+    expect(lines.some((l) => l.endsWith(`| ${EN_NAME}`))).toBe(true);
+  });
+
+  it('an Arabic export: the appendix is joined, in visual order and drawn with the Arabic font', async () => {
+    const calls = await exportIn(db, 'ar');
+    const lines = visualLines(calls);
+    expect(lines).toContain(toVisual('أحداث التقويم', 'rtl'));
+    expect(lines).toContain(toVisual(AR_DESCRIPTION, 'rtl'));
+    expect(lines).toContain(toVisual('تذكير: قبل ساعة', 'rtl'));
+    const notNoto = calls
+      .filter((c) => ARABIC_LETTER.test(c.str) && !/^NotoSansArabic-(Regular|Bold)$/.test(c.font.postscriptName))
+      .map((c) => `${c.font.postscriptName}: ${c.str}`);
+    expect(notNoto).toEqual([]);
+    const nameGlyphs = calls.filter((c) => c.str.includes('موعد')).flatMap((c) => c.font.layout(c.str).glyphs.map((g) => g.name));
+    expect(nameGlyphs.some((n) => /\.(init|medi|fina)$/.test(n))).toBe(true);
+  });
+
+  it.runIf(Boolean(cjk.cjkJa))('a Japanese export: the title, a name and the reminder words with a Japanese system font', async () => {
+    const calls = await exportIn(db, 'ja');
+    const lines = visualLines(calls);
+    expect(lines).toContain('カレンダーの予定');
+    expect(lines).toContain(JA_BODY);
+    expect(lines).toContain('リマインダー：3日前');
+    expect(lines.some((l) => l.endsWith(`| ${JA_NAME}`))).toBe(true);
+    expect(fontsFor(calls, /[぀-ヿ]/u).every((name) => /YuGothic|Meiryo|MS-Gothic/.test(name))).toBe(true);
+  });
+
+  it.runIf(Boolean(cjk.cjkZh))('a Chinese export: the title, a name and the reminder words with a Chinese system font', async () => {
+    const calls = await exportIn(db, 'zh');
+    const lines = visualLines(calls);
+    expect(lines).toContain('日历日程');
+    expect(lines).toContain(ZH_BODY);
+    expect(lines).toContain('提醒：提前一周');
+    expect(lines.some((l) => l.endsWith(`| ${ZH_NAME}`))).toBe(true);
+    expect(fontsFor(calls, /看牙医|日历日程|提前一周/u).every((name) => /MicrosoftYaHei|SimSun/.test(name))).toBe(true);
+  });
+
+  it('never draws an empty box (.notdef) in the appendix of any language', async () => {
+    const missing: string[] = [];
+    for (const locale of LOCALE_CODES) {
+      if (!cjk.cjkJa && !cjk.cjkZh) break;
+      for (const str of notdefs(await exportIn(db, locale))) missing.push(`${locale}: ${str}`);
+    }
+    expect(missing).toEqual([]);
+  }, 120_000);
+
+  it('no events in the range: no appendix', async () => {
+    startCapture();
+    await exportPdf(collectExportData(db, { format: 'pdf', to: '2026-09-01' }, user, 'en'), assetsDir);
+    proto.text = originalText;
+    expect(visualLines(drawn)).not.toContain('Calendar events');
   });
 });

@@ -17,9 +17,10 @@ import {
   validateExportRequest,
   type ExportData,
 } from '../src/export/index';
-import { TXT_SEPARATOR } from '../src/export/txt';
+import { TXT_SECTION_SEPARATOR, TXT_SEPARATOR } from '../src/export/txt';
+import { listCalendarEvents } from '../src/db/calendar-events-repo';
 import { weekdayName } from '../src/util/dates';
-import { seedHebrewEntries, seedWalkingHabit } from './export-fixtures.test';
+import { insertCalendarEvent, seedHebrewCalendarEvents, seedHebrewEntries, seedWalkingHabit } from './export-fixtures.test';
 import { cleanupTempDirs, TEST_ACCOUNT, testConfig } from './helpers';
 import { toUserProfile } from '../src/security/session-types';
 
@@ -437,5 +438,142 @@ describe('exportData dispatch', () => {
   it('rejects an unknown format even when validation was skipped', async () => {
     const ctx = { user, assetsDir: testConfig().assetsDir, locale: 'he' as const };
     await expect(exportData(db, { format: 'xml' as never }, ctx)).rejects.toMatchObject({ status: 400, code: 'VALIDATION', field: 'format' });
+  });
+});
+
+describe('calendar events in the exports', () => {
+  let db: DiaryDb;
+  let ids: number[];
+  /** "6.9.2026 (יום ראשון) | 09:30 - 10:15 | name" - the Hebrew heading of an event. */
+  const heading = (date: string, time: string, name: string) =>
+    `${date.split('-').reverse().map(Number).join('.')} (יום ${weekdayName(date)}) | ${time} | ${name}`;
+  beforeAll(async () => {
+    db = await DiaryDb.create();
+    seedHebrewEntries(db);
+    seedWalkingHabit(db);
+    ids = seedHebrewCalendarEvents(db);
+  });
+  afterAll(() => db.close());
+
+  it('collects the events always (no flag), inside the range, by date, start time and id', () => {
+    const all = collectExportData(db, { format: 'txt' }, user, 'he');
+    expect(all.calendarEvents.map((e) => `${e.date} ${e.startTime} ${e.name}`)).toEqual([
+      '2026-09-05 12:00 יום הולדת לסבתא',
+      '2026-09-06 09:30 רופא שיניים',
+      '2026-09-06 18:00 פגישה עם דנה',
+      '2026-10-01 07:00 חופשה',
+    ]);
+    // The exact shape the routes answer.
+    expect(all.calendarEvents).toEqual(listCalendarEvents(db, '0000-01-01', '9999-12-31'));
+    expect(all.calendarEvents[1]).toMatchObject({
+      id: ids[1],
+      description: 'להביא את הכרטיס.\nלשאול על הכתר.',
+      endTime: '10:15',
+      reminder: '1d',
+    });
+    const september = collectExportData(db, { format: 'txt', from: '2026-09-06', to: '2026-09-30' }, user, 'he');
+    expect(september.calendarEvents.map((e) => e.id)).toEqual([ids[1], ids[0]]);
+    expect(collectExportData(db, { format: 'txt', from: '2026-10-01' }, user, 'he').calendarEvents.map((e) => e.id)).toEqual([ids[3]]);
+    expect(collectExportData(db, { format: 'txt', to: '2026-09-05' }, user, 'he').calendarEvents.map((e) => e.id)).toEqual([ids[2]]);
+    expect(collectExportData(db, { format: 'txt', from: '2027-01-01' }, user, 'he').calendarEvents).toEqual([]);
+  });
+
+  it('JSON: a top-level calendarEvents key, always present, after every existing key', async () => {
+    const parsed = JSON.parse(exportJson(collectExportData(db, { format: 'json', to: '2026-09-30' }, user, 'he')).toString('utf8'));
+    expect(Object.keys(parsed)).toEqual(['app', 'version', 'exportedAt', 'user', 'range', 'entries', 'calendarEvents']);
+    expect(parsed.calendarEvents).toHaveLength(3);
+    expect(parsed.calendarEvents[1]).toEqual({
+      id: ids[1],
+      date: '2026-09-06',
+      name: 'רופא שיניים',
+      description: 'להביא את הכרטיס.\nלשאול על הכתר.',
+      startTime: '09:30',
+      endTime: '10:15',
+      reminder: '1d',
+      createdAt: '2026-09-06T08:00:00.000Z',
+      updatedAt: '2026-09-06T08:00:00.000Z',
+    });
+    expect(parsed.calendarEvents[0].endTime).toBe('15:00');
+    expect(parsed.calendarEvents[2].endTime).toBeNull();
+    // Entries keep their own field "events" (the significant events), untouched.
+    expect(parsed.entries[0].events).toEqual(['פגישה בעבודה']);
+    const withHabits = JSON.parse(exportJson(collectExportData(db, { format: 'json', includeHabits: true }, user, 'he')).toString('utf8'));
+    expect(Object.keys(withHabits)).toEqual(['app', 'version', 'exportedAt', 'user', 'range', 'entries', 'habits', 'habitLogs', 'calendarEvents']);
+    expect(withHabits.calendarEvents).toHaveLength(4);
+    // An empty diary, and a range without events: the key is there, as an empty list.
+    const emptyDb = await DiaryDb.create();
+    expect(JSON.parse(exportJson(collectExportData(emptyDb, { format: 'json' }, user, 'he')).toString('utf8')).calendarEvents).toEqual([]);
+    emptyDb.close();
+    expect(buildJsonDocument(collectExportData(db, { format: 'json', from: '2027-01-01' }, user, 'he')).calendarEvents).toEqual([]);
+  });
+
+  it('TXT: a "Calendar events" section after the habits section, with times, description and reminder', () => {
+    const text = exportTxt(collectExportData(db, { format: 'txt', includeHabits: true }, user, 'he')).toString('utf8');
+    const habitsAt = text.indexOf('\r\nהרגלים\r\n');
+    const eventsAt = text.indexOf('\r\nאירועים בלוח השנה\r\n');
+    expect(habitsAt).toBeGreaterThan(0);
+    expect(eventsAt).toBeGreaterThan(habitsAt);
+    // Framed like the habits section: an empty line, a double rule, the heading, a double rule.
+    expect(text.slice(eventsAt - TXT_SECTION_SEPARATOR.length - 4, eventsAt)).toBe(`\r\n\r\n${TXT_SECTION_SEPARATOR}`);
+    const section = text.slice(eventsAt);
+    expect(section.startsWith(`\r\nאירועים בלוח השנה\r\n${TXT_SECTION_SEPARATOR}\r\n`)).toBe(true);
+    expect(section).toContain(`\r\n${heading('2026-09-05', '12:00 - 15:00', 'יום הולדת לסבתא')}\r\n`);
+    expect(section).toContain(
+      `\r\n${heading('2026-09-06', '09:30 - 10:15', 'רופא שיניים')}\r\n  להביא את הכרטיס.\r\n  לשאול על הכתר.\r\n  תזכורת: יום לפני\r\n`,
+    );
+    // No end time: the start alone.
+    expect(section).toContain(`\r\n${heading('2026-09-06', '18:00', 'פגישה עם דנה')}\r\n  תזכורת: שעה לפני\r\n`);
+    expect(section).toContain(`\r\n${heading('2026-10-01', '07:00', 'חופשה')}\r\n  תזכורת: שבוע לפני\r\n`);
+    // "No reminder" prints no reminder line.
+    expect(section).not.toContain('ללא תזכורת');
+    expect(section.indexOf('יום הולדת לסבתא')).toBeLessThan(section.indexOf('רופא שיניים'));
+    expect(section.indexOf('רופא שיניים')).toBeLessThan(section.indexOf('פגישה עם דנה'));
+    expect(text.replace(/\r\n/g, '')).not.toContain('\n');
+  });
+
+  it('TXT: without habits the section follows the entries; without events in the range there is no section', () => {
+    const text = exportTxt(collectExportData(db, { format: 'txt', to: '2026-09-30' }, user, 'he')).toString('utf8');
+    expect(text).not.toContain('הרגלים');
+    expect(text.lastIndexOf(TXT_SEPARATOR)).toBeLessThan(text.indexOf('אירועים בלוח השנה'));
+    expect(text).not.toContain('חופשה');
+    const none = exportTxt(collectExportData(db, { format: 'txt', from: '2026-09-07', to: '2026-09-30' }, user, 'he')).toString('utf8');
+    expect(none).not.toContain('אירועים בלוח השנה');
+    expect(none).not.toContain(TXT_SECTION_SEPARATOR);
+  });
+
+  it('TXT: an empty line inside a description stays empty (no trailing spaces)', async () => {
+    const one = await DiaryDb.create();
+    insertCalendarEvent(one, { date: '2026-09-06', name: 'x', description: 'a\n\nb' });
+    const text = exportTxt(collectExportData(one, { format: 'txt' }, user, 'en')).toString('utf8');
+    one.close();
+    expect(text).toContain('\r\n  a\r\n\r\n  b\r\n');
+    expect(text).not.toMatch(/ \r\n/);
+  });
+
+  it('TXT: English labels and the English reminder words', () => {
+    const text = exportTxt(collectExportData(db, { format: 'txt', from: '2026-09-06', to: '2026-09-06' }, user, 'en')).toString('utf8');
+    expect(text).toContain('\r\nCalendar events\r\n');
+    expect(text).toContain('  Reminder: A day before\r\n');
+    expect(text).toContain('  Reminder: An hour before\r\n');
+  });
+
+  it('CSV: unchanged - the entries only, byte for byte the file of the same diary without events', async () => {
+    const without = await DiaryDb.create();
+    seedHebrewEntries(without);
+    seedWalkingHabit(without);
+    for (const includeHabits of [false, true]) {
+      const a = exportCsv(collectExportData(db, { format: 'csv', includeHabits }, user, 'he'));
+      const b = exportCsv(collectExportData(without, { format: 'csv', includeHabits }, user, 'he'));
+      expect(a.equals(b)).toBe(true);
+      expect(a.toString('utf8')).not.toContain('רופא שיניים');
+    }
+    without.close();
+  });
+
+  it('exportData dispatch still counts the entries only', async () => {
+    const ctx = { user, assetsDir: testConfig().assetsDir, locale: 'he' as const };
+    const txt = await exportData(db, { format: 'txt' }, ctx);
+    expect(txt.entriesExported).toBe(4);
+    expect(txt.bytes.toString('utf8')).toContain('אירועים בלוח השנה');
   });
 });

@@ -66,5 +66,12 @@ const messages: Record<string, string> = {
     'Ce navigateur ne prend pas en charge le calendrier hégirien : la date hégirienne et les fêtes musulmanes ne sont donc pas affichées.',
   // Multi-day holidays: "Day 2 of 8"
   'calendar.extras.dayOf': 'Jour {index} sur {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Une semaine avant',
+  'calendar.event.reminder.3d': '3 jours avant',
+  'calendar.event.reminder.1d': 'Un jour avant',
+  'calendar.event.reminder.1h': 'Une heure avant',
+  'calendar.event.reminder.none': 'Pas de rappel',
 };
 export default messages;

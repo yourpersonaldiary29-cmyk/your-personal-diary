@@ -379,6 +379,49 @@ export interface CalendarMonth {
   days: CalendarDay[];
 }
 
+/**
+ * When the reminder of a calendar event comes: a week, 3 days, a day or an hour before its start,
+ * or none. The list in the owner's order and the rules are in shared/calendar-events.ts.
+ */
+export type CalendarEventReminder = '1w' | '3d' | '1d' | '1h' | 'none';
+
+/**
+ * A calendar event (`/api/calendar/events`, table `calendar_events`): something planned for one day
+ * of the calendar. NOT the entry's "significant events" (`Entry.events`), which is a different thing.
+ * Times are local wall-clock times like `Entry.time`; no instant and no time zone is stored.
+ */
+export interface CalendarEvent {
+  id: number;
+  /** YYYY-MM-DD (civil date). */
+  date: string;
+  /** 1..100 characters, trimmed. */
+  name: string;
+  /** 0..2000 characters, trimmed; '' when there is none. */
+  description: string;
+  /** HH:MM, required. */
+  startTime: string;
+  /** HH:MM strictly after `startTime` on the same day, or null (no end time). */
+  endTime: string | null;
+  reminder: CalendarEventReminder;
+  /** ISO UTC. */
+  createdAt: string;
+  /** ISO UTC; also the version of the event for offline sync (like `Entry.updatedAt`). */
+  updatedAt: string;
+}
+
+/** Body of `POST /api/calendar/events` and `PUT /api/calendar/events/:id`. Unknown fields are ignored. */
+export interface CalendarEventInput {
+  date: string;
+  name: string;
+  /** Default ''. */
+  description?: string;
+  startTime: string;
+  /** null, '' or absent: no end time. */
+  endTime?: string | null;
+  /** Default 'none'. */
+  reminder?: CalendarEventReminder;
+}
+
 export interface DaySummary {
   date: string;
   entries: Entry[];
@@ -894,6 +937,12 @@ export interface ServerInfo {
    * then still answer so that queued changes can drain).
    */
   offlineSync?: 1;
+  /**
+   * 1 when the server knows calendar events (`/api/calendar/events`, `CalendarEvent`). Reported in
+   * every mode (hosted, local, the phone's core). Absent on older servers: a client then neither reads
+   * nor offers events.
+   */
+  calendarEvents?: 1;
   /**
    * Hosted only: the required-update rules that are ON (the owner turns them on in the Server card), one per
    * platform. An app from version 1.1.0 on compares its own version with the rule of its platform and shows

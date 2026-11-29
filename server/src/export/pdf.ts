@@ -26,12 +26,14 @@
  */
 import fs from 'node:fs';
 import PDFDocument from 'pdfkit';
-import type { Entry, Habit } from '@shared/types';
+import type { CalendarEvent, Entry, Habit } from '@shared/types';
 import { ApiError, isApiError } from '../errors';
 import type { ExportData } from './data';
 import { directionOf, localeDef, t, type Locale, type TextDirection } from '@shared/i18n';
 import {
   appName,
+  calendarEventHeading,
+  calendarEventReminderLine,
   dateWithWeekday,
   emotionsText,
   exerciseText,
@@ -515,6 +517,39 @@ function writeHabitsAppendix(w: PdfWriter, data: ExportData): void {
   for (const habit of data.habits) writeHabit(w, habit, data);
 }
 
+/**
+ * One calendar event: the heading (date, times and the isolated name, like an entry title), the
+ * description as paragraphs of their own direction (like a habit description) and the reminder line.
+ */
+function writeCalendarEvent(w: PdfWriter, event: CalendarEvent): void {
+  w.setStyle('bold', 12);
+  const headingHeight = w.lineHeight();
+  w.setStyle('regular', 10);
+  w.ensureSpace(headingHeight + w.lineHeight() * 2 + 6);
+
+  w.text(calendarEventHeading(w.locale, event, isolate(event.name.trim())), { font: 'bold', size: 12, gapAfter: 1 });
+  const description = normalizeNewlines(event.description).trim();
+  if (description) w.text(description, { size: 10, color: COLORS.faint, indent: 12, autoDirection: true });
+  const reminder = calendarEventReminderLine(w.locale, event);
+  if (reminder) w.text(reminder, { size: 10, indent: 12 });
+  w.space(8);
+}
+
+/**
+ * The calendar events of the range, after the entries and the habits appendix, modelled on the
+ * habits appendix: a page of its own after the entries or the habits; an export with neither keeps it on
+ * the first page under the header (like the habits appendix of an empty diary). Left out when the
+ * range has no events, so the file of a diary without events is what it was before events existed.
+ */
+function writeCalendarEventsAppendix(w: PdfWriter, data: ExportData): void {
+  if (data.calendarEvents.length === 0) return;
+  if ((data.entries.length > 0 || data.includeHabits) && !w.atPageTop()) w.newPage();
+  w.text(label(w.locale, 'calendarEvents'), { font: 'bold', size: 16, gapAfter: 4 });
+  w.rule(COLORS.strongRule, 1);
+  w.space(8);
+  for (const event of data.calendarEvents) writeCalendarEvent(w, event);
+}
+
 function render(doc: PDFKit.PDFDocument, data: ExportData, fonts: PdfFontSet): void {
   const w = new PdfWriter(doc, data.locale, fonts);
   writeHeader(w, data, fontFallbackNotes(fonts, data.locale));
@@ -524,6 +559,7 @@ function render(doc: PDFKit.PDFDocument, data: ExportData, fonts: PdfFontSet): v
     for (const entry of data.entries) writeEntry(w, entry);
   }
   if (data.includeHabits) writeHabitsAppendix(w, data);
+  writeCalendarEventsAppendix(w, data);
   w.stampFooters();
 }
 

@@ -51,5 +51,12 @@ const messages: Record<string, string> = {
   'calendar.extras.hijriUnsupported':
     'Dieser Browser unterstützt den Hidschri-Kalender nicht. Das Hidschri-Datum und die islamischen Feiertage werden daher nicht angezeigt.',
   'calendar.extras.dayOf': 'Tag {index} von {count}',
+
+  // The reminder choices of a calendar event, in this order (the event form's choice box, the event's lines in the exports)
+  'calendar.event.reminder.1w': 'Eine Woche vorher',
+  'calendar.event.reminder.3d': '3 Tage vorher',
+  'calendar.event.reminder.1d': 'Einen Tag vorher',
+  'calendar.event.reminder.1h': 'Eine Stunde vorher',
+  'calendar.event.reminder.none': 'Keine Erinnerung',
 };
 export default messages;

@@ -34,8 +34,12 @@ describe('session lock (lock screen)', () => {
     const token = (reg.body as AuthResponse).token;
     const as = (req: supertest.Test) => req.set('Authorization', `Bearer ${token}`).set('Accept-Language', 'en');
     expect((await as(http.post('/api/entries')).send(sampleEntry({ title: 'A private entry' }))).status).toBe(201);
+    expect((await as(http.post('/api/calendar/events')).send({ date: '2026-12-03', name: 'A private event', startTime: '09:30' })).status).toBe(201);
 
     expect((await as(http.post('/api/auth/lock'))).status).toBe(204);
+    const events = await as(http.get('/api/calendar/events?from=2026-12-01&to=2026-12-31'));
+    expect(events.status).toBe(423);
+    expect(JSON.stringify(events.body)).not.toContain('A private event');
     const entries = await as(http.get('/api/entries'));
     expect(entries.status).toBe(423);
     expect(entries.body).toEqual({ code: 'LOCKED', message: t('en', 'server.auth.sessionLocked') });
@@ -44,6 +48,10 @@ describe('session lock (lock screen)', () => {
       ['get', '/api/search?q=x'],
       ['post', '/api/export'],
       ['get', '/api/habits'],
+      ['get', '/api/calendar/events?from=2026-12-01&to=2026-12-31'],
+      ['post', '/api/calendar/events'],
+      ['put', '/api/calendar/events/1'],
+      ['delete', '/api/calendar/events/1'],
       ['get', '/api/auth/sessions'],
     ] as const) {
       expect({ url, status: (await as(http[method](url))).status }).toEqual({ url, status: 423 });

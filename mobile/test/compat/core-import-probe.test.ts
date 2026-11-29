@@ -334,6 +334,7 @@ describe('core import probe 1: kdf, container, schema and csv bundled for a work
       includeHabits: false,
       habits: [],
       habitLogs: [],
+      calendarEvents: [],
     };
 
     const result = await probe.run({

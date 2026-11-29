@@ -4,7 +4,8 @@
  * users/ (<id>.mpd, .mpd.prev, .mpd.tmp), not in sessions.json (every device, also entries that were
  * skipped at load), not in resets.json (also expired ones still on disk), not in the sign-in lockout
  * or the reset-code counters, not in memory (the vault) - while every other account stays exactly as
- * it was. The username and the e-mail address are free again. A wrong or missing password deletes
+ * it was (everything inside the diary goes with its file, the calendar events included). The username
+ * and the e-mail address are free again. A wrong or missing password deletes
  * nothing; the password checks are rate-limited like every /api/auth password check; and a sign-in
  * or a remember-me request that opens the diary while the deletion runs never brings it back.
  * When the disk refuses a registry write half-way, nothing is deleted (the account can sign in and
@@ -17,8 +18,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { DiaryDb } from '../src/db/database';
 import { AccountsStore } from '../src/security/accounts';
 import { createAuthService, type DiaryAuthService } from '../src/security/auth-service';
+import { decryptWithPassword } from '../src/security/container';
 import { PasswordResetService } from '../src/security/password-reset';
 import type { AuthContext } from '../src/security/session-types';
 import { PERSIST_DEBOUNCE_MS } from '../src/security/vault';
@@ -334,6 +337,35 @@ function expectNothingLeft(dataDir: string, id: string) {
     for (const trace of [id, '"dana"', 'dana@example.com']) expect(text, `${file}: ${trace}`).not.toContain(trace);
   }
 }
+
+describe('delete account: the calendar events go with it', () => {
+  it('the events are in the saved diary before, and nowhere after: not on disk, not in memory, not for the next owner of the name', async () => {
+    const { app, auth, dataDir } = await setup();
+    const dana = await register(app, DANA);
+    const ron = await register(app, RON);
+    const event = { date: '2026-12-03', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d' };
+    expect((await as(app, dana.token).post('/api/calendar/events', event)).status).toBe(201);
+    expect((await as(app, ron.token).post('/api/calendar/events', { ...event, name: 'Ron’s event' })).status).toBe(201);
+    const danaCtx = await savedOnce(auth, dana.token);
+    await savedOnce(auth, ron.token);
+    // On disk: Dana's saved diary holds the event (decrypted with her password).
+    const onDisk = await DiaryDb.fromImage((await decryptWithPassword(fs.readFileSync(dbFileOf(dataDir, dana.id)), PASSWORD)).plain);
+    expect(onDisk.all('SELECT name FROM calendar_events')).toEqual([{ name: 'Dentist' }]);
+    onDisk.close();
+    expect(danaCtx.db.all('SELECT name FROM calendar_events')).toEqual([{ name: 'Dentist' }]);
+
+    expect((await as(app, dana.token).post('/api/auth/delete-account', { password: PASSWORD })).status).toBe(204);
+
+    expect(fs.readdirSync(usersDir(dataDir)).filter((f) => f.includes(dana.id))).toEqual([]);
+    expect(auth.vaults.get(dana.id)).toBeNull();
+    expect((await as(app, dana.token).get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).status).toBe(401);
+    // A new account with the same name starts without events; Ron keeps his.
+    const again = await register(app, DANA);
+    expect((await as(app, again.token).get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body).toEqual([]);
+    const ronEvents = (await as(app, ron.token).get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body;
+    expect(ronEvents.map((e: { name: string }) => e.name)).toEqual(['Ron’s event']);
+  });
+});
 
 describe('delete account when the disk fails half-way', () => {
   it('a failed resets.json write deletes nothing: still signed in, the diary intact, and the next try removes everything', async () => {

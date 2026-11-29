@@ -10,7 +10,7 @@
  *
  * Dependency-free (types only + three pure functions), like `shared/types.ts`.
  */
-import type { AppSettings, Entry, EntryInput, Habit, HabitInput, HabitLog } from './types';
+import type { AppSettings, CalendarEvent, CalendarEventInput, Entry, EntryInput, Habit, HabitInput, HabitLog } from './types';
 
 /** Version of the wire protocol; every operation carries `v: 1`. */
 export const SYNC_PROTOCOL = 1;
@@ -52,6 +52,14 @@ export type SyncOp = OpCommon &
     | { kind: 'log.set'; habit: SyncRef; date: string; base?: LogFields | null; payload: LogFields }
     | { kind: 'log.delete'; habit: SyncRef; date: string; base?: LogFields | null }
     | { kind: 'settings.patch'; base?: Partial<AppSettings>; payload: Partial<AppSettings> }
+    /**
+     * Calendar events (added for the calendar's day window; copies of the entry kinds): the server
+     * validates `payload` with the routes' own validator, keeps a permanent
+     * `sync:cid:calEvent:<clientId>` row, and base = the `CalendarEvent.updatedAt` this device last showed.
+     */
+    | { kind: 'calEvent.create'; clientId: string; payload: CalendarEventInput }
+    | { kind: 'calEvent.update'; target: SyncRef; base?: string; payload: CalendarEventInput }
+    | { kind: 'calEvent.delete'; target: SyncRef; base?: string }
   );
 
 export type SyncOpKind = SyncOp['kind'];
@@ -67,6 +75,9 @@ export const SYNC_OP_KINDS: readonly SyncOpKind[] = [
   'log.set',
   'log.delete',
   'settings.patch',
+  'calEvent.create',
+  'calEvent.update',
+  'calEvent.delete',
 ];
 
 /**
@@ -83,9 +94,9 @@ export interface SyncOpResult {
   opId: string;
   outcome: SyncOutcome;
   /** Current server state of the record after the operation (null: it does not exist). */
-  record: Entry | Habit | HabitLog | AppSettings | null;
+  record: Entry | Habit | HabitLog | AppSettings | CalendarEvent | null;
   /** Only for conflict-won: what was overwritten or deleted. */
-  replaced?: Entry | Habit | HabitLog | Partial<AppSettings>;
+  replaced?: Entry | Habit | HabitLog | Partial<AppSettings> | CalendarEvent;
   /** Only for settings.patch: the outcome of each key of the payload. */
   keys?: Partial<Record<keyof AppSettings, 'applied' | 'unchanged' | 'conflict-won' | 'conflict-lost'>>;
   serverNow: string;

@@ -12,6 +12,9 @@
  *     diary (`stale`), never acknowledged against the discarded one; a restore during the persist
  *     gives 503 and the retry `stale`; a vault closed in that gap gives 503, not 500;
  *   - two concurrent identical requests make one record;
+ *   - the calendar event kinds (calEvent.*): on disk with the clientId row, replay unchanged, update
+ *     and delete by clientId, both conflict outcomes against a route write, gone, the routes' own
+ *     400 messages, unknown clientId, stale after a restore, 507 for create/update while delete passes;
  *   - Retry-After is exposed (CORS) to the Windows and Android app origins, under /api/sync only;
  *   - `ServerInfo.offlineSync` only in hosted mode, gone with DIARY_OFFLINE_SYNC=0 while /api/sync
  *     still answers; the local composition answers 404 and its ServerInfo is unchanged.
@@ -25,7 +28,7 @@ import supertest from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { t } from '@shared/i18n';
 import type { SyncKeyResponse, SyncOpResult } from '@shared/sync';
-import type { AuthResponse, Entry, Habit, ServerInfo } from '@shared/types';
+import type { AuthResponse, CalendarEvent, Entry, Habit, ServerInfo } from '@shared/types';
 import { loadConfig, loadHostedEnv } from '../src/config';
 import { DiaryDb } from '../src/db/database';
 import { getMeta } from '../src/db/settings-repo';
@@ -625,7 +628,7 @@ describe('ServerInfo.offlineSync and the kill switch', () => {
     expect((await off.get('/api/sync/key').set('Host', 'diary.example')).status).toBe(200);
   });
 
-  it('the local composition: /api/sync is 404 and ServerInfo is unchanged', async () => {
+  it('the local composition: /api/sync is 404 and ServerInfo has no offlineSync (calendarEvents is reported in every mode)', async () => {
     const app = await makeTestApp();
     for (const res of [await app.get('/api/sync/key'), await app.post('/api/sync/op', { v: 1 })]) {
       expect(res.status).toBe(404);
@@ -633,7 +636,150 @@ describe('ServerInfo.offlineSync and the kill switch', () => {
     }
     const info = (await app.anon().get('/api/server/info')).body as ServerInfo;
     expect(Object.keys(info).sort()).toEqual(
-      ['dataDir', 'isLocalRequest', 'lanEnabled', 'lanUrls', 'passwordResetAvailable', 'port', 'remoteEnabled', 'remoteUrl', 'secure', 'startedAt', 'version'].sort(),
+      ['calendarEvents', 'dataDir', 'isLocalRequest', 'lanEnabled', 'lanUrls', 'passwordResetAvailable', 'port', 'remoteEnabled', 'remoteUrl', 'secure', 'startedAt', 'version'].sort(),
     );
+  });
+});
+
+describe('POST /api/sync/op: calendar events (calEvent.*)', () => {
+  const eventPayload = (overrides: Record<string, unknown> = {}) => ({ date: '2026-12-03', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', ...overrides });
+
+  it('create on disk with its clientId row, a replay is unchanged; update and delete by clientId; the ordinary routes see each step', async () => {
+    const b = await boot();
+    const dana = await register(b, 'dana');
+    const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
+    const clientId = randomUUID();
+    const create = op(dana.userId, epoch, 'calEvent.create', { clientId, payload: eventPayload({ name: '  רופא שיניים 🦷  ' }) });
+    const res = await dana.api.post('/api/sync/op', create);
+    expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.body).toMatchObject({ opId: create.opId, outcome: 'applied', epoch });
+    const ev = (res.body as SyncOpResult).record as CalendarEvent;
+    expect(ev).toEqual({ id: ev.id, date: '2026-12-03', name: 'רופא שיניים 🦷', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', createdAt: create.editedAt, updatedAt: create.editedAt });
+    // On disk when the 200 arrives: the row and the permanent clientId row.
+    let disk = await diskDiary(b.dataDir, dana.userId);
+    expect(disk.get<{ name: string }>('SELECT name FROM calendar_events WHERE id = ?', [ev.id])?.name).toBe('רופא שיניים 🦷');
+    expect(getMeta(disk, `sync:cid:calEvent:${clientId}`)).toBe(String(ev.id));
+    disk.close();
+    expect((await dana.api.get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body).toEqual([ev]);
+    // The same operation again (a lost 200): unchanged, one event.
+    expect((await dana.api.post('/api/sync/op', create)).body).toMatchObject({ outcome: 'unchanged', record: ev });
+    // An update by clientId from the shown version.
+    const update = op(dana.userId, epoch, 'calEvent.update', { target: { clientId }, base: ev.updatedAt, payload: eventPayload({ name: 'Dentist', startTime: '11:00', endTime: null, reminder: 'none' }) });
+    const upd = (await dana.api.post('/api/sync/op', update)).body as SyncOpResult;
+    expect(upd.outcome).toBe('applied');
+    expect(upd.record).toMatchObject({ id: ev.id, name: 'Dentist', startTime: '11:00', endTime: null, reminder: 'none', createdAt: ev.createdAt });
+    const updated = upd.record as CalendarEvent;
+    expect((await dana.api.get('/api/calendar/events?from=2026-12-03&to=2026-12-03')).body).toEqual([updated]);
+    // A delete by clientId from the shown version; the replay is unchanged.
+    const del = op(dana.userId, epoch, 'calEvent.delete', { target: { clientId }, base: updated.updatedAt });
+    expect((await dana.api.post('/api/sync/op', del)).body).toMatchObject({ outcome: 'applied', record: null });
+    expect((await dana.api.post('/api/sync/op', del)).body).toMatchObject({ outcome: 'unchanged', record: null });
+    expect((await dana.api.get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body).toEqual([]);
+    // The replayed create of the deleted event stays unchanged: it never comes back.
+    expect((await dana.api.post('/api/sync/op', create)).body).toMatchObject({ outcome: 'unchanged', record: null });
+    disk = await diskDiary(b.dataDir, dana.userId);
+    expect(Number(disk.scalar('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
+    expect(getMeta(disk, `sync:cid:calEvent:${clientId}`)).toBe(String(ev.id));
+    disk.close();
+  });
+
+  it('conflicts against a change through the ordinary routes: an older offline edit loses, a newer one wins and returns what it replaced; an edit of a deleted event is gone', async () => {
+    const b = await boot();
+    const dana = await register(b, 'dana');
+    const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
+    const shown = (await dana.api.post('/api/calendar/events', eventPayload())).body as CalendarEvent;
+    const older = new Date(Date.parse(shown.updatedAt) - 60_000).toISOString();
+    // Another device renames it now, through the route.
+    const renamed = await supertest(b.srv.localUrl)
+      .put(`/api/calendar/events/${shown.id}`)
+      .set('Host', HOST)
+      .set('X-Forwarded-Proto', 'https')
+      .set('Authorization', `Bearer ${dana.token}`)
+      .send(eventPayload({ name: 'Renamed elsewhere' }));
+    expect(renamed.status).toBe(200);
+    const kept = renamed.body as CalendarEvent;
+    // This device edited offline a minute before, from the version it showed: loses, the kept version travels back.
+    const lost = (await dana.api.post('/api/sync/op', { ...op(dana.userId, epoch, 'calEvent.update', { target: { id: shown.id }, base: shown.updatedAt, payload: eventPayload({ name: 'Mine' }) }), editedAt: older })).body as SyncOpResult;
+    expect(lost).toMatchObject({ outcome: 'conflict-lost', record: kept });
+    // A newer offline edit from the same old base wins and returns the overwritten version once.
+    const won = (await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.update', { target: { id: shown.id }, base: shown.updatedAt, payload: eventPayload({ name: 'Mine, later' }) }))).body as SyncOpResult;
+    expect(won.outcome).toBe('conflict-won');
+    expect(won.replaced).toEqual(kept);
+    expect((won.record as CalendarEvent).name).toBe('Mine, later');
+    // Deleted through the route: a queued edit is gone, a queued delete unchanged.
+    expect((await dana.api.delete(`/api/calendar/events/${shown.id}`)).status).toBe(204);
+    expect((await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.update', { target: { id: shown.id }, payload: eventPayload() }))).body).toMatchObject({ outcome: 'gone', record: null });
+    expect((await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.delete', { target: { id: shown.id } }))).body).toMatchObject({ outcome: 'unchanged', record: null });
+  });
+
+  it('400 with the field and the routes\' message for a bad payload; 400 unknown clientId; nothing written', async () => {
+    const b = await boot();
+    const dana = await register(b, 'dana');
+    const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
+    const cases: Array<[Record<string, unknown>, string, string, Record<string, number> | undefined]> = [
+      [eventPayload({ name: ' ' }), 'name', 'server.calendarEvents.nameRequired', undefined],
+      [eventPayload({ name: 'n'.repeat(101) }), 'name', 'server.calendarEvents.nameTooLong', { max: 100 }],
+      [eventPayload({ date: '2026-02-30' }), 'date', 'server.calendarEvents.dateInvalid', undefined],
+      [eventPayload({ endTime: '09:00' }), 'endTime', 'server.calendarEvents.endAfterStart', undefined],
+      [eventPayload({ reminder: '2w' }), 'reminder', 'server.calendarEvents.reminderInvalid', undefined],
+    ];
+    for (const [payload, field, key, params] of cases) {
+      const sync = await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.create', { clientId: randomUUID(), payload }));
+      const route = await dana.api.post('/api/calendar/events', payload);
+      const expected = { code: 'VALIDATION', message: t('en', key, params), field };
+      expect({ field, status: sync.status, body: sync.body }).toEqual({ field, status: 400, body: expected });
+      expect({ field, status: route.status, body: route.body }).toEqual({ field, status: 400, body: expected });
+    }
+    for (const body of [
+      op(dana.userId, epoch, 'calEvent.update', { target: { clientId: randomUUID() }, payload: eventPayload() }),
+      op(dana.userId, epoch, 'calEvent.delete', { target: { clientId: randomUUID() } }),
+    ]) {
+      const res = await dana.api.post('/api/sync/op', body);
+      expect({ kind: body.kind, status: res.status, body: res.body }).toEqual({ kind: body.kind, status: 400, body: { code: 'VALIDATION', message: t('en', 'server.sync.unknownClientId'), field: 'target' } });
+    }
+    const disk = await diskDiary(b.dataDir, dana.userId);
+    expect(Number(disk.scalar('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
+    disk.close();
+  });
+
+  it('stale after a restore: a queued update and delete by id are refused, a queued create still applies', async () => {
+    const b = await boot();
+    const dana = await register(b, 'dana');
+    const { epoch: E1 } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
+    const ev = ((await dana.api.post('/api/sync/op', op(dana.userId, E1, 'calEvent.create', { clientId: randomUUID(), payload: eventPayload() }))).body as SyncOpResult).record as CalendarEvent;
+    const backup = await backupOf(dana);
+    expect((await dana.api.post('/api/backup/restore', restoreBody(backup))).status).toBe(200);
+    const E2 = ((await dana.api.get('/api/sync/key')).body as SyncKeyResponse).epoch;
+    expect(E2).not.toBe(E1);
+    // The restored diary holds the event (it travelled in the backup).
+    expect((await dana.api.get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body).toEqual([ev]);
+    const upd = (await dana.api.post('/api/sync/op', op(dana.userId, E1, 'calEvent.update', { target: { id: ev.id }, base: ev.updatedAt, payload: eventPayload({ name: 'Edited before the restore' }) }))).body as SyncOpResult;
+    expect(upd).toMatchObject({ outcome: 'stale', record: null, epoch: E2 });
+    expect((await dana.api.post('/api/sync/op', op(dana.userId, E1, 'calEvent.delete', { target: { id: ev.id }, base: ev.updatedAt }))).body).toMatchObject({ outcome: 'stale', record: null });
+    const created = (await dana.api.post('/api/sync/op', op(dana.userId, E1, 'calEvent.create', { clientId: randomUUID(), payload: eventPayload({ name: 'Queued create' }) }))).body as SyncOpResult;
+    expect(created.outcome).toBe('applied');
+    const names = ((await dana.api.get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body as CalendarEvent[]).map((e) => e.name);
+    expect(names).toEqual(['Dentist', 'Queued create']);
+  }, 30_000);
+
+  it('507 for calEvent.create and calEvent.update once the quota is reached, while calEvent.delete passes', async () => {
+    const b = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(64 * 1024) } });
+    const dana = await register(b, 'dana');
+    const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
+    const ev = ((await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.create', { clientId: randomUUID(), payload: eventPayload() }))).body as SyncOpResult).record as CalendarEvent;
+    let refused: supertest.Response | null = null;
+    for (let i = 0; i < 200 && !refused; i++) {
+      const res = await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.create', { clientId: randomUUID(), payload: eventPayload({ name: `event ${i}`, description: 'x'.repeat(2000) }) }));
+      if (res.status !== 200) refused = res;
+    }
+    expect(refused?.status).toBe(507);
+    expect(refused?.body).toEqual({ code: 'IO', message: t('en', QUOTA_KEY, { max: 1 }) });
+    const update = await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.update', { target: { id: ev.id }, base: ev.updatedAt, payload: eventPayload({ name: 'renamed' }) }));
+    expect(update.status).toBe(507);
+    expect((await dana.api.get('/api/calendar/events?from=2026-12-03&to=2026-12-03')).body[0]).toEqual(ev);
+    const del = await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.delete', { target: { id: ev.id }, base: ev.updatedAt }));
+    expect(del.status).toBe(200);
+    expect((del.body as SyncOpResult).outcome).toBe('applied');
   });
 });
