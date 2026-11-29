@@ -245,6 +245,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Nawyk {name}, {date}',
   'shell.sync.label.logValue': 'Nawyk {name}, {date}: {value}',
   'shell.sync.label.setting': 'Ustawienie: {keys}',
+  'shell.sync.label.calEvent': '„{name}”, {date}',
   'shell.sync.reason.lost': 'Wpis „{title}” zmieniono na innym urządzeniu po twojej zmianie; zachowano nowszą wersję.',
   'shell.sync.reason.won': 'Wpis „{title}” zmieniono także na innym urządzeniu; zachowano twoją, nowszą wersję.',
   'shell.sync.reason.gone': 'Wpis „{title}” usunięto na innym urządzeniu. Twojej zmiany nie zastosowano.',

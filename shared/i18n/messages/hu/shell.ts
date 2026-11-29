@@ -243,6 +243,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Szokás: {name}, {date}',
   'shell.sync.label.logValue': 'Szokás: {name}, {date}: {value}',
   'shell.sync.label.setting': 'Beállítás: {keys}',
+  'shell.sync.label.calEvent': '„{name}”, {date}',
   'shell.sync.reason.lost': 'Bejegyzés: „{title}” – a módosításod után egy másik eszközön is módosították; az újabb változat maradt meg.',
   'shell.sync.reason.won': 'Bejegyzés: „{title}” – egy másik eszközön is módosították; a te újabb változatod maradt meg.',
   'shell.sync.reason.gone': 'Bejegyzés: „{title}” – egy másik eszközön törölték. A módosításod nem lett alkalmazva.',

@@ -4,9 +4,10 @@
  * waiting in the outbox, in that order, and applied by the pure view functions of this folder. They
  * are never stored.
  */
-import type { AppSettings, Entry, EntrySummary, Habit, HabitInput, HabitLog } from '@shared/types';
-import type { JournalEntry, QueuedOp } from '../types';
-import { optimisticEntry, optimisticNewHabit } from '../optimistic';
+import type { AppSettings, CalendarEvent, Entry, EntrySummary, Habit, HabitInput, HabitLog } from '@shared/types';
+import { assertNever } from '../never';
+import type { IdKind, JournalEntry, QueuedOp } from '../types';
+import { optimisticCalEvent, optimisticEntry, optimisticNewHabit } from '../optimistic';
 
 /** What the device showed for an entry before a change (calendar counts, tag counts, moves). */
 export type PrevEntry = Pick<Entry, 'date' | 'title' | 'tags' | 'people' | 'location'>;
@@ -32,18 +33,38 @@ export type LogEffect =
   | { type: 'set'; habitId: number; date: string; value: number; note: string; prevValue?: number | null; pending: boolean; logId?: number }
   | { type: 'delete'; habitId: number; date: string; prevValue?: number | null; pending: boolean };
 
+/**
+ * A calendar event written or deleted (the entry pattern): `prevDate` is the date the device showed before
+ * the change (`OpHint.prevCalEvent`; absent after a create), `created` marks a create (the duplicate guard
+ * of `overlayCalEvents`), `ackedAt` as for an entry. A pending change also carries its record key
+ * (`record`, so the duplicate guard can apply a change queued behind a hidden create to its twin), and a
+ * pending create whether it was already sent at least once (`sent`: its outbox row is sealed; absent when
+ * the sources do not say, which the guard reads as sent - the rule before `sent` existed). A pending create
+ * also carries `editedAt`: the time stamp the create carries; the server stores exactly it as the new
+ * event's `createdAt`, unless it lies in the server's future (then the server's own time). It is the SENT
+ * operation's time (after a create and an edit were merged before the first send, the edit's), not the
+ * optimistic event's `createdAt` (the hint's first time). The guard links a hidden create to a listed event
+ * only when that event's `createdAt` is this same instant (the proven twin); an effect without it (one
+ * built by hand) can be hidden by likeness but is never linked.
+ */
+export type CalEventEffect =
+  | { type: 'upsert'; event: CalendarEvent; pending: boolean; prevDate?: string; created: boolean; ackedAt?: number; record?: string; sent?: boolean; editedAt?: string }
+  | { type: 'delete'; id: number; pending: boolean; prevDate?: string; ackedAt?: number; record?: string };
+
 export interface Effects {
   entries: EntryEffect[];
   habits: HabitEffect[];
   logs: LogEffect[];
   /** Merged settings patch (null: none). */
   settings: Partial<AppSettings> | null;
+  /** Calendar events (`GET /api/calendar/events`), in order: the acknowledged ones, then the pending ones. */
+  calEvents: CalEventEffect[];
 }
 
-export const NO_EFFECTS: Effects = { entries: [], habits: [], logs: [], settings: null };
+export const NO_EFFECTS: Effects = { entries: [], habits: [], logs: [], settings: null, calEvents: [] };
 
 export function hasEffects(e: Effects): boolean {
-  return e.entries.length > 0 || e.habits.length > 0 || e.logs.length > 0 || e.settings !== null;
+  return e.entries.length > 0 || e.habits.length > 0 || e.logs.length > 0 || e.settings !== null || e.calEvents.length > 0;
 }
 
 export interface OverlayContext {
@@ -215,13 +236,15 @@ export interface EffectSources {
   /** Journal entries acknowledged after the view was cached, oldest first. */
   journal: readonly JournalEntry[];
   /** The id the pages see for a record key (`c:<clientId>` / `i:<id>`): the server id when known, else the local id. */
-  idOf: (kind: 'entry' | 'habit', recordKey: string) => number | null;
+  idOf(kind: IdKind, recordKey: string): number | null;
+  /** The opIds of the pending operations already sent at least once (sealed rows); only the calendar events read it. */
+  sent?: ReadonlySet<string>;
 }
 
 const KEEPS_RECORD = new Set(['applied', 'unchanged', 'conflict-won', 'conflict-lost']);
 
 /** The id a queued operation's record shows (idmap first, then the hints). */
-function displayIdOf(src: EffectSources, kind: 'entry' | 'habit', q: QueuedOp): number | null {
+function displayIdOf(src: EffectSources, kind: IdKind, q: QueuedOp): number | null {
   return src.idOf(kind, q.record) ?? q.hint?.displayId ?? q.localId ?? null;
 }
 
@@ -236,7 +259,7 @@ function habitKeyOfLog(q: QueuedOp): string {
  * acknowledged change is server truth, a pending one is layered on top. Pure.
  */
 export function buildEffects(src: EffectSources): Effects {
-  const fx: Effects = { entries: [], habits: [], logs: [], settings: null };
+  const fx: Effects = { entries: [], habits: [], logs: [], settings: null, calEvents: [] };
   const patchSettings = (p: Partial<AppSettings> | null | undefined) => {
     if (!p) return;
     fx.settings = { ...(fx.settings ?? {}), ...p };
@@ -290,6 +313,30 @@ export function buildEffects(src: EffectSources): Effects {
         if (r.record && 'theme' in r.record) patchSettings(r.record as AppSettings);
         break;
       }
+      case 'calEvent.create':
+      case 'calEvent.update': {
+        const prevDate = j.queued.hint?.prevCalEvent?.date;
+        if (r.outcome === 'gone') {
+          const id = displayIdOf(src, 'calEvent', j.queued);
+          if (id !== null) fx.calEvents.push({ type: 'delete', id, pending: false, prevDate, ackedAt: j.appliedAt });
+        } else if (KEEPS_RECORD.has(r.outcome) && r.record && 'startTime' in r.record) {
+          fx.calEvents.push({ type: 'upsert', event: r.record as CalendarEvent, pending: false, prevDate, created: op.kind === 'calEvent.create', ackedAt: j.appliedAt });
+        }
+        break;
+      }
+      case 'calEvent.delete': {
+        const id = displayIdOf(src, 'calEvent', j.queued);
+        const prevDate = j.queued.hint?.prevCalEvent?.date;
+        if (r.outcome === 'conflict-lost' && r.record && 'startTime' in r.record) {
+          fx.calEvents.push({ type: 'upsert', event: r.record as CalendarEvent, pending: false, prevDate, created: false, ackedAt: j.appliedAt });
+        } else if (r.outcome !== 'stale' && id !== null) {
+          fx.calEvents.push({ type: 'delete', id, pending: false, prevDate, ackedAt: j.appliedAt });
+        }
+        break;
+      }
+      default:
+        // A kind this build does not know (a row of a newer app): no effect, as before the guard.
+        assertNever(op);
     }
   }
 
@@ -338,6 +385,22 @@ export function buildEffects(src: EffectSources): Effects {
       case 'settings.patch':
         patchSettings(op.payload);
         break;
+      case 'calEvent.create':
+      case 'calEvent.update': {
+        const id = displayIdOf(src, 'calEvent', q);
+        const event = id === null ? null : optimisticCalEvent(q, id);
+        const sent = op.kind === 'calEvent.create' && src.sent ? src.sent.has(op.opId) : undefined;
+        const created = op.kind === 'calEvent.create';
+        if (event) fx.calEvents.push({ type: 'upsert', event, pending: true, prevDate: q.hint?.prevCalEvent?.date, created, record: q.record, ...(sent === undefined ? {} : { sent }), ...(created ? { editedAt: op.editedAt } : {}) });
+        break;
+      }
+      case 'calEvent.delete': {
+        const id = displayIdOf(src, 'calEvent', q);
+        if (id !== null) fx.calEvents.push({ type: 'delete', id, pending: true, prevDate: q.hint?.prevCalEvent?.date, record: q.record });
+        break;
+      }
+      default:
+        assertNever(op);
     }
   }
   return fx;

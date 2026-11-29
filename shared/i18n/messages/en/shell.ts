@@ -239,6 +239,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Habit {name}, {date}',
   'shell.sync.label.logValue': 'Habit {name}, {date}: {value}',
   'shell.sync.label.setting': 'Setting: {keys}',
+  'shell.sync.label.calEvent': '"{name}", {date}',
   'shell.sync.reason.lost': '\'{title}\' was changed on another device after your change; the newer version was kept.',
   'shell.sync.reason.won': '\'{title}\' was also changed on another device; your newer version was kept.',
   'shell.sync.reason.gone': '\'{title}\' was deleted on another device. Your change was not applied.',

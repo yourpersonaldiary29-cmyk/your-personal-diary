@@ -7,14 +7,46 @@
  * `entries.get(-3)` and `/entry/-3` keep working after the upload.
  *
  * A record key (chains, coalescing, overlay) is `c:<clientId>` for a record created on this device
- * and `i:<server id>` otherwise.
+ * and `i:<server id>` otherwise. A server id is unique only within its kind (`IdKind`): entry 7 and
+ * calendar event 7 have the same key `i:7` and two different rows of `byServer` (`entry:7`,
+ * `calEvent:7`); their operations never merge, since their chains differ (`entry:i:7`, `calEvent:i:7`). They
+ * do share the record key `i:7`, so coalescing (which looks at the record's last operation) appends rather
+ * than merges an event edit made after an edit of entry 7 (OFFLINE-DESIGN 4.4).
  */
-import type { SyncRef } from '@shared/sync';
+import type { SyncOpKind, SyncRef } from '@shared/sync';
 import { decryptValue, encryptValue, type DerivedKeys } from './crypto';
 import type { OfflineStore, StoreTx } from './store/types';
-import type { IdMapEntry } from './types';
+import type { IdKind, IdMapEntry } from './types';
 
 export const NEXT_LOCAL_ID = 'nextLocalId';
+
+/**
+ * The id-map kind an operation's record is looked up under - one case per operation kind, so a new kind
+ * does not compile without its own (it used to be "habit* -> habit, everything else -> entry", which
+ * would have looked a calendar event up as an entry). Logs and settings keep 'entry', the answer they
+ * always had: their record keys (`l:...`, `settings`) are never in the id map, so the kind does not
+ * change their id.
+ */
+export function idKindOf(kind: SyncOpKind): IdKind {
+  switch (kind) {
+    case 'entry.create':
+    case 'entry.update':
+    case 'entry.delete':
+      return 'entry';
+    case 'habit.create':
+    case 'habit.update':
+    case 'habit.archive':
+      return 'habit';
+    case 'log.set':
+    case 'log.delete':
+    case 'settings.patch':
+      return 'entry';
+    case 'calEvent.create':
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return 'calEvent';
+  }
+}
 
 export class IdMap {
   private byLocal = new Map<number, IdMapEntry>();
@@ -72,7 +104,7 @@ export class IdMap {
     return this.byClient.get(clientId);
   }
 
-  byServerId(kind: 'entry' | 'habit', serverId: number): IdMapEntry | undefined {
+  byServerId(kind: IdKind, serverId: number): IdMapEntry | undefined {
     return this.byServer.get(`${kind}:${serverId}`);
   }
 
@@ -81,7 +113,7 @@ export class IdMap {
   }
 
   /** The record key of an id as the pages see it (negative: created on this device). */
-  recordKey(kind: 'entry' | 'habit', id: number): string | null {
+  recordKey(kind: IdKind, id: number): string | null {
     if (id < 0) {
       const e = this.byLocal.get(id);
       return e ? `c:${e.clientId}` : null;
@@ -91,7 +123,7 @@ export class IdMap {
   }
 
   /** The `SyncRef` for an id as the pages see it; null for an unknown local id. */
-  ref(kind: 'entry' | 'habit', id: number): SyncRef | null {
+  ref(kind: IdKind, id: number): SyncRef | null {
     if (id < 0) {
       const e = this.byLocal.get(id);
       if (!e) return null;
@@ -101,7 +133,7 @@ export class IdMap {
   }
 
   /** The id to show for a record key: the server id when known, else the local id. */
-  displayId(kind: 'entry' | 'habit', recordKey: string): number | null {
+  displayId(kind: IdKind, recordKey: string): number | null {
     if (recordKey.startsWith('i:')) return Number(recordKey.slice(2));
     const e = this.byClient.get(recordKey.slice(2));
     if (!e || e.kind !== kind) return null;

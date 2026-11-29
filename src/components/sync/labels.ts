@@ -1,14 +1,14 @@
 /**
  * Texts of the review list and the notes (docs/android-tasks/OFFLINE-DESIGN.md section 4.9): the kind of a
  * change, its short label ("Entry 'Morning walk', 23 Oct"; "Habit Water, 23 Oct: 3 glasses"; "Setting:
- * theme"), the note's one line and the actions each note offers. Plain functions over the engine's
+ * theme"; '"Dentist", 23 Oct' for a calendar event), the note's one line and the actions each note offers. Plain functions over the engine's
  * public types - the components only render what these return.
  */
-import type { Entry, EntryInput } from '@shared/types';
+import type { CalendarEvent, Entry, EntryInput } from '@shared/types';
 import type { SyncOpKind } from '@shared/sync';
-import type { OpLabel, SyncNote } from '@/offline';
+import type { IdKind, OpLabel, SyncNote } from '@/offline';
 import { tr } from '@/i18n/runtime';
-import { formatShortDate } from '@/utils/dates';
+import { formatClock, formatLongDate, formatShortDate } from '@/utils/dates';
 import { formatNumber } from '@/utils/format';
 
 const KIND_KEYS: Record<SyncOpKind, string> = {
@@ -61,6 +61,10 @@ export function labelText(label: OpLabel): string {
       return tr('shell.sync.label.log', { name: label.habitName ?? '', date: dateOf(label.date) });
     case 'settings.patch':
       return tr('shell.sync.label.setting', { keys: (label.settingKeys ?? []).join(', ') });
+    case 'calEvent.create':
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return tr('shell.sync.label.calEvent', { name: (label.title ?? '').trim(), date: dateOf(label.date) });
     default:
       return '';
   }
@@ -71,10 +75,26 @@ export function isEntryNote(note: SyncNote): boolean {
   return note.op.kind === 'entry.create' || note.op.kind === 'entry.update' || note.op.kind === 'entry.delete';
 }
 
+/** True for a note about a calendar event (create / update / delete). */
+export function isCalEventNote(note: SyncNote): boolean {
+  return note.op.kind === 'calEvent.create' || note.op.kind === 'calEvent.update' || note.op.kind === 'calEvent.delete';
+}
+
+/**
+ * Which kind of record a note's badge belongs to ("Needs attention", PendingBadge): an entry, a
+ * calendar event, or - every other note, as before - the habit side (habits, logs, settings).
+ */
+export function noteRecordKind(note: SyncNote): IdKind {
+  if (isEntryNote(note)) return 'entry';
+  if (isCalEventNote(note)) return 'calEvent';
+  return 'habit';
+}
+
 /** The note's one line (section 4.9 table). */
 export function noteText(note: SyncNote): string {
   const title = titleOf(note.label.title);
-  const entry = isEntryNote(note);
+  // A calendar event gets the entry lines (its label's `title` is the event's name).
+  const entry = isEntryNote(note) || isCalEventNote(note);
   switch (note.reason) {
     case 'lost':
       return tr('shell.sync.reason.lost', { title });
@@ -120,8 +140,50 @@ export function otherOf(note: SyncNote): Entry | null {
   return isEntryVersion(note.other) ? note.other : null;
 }
 
+function isCalEventVersion(x: unknown): x is CalendarEvent {
+  return !!x && typeof x === 'object' && 'name' in x && 'startTime' in x && 'date' in x;
+}
+
+/** The user's version of a calendar event note (null for every other kind). */
+export function calEventMineOf(note: SyncNote): CalendarEvent | null {
+  return isCalEventNote(note) && isCalEventVersion(note.mineCalEvent) ? note.mineCalEvent : null;
+}
+
+/** The other device's version of a calendar event note (what the server kept, or what this change overwrote or deleted). */
+export function calEventOtherOf(note: SyncNote): CalendarEvent | null {
+  return isCalEventNote(note) && isCalEventVersion(note.other) ? note.other : null;
+}
+
+/**
+ * The actions of a calendar event note: "Copy text" wherever a version exists (an event the server
+ * refused or kept in another version is never lost by a press), then OK / Discard as for an entry. No
+ * "Show", "Save as a new entry" or "Open and fix": those are the entry's own.
+ */
+function calEventNoteActions(note: SyncNote): NoteAction[] {
+  const mine = calEventMineOf(note);
+  const other = calEventOtherOf(note);
+  switch (note.reason) {
+    case 'lost':
+      return [...(mine ? (['copyMine'] as const) : []), 'ok'];
+    case 'won':
+    case 'deleteWon':
+      return [...(other ? (['copyOther'] as const) : []), 'ok'];
+    case 'deleteLost':
+      return ['ok'];
+    case 'gone':
+    case 'stale':
+    case 'rejected':
+    case 'tooLarge':
+    case 'blocked':
+      return [...(mine ? (['copyMine'] as const) : []), 'discard'];
+    default:
+      return ['ok'];
+  }
+}
+
 /** The actions of a note, in the order they are shown. */
 export function noteActions(note: SyncNote): NoteAction[] {
+  if (isCalEventNote(note)) return calEventNoteActions(note);
   const mine = mineOf(note);
   const other = otherOf(note);
   if (!isEntryNote(note)) {
@@ -195,10 +257,34 @@ export function copyTextOf(entry: Pick<Entry, 'title' | 'body' | 'notes'>): stri
   return [entry.title.trim(), entry.body.trim(), (entry.notes ?? '').trim()].filter(Boolean).join('\n\n');
 }
 
+/**
+ * The text "Copy text" puts on the clipboard for a calendar event: its name, its date, its time (the
+ * start, or the range in the export's form), the description and the reminder (when one is chosen) -
+ * one per line, only what exists.
+ */
+export function calEventCopyText(event: Pick<CalendarEvent, 'name' | 'date' | 'startTime' | 'endTime' | 'description' | 'reminder'>): string {
+  const start = formatClock(event.startTime);
+  const time = event.endTime ? tr('server.export.range.both', { from: start, to: formatClock(event.endTime) }) : start;
+  const reminder = event.reminder && event.reminder !== 'none' ? tr('server.export.label.calendarEventReminder', { when: tr(`calendar.event.reminder.${event.reminder}`) }) : '';
+  return [event.name.trim(), event.date ? formatLongDate(event.date) : '', time, (event.description ?? '').trim(), reminder].filter(Boolean).join('\n');
+}
+
+/** What "Copy text" copies from a note: the user's version (`mine`) or the other one; null when the note has none. */
+export function noteCopyText(note: SyncNote, which: 'mine' | 'other'): string | null {
+  if (isCalEventNote(note)) {
+    const event = which === 'mine' ? calEventMineOf(note) : calEventOtherOf(note);
+    return event ? calEventCopyText(event) : null;
+  }
+  const entry = which === 'mine' ? mineOf(note) : otherOf(note);
+  return entry ? copyTextOf(entry) : null;
+}
+
 /** The id of the record a note is about (negative for a record created on this device), or null. */
 export function noteRecordId(note: SyncNote): number | null {
   const op = note.op as { target?: { id?: number } };
   if (op.target && typeof op.target.id === 'number') return op.target.id;
   if (mineOf(note)) return mineOf(note)!.id;
+  const event = calEventMineOf(note);
+  if (event) return event.id;
   return null;
 }

@@ -4,7 +4,8 @@
  * today's function - page tests, local builds and old servers see identical requests.
  *
  * Writes in scope (entries create / update / remove; habits create / update / archive / log /
- * removeLog; settings update): build the operation (its `base` is what the device last showed for
+ * removeLog; settings update; calendar createEvent / updateEvent / removeEvent): build the
+ * operation (its `base` is what the device last showed for
  * the record), store it in the outbox in one strict transaction, kick the replayer, then resolve
  * (a) with the server record when the answer arrives within 2 s, (b) by rejecting with the server's
  * 400 inside that window, or (c) with an optimistic record (negative id for a create).
@@ -16,7 +17,7 @@
  * month of any system (Gregorian `/api/calendar/month`, Hebrew / Hijri `/api/calendar/range`) always
  * can be: `knownCalendarDays` (OFFLINE-CALENDARS).
  */
-import type { AppSettings, CalendarDay, CalendarMonth, DaySummary, Entry, EntryFilter, EntryInput, EntryPage, Habit, HabitInput, HabitLog, HabitLogInput, HabitWithProgress, HomeSummary, TagCount } from '@shared/types';
+import type { AppSettings, CalendarDay, CalendarEvent, CalendarEventInput, CalendarMonth, DaySummary, Entry, EntryFilter, EntryInput, EntryPage, Habit, HabitInput, HabitLog, HabitLogInput, HabitWithProgress, HomeSummary, TagCount } from '@shared/types';
 import type { SyncOp, SyncOpResult } from '@shared/sync';
 import { ApiClientError, isApiClientError, isConnectionError, request, withQuery, type Query } from '@/api/client';
 import { DEFAULT_APP_SETTINGS } from '@/constants/settings';
@@ -28,10 +29,11 @@ import { parseUrl, type CachedValue } from './cache';
 import { randomUuid } from './crypto';
 import { NotCachedError, markPartial, type BuiltWrite, type OfflineEngine, type ViewKind } from './engine';
 import { JOURNAL_KEEP_MS } from './journal';
-import { markPending, optimisticEntry, optimisticHabit, optimisticLog, optimisticNewHabit, optimisticSettings } from './optimistic';
+import { calEventOfOp, isPendingRecord, markPending, optimisticCalEvent, optimisticEntry, optimisticHabit, optimisticLog, optimisticNewHabit, optimisticSettings } from './optimistic';
 import { overlayDays, overlayMonth } from './overlay/calendar';
+import { compareCalEvents, overlayCalEvents } from './overlay/calendar-events';
 import { overlayDay } from './overlay/days';
-import { addDaysIso, compareDateTimeId, entryToSummary, NO_EFFECTS, type Effects } from './overlay/effects';
+import { addDaysIso, compareDateTimeId, entryToSummary, NO_EFFECTS, type CalEventEffect, type Effects } from './overlay/effects';
 import { overlayEntry, overlayEntryPage, synthesiseEntryPage } from './overlay/entries';
 import { overlayHabits, overlayProgress } from './overlay/habits';
 import { overlayHome } from './overlay/home';
@@ -83,6 +85,11 @@ interface ReadSpec<T> {
   /** The date a progress view is for (the seen map of logs). */
   date?: string;
   overlay: (e: OfflineEngine, value: T, fx: Effects) => Promise<T> | T;
+  /**
+   * A view answered from ANOTHER cached answer that holds all of it, when the exact one misses (null: none).
+   * It is not partial: it holds everything the server would answer (calendar events, `containingCalEvents`).
+   */
+  contained?: (e: OfflineEngine) => Promise<T | null>;
   /** A view synthesised from cached records when the cache misses (null: not possible). */
   synthesise?: (e: OfflineEngine, fx: Effects) => Promise<T | null>;
   deleteOn404?: boolean;
@@ -117,6 +124,13 @@ async function cachedRead<T>(spec: ReadSpec<T>, original: () => Promise<T>): Pro
     const shown = await spec.overlay(e, hit.value, fx);
     e.rememberView(spec.view, shown, { date: spec.date });
     return shown;
+  }
+  if (spec.contained) {
+    const held = await spec.contained(e);
+    if (held) {
+      e.rememberView(spec.view, held, { date: spec.date });
+      return held;
+    }
   }
   if (spec.synthesise) {
     const fx = await e.effects(0);
@@ -664,6 +678,236 @@ const writeEntryRemove = (original: AnyFn, id: number) =>
     () => original(id),
   );
 
+// Calendar events: copies of the entry writes (chain `calEvent:<key>`, record `c:<clientId>` / `i:<id>`).
+
+/**
+ * The base of a calendar event operation and the display facts, from what the device showed (section
+ * 4.3 step 1): the shown `updatedAt` (or, when what was shown came from a pending operation, that
+ * operation's opId, resolved at seal time), its createdAt, its name and date (the label of a delete) and
+ * the "shown before" the overlay moves the event away from.
+ */
+function calEventBase(e: OfflineEngine, id: number): { base?: string; baseOp?: string; hint: NonNullable<QueuedOp['hint']> } {
+  const seen = e.seenCalEvent(id);
+  const hint: NonNullable<QueuedOp['hint']> = { displayId: id };
+  if (!seen) return { hint };
+  hint.createdAt = seen.event.createdAt;
+  hint.title = seen.event.name;
+  hint.date = seen.event.date;
+  hint.prevCalEvent = { date: seen.event.date, name: seen.event.name };
+  return seen.opId ? { baseOp: seen.opId, hint } : { base: seen.event.updatedAt, hint };
+}
+
+function calEventRef(e: OfflineEngine, id: number) {
+  const ref = e.idmap.ref('calEvent', id);
+  const key = e.idmap.recordKey('calEvent', id);
+  if (!ref || !key) throw notFound();
+  return { ref, key };
+}
+
+/** What the page gets from the server's answer: the server's event, or (no record in the answer) the change as written. */
+const calEventResult = (result: SyncOpResult, q: QueuedOp): CalendarEvent => {
+  if (result.record && 'startTime' in result.record) return result.record as CalendarEvent;
+  return calEventOfOp(q.op, q.hint?.displayId ?? q.localId ?? 0, q.hint?.createdAt) as CalendarEvent;
+};
+
+const writeCalEventCreate = (original: AnyFn, input: CalendarEventInput) =>
+  queuedWrite<CalendarEvent>(
+    {
+      build: async (e) => {
+        const clientId = randomUuid();
+        const localId = await e.idmap.allocate();
+        const op: SyncOp = { ...common(e), kind: 'calEvent.create', clientId, payload: input };
+        const q: QueuedOp = { op, chain: `calEvent:c:${clientId}`, record: `c:${clientId}`, localId, hint: { createdAt: op.editedAt, displayId: localId }, queuedAt: e.now() };
+        return { q, deps: [], idmap: [{ localId, kind: 'calEvent', clientId }] };
+      },
+      optimistic: (q) => optimisticCalEvent(q, q.localId ?? q.hint?.displayId ?? -1) as CalendarEvent,
+      fromResult: calEventResult,
+    },
+    () => original(input),
+  );
+
+const writeCalEventUpdate = (original: AnyFn, id: number, input: CalendarEventInput) =>
+  queuedWrite<CalendarEvent>(
+    {
+      build: async (e) => {
+        const { ref, key } = calEventRef(e, id);
+        const { base, baseOp, hint } = calEventBase(e, id);
+        const op: SyncOp = { ...common(e), kind: 'calEvent.update', target: ref, ...(base !== undefined ? { base } : {}), payload: input };
+        const q: QueuedOp = { op, chain: `calEvent:${key}`, record: key, hint, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
+        return { q, deps: [], idmap: [] };
+      },
+      optimistic: (q) => optimisticCalEvent(q, id) as CalendarEvent,
+      fromResult: calEventResult,
+    },
+    () => original(id, input),
+  );
+
+/** A delete is queued like any write: without a connection it is kept and uploaded later, never refused. */
+const writeCalEventRemove = (original: AnyFn, id: number) =>
+  queuedWrite<void>(
+    {
+      build: async (e) => {
+        const { ref, key } = calEventRef(e, id);
+        const { base, baseOp, hint } = calEventBase(e, id);
+        const op: SyncOp = { ...common(e), kind: 'calEvent.delete', target: ref, ...(base !== undefined ? { base } : {}) };
+        const q: QueuedOp = { op, chain: `calEvent:${key}`, record: key, hint, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
+        return { q, deps: [], idmap: [] };
+      },
+      optimistic: () => undefined,
+      fromResult: () => undefined,
+    },
+    () => original(id),
+  );
+
+/**
+ * `calendar.events(from, to)` (section 4.6, row "Calendar events"), through `cachedRead` like every read:
+ *  1. online: the server's answer, written through to the cache under its own request, the pending
+ *     changes laid over it;
+ *  2. offline, the exact request cached: that answer with the changes since it was cached;
+ *  3. offline, cached calendar events answers of the last 7 days that cover EVERY day of the request (one
+ *     window that contains it, or several together): each day from the most recent answer covering it,
+ *     with the changes since THAT answer was cached - everything the server would answer, so not partial
+ *     (`containingCalEvents`);
+ *  4. otherwise put together from the cached answers of the last 7 days and the changes - partial
+ *     (`knownCalEvents`); with nothing cached, the events written on this device only: an empty list
+ *     with the pending events, partial, never "not cached yet" (an event written offline in a month
+ *     never seen still shows).
+ * A window the server refuses (days that do not exist, `from` after `to`, more than 400 days) or one
+ * entirely outside the years an event can have (1970-2200) is never answered from the cache:
+ * `NotCachedError`, as for a month. What is shown is remembered (the base of the next edit; a pending
+ * event keeps its opId, the base of an edit made before it is uploaded).
+ */
+const readCalEvents = (original: AnyFn, from: string, to: string) =>
+  cachedRead<CalendarEvent[]>(
+    {
+      path: '/api/calendar/events',
+      query: { from, to },
+      view: 'calEvents',
+      overlay: (_e, list, fx) => overlayCalEvents(list, from, to, fx),
+      contained: (e) => containingCalEvents(e, from, to),
+      synthesise: (e, fx) => knownCalEvents(e, from, to, fx),
+    },
+    () => original(from, to),
+  );
+
+/**
+ * Whether the cache may answer the window [from, to] of `GET /api/calendar/events`: both days exist,
+ * `from` is not after `to`, at most 400 days (the server's `validateRange`), and it reaches into the
+ * years an event can have (shared/calendar-events.ts, 1970-2200; a window entirely outside them is
+ * refused like a month outside them).
+ */
+function isCalEventsWindow(from: string, to: string): boolean {
+  if (!isIsoDay(from) || !isIsoDay(to) || from > to) return false;
+  if (to < `${CALENDAR_MIN_YEAR}-01-01` || from > `${CALENDAR_MAX_YEAR}-12-31`) return false;
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1 <= CALENDAR_MAX_DAYS;
+}
+
+/** A cached calendar events answer: when it arrived, its window and its events. */
+interface CalEventsSource {
+  cachedAt: number;
+  from: string;
+  to: string;
+  events: readonly CalendarEvent[];
+}
+
+/**
+ * Every cached calendar events answer of the last 7 days (`JOURNAL_KEEP_MS`, the rule of
+ * `calendarSources`: the overlay of an older answer may lack changes the journal has forgotten), the
+ * most recent first.
+ */
+async function calEventsSources(e: OfflineEngine): Promise<CalEventsSource[]> {
+  const since = e.now() - JOURNAL_KEEP_MS;
+  const out: CalEventsSource[] = [];
+  for (const c of await e.cache.allOf<CalendarEvent[]>('calEvents')) {
+    if (c.cachedAt < since || !Array.isArray(c.value)) continue;
+    const { params } = parseUrl(c.url);
+    const f = params.get('from') ?? '';
+    const t = params.get('to') ?? '';
+    if (isIsoDay(f) && isIsoDay(t) && f <= t) out.push({ cachedAt: c.cachedAt, from: f, to: t, events: c.value });
+  }
+  return out.sort((a, b) => b.cachedAt - a.cachedAt);
+}
+
+/**
+ * Case 3 of `readCalEvents`: every day of [from, to] is covered by a cached answer of the last 7 days (one
+ * window that contains the request, or several that together cover it). Each day then comes from the most
+ * recent answer that covers it, with the changes since THAT answer (`knownCalEvents`): a newer answer that
+ * covers only part of the request decides its days, also inside an older window that contains the whole
+ * request. Nothing is missing, so the caller does not mark it partial. Null when a day is not covered.
+ */
+async function containingCalEvents(e: OfflineEngine, from: string, to: string): Promise<CalendarEvent[] | null> {
+  if (!isCalEventsWindow(from, to)) return null;
+  const sources = await calEventsSources(e);
+  for (let date = from; date <= to; date = addDaysIso(date, 1)) if (!sources.some((c) => c.from <= date && c.to >= date)) return null;
+  // No day is uncovered, so the effects of the uncovered days are never read.
+  return knownCalEvents(e, from, to, NO_EFFECTS);
+}
+
+/**
+ * Case 4 of `readCalEvents`: the window [from, to] put together from what this device knows, the changes
+ * applied - the rule of `knownCalendarDays`:
+ *  - a day covered by a cached answer of the last 7 days comes from the most recently cached of them,
+ *    with the overlay of THAT answer (the journal entries acknowledged after it, then every pending
+ *    operation), so a change it already holds is never counted twice;
+ *  - a day no such answer covers holds the events the changes put there (`fx`: the whole journal and
+ *    every pending operation), an acknowledged one only when no cached answer read after it holds the
+ *    event (it may have been moved or changed on another device since);
+ *  - an event that two of these parts show (another device moved it between two answers) is shown once,
+ *    from the most recent one.
+ * Null for a window the cache may not answer (`isCalEventsWindow`).
+ */
+async function knownCalEvents(e: OfflineEngine, from: string, to: string, fx: Effects): Promise<CalendarEvent[] | null> {
+  if (!isCalEventsWindow(from, to)) return null;
+  const all = await calEventsSources(e);
+  /** When each event was last seen in a cached answer (any day of it). */
+  const heldAt = new Map<number, number>();
+  for (const s of all) for (const ev of s.events) if (ev && typeof ev.id === 'number' && !heldAt.has(ev.id)) heldAt.set(ev.id, s.cachedAt);
+  const sources = all.filter((s) => s.from <= to && s.to >= from);
+  const owner = new Map<string, CalEventsSource>();
+  const uncovered = new Set<string>();
+  for (let date = from; date <= to; date = addDaysIso(date, 1)) {
+    const s = sources.find((c) => c.from <= date && c.to >= date);
+    if (s) owner.set(date, s);
+    else uncovered.add(date);
+  }
+  const shown = new Map<number, { at: number; event: CalendarEvent }>();
+  const keep = (event: CalendarEvent, at: number) => {
+    const cur = shown.get(event.id);
+    if (!cur || at > cur.at) shown.set(event.id, { at, event });
+  };
+  for (const s of new Set(owner.values())) {
+    // The answer's own part of the window: a change on any other day never reaches a day it owns.
+    const lo = s.from > from ? s.from : from;
+    const hi = s.to < to ? s.to : to;
+    for (const ev of overlayCalEvents(s.events, lo, hi, await e.effects(s.cachedAt))) {
+      if (owner.get(ev.date) === s) keep(ev, isPendingRecord(ev) ? Number.POSITIVE_INFINITY : s.cachedAt);
+    }
+  }
+  if (uncovered.size) {
+    // What the changes leave of each event (the last effect on it wins), on the days nothing cached covers.
+    const last = new Map<number, CalEventEffect>();
+    for (const f of fx.calEvents) last.set(f.type === 'delete' ? f.id : f.event.id, f);
+    for (const f of last.values()) {
+      if (f.type !== 'upsert' || !uncovered.has(f.event.date)) continue;
+      if (f.pending) keep(f.event, Number.POSITIVE_INFINITY);
+      else if ((f.ackedAt ?? 0) > (heldAt.get(f.event.id) ?? Number.NEGATIVE_INFINITY)) keep(f.event, f.ackedAt ?? 0);
+    }
+  }
+  return [...shown.values()].map((v) => v.event).sort(compareCalEvents);
+}
+
+/** How many days past today the reminders read (PLAN section 5): the warm-up caches exactly this window. */
+export const CAL_EVENTS_REMINDER_DAYS = 35;
+
+/**
+ * The window of calendar events the reminders read: today to today + 35 days (civil days of the device).
+ * The warm-up caches exactly this request, so the reminders' `calendar.events(from, to)` is an exact hit
+ * of the cache without a connection.
+ */
+export function calEventsReminderWindow(today: string = todayIso()): { from: string; to: string } {
+  return { from: today, to: addDaysIso(today, CAL_EVENTS_REMINDER_DAYS) };
+}
+
 function habitRef(e: OfflineEngine, id: number) {
   const ref = e.idmap.ref('habit', id);
   const key = e.idmap.recordKey('habit', id);
@@ -857,6 +1101,10 @@ const SPECS: Record<GroupName, Record<string, Handler>> = {
   calendar: {
     month: (o, year, month) => readMonth(o, year as number, month as number),
     range: (o, from, to) => readRange(o, from as string, to as string),
+    events: (o, from, to) => readCalEvents(o, from as string, to as string),
+    createEvent: (o, input) => writeCalEventCreate(o, input as CalendarEventInput),
+    updateEvent: (o, id, input) => writeCalEventUpdate(o, id as number, input as CalendarEventInput),
+    removeEvent: (o, id) => writeCalEventRemove(o, id as number),
   },
   insights: {
     home: (o) => readHome(o),
@@ -887,15 +1135,20 @@ function preferredCalendarRange(today: string): { from: string; to: string } | n
 }
 
 /**
- * The GETs of the warm-up, in order (about 16, sequential): settings, habits, today's progress, home, the
- * current month (and today's month of the Hebrew or Hijri calendar when the device shows one), recent
- * entries, meta.
+ * The GETs of the warm-up, in order (about 18, sequential): settings, habits, today's progress, home, the
+ * current month (and today's month of the Hebrew or Hijri calendar when the device shows one), the
+ * calendar events of the current Gregorian month and of the reminder window (`calEventsReminderWindow`),
+ * recent entries, meta. The two event reads are optional: a server without calendar events answers them
+ * 404, and the rest of the warm-up goes on.
  */
 export async function warmUp(e: OfflineEngine): Promise<void> {
   const today = todayIso();
   const [y, m] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
   const from = new Date(Date.UTC(y, m - 1, Number(today.slice(8, 10)) - 30)).toISOString().slice(0, 10);
   const preferred = preferredCalendarRange(today);
+  const monthFirst = `${today.slice(0, 7)}-01`;
+  const monthLast = `${today.slice(0, 7)}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+  const reminders = calEventsReminderWindow(today);
   /** `optional`: its failure does not end the warm-up. */
   const gets: { path: string; query?: Query; view: ViewKind; date?: string; optional?: boolean }[] = [
     { path: '/api/settings', view: 'settings' },
@@ -906,6 +1159,8 @@ export async function warmUp(e: OfflineEngine): Promise<void> {
     { path: '/api/home', view: 'home' },
     { path: '/api/calendar/month', query: { year: y, month: m }, view: 'month' },
     ...(preferred ? [{ path: '/api/calendar/range', query: { from: preferred.from, to: preferred.to }, view: 'range' as const, optional: true }] : []),
+    { path: '/api/calendar/events', query: { from: monthFirst, to: monthLast }, view: 'calEvents', optional: true },
+    { path: '/api/calendar/events', query: { from: reminders.from, to: reminders.to }, view: 'calEvents', optional: true },
     { path: '/api/entries', query: { from, to: today, limit: 500 }, view: 'entries' },
     { path: '/api/entries/meta/tags', view: 'counts' },
     { path: '/api/entries/meta/people', view: 'counts' },

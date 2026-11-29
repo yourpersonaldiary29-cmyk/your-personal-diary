@@ -8,7 +8,7 @@
  * restart). The read cache lives in IndexedDB only on the apps with "Remember me"; everywhere else it
  * is an in-memory twin (section 4.6 "Storage").
  */
-import type { AppSettings, DaySummary, Entry, EntryPage, EntrySummary, Habit, HabitLog, HabitWithProgress, HomeSummary } from '@shared/types';
+import type { AppSettings, CalendarEvent, DaySummary, Entry, EntryPage, EntrySummary, Habit, HabitLog, HabitWithProgress, HomeSummary } from '@shared/types';
 import { ApiClientError } from '@/api/client';
 import { tr } from '@/i18n/runtime';
 import { DEFAULT_APP_SETTINGS } from '@/constants/settings';
@@ -21,8 +21,9 @@ import { IdMap } from './ids';
 import { Journal } from './journal';
 import { ensureKeyCheck, META, removeVaultKey } from './keys';
 import { MirrorSink, clearMirror, decodeMirrorFile, fenceMirror, noteFileName, opFileName } from './mirror';
+import { assertNever } from './never';
 import { Notes } from './notes';
-import { isPendingRecord, pendingOpIdOf } from './optimistic';
+import { calEventOfOp, isPendingRecord, pendingOpIdOf } from './optimistic';
 import { Outbox, OpTooLargeError, opBytes, type EnqueueOutcome } from './outbox';
 import { buildEffects, type Effects, type OverlayContext } from './overlay/effects';
 import { knownHabits } from './overlay/habits';
@@ -45,7 +46,8 @@ export type SeenVersion =
   | { kind: 'summary'; summary: EntrySummary }
   | { kind: 'habit'; opId?: string; habit: Habit }
   | { kind: 'log'; opId?: string; log: HabitLog | null }
-  | { kind: 'settings'; opId?: string; settings: AppSettings };
+  | { kind: 'settings'; opId?: string; settings: AppSettings }
+  | { kind: 'calEvent'; opId?: string; event: CalendarEvent };
 
 /** A write the facade built: the operation plus what the enqueue transaction must write with it. */
 export interface BuiltWrite {
@@ -294,6 +296,18 @@ export class OfflineEngine {
         this.seen.set(key, { kind: 'settings', opId: op.opId, settings: { ...base, ...op.payload } });
         break;
       }
+      case 'calEvent.create':
+      case 'calEvent.update': {
+        const id = q.hint?.displayId ?? q.localId ?? (op.kind === 'calEvent.update' && 'id' in op.target ? op.target.id : 0);
+        const event = calEventOfOp(op, id, q.hint?.createdAt);
+        if (event) this.seen.set(key, { kind: 'calEvent', opId: op.opId, event });
+        break;
+      }
+      case 'calEvent.delete':
+        this.seen.delete(key);
+        break;
+      default:
+        assertNever(op);
     }
   }
 
@@ -334,9 +348,23 @@ export class OfflineEngine {
       case 'settings':
         this.rememberSettings(value as AppSettings);
         break;
+      case 'calEvents':
+        for (const ev of Array.isArray(value) ? (value as CalendarEvent[]) : []) this.rememberCalEvent(ev);
+        break;
       default:
         break;
     }
+  }
+
+  /** A calendar event as a page was shown it: its `updatedAt` is the base of the next edit (or its pending opId). */
+  rememberCalEvent(event: CalendarEvent): void {
+    if (!event || typeof event.id !== 'number') return;
+    this.seen.set(`calEvent:${event.id}`, { kind: 'calEvent', opId: pendingOpIdOf(event) ?? undefined, event });
+  }
+
+  seenCalEvent(id: number): Extract<SeenVersion, { kind: 'calEvent' }> | undefined {
+    const v = this.seen.get(`calEvent:${id}`);
+    return v && v.kind === 'calEvent' ? v : undefined;
   }
 
   rememberEntry(entry: Entry): void {
@@ -390,11 +418,12 @@ export class OfflineEngine {
 
   /** The effects to apply to a view cached at `cachedAt` (journal entries after it, then every pending operation). */
   async effects(cachedAt: number): Promise<Effects> {
-    const pending = (await this.outbox.load()).map((l) => l.q);
+    const loaded = await this.outbox.load();
     return buildEffects({
-      pending,
+      pending: loaded.map((l) => l.q),
       journal: this.journal.after(cachedAt),
       idOf: (kind, key) => this.idmap.displayId(kind, key),
+      sent: new Set(loaded.filter((l) => l.row.sealed).map((l) => l.q.op.opId)),
     });
   }
 
@@ -593,11 +622,14 @@ export class OfflineEngine {
       consider(q.localId);
       consider(q.hint?.displayId);
       const op = q.op;
-      if ((op.kind === 'entry.create' || op.kind === 'habit.create') && typeof q.localId === 'number' && q.localId < 0) {
-        creates.push({ localId: q.localId, kind: op.kind === 'entry.create' ? 'entry' : 'habit', clientId: op.clientId });
+      if ((op.kind === 'entry.create' || op.kind === 'habit.create' || op.kind === 'calEvent.create') && typeof q.localId === 'number' && q.localId < 0) {
+        creates.push({ localId: q.localId, kind: op.kind === 'entry.create' ? 'entry' : op.kind === 'habit.create' ? 'habit' : 'calEvent', clientId: op.clientId });
       }
     }
-    for (const n of this.notes.list()) consider(n.mine?.id);
+    for (const n of this.notes.list()) {
+      consider(n.mine?.id);
+      consider(n.mineCalEvent?.id);
+    }
     for (const m of this.idmap.all()) consider(m.localId);
     await this.idmap.restore(creates, lowest);
   }
@@ -680,7 +712,8 @@ export async function purgeAccountAtRest(userId: string): Promise<boolean> {
   return store !== null;
 }
 
-export type ViewKind = 'entry' | 'entries' | 'day' | 'counts' | 'habits' | 'templates' | 'progress' | 'status' | 'month' | 'range' | 'home' | 'settings';
+/** The kinds of view `rememberView` knows; `calEvents` is a list of calendar events (`GET /api/calendar/events`). */
+export type ViewKind = 'entry' | 'entries' | 'day' | 'counts' | 'habits' | 'templates' | 'progress' | 'status' | 'month' | 'range' | 'home' | 'settings' | 'calEvents';
 
 function emptyHabit(id: number): Habit {
   return { id, name: '', description: '', target: 1, unit: '', frequency: 'daily', reminderTime: null, reminderEnabled: false, isArchived: false, sortOrder: 0, createdAt: '' };
@@ -703,7 +736,7 @@ export function seenKeyOfRecord(q: QueuedOp): string {
       return `log:${q.hint?.displayId ?? ('id' in op.habit ? op.habit.id : 0)}:${op.date}`;
     case 'settings.patch':
       return 'settings';
-    // Calendar events (nothing queues them yet; the engine package wires them in): 'calEvent:<id>'.
+    // Calendar events: 'calEvent:<id>' (never 'entry:<id>': event 7 and entry 7 are two records).
     case 'calEvent.create':
     case 'calEvent.update':
     case 'calEvent.delete':

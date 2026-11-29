@@ -402,7 +402,8 @@ Otherwise the facade passes every call straight to today's functions: local buil
 - The in-scope writes are:
   - `entries.create`, `entries.update`, `entries.remove`;
   - `habits.create`, `habits.update`, `habits.archive`, `habits.log`, `habits.removeLog`;
-  - `settings.update`.
+  - `settings.update`;
+  - `calendar.createEvent`, `calendar.updateEvent`, `calendar.removeEvent` (calendar events, 2026-11-28: copies of the entry writes; a delete without a connection is queued, never refused).
 - **Each write:**
   1. **Build the operation.** Its `base` is the version this device last showed for the record. The facade keeps a "seen" map of every record it returned. If the record was shown from a pending operation, the base is `{ op: opId }`, resolved at seal time (§4.4).
   2. **Store the operation.** Coalesce it (§4.4) and write it to IndexedDB in one `readwrite` transaction with `{ durability: 'strict' }`.
@@ -426,6 +427,7 @@ Otherwise the facade passes every call straight to today's functions: local buil
 | Chain | Covers | Depends on |
 |---|---|---|
 | `entry:<clientId or id>` | each entry | — |
+| `calEvent:<clientId or id>` | each calendar event (record keys `c:<clientId>` / `i:<id>` as for an entry; event 7 and entry 7 are different records: other chains, other id-map rows) | — |
 | `habits` | all habit definitions (creation order sets `sort_order`) | — |
 | `log:<habit clientId or id>:<date>` | each log | the habit's create, when the habit is local |
 | `settings` | settings | — |
@@ -446,10 +448,16 @@ Otherwise the facade passes every call straight to today's functions: local buil
 | create + delete | both dropped; nothing is sent |
 | update + update | one update: latest input, first base, latest `editedAt` |
 | update + delete | one delete with the first base |
+| `calEvent.create` + `calEvent.update`(s) | one create with the final input (the entry rows, copied for calendar events) |
+| `calEvent.create` + `calEvent.delete` | both dropped; nothing is sent |
+| `calEvent.update` + `calEvent.update` | one update: latest input, first base, latest `editedAt`; the hint keeps the first "shown before" (`prevCalEvent`: date and name) and `createdAt` |
+| `calEvent.update` + `calEvent.delete` | one delete with the first base and the first "shown before" |
 | `habit.create` + `habit.update` | one create with the final input |
 | `habit.archive` + `habit.archive` | the last one, with the first base |
 | `log.set` / `log.delete`, same habit and date | the last one, with the first base |
 | `settings.patch` + `settings.patch` | merged per key: last value, first base for each key |
+
+A limit of these rows (also of the entry and habit rows): an operation merges only with the LAST queued operation of its record key, whatever its chain. Event 7 and entry 7 share the key `i:7`, so edits made in the order event 7, entry 7, event 7 send two event updates instead of one; the second takes its base from the first one's answer (`baseOp`), so nothing is lost or doubled.
 
 **Base resolution at seal time.** A base of `{ op: P }` becomes:
 - the version P produced, when P was applied, conflict-won or unchanged (the `record` of its result, kept in the journal);
@@ -510,6 +518,7 @@ Before the first operation it ensures the AOK and epoch are fresh (`GET /api/syn
 | `/api/habits/status?from&to` | LRU 3 | — |
 | `/api/home` | 1 | yes |
 | `/api/calendar/month?year&month`, `/api/calendar/range` | LRU 6 each | current month; when the device shows the Hebrew or Hijri calendar, also today's month of it (the page's own `/api/calendar/range`) |
+| `/api/calendar/events?from&to` (calendar events, class `calEvents`) | LRU 12 | the current Gregorian month, and the reminders' window: today to today + 35 days (`calEventsReminderWindow`, the reminders' own request, so they hit it exactly). Both optional: a server without calendar events answers 404 and the warm-up goes on |
 | `/api/entries?…` list pages | LRU 12 | last 30 days, `limit=500` |
 | `/api/entries/:id` | everything from the last 30 days, plus LRU 200 | — |
 | `/api/entries/day/:date` | LRU 31 | the 7 most recent dates with entries |
@@ -528,7 +537,7 @@ Before the first operation it ensures the AOK and epoch are fresh (`GET /api/syn
   - Each allow-listed GET that succeeds replaces its record whole.
   - A cached `GET /api/entries/:id` that now returns 404 deletes its record.
 - **Warm-up.**
-  - About 16 sequential GETs.
+  - About 18 sequential GETs.
   - Runs after login, at start and after the outbox drains.
   - At most once every 15 min.
 
@@ -543,6 +552,7 @@ Before the first operation it ensures the AOK and epoch are fresh (`GET /api/syn
 | `EntryPage` list | Insert, replace or remove summaries that match the filter (from, to, tag, emotion, text: the same fields the server searches). `makeExcerpt` (since release 1.1.0: at most 160 code points, cut at a word where a space lies within the last 40 code points kept, otherwise after 159, and ended with one "…"; the rule and its cases: `shared/excerpt-cases.ts`). Sorted by (date, time, id). `total` adjusted. |
 | `DaySummary` | Entries of that date, plus logs with names from cached habits. Averages recomputed as `getDay` does (mean rounded to 2 decimals; maximum sleep). |
 | `CalendarMonth` / `CalendarDay[]` | `entryCount`, `hasEntry`, `titles`. Averages recomputed when the day's full entries are cached; otherwise kept. |
+| `CalendarEvent[]` (`/api/calendar/events?from&to`, `overlayCalEvents`) | A delete removes the event. A written event replaces the one with its id, or is added when its date is in [from, to]; one moved to a day outside the window leaves it, one moved into it arrives. A pending create that was already sent at least once (its outbox row is sealed; a row is sealed BEFORE its send, so also a send the server never applied counts) may have been applied with its answer lost, so it waits to be sent again. When its own id is not in the view, the answer's events with a server id that are alike (same day, start time and name) and not yet taken by another pending create decide: (1) one whose `createdAt` is the same instant as the create's `editedAt` - the pending create effect carries it; the server stores exactly the sent time as the new event's `createdAt` unless it lies in the server's future; after a create and an edit were merged before the first send it is the edit's time, not the hint's `createdAt` - is the PROVEN twin: the create is hidden and the record is linked to it, so every later pending change of the same record (an edit or a delete queued behind it, still under the local id) is applied to that twin under its id and the event is never shown twice; (2) otherwise an event that is only alike hides the create, and nothing is linked: a later change of the record keeps its local id and is shown as it is, because an identical event of another device (the send got a 500, then another device added the same thing) must never receive this record's changes; (3) otherwise the create is shown. One listed event hides at most one pending create (two identical events created on purpose take one twin each). A create never sent cannot have a twin: an identical event written on purpose is shown. Two limits: (a) a device whose clock is ahead of the server's at the send (also by a few ms: the device's estimate of the server's time is not exact) cannot prove its twin, because the server stored its own time; a change queued behind such a create shows as a second line, under the local id, until the next successful upload; (b) a twin that another device renamed or moved before the retry is not alike any more, so the pending create is shown next to it until the retry. Sorted by (date, start time, id), as the server's answer. The effects (`Effects.calEvents`) come from both `buildEffects` switches (journal and pending), each with `prevDate`, the day shown before. |
 | `HabitWithProgress[]` | Create (zero progress), edit, archive, log value and note. `completed` follows the same rule as `isLogCompleted`. `weekTotal` adjusted by the delta. Streaks are kept and marked "updates when online". |
 | `Habit[]`, `AppSettings` | Patches applied. |
 | `HomeSummary` | `todayEntryCount`, `lastEntry`, `totalEntries`, `habitsToday`. Averages and the insight are kept. |
@@ -552,6 +562,7 @@ Before the first operation it ensures the AOK and epoch are fresh (`GET /api/syn
 - A view that was never cached is synthesised from cached records when possible, with the hint `shell.sync.partialView`.
 - Otherwise the page shows `shell.sync.notCachedYet`.
 - Every calendar system works offline (2026-11-12, OFFLINE-CALENDARS): a Gregorian `/api/calendar/month` or a Hebrew / Hijri `/api/calendar/range` that was never cached is built from what the device has - each day from the most recently cached month or range answer of the last 7 days that covers it (with that answer's own overlay; an older answer may lack this device's changes the journal has forgotten, so it is not used), otherwise from the entries the device holds for that date, with the pending changes on top, and a past day no answer reported takes the habit total of the reported past days or, when there are none, the number of active habits the device knows (what the server reports) - so a calendar month of any system is shown with `shell.sync.partialView`, never `shell.sync.notCachedYet` (only a window the server itself refuses stays `notCachedYet`), and the warm-up also caches today's month of the calendar system the device shows.
+- Calendar events (2026-11-28, `readCalEvents`) are never `notCachedYet` either. Without a connection the answer of `calendar.events(from, to)` is, in this order: (1) the cached answer of that exact request with its overlay; (2) when cached events answers of the last 7 days cover EVERY day of [from, to] (one window that contains it, or several together): each day from the most recent of them that covers it, with THAT answer's overlay - not partial, it holds everything the server would answer (a newer answer that covers only part of the request decides its days, also inside an older window that contains the whole request); (3) otherwise put together the same way, marked partial: each day from the most recent cached events answer of the last 7 days that covers it (with that answer's own overlay); a day none covers holds the events the changes put there (an acknowledged one only when no answer read after it holds the event); an event two parts show (moved on another device between two answers) once, from the most recent part; (4) with nothing cached, (3) is an empty list with the events written on this device, marked partial - so an event written offline in a month never seen shows at once. A window the server refuses (days that do not exist, `from` after `to`, more than 400 days) or one entirely outside the years 1970-2200 stays `notCachedYet`, as for a month.
 
 **Pages re-run.** `useApi(..., { offline: true })` subscribes to the engine's data version. It is bumped after each acknowledgement and each refreshed view, and also through the BroadcastChannel.
 

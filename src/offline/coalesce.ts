@@ -20,10 +20,12 @@
  * | habit.archive + habit.archive            | the last one, with the first base                       |
  * | log.set / log.delete, same habit + date  | the last one, with the first base                       |
  * | settings.patch + settings.patch          | merged per key: last value, first base for each key     |
+ * | calEvent: the four entry rows above       | the same results (first base, first `prevCalEvent`)     |
  * Anything else is appended as its own operation.
  */
 import type { AppSettings } from '@shared/types';
 import type { SyncOp } from '@shared/sync';
+import { assertNever } from './never';
 import type { QueuedOp } from './types';
 
 export type CoalesceResult =
@@ -59,6 +61,9 @@ function mergedHint(prev: QueuedOp, next: QueuedOp): NonNullable<QueuedOp['hint'
   if (prev.hint?.displayId !== undefined && next.hint?.displayId === undefined) out.displayId = prev.hint.displayId;
   if (prev.hint?.prev) out.prev = prev.hint.prev;
   else delete out.prev;
+  // The same rule for what a calendar event showed before the first change (only event operations carry it).
+  if (prev.hint?.prevCalEvent) out.prevCalEvent = prev.hint.prevCalEvent;
+  else delete out.prevCalEvent;
   return out;
 }
 
@@ -129,5 +134,39 @@ export function coalesce(prev: QueuedOp | undefined, prevSealed: boolean, next: 
     return { action: 'replace', merged: withFirstBase(prev, next, op) };
   }
 
-  return APPEND;
+  // Calendar events: the entry rows exactly -------------------------------------------------
+  if (a.kind === 'calEvent.create' && b.kind === 'calEvent.update') {
+    const op: SyncOp = { ...a, opId: b.opId, editedAt: b.editedAt, payload: b.payload };
+    return { action: 'replace', merged: { ...withFirstBase(prev, next, op), localId: prev.localId } };
+  }
+  if (a.kind === 'calEvent.create' && b.kind === 'calEvent.delete') return { action: 'drop-both' };
+  if (a.kind === 'calEvent.update' && b.kind === 'calEvent.update') {
+    const op = setBase({ ...b }, baseOf(a));
+    return { action: 'replace', merged: withFirstBase(prev, next, op) };
+  }
+  if (a.kind === 'calEvent.update' && b.kind === 'calEvent.delete') {
+    const op = setBase({ ...b }, baseOf(a));
+    return { action: 'replace', merged: withFirstBase(prev, next, op) };
+  }
+
+  // Every other pair is appended. One case per kind, so that a new kind does not compile until it is
+  // decided here whether (and how) it coalesces.
+  switch (a.kind) {
+    case 'entry.create':
+    case 'entry.update':
+    case 'entry.delete':
+    case 'habit.create':
+    case 'habit.update':
+    case 'habit.archive':
+    case 'log.set':
+    case 'log.delete':
+    case 'settings.patch':
+    case 'calEvent.create':
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return APPEND;
+    default:
+      assertNever(a);
+      return APPEND;
+  }
 }

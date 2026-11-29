@@ -2,13 +2,14 @@
  * The read cache (section 4.6): the last answer of each allow-listed GET, per account, encrypted.
  *
  *  - Allow-list only (`classify`): settings, habits, templates, habit progress / status, home,
- *    calendar month / range, entry lists, single entries, days, tags / people / locations. Insights,
- *    stats, search, backup, export, sessions, /api/server/*, due reminders and data-dir are NEVER cached.
+ *    calendar month / range, calendar events (`/api/calendar/events`), entry lists, single entries,
+ *    days, tags / people / locations. Insights, stats, search, backup, export, sessions, /api/server/*,
+ *    due reminders and data-dir are NEVER cached.
  *  - Keys: HMAC(path and query) - URLs contain diary text (`?text=`); the class of a row is an HMAC
  *    tag too (per-class limits without saying what a row is).
  *  - Limits per class (LRU on `lastUsed`): progress 7 dates, status 3, calendar month / range 6 each,
- *    entry lists 12, days 31, single entries: every entry dated in the last 30 days plus 200 others;
- *    25 MB per account in all.
+ *    calendar events 12 windows, entry lists 12, days 31, single entries: every entry dated in the last
+ *    30 days plus 200 others; 25 MB per account in all.
  *  - Storage: IndexedDB on the apps with "Remember me", memory only otherwise (the caller passes the
  *    store: ./store/idb.ts or ./store/memory.ts).
  *  - Write-through: a successful allow-listed GET replaces its row whole; a cached
@@ -26,6 +27,7 @@ export type CacheClass =
   | 'home'
   | 'calMonth'
   | 'calRange'
+  | 'calEvents'
   | 'entriesList'
   | 'entry30'
   | 'entry'
@@ -41,6 +43,7 @@ export const CLASS_LIMITS: Readonly<Record<CacheClass, number>> = {
   home: 1,
   calMonth: 6,
   calRange: 6,
+  calEvents: 12,
   entriesList: 12,
   entry30: Number.POSITIVE_INFINITY,
   entry: 200,
@@ -86,6 +89,8 @@ export function classify(url: string, body?: unknown, today?: string): CacheClas
       return 'calMonth';
     case '/api/calendar/range':
       return 'calRange';
+    case '/api/calendar/events':
+      return 'calEvents';
     case '/api/entries':
       return 'entriesList';
     case '/api/entries/meta/tags':

@@ -247,6 +247,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'आदत {name}, {date}',
   'shell.sync.label.logValue': 'आदत {name}, {date}: {value}',
   'shell.sync.label.setting': 'सेटिंग: {keys}',
+  'shell.sync.label.calEvent': '"{name}", {date}',
   'shell.sync.reason.lost': '"{title}" को आपके बदलाव के बाद किसी दूसरे डिवाइस पर बदला गया; नया संस्करण रखा गया।',
   'shell.sync.reason.won': '"{title}" को किसी दूसरे डिवाइस पर भी बदला गया; आपका नया संस्करण रखा गया।',
   'shell.sync.reason.gone': '"{title}" को किसी दूसरे डिवाइस पर हटा दिया गया। आपका बदलाव लागू नहीं हुआ।',

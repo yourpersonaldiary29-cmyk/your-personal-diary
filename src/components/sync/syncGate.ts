@@ -16,7 +16,7 @@
  *    after the dialog - through `finishSignOut`, only when everything at rest was covered by the answer -
  *    and by the account deletion (section 4.8, E16) - never from `clearSignedOutAccountData`.
  */
-import { getSyncStatus, isPendingRecord, offline, subscribeSyncStatus, type ChangesAtRest } from '@/offline';
+import { getSyncStatus, isPendingRecord, offline, subscribeSyncStatus, type ChangesAtRest, type IdKind } from '@/offline';
 import { getToken } from '@/api/client';
 import { tr } from '@/i18n/runtime';
 
@@ -333,7 +333,7 @@ export function markSavedOnDeviceShown(now: number = Date.now()): void {
 }
 
 /** True when a write resolved from the device (an optimistic record, or a change still waiting for that record). */
-export function savedOnDevice(result: unknown, record?: { kind: 'entry' | 'habit'; id: number }): boolean {
+export function savedOnDevice(result: unknown, record?: { kind: IdKind; id: number }): boolean {
   if (isPendingRecord(result)) return true;
   if (!record || !offline.isActive()) return false;
   return offline.hasPending(record.kind, record.id);

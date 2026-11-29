@@ -26,6 +26,23 @@ describe('read cache allow-list (section 4.6)', () => {
     }
   });
 
+  it('caches the calendar events of a window (class calEvents, the 12 windows used last), never a single event or a write', async () => {
+    expect(classify('/api/calendar/events?from=2026-10-01&to=2026-10-31')).toBe('calEvents');
+    for (const url of ['/api/calendar/events/5', '/api/calendar/eventsx?from=a&to=b', '/api/calendar/day?date=2026-10-01']) expect(isCacheable(url), url).toBe(false);
+    let now = 1000;
+    const cache = new ReadCache(new MemoryStore(), await testKeys(), () => now);
+    const url = (i: number) => `/api/calendar/events?from=2026-${String(i).padStart(2, '0')}-01&to=2026-${String(i).padStart(2, '0')}-28`;
+    for (let i = 1; i <= 13; i++) {
+      now += 10;
+      await cache.put(url(i), [{ id: i, date: `2026-${String(i).padStart(2, '0')}-02` }]);
+    }
+    // Thirteen windows: the one used longest ago went, the other twelve stay; other classes are not counted.
+    expect(await cache.get(url(1))).toBeNull();
+    for (let i = 2; i <= 13; i++) expect(await cache.get(url(i)), url(i)).not.toBeNull();
+    expect((await cache.allOf('calEvents')).length).toBe(12);
+    expect(await cache.allOf('calRange')).toEqual([]);
+  });
+
   it('never stores an insights answer, even when asked', async () => {
     const cache = new ReadCache(new MemoryStore(), await testKeys());
     await cache.put('/api/insights?period=30d', { insights: ['secret'] });

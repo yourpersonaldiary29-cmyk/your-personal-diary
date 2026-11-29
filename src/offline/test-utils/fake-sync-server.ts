@@ -12,7 +12,10 @@
  *    kinds, deletes pass), a simple validation (400 with `field`) and the size limit (413);
  *  - the ordinary read routes the facade caches (entries, day, habits, progress, settings, home,
  *    calendar, tags / people / locations) and the ordinary write routes (so the pass-through of a
- *    disabled facade can be compared with today's requests).
+ *    disabled facade can be compared with today's requests);
+ *  - calendar events (`calendarEvents`, on by default): `ServerInfo.calendarEvents: 1`, GET / POST / PUT /
+ *    DELETE `/api/calendar/events`, and the kinds `calEvent.*` with the real server's outcomes; off, an
+ *    older server (a rollback): no flag, no routes, the kinds refused with 400 'kind'.
  *
  * Failure injection (section 9 "a switchable transport"): `mode` 'online' | 'down' (rejects with a
  * TypeError) | 'blackhole' (never settles until aborted) | 'drop-response' (applies, then throws);
@@ -35,9 +38,12 @@ import {
   type SyncOpResult,
   type SyncRef,
 } from '@shared/sync';
+import { checkCalendarEventInput } from '@shared/calendar-events';
 import type {
   AppSettings,
   CalendarDay,
+  CalendarEvent,
+  CalendarEventInput,
   DaySummary,
   Entry,
   EntryFilter,
@@ -94,6 +100,31 @@ interface Diary {
   nextEntryId: number;
   nextHabitId: number;
   nextLogId: number;
+  /** Calendar events (`calendar_events`): their own ids, so entry 7 and event 7 can both exist. */
+  calEvents: Map<number, CalendarEvent>;
+  nextCalEventId: number;
+}
+
+function emptyDiary(): Diary {
+  return { entries: new Map(), habits: new Map(), logs: new Map(), settings: { ...DEFAULT_APP_SETTINGS }, meta: new Map(), nextEntryId: 1, nextHabitId: 1, nextLogId: 1, calEvents: new Map(), nextCalEventId: 1 };
+}
+
+/**
+ * A calendar event body checked exactly as the real server checks it (the ONE validator,
+ * shared/calendar-events.ts, used by the routes and the sync kinds): the normalised fields, or the
+ * first problem as a 400 with the routes' field ('name', 'endTime', ...) and the key as the message.
+ */
+export function validateCalEvent(payload: unknown): Required<CalendarEventInput> {
+  const { value, issues } = checkCalendarEventInput(payload);
+  if (value) return value;
+  const first = issues[0];
+  // A body that is not an object has no field: the real repository passes `first.field ?? undefined`.
+  throw new ValidationFailure(first?.field ?? '', `server.calendarEvents.${first?.key ?? 'bodyObject'}`);
+}
+
+/** The content fields of an event, normalised like the validator leaves them (server/src/sync/apply.ts `calEventInputOf`). */
+function calEventFieldsOf(e: CalendarEventInput | CalendarEvent): Required<CalendarEventInput> {
+  return { date: e.date, name: e.name, description: e.description ?? '', startTime: e.startTime, endTime: e.endTime || null, reminder: e.reminder ?? 'none' };
 }
 
 function stableJson(value: unknown): string {
@@ -141,6 +172,14 @@ function sameLog(a: LogFields | null, b: LogFields | null): boolean {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A day that exists, checked as server/src/util/dates.ts `isIsoDate` checks it (2026-02-30 does not). */
+function isRealDay(s: string): boolean {
+  if (!ISO_DATE.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
 
 export class ValidationFailure extends Error {
   constructor(
@@ -278,6 +317,12 @@ export class FakeSyncServer {
   syncMounted = true;
   /** `ServerInfo.offlineSync` present. */
   offlineSyncFlag = true;
+  /**
+   * A server that knows calendar events (since package 1 of the feature): `ServerInfo.calendarEvents: 1`,
+   * the routes `/api/calendar/events` and the sync kinds `calEvent.*`. False: an OLDER server (a rollback
+   * to 1.1.0) - no flag, the routes answer 404 "No route", the kinds 400 with field 'kind'.
+   */
+  calendarEvents = true;
   /** Merged into the answer of `GET /api/server/info` (e.g. the required-update rules, `appUpdate`). */
   infoOverrides: Partial<ServerInfo> = {};
   /** Simulated latency per request in ms (real timers). */
@@ -308,18 +353,7 @@ export class FakeSyncServer {
 
   addAccount(account: FakeAccount): this {
     this.accounts.set(account.token, account);
-    if (!this.diaries.has(account.userId)) {
-      this.diaries.set(account.userId, {
-        entries: new Map(),
-        habits: new Map(),
-        logs: new Map(),
-        settings: { ...DEFAULT_APP_SETTINGS },
-        meta: new Map(),
-        nextEntryId: 1,
-        nextHabitId: 1,
-        nextLogId: 1,
-      });
-    }
+    if (!this.diaries.has(account.userId)) this.diaries.set(account.userId, emptyDiary());
     return this;
   }
 
@@ -338,7 +372,7 @@ export class FakeSyncServer {
   diary(userId: string): Diary {
     let d = this.diaries.get(userId);
     if (!d) {
-      d = { entries: new Map(), habits: new Map(), logs: new Map(), settings: { ...DEFAULT_APP_SETTINGS }, meta: new Map(), nextEntryId: 1, nextHabitId: 1, nextLogId: 1 };
+      d = emptyDiary();
       this.diaries.set(userId, d);
     }
     return d;
@@ -406,13 +440,37 @@ export class FakeSyncServer {
     return log;
   }
 
+  /** Seeds a calendar event directly (another device wrote it): `createdAt` = `updatedAt` = `at`. */
+  seedCalEvent(userId: string, input: Partial<CalendarEventInput>, at: string = this.nowIso()): CalendarEvent {
+    const d = this.diary(userId);
+    const payload = validateCalEvent({ date: '2026-10-20', name: 'Dentist', description: '', startTime: '09:00', endTime: null, reminder: 'none', ...input });
+    const event: CalendarEvent = { ...payload, id: d.nextCalEventId++, createdAt: at, updatedAt: at };
+    d.calEvents.set(event.id, event);
+    return event;
+  }
+
+  /** Another device edited a calendar event at `at` (server time; its new `updatedAt`). */
+  editCalEvent(userId: string, id: number, patch: Partial<CalendarEventInput>, at: string = this.nowIso()): CalendarEvent {
+    const d = this.diary(userId);
+    const cur = d.calEvents.get(id);
+    if (!cur) throw new Error('fake server: no such calendar event');
+    const next: CalendarEvent = { ...cur, ...validateCalEvent({ ...calEventFieldsOf(cur), ...patch }), id, createdAt: cur.createdAt, updatedAt: at };
+    d.calEvents.set(id, next);
+    return next;
+  }
+
+  deleteCalEvent(userId: string, id: number): void {
+    this.diary(userId).calEvents.delete(id);
+  }
+
   /** A restore: the key is kept, the epoch changes (section 3.7). Optionally the data is replaced. */
-  restore(userId: string, snapshot?: { entries?: Entry[]; habits?: Habit[] }): string {
+  restore(userId: string, snapshot?: { entries?: Entry[]; habits?: Habit[]; calEvents?: CalendarEvent[] }): string {
     const d = this.diary(userId);
     const epoch = this.newEpoch();
     d.meta.set('sync:epoch', epoch);
     if (snapshot?.entries) d.entries = new Map(snapshot.entries.map((e) => [e.id, { ...e }]));
     if (snapshot?.habits) d.habits = new Map(snapshot.habits.map((h) => [h.id, { ...h }]));
+    if (snapshot?.calEvents) d.calEvents = new Map(snapshot.calEvents.map((e) => [e.id, { ...e }]));
     return epoch;
   }
 
@@ -525,7 +583,9 @@ export class FakeSyncServer {
     }
 
     if (path === '/api/health') return makeResponse(200, { ok: true, version: '0.1.0', mode: 'hosted' });
-    if (path === '/api/server/info') return makeResponse(200, fakeServerInfo({ ...(this.offlineSyncFlag ? {} : { offlineSync: undefined }), ...this.infoOverrides }));
+    if (path === '/api/server/info') {
+      return makeResponse(200, fakeServerInfo({ ...(this.offlineSyncFlag ? {} : { offlineSync: undefined }), ...(this.calendarEvents ? { calendarEvents: 1 as const } : {}), ...this.infoOverrides }));
+    }
 
     const account = token ? this.accounts.get(token) : undefined;
     if (!account) return this.error(401, 'UNAUTHORIZED', 'Please sign in again.');
@@ -583,7 +643,8 @@ export class FakeSyncServer {
       if (e instanceof ValidationFailure) return this.error(400, 'VALIDATION', e.message, e.field);
       throw e;
     }
-    const growing = op.kind === 'entry.create' || op.kind === 'entry.update' || op.kind === 'habit.create' || op.kind === 'habit.update' || op.kind === 'log.set' || op.kind === 'settings.patch';
+    // server/src/sync/validate.ts isGrowingKind: deletes and archive always pass.
+    const growing = op.kind === 'entry.create' || op.kind === 'entry.update' || op.kind === 'habit.create' || op.kind === 'habit.update' || op.kind === 'log.set' || op.kind === 'settings.patch' || op.kind === 'calEvent.create' || op.kind === 'calEvent.update';
     if (this.quotaFull && growing) return this.error(507, 'IO', 'The diary has reached its storage limit.');
     const now = this.nowIso();
     let result: Omit<SyncOpResult, 'opId' | 'serverNow' | 'epoch'>;
@@ -611,6 +672,15 @@ export class FakeSyncServer {
         return { ...op, payload: validateLog(op.payload) };
       case 'settings.patch':
         return { ...op, payload: validateSettings(op.payload) };
+      // Calendar events: the routes' validator (server/src/sync/validate.ts); an older server does not
+      // know the kinds at all (400, field 'kind', before anything else is looked at).
+      case 'calEvent.create':
+      case 'calEvent.update':
+        if (!this.calendarEvents) throw new ValidationFailure('kind', 'Bad request.');
+        return { ...op, payload: validateCalEvent(op.payload) };
+      case 'calEvent.delete':
+        if (!this.calendarEvents) throw new ValidationFailure('kind', 'Bad request.');
+        return op;
       default:
         return op;
     }
@@ -642,7 +712,7 @@ export class FakeSyncServer {
     return { key, epoch };
   }
 
-  private resolveRef(d: Diary, kind: 'entry' | 'habit', ref: SyncRef, field: string): number {
+  private resolveRef(d: Diary, kind: 'entry' | 'habit' | 'calEvent', ref: SyncRef, field: string): number {
     if ('id' in ref) return ref.id;
     const raw = d.meta.get(`sync:cid:${kind}:${ref.clientId.toLowerCase()}`);
     if (raw === undefined) throw new ValidationFailure(field, 'Unknown clientId.');
@@ -822,12 +892,49 @@ export class FakeSyncServer {
         const outcome = settingsOutcome(keys);
         return outcome === 'conflict-won' ? { outcome, record: d.settings, replaced, keys } : { outcome, record: d.settings, keys };
       }
-      // Calendar events are not modelled yet (the engine package adds them): answered like a server
-      // that does not know the kind (400, field 'kind').
-      case 'calEvent.create':
-      case 'calEvent.update':
-      case 'calEvent.delete':
-        throw new ValidationFailure('kind', 'Bad request.');
+      // Calendar events: the entry kinds' rules exactly, as server/src/sync/apply.ts applies them (cid row,
+      // base = updatedAt, the content compare over the normalised fields, delete as an edit).
+      case 'calEvent.create': {
+        const cidRow = `sync:cid:calEvent:${op.clientId.toLowerCase()}`;
+        const known = d.meta.get(cidRow);
+        if (known !== undefined) return { outcome: 'unchanged', record: d.calEvents.get(Number(known)) ?? null };
+        const event: CalendarEvent = { ...calEventFieldsOf(op.payload), id: d.nextCalEventId++, createdAt: ts, updatedAt: ts };
+        d.calEvents.set(event.id, event);
+        d.meta.set(cidRow, String(event.id));
+        return { outcome: 'applied', record: event };
+      }
+      case 'calEvent.update': {
+        if (!epochOk) return { outcome: 'stale', record: null };
+        const id = this.resolveRef(d, 'calEvent', op.target, 'target');
+        const row = d.calEvents.get(id);
+        if (!row) return { outcome: 'gone', record: null };
+        const outcome = decide({
+          exists: true,
+          same: stableJson(calEventFieldsOf(row)) === stableJson(calEventFieldsOf(op.payload)),
+          baseKnown: op.base !== undefined,
+          baseMatches: op.base === row.updatedAt,
+          ts,
+          storedAt: row.updatedAt,
+        });
+        if (outcome === 'applied' || outcome === 'conflict-won') {
+          const updated: CalendarEvent = { ...calEventFieldsOf(op.payload), id, createdAt: row.createdAt, updatedAt: nextVersion(row.updatedAt, ts) };
+          d.calEvents.set(id, updated);
+          return outcome === 'conflict-won' ? { outcome, record: updated, replaced: row } : { outcome, record: updated };
+        }
+        return { outcome, record: row };
+      }
+      case 'calEvent.delete': {
+        if (!epochOk) return { outcome: 'stale', record: null };
+        const id = this.resolveRef(d, 'calEvent', op.target, 'target');
+        const row = d.calEvents.get(id);
+        if (!row) return { outcome: 'unchanged', record: null };
+        const outcome = decide({ exists: true, same: false, baseKnown: op.base !== undefined, baseMatches: op.base === row.updatedAt, ts, storedAt: row.updatedAt });
+        if (outcome === 'applied' || outcome === 'conflict-won') {
+          d.calEvents.delete(id);
+          return outcome === 'conflict-won' ? { outcome, record: null, replaced: row } : { outcome, record: null };
+        }
+        return { outcome, record: row };
+      }
     }
   }
 
@@ -1010,6 +1117,45 @@ export class FakeSyncServer {
         if (day.entryCount > 0 || day.habitsCompleted > 0) days.push(day);
       }
       return makeResponse(200, days);
+    }
+    // Calendar events (server/src/routes/calendar.ts), only on a server that knows them.
+    if (this.calendarEvents && path === '/api/calendar/events') {
+      if (method === 'GET') {
+        const from = params.get('from') ?? '';
+        const to = params.get('to') ?? '';
+        if (!from) throw new ValidationFailure('from', 'server.calendar.fromMissing');
+        if (!to) throw new ValidationFailure('to', 'server.calendar.toMissing');
+        if (!isRealDay(from)) throw new ValidationFailure('from', 'server.entries.fromBadDate');
+        if (!isRealDay(to)) throw new ValidationFailure('to', 'server.entries.toBadDate');
+        if (from > to) throw new ValidationFailure('from', 'server.calendar.fromAfterTo');
+        if ((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000 + 1 > 400) throw new ValidationFailure('to', 'server.calendar.rangeTooLong');
+        const list = [...d.calEvents.values()]
+          .filter((e) => e.date >= from && e.date <= to)
+          .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.startTime !== b.startTime ? (a.startTime < b.startTime ? -1 : 1) : a.id - b.id));
+        return makeResponse(200, list);
+      }
+      if (method === 'POST') {
+        const input = validateCalEvent(body);
+        const at = this.nowIso();
+        const event: CalendarEvent = { ...input, id: d.nextCalEventId++, createdAt: at, updatedAt: at };
+        d.calEvents.set(event.id, event);
+        return makeResponse(201, event);
+      }
+    }
+    m = this.calendarEvents ? /^\/api\/calendar\/events\/(\d+)$/.exec(path) : null;
+    if (m && (method === 'PUT' || method === 'DELETE')) {
+      const id = Number(m[1]);
+      if (method === 'PUT') {
+        const input = validateCalEvent(body);
+        const cur = d.calEvents.get(id);
+        if (!cur) return this.error(404, 'NOT_FOUND', 'Calendar event not found.');
+        const next: CalendarEvent = { ...input, id, createdAt: cur.createdAt, updatedAt: this.nowIso() };
+        d.calEvents.set(id, next);
+        return makeResponse(200, next);
+      }
+      if (!d.calEvents.has(id)) return this.error(404, 'NOT_FOUND', 'Calendar event not found.');
+      d.calEvents.delete(id);
+      return makeResponse(204);
     }
     if (path === '/api/insights' || path === '/api/stats' || path === '/api/search') return makeResponse(200, { note: 'online only' });
     return this.error(404, 'NOT_FOUND', `No route ${method} ${path}`);

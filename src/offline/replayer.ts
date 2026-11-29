@@ -19,18 +19,18 @@
  *  - CORS / proxy trap: three status-0 failures of the send in a row while the probe succeeds mark the
  *    chain blocked ("could not be sent"); the operation stays.
  */
-import type { AppSettings, Entry, Habit, HabitLog } from '@shared/types';
+import type { AppSettings, CalendarEvent, Entry, Habit, HabitLog } from '@shared/types';
 import type { SyncOp, SyncOpResult, SyncOutcome } from '@shared/sync';
 import { isApiClientError, isConnectionError, request, type ApiClientError, getToken } from '@/api/client';
 import type { OfflineEngine } from './engine';
 import { fetchSyncKey } from './keys';
 import type { NoteBody } from './notes';
 import { Notes } from './notes';
-import { entryOfOp } from './optimistic';
+import { mineOfOp } from './optimistic';
 import { opBytes, type LoadedOp } from './outbox';
 import { opFileName } from './mirror';
 import { tokenTagOf } from './session';
-import { IdMap } from './ids';
+import { IdMap, idKindOf } from './ids';
 import type { NoteRow } from './store/types';
 import { bumpDataVersion, patchSyncStatus, type SyncHalt } from './status';
 import type { IdMapEntry, JournalEntry, NoteReason, OpLabel, PendingItem, QueuedOp } from './types';
@@ -430,11 +430,11 @@ export class Replayer {
     const journalEntry: JournalEntry = { opId: op.opId, appliedAt: now, queued: q, sent: op, result };
     const notes = notesFor(q, result, e.idmap);
     const idmapRows: IdMapEntry[] = [];
-    if ((op.kind === 'entry.create' || op.kind === 'habit.create') && q.localId !== undefined && result.record && 'id' in result.record) {
+    if ((op.kind === 'entry.create' || op.kind === 'habit.create' || op.kind === 'calEvent.create') && q.localId !== undefined && result.record && 'id' in result.record) {
       // The local id belongs to this create - unless another record holds it (never overwrite that mapping).
       const existing = e.idmap.get(q.localId);
       if (!existing || existing.clientId === op.clientId) {
-        idmapRows.push({ localId: q.localId, kind: op.kind === 'entry.create' ? 'entry' : 'habit', clientId: op.clientId, serverId: result.record.id });
+        idmapRows.push({ localId: q.localId, kind: idKindOf(op.kind), clientId: op.clientId, serverId: result.record.id });
       }
     }
 
@@ -574,7 +574,7 @@ export class Replayer {
     }
     for (const r of doomed) {
       removed.push(r);
-      notes.push({ reason: 'blocked', label: labelOf(r.q), op: r.q.op, mine: entryOfOp(r.q.op, displayIdOf(e.idmap, r.q), r.q.hint?.createdAt) });
+      notes.push({ reason: 'blocked', label: labelOf(r.q), op: r.q.op, ...mineOfOp(r.q.op, displayIdOf(e.idmap, r.q), r.q.hint?.createdAt) });
       noteRids.push(r.row.rid);
     }
     let noteRows: NoteRow[];
@@ -700,14 +700,18 @@ function baseFromRecord(op: SyncOp, record: SyncOpResult['record']): unknown {
       for (const k of Object.keys(op.payload) as (keyof AppSettings)[]) (out as Record<string, unknown>)[k] = (record as AppSettings)[k];
       return out;
     }
+    // Calendar events: the entry rule (the version is `updatedAt`).
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return record && 'startTime' in record ? (record as CalendarEvent).updatedAt : undefined;
     default:
       return undefined;
   }
 }
 
-function displayIdOf(idmap: IdMap, q: QueuedOp): number {
-  const kind = q.op.kind.startsWith('habit') ? 'habit' : 'entry';
-  return idmap.displayId(kind, q.record) ?? q.hint?.displayId ?? q.localId ?? 0;
+/** The id the pages see for a queued operation's record: the id map under the operation's own kind (`idKindOf`), then the hints. */
+export function displayIdOf(idmap: IdMap, q: QueuedOp): number {
+  return idmap.displayId(idKindOf(q.op.kind), q.record) ?? q.hint?.displayId ?? q.localId ?? 0;
 }
 
 /** The short label of a change ("Entry 'Morning walk', 23 Oct"; "Habit Water, 3 glasses"; "Setting: theme"). */
@@ -730,11 +734,12 @@ export function labelOf(q: QueuedOp): OpLabel {
       return { kind: op.kind, habitName: q.hint?.habit?.name, date: op.date };
     case 'settings.patch':
       return { kind: op.kind, settingKeys: Object.keys(op.payload) };
-    // Calendar events: the kind only, until the engine learns them (nothing queues them yet).
+    // Calendar events: the name (as `title`, which the note lines use) and the date, as for an entry.
     case 'calEvent.create':
     case 'calEvent.update':
+      return { kind: op.kind, title: op.payload.name, date: op.payload.date };
     case 'calEvent.delete':
-      return { kind: op.kind };
+      return { kind: op.kind, title: q.hint?.title ?? q.hint?.prevCalEvent?.name, date: q.hint?.date ?? q.hint?.prevCalEvent?.date };
   }
 }
 
@@ -749,11 +754,12 @@ export function notesFor(q: QueuedOp, result: SyncOpResult, idmap: IdMap): NoteB
   if (outcome === 'applied' || outcome === 'unchanged') return [];
   const label = labelOf(q);
   const id = displayIdOf(idmap, q);
-  const mine = entryOfOp(op, id, q.hint?.createdAt);
-  const isEntry = op.kind === 'entry.create' || op.kind === 'entry.update';
-  const note = (reason: NoteReason, other: NoteBody['other']): NoteBody => ({ reason, label, op, mine, other });
+  const mine = mineOfOp(op, id, q.hint?.createdAt);
+  // Calendar events follow the entry rules exactly (their version is kept for "Copy text").
+  const isEntry = op.kind === 'entry.create' || op.kind === 'entry.update' || op.kind === 'calEvent.create' || op.kind === 'calEvent.update';
+  const note = (reason: NoteReason, other: NoteBody['other']): NoteBody => ({ reason, label, op, ...mine, other });
 
-  if (op.kind === 'entry.delete') {
+  if (op.kind === 'entry.delete' || op.kind === 'calEvent.delete') {
     if (outcome === 'conflict-lost') return [note('deleteLost', result.record)];
     if (outcome === 'conflict-won') return result.replaced ? [note('deleteWon', result.replaced)] : [];
     if (outcome === 'stale') return [note('stale', null)];
@@ -794,7 +800,7 @@ function noteOfRejection(q: QueuedOp, err: ApiClientError, idmap: IdMap): NoteBo
     reason: err.status === 413 ? 'tooLarge' : 'rejected',
     label: labelOf(q),
     op: q.op,
-    mine: entryOfOp(q.op, displayIdOf(idmap, q), q.hint?.createdAt),
+    ...mineOfOp(q.op, displayIdOf(idmap, q), q.hint?.createdAt),
     message: err.message,
   };
 }

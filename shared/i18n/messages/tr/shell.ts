@@ -247,6 +247,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Alışkanlık {name}, {date}',
   'shell.sync.label.logValue': 'Alışkanlık {name}, {date}: {value}',
   'shell.sync.label.setting': 'Ayar: {keys}',
+  'shell.sync.label.calEvent': '"{name}", {date}',
   'shell.sync.reason.lost': '"{title}" sizin değişikliğinizden sonra başka bir cihazda değiştirildi; daha yeni sürüm korundu.',
   'shell.sync.reason.won': '"{title}" başka bir cihazda da değiştirildi; sizin daha yeni sürümünüz korundu.',
   'shell.sync.reason.gone': '"{title}" başka bir cihazda silindi. Değişikliğiniz uygulanmadı.',

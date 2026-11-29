@@ -9,6 +9,8 @@ import type {
   BackupInfo,
   BackupRequest,
   CalendarDay,
+  CalendarEvent,
+  CalendarEventInput,
   CalendarMonth,
   ChangePasswordRequest,
   DataDirInfo,
@@ -307,6 +309,13 @@ export const habits = offlineAware('habits', {
 export const calendar = offlineAware('calendar', {
   month: (year: number, month: number) => request<CalendarMonth>('/api/calendar/month', { query: { year, month } }),
   range: (from: string, to: string) => request<CalendarDay[]>('/api/calendar/range', { query: { from, to } }),
+  // Calendar events (docs/API.md). Offline-aware like the entries: a create, an edit and a delete without
+  // a connection are kept on the device and uploaded later (a create shows with a negative local id).
+  /** The events of the civil days [from, to] (at most 400 days), ordered by date, start time, id. */
+  events: (from: string, to: string) => request<CalendarEvent[]>('/api/calendar/events', { query: { from, to } }),
+  createEvent: (input: CalendarEventInput) => request<CalendarEvent>('/api/calendar/events', { method: 'POST', body: input }),
+  updateEvent: (id: number, input: CalendarEventInput) => request<CalendarEvent>(`/api/calendar/events/${id}`, { method: 'PUT', body: input }),
+  removeEvent: (id: number) => request<void>(`/api/calendar/events/${id}`, { method: 'DELETE' }),
 });
 
 // Insights / home / stats ----------------------------------------------------

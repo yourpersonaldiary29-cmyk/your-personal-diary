@@ -182,7 +182,7 @@ export function wireDevice(opts: DeviceOptions): { idb: IDBFactory; account: Fak
   __resetConnectionForTests();
   __setApiBaseForTests('');
   setApiTransport(opts.server.transport());
-  setServerInfo(fakeServerInfo(opts.server.offlineSyncFlag ? {} : { offlineSync: undefined }));
+  setServerInfo(fakeServerInfo({ ...(opts.server.offlineSyncFlag ? {} : { offlineSync: undefined }), ...(opts.server.calendarEvents ? { calendarEvents: 1 as const } : {}) }));
   setToken(token, !!opts.rememberMe);
   const w = window as unknown as Record<string, unknown>;
   if (opts.app) w.__TAURI_INTERNALS__ = {};

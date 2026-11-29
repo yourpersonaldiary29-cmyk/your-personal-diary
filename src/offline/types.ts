@@ -37,7 +37,7 @@ export interface OpHint {
   prevValue?: number | null;
   /** Log: the habit as shown (name for the label, target/frequency for `completed`). */
   habit?: { name: string; unit: string; target: number; frequency: HabitFrequency };
-  /** Entry delete: the title and date as shown (the label of the review list). */
+  /** Entry / calendar event delete: the title (an event's name) and date as shown (the label of the review list). */
   title?: string;
   date?: string;
   /** The id shown for the record (negative for a record created offline). */
@@ -49,6 +49,13 @@ export interface OpHint {
   prev?: { date: string; title: string; tags: string[]; people: string[]; location: string };
   /** Habit create: the sort order given on the device (after the last known habit). */
   nextSortOrder?: number;
+  /**
+   * Calendar event update / delete: what the device showed for the event BEFORE this change (the
+   * overlay moves the event from the old date to the new one; coalescing keeps the FIRST one, like
+   * `prev`). A create has none. `title` / `date` carry the event's name and date as shown (the label of
+   * a delete), as for an entry.
+   */
+  prevCalEvent?: { date: string; name: string };
 }
 
 /** An acknowledged operation with its answer (journal store), kept 7 days. */
@@ -61,10 +68,16 @@ export interface JournalEntry {
   result: SyncOpResult;
 }
 
+/**
+ * The kinds of record that have ids of their own in the id map (a server id is unique only within its
+ * kind: entry 7 and calendar event 7 are different records).
+ */
+export type IdKind = 'entry' | 'habit' | 'calEvent';
+
 /** Local id -> client id (and the server id once known). */
 export interface IdMapEntry {
   localId: number;
-  kind: 'entry' | 'habit';
+  kind: IdKind;
   clientId: string;
   serverId?: number;
 }
@@ -83,9 +96,10 @@ export type NoteReason =
   | 'tooLarge'
   | 'blocked';
 
-/** A short label of a change: "Entry 'Morning walk', 23 Oct"; "Habit Water, 3 glasses"; "Setting: theme". */
+/** A short label of a change: "Entry 'Morning walk', 23 Oct"; "Habit Water, 3 glasses"; "Setting: theme"; '"Dentist", 23 Oct'. */
 export interface OpLabel {
   kind: SyncOpKind;
+  /** An entry's title, or a calendar event's name (the note lines use it as `{title}`). */
   title?: string;
   date?: string;
   habitName?: string;
@@ -104,6 +118,11 @@ export interface SyncNote {
   op: SyncOp;
   /** Entries: the user's version as a full entry (Show my version, Save as a new entry, Copy text). */
   mine?: Entry | null;
+  /**
+   * Calendar events: the user's version as a full event (Copy text). Only a note about a calendar event
+   * has this field (`mine` is then null), so an entry note keeps exactly its shape.
+   */
+  mineCalEvent?: CalendarEvent | null;
   /**
    * The other version: what the server kept (conflict-lost: `record`) or what this change overwrote or
    * deleted (conflict-won: `replaced`).

@@ -7,7 +7,8 @@
  * A record that came from a pending operation carries a client-only marker (`isPendingRecord`): a
  * non-enumerable property, so it never reaches JSON and never changes the record's shape.
  */
-import type { AppSettings, Entry, Habit, HabitLog } from '@shared/types';
+import { checkCalendarEventInput } from '@shared/calendar-events';
+import type { AppSettings, CalendarEvent, CalendarEventInput, Entry, Habit, HabitLog } from '@shared/types';
 import type { SyncOp } from '@shared/sync';
 import { isLogCompleted } from './overlay/effects';
 import type { QueuedOp } from './types';
@@ -53,6 +54,47 @@ export function optimisticEntry(q: QueuedOp, id: number): Entry | null {
 export function entryOfOp(op: SyncOp, id: number, createdAt?: string): Entry | null {
   if (op.kind !== 'entry.create' && op.kind !== 'entry.update') return null;
   return { ...op.payload, id, createdAt: createdAt ?? op.editedAt, updatedAt: op.editedAt };
+}
+
+/**
+ * The content of a calendar event as the server stores it (shared/calendar-events.ts, the validator of
+ * the routes and of the sync kinds): name and description trimmed, the defaults filled in (description
+ * '', no end, no reminder). A payload the validator refuses (the server will refuse it too, and the
+ * change becomes a "not saved" note) is shown as it was typed, with the same defaults.
+ */
+function calEventContent(payload: CalendarEventInput): Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'> {
+  const checked = checkCalendarEventInput(payload).value;
+  if (checked) return checked;
+  return {
+    date: payload.date,
+    name: payload.name,
+    description: payload.description ?? '',
+    startTime: payload.startTime,
+    endTime: payload.endTime || null,
+    reminder: payload.reminder ?? 'none',
+  };
+}
+
+/** The calendar event of a `calEvent.create` / `calEvent.update` operation (not marked), or null for another kind. */
+export function calEventOfOp(op: SyncOp, id: number, createdAt?: string): CalendarEvent | null {
+  if (op.kind !== 'calEvent.create' && op.kind !== 'calEvent.update') return null;
+  return { ...calEventContent(op.payload), id, createdAt: createdAt ?? op.editedAt, updatedAt: op.editedAt };
+}
+
+/** The calendar event a pending `calEvent.create` / `calEvent.update` shows, or null for another kind. */
+export function optimisticCalEvent(q: QueuedOp, id: number): CalendarEvent | null {
+  const event = calEventOfOp(q.op, id, q.hint?.createdAt);
+  return event ? markPending(event, q.op.opId) : null;
+}
+
+/**
+ * A note's "my version" fields of an operation: `{ mine }` (the entry, or null) for every kind as before,
+ * and for a calendar event operation `{ mine: null, mineCalEvent }` - the event's own field, so an entry
+ * note keeps exactly its shape.
+ */
+export function mineOfOp(op: SyncOp, id: number, createdAt?: string): { mine: Entry | null; mineCalEvent?: CalendarEvent | null } {
+  if (op.kind === 'calEvent.create' || op.kind === 'calEvent.update' || op.kind === 'calEvent.delete') return { mine: null, mineCalEvent: calEventOfOp(op, id, createdAt) };
+  return { mine: entryOfOp(op, id, createdAt) };
 }
 
 /** The habit a pending `habit.create` shows. */
