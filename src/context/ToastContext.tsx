@@ -4,7 +4,9 @@
  * - Each toast is `role="status"` (errors: `role="alert"`), so it is announced - unless the
  *   caller already announced the same text through the announcer (`{ announced: true }`): then
  *   the toast is only visual, so screen readers do not hear the message twice.
- * - Toasts stay visible for at least 8 seconds and pause while hovered/focused.
+ * - Toasts stay visible for at least 8 seconds and pause while hovered/focused - except a `persistent`
+ *   one (the in-app message of a calendar event's reminder): it has no timer and stays until it is
+ *   closed (its button, or `dismiss` by whoever opened it) or the language changes.
  * - Every toast has a "Close message" button for keyboard/touch dismissal.
  * - A toast belongs to the language it was written in: when the UI language changes, the toasts
  *   still on screen in the old language are dropped (they were already announced).
@@ -23,6 +25,8 @@ export interface ToastOptions {
   durationMs?: number;
   /** The caller announced the same text itself: render without a live role (one announcement). */
   announced?: boolean;
+  /** No time limit: the toast stays until it is closed (its button or `dismiss`); `durationMs` is ignored. */
+  persistent?: boolean;
 }
 
 export interface ToastItem {
@@ -31,6 +35,8 @@ export interface ToastItem {
   kind: ToastKind;
   durationMs: number;
   announced?: boolean;
+  /** No timer (see ToastOptions.persistent). */
+  persistent?: boolean;
   /** UI language when the toast was shown. */
   locale: Locale;
 }
@@ -38,7 +44,7 @@ export interface ToastItem {
 export interface ToastContextValue {
   /** Shows a toast and returns its id. */
   show: (message: string, options?: ToastOptions) => number;
-  info: (message: string, options?: Pick<ToastOptions, 'announced'>) => number;
+  info: (message: string, options?: Pick<ToastOptions, 'announced' | 'persistent'>) => number;
   success: (message: string, options?: Pick<ToastOptions, 'announced'>) => number;
   error: (message: string, options?: Pick<ToastOptions, 'announced'>) => number;
   dismiss: (id: number) => void;
@@ -80,7 +86,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const requested = options.durationMs ?? (kind === 'error' ? 12000 : MIN_DURATION);
     const durationMs = Math.max(MIN_DURATION, requested);
     const id = nextId++;
-    setToasts((list) => [...list, { id, message, kind, durationMs, locale: getCurrentLocale(), ...(options.announced ? { announced: true } : {}) }]);
+    setToasts((list) => [...list, { id, message, kind, durationMs, locale: getCurrentLocale(), ...(options.announced ? { announced: true } : {}), ...(options.persistent ? { persistent: true } : {}) }]);
     return id;
   }, []);
 
@@ -118,14 +124,14 @@ function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => void }
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || toast.persistent) return;
     startedAt.current = Date.now();
     const timer = window.setTimeout(onDismiss, remaining.current);
     return () => {
       window.clearTimeout(timer);
       remaining.current = Math.max(1000, remaining.current - (Date.now() - startedAt.current));
     };
-  }, [paused, onDismiss]);
+  }, [paused, onDismiss, toast.persistent]);
 
   const role = toast.announced ? undefined : toast.kind === 'error' ? 'alert' : 'status';
   return (

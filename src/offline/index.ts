@@ -629,6 +629,19 @@ export const offline = {
   },
 
   /**
+   * The client id of the create that made the calendar event the page shows under `id`, as the id map
+   * holds it: for a local (negative) id its own entry, for a server id the entry that learned it. null
+   * when the map does not know one (an event made elsewhere, by the plain REST call) and without an
+   * engine. The reminders of the computer and the browser recognise an event by it
+   * (src/hooks/calendar-event-reminders.ts).
+   */
+  clientIdOf(id: number): string | null {
+    if (!engine) return null;
+    const entry = id < 0 ? engine.idmap.get(id) : engine.idmap.byServerId('calEvent', id);
+    return entry?.clientId ?? null;
+  },
+
+  /**
    * True when a pending operation exists for the record the page shows. Entry 7 and calendar event 7
    * share the record key `i:7`: an event's operations count only for an event, and only they do. (The
    * entry and habit sides are as they were.)

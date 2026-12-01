@@ -4,7 +4,7 @@ import type { SyncOp } from '@shared/sync';
 import { addDaysIso } from '@shared/calendars/civil';
 import { calendarEventReminderMoment } from '@shared/calendar-events';
 import * as api from '@/api';
-import { __resetCalEventFiredMemoryForTests, calEventAlreadyFired, calEventFiredKey, dueCalendarEventReminders, readCalEventFired, rememberCalEventFired } from '@/hooks/calendar-event-reminders';
+import { __resetCalEventFiredMemoryForTests, calEventAlreadyFired, calEventFiredKeys, dueCalendarEventReminders, readCalEventFired, rememberCalEventFired } from '@/hooks/calendar-event-reminders';
 import { OfflineEngine } from './engine';
 import { offline } from './index';
 import { aokBytes, armKeys, fetchSyncKey } from './keys';
@@ -623,11 +623,13 @@ describe('the id map of a tab follows the other tabs (round 2 of the reminders, 
     const { localId, editedAt } = await queueEventCreate(a, input);
     const shownAsLocal: CalendarEvent = { ...input, id: localId, description: '', endTime: null, reminder: '1d', createdAt: editedAt, updatedAt: editedAt } as CalendarEvent;
     const at = calendarEventReminderMoment(shownAsLocal)!.getTime() + 60_000;
+    // What `offline.clientIdOf` answers, read from a tab's own id map.
+    const clientIdIn = (e: OfflineEngine) => (id: number) => (id < 0 ? e.idmap.get(id) : e.idmap.byServerId('calEvent', id))?.clientId ?? null;
 
-    // Tab A's tick shows it (under -1) and keeps the key in the account's fired set.
-    const due = dueCalendarEventReminders([shownAsLocal], at, readCalEventFired(DANA, today), (id) => a.idmap.serverIdOf(id));
+    // Tab A's tick shows it (under -1) and keeps its keys in the account's shown set.
+    const due = dueCalendarEventReminders([shownAsLocal], at, readCalEventFired(DANA, today), clientIdIn(a));
     expect(due.map((e) => e.id)).toEqual([localId]);
-    rememberCalEventFired(DANA, calEventFiredKey(shownAsLocal), today);
+    rememberCalEventFired(DANA, calEventFiredKeys(shownAsLocal, clientIdIn(a)), today);
 
     // The connection returns; tab A uploads and learns -1 -> N; tab B re-reads the event as N.
     server.mode = 'online';
@@ -639,8 +641,8 @@ describe('the id map of a tab follows the other tabs (round 2 of the reminders, 
 
     __resetCalEventFiredMemoryForTests(); // tab B has its own memory: only the shared storage carries the key
     const fired = readCalEventFired(DANA, today);
-    expect(calEventAlreadyFired(stored, fired, (id) => b.idmap.serverIdOf(id))).toBe(true);
-    expect(dueCalendarEventReminders([stored], at, fired, (id) => b.idmap.serverIdOf(id))).toEqual([]);
+    expect(calEventAlreadyFired(stored, fired, clientIdIn(b))).toBe(true);
+    expect(dueCalendarEventReminders([stored], at, fired, clientIdIn(b))).toEqual([]);
   }, 20000);
 
   it("entries too: a second tab learns an ENTRY's local id and, after the upload, its server id", async () => {

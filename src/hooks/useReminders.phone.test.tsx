@@ -150,6 +150,62 @@ describe('useReminders on the phone', () => {
     }
   });
 
+  it('round 3, item C: the fallback poll\'s in-app message of an event stays, goes at a lock and comes again once after the unlock', async () => {
+    const MINUTE = 60_000;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 3, 9, 10));
+      __resetCalEventFiredMemoryForTests();
+      localStorage.clear();
+      act(() => setServerInfo(fakeServerInfo({ calendarEvents: 1 })));
+      const event: CalendarEvent = {
+        id: 4,
+        date: '2026-12-03',
+        name: 'Dentist',
+        description: '',
+        startTime: '10:00',
+        endTime: null,
+        reminder: '1h',
+        createdAt: '2026-12-01T08:00:00.000Z',
+        updatedAt: '2026-12-01T08:00:00.000Z',
+      };
+      vi.mocked(api.calendar.events).mockReset().mockResolvedValue([event]);
+      const settle = async () => {
+        for (let i = 0; i < 10; i += 1) await act(async () => void (await vi.advanceTimersByTimeAsync(1)));
+      };
+      const minutes = async (n: number) => {
+        for (let i = 0; i < n; i += 1) {
+          await act(async () => void (await vi.advanceTimersByTimeAsync(MINUTE)));
+          await settle();
+        }
+      };
+      const body = tr('calendar.event.notify.named', { name: 'Dentist', date: formatLongDate(event.date), time: formatClock('10:00') });
+
+      const phone = fakePhone('denied');
+      setPhoneReminders(phone);
+      const options: ProviderOptions = { auth: 'authenticated', settings: { remindersEnabled: true }, lock: { locked: false } };
+      const { rerender } = renderHook(() => useReminders(), { wrapper: wrapperFor(options) });
+      await settle();
+      expect(screen.getAllByText(body)).toHaveLength(1);
+      await minutes(5); // no time limit, never twice
+      expect(screen.getAllByText(body)).toHaveLength(1);
+
+      options.lock = { locked: true };
+      rerender();
+      await settle();
+      expect(screen.queryAllByText(body)).toHaveLength(0);
+      await minutes(2);
+      expect(screen.queryAllByText(body)).toHaveLength(0);
+      options.lock = { locked: false };
+      rerender();
+      await minutes(1);
+      expect(screen.getAllByText(body)).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+      act(() => __resetConnectionForTests());
+    }
+  });
+
   it('plans "disabled" without a session or with reminders off', async () => {
     const phone = fakePhone('granted');
     setPhoneReminders(phone);

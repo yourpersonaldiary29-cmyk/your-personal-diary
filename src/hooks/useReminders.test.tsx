@@ -7,14 +7,14 @@
  */
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { invoke } from '@tauri-apps/api/core';
 import type { CalendarEvent, DueReminder } from '@shared/types';
 import * as api from '@/api';
 import { __resetConnectionForTests, ApiClientError, setServerInfo } from '@/api';
 import { LOCKED_EVENT } from '@/api/client';
 import { T } from '@/constants/texts';
-import { tr } from '@/i18n/runtime';
+import { setCurrentLocale, tr } from '@/i18n/runtime';
 import { calEventsReminderWindow, offline } from '@/offline';
 import { __resetSyncStatusForTests, bumpDataVersion } from '@/offline/status';
 import { fakeServerInfo } from '@/offline/test-utils/fake-sync-server';
@@ -53,6 +53,56 @@ function desktopShell(answer: StoreNotificationResult | Error) {
     if (answer instanceof Error) throw answer;
     return answer;
   });
+}
+
+/**
+ * A `navigator.locks` stand-in (the pattern of src/offline/replayer.test.ts): exclusive named locks granted
+ * in order, a waiting request ended by its `signal`.
+ */
+function stubWebLocks() {
+  const holders = new Map<string, Promise<void>>();
+  const locks = {
+    async request(name: string, options: { signal?: AbortSignal }, cb: (lock: { name: string }) => Promise<unknown>) {
+      const signal = options.signal;
+      const abortable = <T,>(p: Promise<T>) =>
+        signal
+          ? Promise.race([p, new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true }))])
+          : p;
+      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      await Promise.resolve();
+      while (holders.has(name)) await abortable(holders.get(name)!);
+      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      let release!: () => void;
+      holders.set(name, new Promise<void>((r) => (release = r)));
+      try {
+        return await cb({ name });
+      } finally {
+        holders.delete(name);
+        release();
+      }
+    },
+  };
+  return {
+    install() {
+      Object.defineProperty(navigator, 'locks', { value: locks, configurable: true });
+    },
+    uninstall() {
+      delete (navigator as unknown as Record<string, unknown>).locks;
+    },
+    /** Another tab takes the lock; resolves with its release once it holds it. */
+    async holdElsewhere(name: string): Promise<() => void> {
+      let release!: () => void;
+      const done = new Promise<void>((r) => (release = r));
+      let granted!: () => void;
+      const held = new Promise<void>((r) => (granted = r));
+      void locks.request(name, {}, async () => {
+        granted();
+        await done;
+      });
+      await held;
+      return release;
+    },
+  };
 }
 
 const water: DueReminder = { habitId: 3, habitName: 'מים', reminderTime: '10:00', message: 'הגיע הזמן: מים' };
@@ -306,7 +356,7 @@ describe('useReminders: calendar events on the computer and in the browser', () 
     await settle();
     await minutes(2);
     expect(shownBodies()).toHaveLength(1);
-    expect(JSON.parse(localStorage.getItem(calEventFiredStorageKey(sampleUser.id)) ?? '[]')).toEqual(['7:2026-12-03T10:00:1h']);
+    expect(JSON.parse(localStorage.getItem(calEventFiredStorageKey(sampleUser.id)) ?? '[]')).toEqual(['i:7:2026-12-03T10:00:1h']);
 
     // Another account of this browser has its own set: its event 7 is another event.
     __resetCalEventFiredMemoryForTests();
@@ -315,18 +365,25 @@ describe('useReminders: calendar events on the computer and in the browser', () 
     expect(shownBodies()).toHaveLength(2);
   });
 
-  it('two reminders due in one tick: one that another tab shows while the first is being shown is not shown a second time', async () => {
-    stored = [calEvent(7), calEvent(8, { startTime: '10:05' })];
-    vi.setSystemTime(new Date(2026, 11, 3, 9, 10));
-    pluginMock.mockImplementation(async (_title, body) => {
-      // While this tab shows the first one, another tab of this browser shows the second and writes its key.
-      if (body === namedBody(stored[0])) localStorage.setItem(calEventFiredStorageKey(sampleUser.id), JSON.stringify(['8:2026-12-03T10:05:1h']));
-      return true;
-    });
-    mount();
-    await settle();
-    await minutes(1);
-    expect(shownBodies()).toEqual([namedBody(stored[0])]);
+  it('two reminders due in one tick: one that another tab claimed while this tab waited for the lock is not shown a second time', async () => {
+    const locks = stubWebLocks();
+    locks.install();
+    try {
+      stored = [calEvent(7), calEvent(8, { startTime: '10:05' })];
+      vi.setSystemTime(new Date(2026, 11, 3, 9, 10));
+      // Another tab of this browser holds the lock, claims the second reminder and writes its key.
+      const release = await locks.holdElsewhere(calEventFiredStorageKey(sampleUser.id));
+      mount();
+      await settle();
+      expect(shownBodies()).toEqual([]); // waiting for the lock
+      localStorage.setItem(calEventFiredStorageKey(sampleUser.id), JSON.stringify(['i:8:2026-12-03T10:05:1h']));
+      release();
+      await settle();
+      await minutes(1);
+      expect(shownBodies()).toEqual([namedBody(stored[0])]);
+    } finally {
+      locks.uninstall();
+    }
   });
 
   it('the storage throwing: still shown once, and the copy in memory keeps it from a second time after a remount', async () => {
@@ -366,17 +423,19 @@ describe('useReminders: calendar events on the computer and in the browser', () 
   });
 
   it('an id that moved from the local -1 to the server id 12 is the same event: not shown again', async () => {
-    const serverIdOf = vi.spyOn(offline, 'serverIdOf');
-    serverIdOf.mockImplementation((id: number) => (id === -1 ? null : id > 0 ? id : null));
+    // The engine's id map: -1 is the create with client id X (shown while it waits, no client id on the record).
+    const X = '00000000-0000-4000-8000-0000000000aa';
+    const clientIdOf = vi.spyOn(offline, 'clientIdOf');
+    clientIdOf.mockImplementation((id: number) => (id === -1 ? X : null));
     stored = [calEvent(-1)];
     vi.setSystemTime(new Date(2026, 11, 3, 9, 5));
     mount();
     await settle();
     expect(shownBodies()).toHaveLength(1);
 
-    // The upload answered: the device now knows -1 is 12, and the list shows the event under 12.
-    serverIdOf.mockImplementation((id: number) => (id === -1 ? 12 : id > 0 ? id : null));
-    stored = [calEvent(12)];
+    // The upload answered: the list shows the event under 12, with the client id of its create.
+    clientIdOf.mockImplementation((id: number) => (id === -1 || id === 12 ? X : null));
+    stored = [calEvent(12, { clientId: X })];
     act(() => bumpDataVersion());
     await minutes(3);
     expect(shownBodies()).toHaveLength(1);
@@ -386,6 +445,40 @@ describe('useReminders: calendar events on the computer and in the browser', () 
     act(() => bumpDataVersion());
     await minutes(1);
     expect(shownBodies()).toHaveLength(2);
+  });
+
+  it('round 3, item A: the first tick runs before any engine exists - a key kept under the client id counts for the server id', async () => {
+    // No engine yet (AuthContext starts it in an effect, asynchronously): the real offline.clientIdOf answers null,
+    // and the server lists the event under its server id with the client id of the create that made it.
+    expect(offline.isActive()).toBe(false);
+    expect(offline.clientIdOf(-1)).toBeNull();
+    localStorage.setItem(calEventFiredStorageKey(sampleUser.id), JSON.stringify(['c:00000000-0000-4000-8000-00000000000a:2026-12-03T10:00:1h']));
+    stored = [calEvent(12, { clientId: '00000000-0000-4000-8000-00000000000a' })];
+    vi.setSystemTime(new Date(2026, 11, 3, 9, 10));
+    mount();
+    await settle();
+    await minutes(2);
+    expect(api.calendar.events).toHaveBeenCalled();
+    expect(shownBodies()).toEqual([]);
+    // The set converged: the server id's key was added next to the client id's.
+    expect(JSON.parse(localStorage.getItem(calEventFiredStorageKey(sampleUser.id)) ?? '[]')).toEqual([
+      'c:00000000-0000-4000-8000-00000000000a:2026-12-03T10:00:1h',
+      'i:12:2026-12-03T10:00:1h',
+    ]);
+  });
+
+  it('round 3, item A: the list is read again as soon as the engine became active since it was read', async () => {
+    const active = vi.spyOn(offline, 'isActive').mockReturnValue(false);
+    mount();
+    await settle();
+    expect(api.calendar.events).toHaveBeenCalledTimes(1);
+    await minutes(1);
+    expect(api.calendar.events).toHaveBeenCalledTimes(1);
+    active.mockReturnValue(true); // the engine's start finished: a change waiting on this device is in the next answer
+    await minutes(1);
+    expect(api.calendar.events).toHaveBeenCalledTimes(2);
+    await minutes(1);
+    expect(api.calendar.events).toHaveBeenCalledTimes(2);
   });
 
   it('reads the list again after five minutes, or at once when the data version moved', async () => {
@@ -496,5 +589,334 @@ describe('useReminders: calendar events on the computer and in the browser', () 
       [T.reminderTitle, water.message],
       [NAMED_TITLE(), namedBody(stored[0])],
     ]);
+  });
+
+  // -----------------------------------------------------------------------------------------------
+  // Round 3, item C: the in-app message of an event's reminder stays until the person closes it; a
+  // locked or left diary shows none, and the reminder comes again while the event has not started.
+  // -----------------------------------------------------------------------------------------------
+
+  describe('the in-app message of an event (round 3, item C)', () => {
+    const KEY = 'i:7:2026-12-03T10:00:1h';
+    const storedKeys = (): string[] => JSON.parse(localStorage.getItem(calEventFiredStorageKey(sampleUser.id)) ?? '[]');
+    const messages = () => screen.queryAllByText(namedBody(calEvent(7)));
+    const closeByHand = () => {
+      const toast = messages()[0].closest('[data-testid="toast"]') as HTMLElement;
+      act(() => void fireEvent.click(within(toast).getByRole('button', { name: T.closeMessage })));
+    };
+    /** Mounts with options that a later `rerender()` reads again (the lock, the switch). */
+    const mountLive = (options: ProviderOptions) => renderHook(() => useReminders(), { wrapper: wrapperFor(options) });
+
+    beforeEach(() => {
+      pluginMock.mockResolvedValue(false); // no permission: the in-app message
+      vi.setSystemTime(new Date(2026, 11, 3, 9, 10));
+    });
+
+    it('has no time limit (it is opened as persistent); a habit\'s message keeps its 8 seconds', async () => {
+      vi.mocked(api.habits.dueReminders).mockResolvedValueOnce([water]).mockResolvedValue([]);
+      mount();
+      await settle();
+      expect(screen.getByText(water.message)).toBeInTheDocument();
+      expect(messages()).toHaveLength(1);
+      await act(async () => void (await vi.advanceTimersByTimeAsync(8000)));
+      expect(screen.queryByText(water.message)).not.toBeInTheDocument();
+      expect(messages()).toHaveLength(1);
+      await minutes(10);
+      expect(messages()).toHaveLength(1); // still there, and never twice
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    it('a lock withdraws it (gone, its keys out of the set), nothing while locked, once again after the unlock; closed by the person it never returns', async () => {
+      const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+      const { rerender } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+
+      options.lock = { locked: true };
+      rerender();
+      await settle();
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+      await minutes(3);
+      expect(messages()).toHaveLength(0);
+
+      options.lock = { locked: false };
+      rerender();
+      await minutes(1);
+      expect(messages()).toHaveLength(1);
+      expect(storedKeys()).toEqual([KEY]);
+      await minutes(2);
+      expect(messages()).toHaveLength(1);
+
+      // The person closes it: shown for good - a lock and an unlock do not bring it back.
+      closeByHand();
+      await settle();
+      expect(messages()).toHaveLength(0);
+      options.lock = { locked: true };
+      rerender();
+      await settle();
+      options.lock = { locked: false };
+      rerender();
+      await minutes(3);
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    it('withdrawn at a lock, not shown again after the unlock when the event has started meanwhile', async () => {
+      vi.setSystemTime(new Date(2026, 11, 3, 9, 58));
+      const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+      const { rerender } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+      options.lock = { locked: true };
+      rerender();
+      await minutes(3); // 10:01
+      options.lock = { locked: false };
+      rerender();
+      await minutes(2);
+      expect(messages()).toHaveLength(0);
+    });
+
+    it('a 423 (LOCKED_EVENT, before this tab has rendered the lock) withdraws it at once', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      act(() => void window.dispatchEvent(new CustomEvent(LOCKED_EVENT)));
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+    });
+
+    it('the switch turned off and on again before the start: withdrawn, then shown again once', async () => {
+      const options: ProviderOptions = { auth: 'authenticated', settings: { remindersEnabled: true } };
+      const { rerender } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+      options.settings = { remindersEnabled: false };
+      rerender();
+      await settle();
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+      options.settings = { remindersEnabled: true };
+      rerender();
+      await settle();
+      await minutes(2);
+      expect(messages()).toHaveLength(1);
+    });
+
+    it('the session ends or the hook unmounts: withdrawn', async () => {
+      const options: ProviderOptions = { auth: 'authenticated' };
+      const { rerender, unmount } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+      options.auth = 'anonymous';
+      rerender();
+      await settle();
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+      options.auth = 'authenticated';
+      rerender();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      unmount();
+      expect(storedKeys()).toEqual([]);
+    });
+
+    it('pagehide: the message goes and its keys are out; the next opening shows it again, once', async () => {
+      const first = mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      act(() => void window.dispatchEvent(new Event('pagehide')));
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+      first.unmount();
+      __resetCalEventFiredMemoryForTests(); // a reload: only the browser's storage remains
+      mount();
+      await settle();
+      await minutes(2);
+      expect(messages()).toHaveLength(1);
+    });
+
+    it('pagehide with the Web Lock present: a removal still waiting for the lock is written at once', async () => {
+      const locks = stubWebLocks();
+      locks.install();
+      try {
+        const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+        const { rerender } = mountLive(options);
+        await settle();
+        await act(async () => void (await vi.advanceTimersByTimeAsync(1000))); // the claim's hold is over
+        expect(messages()).toHaveLength(1);
+        const release = await locks.holdElsewhere(calEventFiredStorageKey(sampleUser.id));
+        options.lock = { locked: true };
+        rerender();
+        await settle();
+        expect(messages()).toHaveLength(0);
+        expect(storedKeys()).toEqual([KEY]); // waiting for the lock
+        act(() => void window.dispatchEvent(new Event('pagehide')));
+        expect(storedKeys()).toEqual([]);
+        release();
+      } finally {
+        locks.uninstall();
+      }
+    });
+
+    it('a reminder the SYSTEM took is final: never withdrawn', async () => {
+      pluginMock.mockResolvedValue(true);
+      const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+      const { rerender, unmount } = mountLive(options);
+      await settle();
+      expect(shownBodies()).toHaveLength(1);
+      options.lock = { locked: true };
+      rerender();
+      await settle();
+      act(() => void window.dispatchEvent(new Event('pagehide')));
+      options.lock = { locked: false };
+      rerender();
+      await minutes(3);
+      unmount();
+      expect(shownBodies()).toHaveLength(1);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    it('two claimed in one tick, a 423 while the system shows the first: the first is final, the second is not shown and not kept', async () => {
+      stored = [calEvent(7), calEvent(8, { startTime: '10:05' })];
+      pluginMock.mockImplementation(async () => {
+        window.dispatchEvent(new CustomEvent(LOCKED_EVENT));
+        return true;
+      });
+      mount();
+      await settle();
+      expect(shownBodies()).toEqual([namedBody(stored[0])]);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    it('after the unlock it comes again at once, not only at the next minute', async () => {
+      const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+      const { rerender } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+      options.lock = { locked: true };
+      rerender();
+      await settle();
+      expect(messages()).toHaveLength(0);
+      options.lock = { locked: false };
+      rerender();
+      await settle(); // no minute has passed
+      expect(messages()).toHaveLength(1);
+      await minutes(2);
+      expect(messages()).toHaveLength(1);
+    });
+
+    it('a language change drops the open message: it is not counted as closed - it comes again, once, in the new language', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      act(() => setCurrentLocale('en'));
+      await settle();
+      expect(messages()).toHaveLength(1); // namedBody now reads the English text
+      expect(screen.getAllByTestId('toast')).toHaveLength(1);
+      expect(storedKeys()).toEqual([KEY]);
+      await minutes(3);
+      expect(screen.getAllByTestId('toast')).toHaveLength(1);
+    });
+
+    it('a message the person closed does not come back after a language change', async () => {
+      mount();
+      await settle();
+      closeByHand();
+      await settle();
+      act(() => setCurrentLocale('en'));
+      await settle();
+      await minutes(3);
+      expect(screen.queryAllByTestId('toast')).toHaveLength(0);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    it('another account: the previous account\'s message goes and its keys are out of its set', async () => {
+      const options: ProviderOptions = { auth: 'authenticated', user: sampleUser };
+      const { rerender } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+      options.user = { ...sampleUser, id: 'u2' };
+      rerender();
+      await settle();
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+    });
+
+    it('a 423 for a guest (it locks nothing, as LockContext says) leaves the message alone', async () => {
+      mount({ auth: 'authenticated', user: { ...sampleUser, guest: true } });
+      await settle();
+      expect(messages()).toHaveLength(1);
+      act(() => void window.dispatchEvent(new CustomEvent(LOCKED_EVENT)));
+      await settle();
+      expect(messages()).toHaveLength(1);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    describe('the identities taken out at a withdrawal', () => {
+      const X = '00000000-0000-4000-8000-0000000000aa';
+      const toasts = () => screen.queryAllByTestId('toast');
+      const rest = '2026-12-03T10:00:1h';
+
+      it('every identity the list shows: shown under -1 (c:X), the list re-read as 12 converges i:12, a lock takes both out', async () => {
+        vi.spyOn(offline, 'clientIdOf').mockImplementation((id: number) => (id === -1 || id === 12 ? X : null));
+        stored = [calEvent(-1, { name: 'Dentist' })];
+        const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+        const { rerender } = mountLive(options);
+        await settle();
+        expect(toasts()).toHaveLength(1);
+        expect(storedKeys()).toEqual([`c:${X}:${rest}`]);
+        stored = [calEvent(12, { name: 'Dentist', clientId: X })];
+        act(() => bumpDataVersion());
+        await minutes(1);
+        expect([...storedKeys()].sort()).toEqual([`c:${X}:${rest}`, `i:12:${rest}`]);
+        expect(toasts()).toHaveLength(1);
+        options.lock = { locked: true };
+        rerender();
+        await settle();
+        expect(storedKeys()).toEqual([]);
+        options.lock = { locked: false };
+        rerender();
+        await minutes(1);
+        expect(toasts()).toHaveLength(1);
+      });
+
+      it('the server id the device knows for the local id: another tab converged i:12 while this tab still lists -1', async () => {
+        vi.spyOn(offline, 'clientIdOf').mockImplementation((id: number) => (id === -1 ? X : null));
+        vi.spyOn(offline, 'serverIdOf').mockImplementation((id: number) => (id === -1 ? 12 : id > 0 ? id : null));
+        stored = [calEvent(-1, { name: 'Dentist' })];
+        const options: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+        const { rerender } = mountLive(options);
+        await settle();
+        expect(toasts()).toHaveLength(1);
+        // The other tab's list shows 12 (client id X): its tick added i:12 next to c:X.
+        localStorage.setItem(calEventFiredStorageKey(sampleUser.id), JSON.stringify([`c:${X}:${rest}`, `i:12:${rest}`]));
+        options.lock = { locked: true };
+        rerender();
+        await settle();
+        expect(storedKeys()).toEqual([]);
+        // After the unlock this tab lists the event as 12: it is shown again, once.
+        vi.spyOn(offline, 'clientIdOf').mockImplementation((id: number) => (id === -1 || id === 12 ? X : null));
+        stored = [calEvent(12, { name: 'Dentist', clientId: X })];
+        act(() => bumpDataVersion());
+        options.lock = { locked: false };
+        rerender();
+        await minutes(2);
+        expect(toasts()).toHaveLength(1);
+      });
+    });
+
+    it('locked between the claim and the showing: not shown, and not kept as shown', async () => {
+      // The system is asked first; while it answers, a 423 says the diary is locked (another tab locked it).
+      pluginMock.mockImplementation(async () => {
+        window.dispatchEvent(new CustomEvent(LOCKED_EVENT));
+        return false;
+      });
+      mount();
+      await settle();
+      expect(pluginMock).toHaveBeenCalledWith(NAMED_TITLE(), namedBody(calEvent(7)));
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([]);
+    });
   });
 });

@@ -8,27 +8,36 @@
  * Microsoft Store version a toast sent by the shell itself).
  * When no system notification can be shown (no permission, plain browser)
  * the reminder falls back to an in-app toast, so nothing is lost.
+ *
+ * The in-app message of a calendar event's reminder has no time limit (a habit's keeps its 8 seconds):
+ * it stays until the person closes it, and only then does the reminder count as shown for good. The
+ * hook remembers the messages it opened; when the diary locks (the lock state, or at once a 423), when
+ * the poll ends (the switch, the session, the account, an unmount) and when the page goes away
+ * (`pagehide`), every one of them still open is closed and its keys are taken out of the shown set, so
+ * the reminder comes again (at once after the unlock, at the next opening, in another open tab) while the
+ * event has not started. A message dropped by a change of the language was not closed by the person
+ * either: it comes again at once, in the new language. A system notification the system took is final.
  */
 import { useEffect, useRef, useState } from 'react';
+import type { Locale } from '@shared/i18n';
 import type { CalendarEvent } from '@shared/types';
 import { calendar as calendarApi, getServerInfo, habits as habitsApi, LOCKED_EVENT } from '@/api';
 import { T } from '@/constants/texts';
-import { useAuth } from '@/context/AuthContext';
+import { isGuestUser, useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/context/LanguageContext';
 import { useLock } from '@/context/LockContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useToast } from '@/context/ToastContext';
-import { tr } from '@/i18n/runtime';
+import { getCurrentLocale, tr } from '@/i18n/runtime';
 import { calEventsReminderWindow, getSyncStatus, offline } from '@/offline';
 import { formatClock, formatLongDate, nowHHMM, todayIso } from '@/utils/dates';
 import { isTauri, showSystemNotification } from '@/utils/platform';
 import {
   CAL_EVENT_REMINDERS_REREAD_MS,
-  calEventAlreadyFired,
-  calEventFiredKey,
-  dueCalendarEventReminders,
-  readCalEventFired,
-  rememberCalEventFired,
+  calEventFiredKeys,
+  claimDueCalendarEventReminders,
+  flushCalEventReleases,
+  releaseCalEventFired,
 } from './calendar-event-reminders';
 
 export const REMINDER_POLL_MS = 60_000;
@@ -201,18 +210,98 @@ export function useReminders(): void {
   // Read by the tick (not dependencies of the poll: a change must not restart the habit poll).
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
-  const userIdRef = useRef(user?.id ?? null);
-  userIdRef.current = user?.id ?? null;
+  const userId = user?.id ?? null;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
+  // A guest's session is never locked (LockContext ignores a 423 for a guest): a 423 withdraws nothing then.
+  const guestRef = useRef(isGuestUser(user));
+  guestRef.current = isGuestUser(user);
+
+  // The calendar events' reminders this tab claimed and has not let go of yet, and the last list read.
+  const heldRef = useRef<HeldReminder[]>([]);
+  const calEventsRef = useRef<CalendarEvent[]>([]);
+  // Runs the events' part of the tick now (set while the poll runs): after an unlock, after a message was
+  // dropped by a language change - so a withdrawn reminder does not wait up to a minute to come again.
+  const calEventsNowRef = useRef<((afterUnlock?: boolean) => void) | null>(null);
+
+  /**
+   * Withdraws the reminders of `which` (all by default): a claimed one not shown yet, and an in-app message
+   * still open (it is closed), have their keys taken out of the shown set - every identity of the event,
+   * as claimed and as the last list shows it - so they come again while the event has not started. A
+   * message the person closed stays shown for good; one being shown right now is left to its own step
+   * (the tick lets it go when it ends up not shown). `pageGoes`: the removals are written at once.
+   */
+  const withdrawRef = useRef<(which?: (h: HeldReminder) => boolean, pageGoes?: boolean) => void>(() => undefined);
+  withdrawRef.current = (which = () => true, pageGoes = false) => {
+    const open = toastRef.current.toasts;
+    const keep: HeldReminder[] = [];
+    for (const h of heldRef.current) {
+      if (h.state === 'showing' || !which(h)) {
+        keep.push(h);
+        continue;
+      }
+      if (h.state === 'message' && h.toastId !== null) {
+        if (closedByPerson(h, open)) continue; // shown for good
+        toastRef.current.dismiss(h.toastId);
+      }
+      letGo(h, calEventsRef.current);
+    }
+    heldRef.current = keep;
+    if (pageGoes) flushCalEventReleases(todayIso());
+  };
+
+  // A message the provider has rendered is open. One that left its list after that was closed by the
+  // person (shown for good) - unless the language changed: the provider drops every toast of the old
+  // language, so that one is let go and comes again in the new language.
+  useEffect(() => {
+    const open = toast.toasts;
+    let dropped = false;
+    const keep: HeldReminder[] = [];
+    for (const h of heldRef.current) {
+      if (h.state !== 'message' || h.toastId === null) {
+        keep.push(h);
+      } else if (open.some((t) => t.id === h.toastId)) {
+        h.seenOpen = true;
+        keep.push(h);
+      } else if (h.locale !== getCurrentLocale()) {
+        letGo(h, calEventsRef.current);
+        dropped = true;
+      } else if (!h.seenOpen) {
+        keep.push(h); // opened in this very step, not rendered yet
+      }
+      // else: closed by the person - nothing more to hold
+    }
+    heldRef.current = keep;
+    if (dropped) calEventsNowRef.current?.();
+  }, [toast.toasts, locale]);
+
+  // The diary locked (here, or in another tab and rendered now): nothing of an event stays on the screen.
+  // Unlocked again: the reminders withdrawn at the lock come back at once.
+  const wasLockedRef = useRef(locked);
+  useEffect(() => {
+    if (locked) withdrawRef.current();
+    else if (wasLockedRef.current) calEventsNowRef.current?.(true);
+    wasLockedRef.current = locked;
+  }, [locked]);
+
+  // Another account: the reminders of the previous one go.
+  useEffect(() => {
+    withdrawRef.current((h) => h.userId !== userId);
+  }, [userId]);
 
   useEffect(() => {
     if (!poll) return;
     let cancelled = false;
     let inFlight = false;
     let calEventsInFlight = false;
-    // The coming calendar events (today .. today + 35 days), when they were read and at which data version.
+    // Ends a claim that still waits for the Web Lock when the poll ends.
+    const claimsEnd = new AbortController();
+    // The coming calendar events (today .. today + 35 days), when they were read, at which data version,
+    // and whether the offline engine was active then.
     let calEvents: CalendarEvent[] = [];
     let calEventsReadAt: number | null = null;
     let calEventsVersion = -1;
+    let calEventsEngineActive = false;
     // A 423 seen during this tick (the api client dispatches LOCKED_EVENT): another tab locked the
     // session, and this tab's lock state (lockedRef) follows only at its next render - the events part
     // of the tick must not show anything meanwhile. Cleared at the start of each tick: by then the lock
@@ -220,9 +309,15 @@ export function useReminders(): void {
     let lockSeen = false;
     const onLocked = () => {
       lockSeen = true;
+      // At once: the lock screen comes, no event's name stays readable. (A guest is never locked.)
+      if (!guestRef.current) withdrawRef.current();
     };
     window.addEventListener(LOCKED_EVENT, onLocked);
     const isLocked = () => lockedRef.current || lockSeen;
+    // The page goes away (a tab closed, a reload, the desktop app's window closed): a message nobody
+    // closed comes back at the next opening, or in another open tab at its next tick.
+    const onPageHide = () => withdrawRef.current(undefined, true);
+    window.addEventListener('pagehide', onPageHide);
 
     const habitTick = async () => {
       try {
@@ -252,7 +347,14 @@ export function useReminders(): void {
           calEvents = []; // a server without calendar events
         } else {
           const version = getSyncStatus().dataVersion;
-          const stale = calEventsReadAt === null || Date.now() - calEventsReadAt >= CAL_EVENT_REMINDERS_REREAD_MS || version !== calEventsVersion;
+          // The engine became active since the list was read (its start is asynchronous and follows the
+          // session): the first list came straight from the server and lacks what waits on this device.
+          const engineActive = offline.isActive();
+          const stale =
+            calEventsReadAt === null ||
+            Date.now() - calEventsReadAt >= CAL_EVENT_REMINDERS_REREAD_MS ||
+            version !== calEventsVersion ||
+            (engineActive && !calEventsEngineActive);
           if (stale) {
             const { from, to } = calEventsReminderWindow();
             const list = await calendarApi.events(from, to);
@@ -260,24 +362,41 @@ export function useReminders(): void {
             calEvents = list;
             calEventsReadAt = Date.now();
             calEventsVersion = version;
+            calEventsEngineActive = engineActive;
           }
         }
       } catch {
         /* offline without a cached answer, 423, a busy server: the list read before stands; again next minute */
       }
+      calEventsRef.current = calEvents;
       if (cancelled || isLocked() || userIdRef.current !== userId || calEvents.length === 0) return;
-      const today = todayIso();
-      const serverIdOf = (id: number) => offline.serverIdOf(id);
-      for (const ev of dueCalendarEventReminders(calEvents, Date.now(), readCalEventFired(userId, today), serverIdOf)) {
-        // Read again right before: another tab of this browser may have shown it meanwhile.
-        if (cancelled || isLocked()) return; // signed out, switched off or locked meanwhile
-        if (calEventAlreadyFired(ev, readCalEventFired(userId, today), serverIdOf)) continue;
-        rememberCalEventFired(userId, calEventFiredKey(ev), today);
+      const wanted = () => !cancelled && !isLocked() && userIdRef.current === userId;
+      const claims = await claimDueCalendarEventReminders(userId, calEvents, Date.now(), todayIso(), clientIdOf, { signal: claimsEnd.signal, stillWanted: wanted });
+      if (!claims || claims.length === 0) return;
+      const mine: HeldReminder[] = claims.map((c) => ({ userId, event: c.event, keys: c.keys, state: 'claimed', toastId: null, seenOpen: false }));
+      heldRef.current.push(...mine);
+      for (const h of mine) {
+        if (h.state !== 'claimed') continue; // withdrawn meanwhile (a lock, a 423, the page going away)
+        if (!wanted()) {
+          dropHeld(heldRef, h);
+          letGo(h, calEvents); // signed out, switched off or locked between the claim and the showing
+          continue;
+        }
+        h.state = 'showing';
         // The same words in the system notification and the in-app message; the description never.
+        const ev = h.event;
         const body = tr('calendar.event.notify.named', { name: ev.name, date: formatLongDate(ev.date), time: formatClock(ev.startTime) });
         const shown = await showReminderNotification(tr('calendar.event.notify.title'), body);
-        if (cancelled) return;
-        if (!shown) toastRef.current.info(body);
+        dropHeld(heldRef, h);
+        if (shown) continue; // the system took it: final
+        if (!wanted()) {
+          letGo(h, calEventsRef.current);
+          continue;
+        }
+        h.locale = getCurrentLocale(); // the toast is stamped with the same language
+        h.toastId = toastRef.current.info(body, { persistent: true });
+        h.state = 'message';
+        heldRef.current.push(h);
       }
     };
 
@@ -294,21 +413,86 @@ export function useReminders(): void {
           inFlight = false;
         }
       }
+      await calEventsPart();
+    };
+    const calEventsPart = async () => {
       if (cancelled || calEventsInFlight) return;
       calEventsInFlight = true;
       try {
         await calEventTick();
+      } catch {
+        /* never breaks the poll */
       } finally {
         calEventsInFlight = false;
       }
+    };
+    // Only the events' part, out of the minute's rhythm (the habit poll keeps its timing). After an unlock
+    // the lock state has rendered "unlocked", so a 423 seen before it is stale.
+    calEventsNowRef.current = (afterUnlock = false) => {
+      if (afterUnlock) lockSeen = false;
+      void calEventsPart();
     };
 
     void tick();
     const id = window.setInterval(() => void tick(), REMINDER_POLL_MS);
     return () => {
       cancelled = true;
+      calEventsNowRef.current = null;
       window.clearInterval(id);
       window.removeEventListener(LOCKED_EVENT, onLocked);
+      window.removeEventListener('pagehide', onPageHide);
+      claimsEnd.abort();
+      // The poll ends (the switch, the session, the account, an unmount): the open messages go.
+      withdrawRef.current();
     };
   }, [poll]);
+}
+
+/** One calendar event's reminder this tab claimed: not shown yet, being shown, an open in-app message, or let go. */
+interface HeldReminder {
+  userId: string;
+  event: CalendarEvent;
+  keys: string[];
+  state: 'claimed' | 'showing' | 'message' | 'released';
+  toastId: number | null;
+  /** The toast provider has rendered the message (so its absence later means it was closed). */
+  seenOpen: boolean;
+  /** The language the message was opened in (the provider drops the toasts of an old language). */
+  locale?: Locale;
+}
+
+const clientIdOf = (id: number) => offline.clientIdOf(id);
+
+function dropHeld(ref: { current: HeldReminder[] }, h: HeldReminder): void {
+  ref.current = ref.current.filter((x) => x !== h);
+}
+
+/** The message was rendered and is gone while its language is still the page's: the person closed it. */
+function closedByPerson(h: HeldReminder, open: readonly { id: number }[]): boolean {
+  return h.seenOpen && !open.some((t) => t.id === h.toastId) && h.locale === getCurrentLocale();
+}
+
+/**
+ * Every key the device can give the event now: its identities (calEventFiredKeys) and, for a local id whose
+ * server id this device already knows, `i:<server id>` - another tab whose list shows the uploaded event
+ * may have added that key while this tab's list still shows the local id.
+ */
+function keysNow(ev: CalendarEvent): string[] {
+  const keys = calEventFiredKeys(ev, clientIdOf);
+  if (ev.id < 0) {
+    const serverId = offline.serverIdOf(ev.id);
+    if (serverId !== null && serverId > 0) keys.push(...calEventFiredKeys({ ...ev, id: serverId, clientId: null }, () => null));
+  }
+  return keys;
+}
+
+/** Takes a claimed reminder's keys out of the shown set: the claimed ones and every identity the device knows for that event. */
+function letGo(h: HeldReminder, list: readonly CalendarEvent[]): void {
+  h.state = 'released';
+  const keys = new Set(h.keys);
+  for (const ev of [h.event, ...list]) {
+    const now = keysNow(ev);
+    if (now.some((key) => keys.has(key))) for (const key of now) keys.add(key);
+  }
+  releaseCalEventFired(h.userId, [...keys], todayIso());
 }

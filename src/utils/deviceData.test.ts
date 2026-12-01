@@ -28,12 +28,12 @@ describe('device data per account', () => {
   });
 
   it('sign-out removes the account\'s shown calendar-event reminders (dates and times of its events), also the copy in memory', () => {
-    rememberCalEventFired('u_a', '7:2026-12-03T10:00:1h', '2026-12-03');
-    rememberCalEventFired('u_b', '8:2026-12-03T11:00:1d', '2026-12-03');
+    rememberCalEventFired('u_a', ['i:7:2026-12-03T10:00:1h'], '2026-12-03');
+    rememberCalEventFired('u_b', ['i:8:2026-12-03T11:00:1d'], '2026-12-03');
     clearSignedOutAccountData('u_a');
     expect(window.localStorage.getItem(calEventFiredStorageKey('u_a'))).toBeNull();
     expect(readCalEventFired('u_a', '2026-12-03').size).toBe(0);
-    expect(readCalEventFired('u_b', '2026-12-03').has('8:2026-12-03T11:00:1d')).toBe(true);
+    expect(readCalEventFired('u_b', '2026-12-03').has('i:8:2026-12-03T11:00:1d')).toBe(true);
   });
 
   it('useLocalStorageState reads the new key when it changes and never copies the old value over', () => {
