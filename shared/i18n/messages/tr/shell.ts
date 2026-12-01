@@ -6,6 +6,7 @@
  *  mood = ruh hali · energy level = enerji düzeyi · stress level = stres düzeyi · exercise = egzersiz · sleep hours = uyku süresi
  *  streak = seri · tag = etiket · backup = yedek · emotions = duygular · sign up = hesap oluşturma (never "kayıt", which means entry)
  *  Register: polite "siz" (Lütfen tekrar deneyin). No suffixes glued to {placeholders} (vowel harmony is unknown). appName stays English.
+ *  calendar event = takvim etkinliği (pl. takvim etkinlikleri) · inside the calendar's day window plain "etkinlik" ("Etkinlik ekle") · never the entry field "Significant events" = "Önemli olaylar"
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

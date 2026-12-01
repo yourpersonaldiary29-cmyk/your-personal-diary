@@ -194,7 +194,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Backup',
   'settings.backup.explanation':
-    'The backup file is an encrypted copy of the whole diary (entries, habits and settings) in the .mpd format. Keep it somewhere safe - for example on an external drive. Without the password it cannot be opened.',
+    'The backup file is an encrypted copy of the whole diary (entries, habits, calendar events and settings) in the .mpd format. Keep it somewhere safe - for example on an external drive. Without the password it cannot be opened.',
   'settings.backup.ownPassword': 'Different password for the backup',
   'settings.backup.ownPasswordHint': 'By default the backup is encrypted with the account password. You can choose a different password for this file only.',
   'settings.backup.password': 'Backup password',
@@ -216,7 +216,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Restore from the backup',
   'settings.restore.confirmTitle': 'Restore from the backup?',
   'settings.restore.warning':
-    'The current diary - all the entries, habits and settings - will be replaced with the contents of the backup file. This cannot be undone. It is recommended to create a backup of the current diary first.',
+    'The current diary - all the entries, habits, calendar events and settings - will be replaced with the contents of the backup file. This cannot be undone. It is recommended to create a backup of the current diary first.',
   'settings.restore.confirm': 'Restore',
   'settings.restore.done': 'Restore complete: {entries, plural, one {# entry} other {# entries}} and {habits, plural, one {# habit} other {# habits}}.',
   'settings.restore.needFile': 'Choose a backup file',
@@ -225,7 +225,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Export',
   'settings.export.explanation':
-    'Export creates a readable (unencrypted) file of the entries, for example for reading, printing or use in another program. Store it accordingly.',
+    'Export creates a readable (unencrypted) file of the entries, for example for reading, printing or use in another program. Store it accordingly. In TXT, JSON and PDF the file also contains the calendar events.',
   'settings.export.format': 'Format',
   'settings.export.formatOption.txt': 'TXT - text',
   'settings.export.formatOption.csv': 'CSV - table',

@@ -104,6 +104,6 @@ const messages: Record<string, string> = {
   // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
   'calendar.event.notify.title': 'Erinnerung an einen Termin',
   'calendar.event.notify.named': 'Der Termin „{name}“ beginnt am {date} um {time}.',
-  'calendar.event.notify.generic': 'Ein Termin in Ihrem Kalender beginnt am {date} um {time}.',
+  'calendar.event.notify.generic': 'Ein Termin in deinem Kalender beginnt am {date} um {time}.',
 };
 export default messages;

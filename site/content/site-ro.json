@@ -35,7 +35,7 @@
       },
       {
         "title": "Calendar",
-        "text": "Un calendar lunar gregorian, ebraic sau hijri (islamic), cu sărbătorile calendarului ales."
+        "text": "Un calendar lunar gregorian, ebraic sau hijri (islamic), cu sărbătorile calendarului ales. Apăsând pe o zi, poți merge la însemnările ei sau poți adăuga un eveniment, cu ora de început și, dacă vrei, cu un memento înainte să înceapă."
       },
       {
         "title": "Statistici și căutare inteligentă",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Cum funcționează obiceiurile și mementourile?",
-        "a": "Îți stabilești obiceiuri zilnice sau săptămânale, fiecare cu un obiectiv, și le bifezi pe parcurs. Aplicația îți arată câte zile la rând ai reușit și cât din obiectiv ai îndeplinit. Mementourile țin de obiceiuri: setezi ora pentru fiecare obicei pe pagina Obiceiuri și activezi mementourile din Setări, la Mementouri. Pe un telefon Android sau pe un iPhone care permite notificări pentru aplicație, mementoul sosește chiar și când aplicația este închisă; pe computer apare cât timp jurnalul este deschis. Mementourile sunt create chiar pe dispozitiv; nu se trimite nimic în afară."
+        "a": "Îți stabilești obiceiuri zilnice sau săptămânale, fiecare cu un obiectiv, și le bifezi pe parcurs. Aplicația îți arată câte zile la rând ai reușit și cât din obiectiv ai îndeplinit. Obiceiurile și evenimentele din calendar pot avea mementouri: setezi ora pentru fiecare obicei pe pagina Obiceiuri și mementoul unui eveniment în calendar, iar mementourile le activezi din Setări, la Mementouri. Pe un telefon Android sau pe un iPhone care permite notificări pentru aplicație, mementoul sosește chiar și când aplicația este închisă; pe computer apare cât timp jurnalul este deschis. Mementourile sunt create chiar pe dispozitiv; nu se trimite nimic în afară. Telefonul îți amintește de un eveniment adăugat pe alt dispozitiv doar după ce aplicația a fost deschisă pe telefon cu conexiune."
       },
       {
         "q": "Ce sunt observațiile și cum văd cifrele din spatele unei observații?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "În ce formate îmi pot exporta jurnalul?",
-        "a": "TXT, CSV, JSON și PDF, pentru întregul jurnal sau pentru un interval de date. Un fișier CSV conține doar însemnările; celelalte formate pot include și obiceiurile. Un export este un fișier obișnuit, care se poate citi, nu unul criptat: oricine are fișierul îl poate citi, așa că păstrează-l cu aceeași grijă ca jurnalul însuși."
+        "a": "TXT, CSV, JSON și PDF, pentru întregul jurnal sau pentru un interval de date. Un fișier CSV conține doar însemnările; celelalte formate pot include și obiceiurile și conțin, de asemenea, evenimentele din calendar. Un export este un fișier obișnuit, care se poate citi, nu unul criptat: oricine are fișierul îl poate citi, așa că păstrează-l cu aceeași grijă ca jurnalul însuși."
       },
       {
         "q": "Funcționează fără conexiune la internet?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Cum fac backup jurnalului și cum îl restaurez?",
-        "a": "Deschide Backup din meniu și creează un fișier de backup: o copie criptată a întregului jurnal (însemnări, obiceiuri și setări), protejată cu o parolă, pe care o păstrezi unde vrei. Pentru restaurare, alege fișierul pe aceeași pagină și introdu parola lui. Restaurarea înlocuiește jurnalul actual cu conținutul fișierului, așa că mai întâi creează un backup al jurnalului actual."
+        "a": "Deschide Backup din meniu și creează un fișier de backup: o copie criptată a întregului jurnal (însemnări, obiceiuri, evenimente din calendar și setări), protejată cu o parolă, pe care o păstrezi unde vrei. Pentru restaurare, alege fișierul pe aceeași pagină și introdu parola lui. Restaurarea înlocuiește jurnalul actual cu conținutul fișierului, așa că mai întâi creează un backup al jurnalului actual."
       },
       {
         "q": "Cum îmi șterg contul?",
-        "a": "Conectează-te, deschide Setări și mergi la ultimul card, Ștergerea contului: introdu parola și confirmă. Contul, jurnalul, obiceiurile și setările tale sunt șterse imediat de pe server și ești deconectat pe toate dispozitivele. Acest lucru nu poate fi anulat. Copiile din backupurile proprii ale serverului dispar în termenele indicate în [[privacy|Politica de confidențialitate]]. Dacă nu te poți conecta, [[delete|pagina de ștergere a contului]] explică ce ai de făcut."
+        "a": "Conectează-te, deschide Setări și mergi la ultimul card, Ștergerea contului: introdu parola și confirmă. Contul, jurnalul, obiceiurile, evenimentele din calendar și setările tale sunt șterse imediat de pe server și ești deconectat pe toate dispozitivele. Acest lucru nu poate fi anulat. Copiile din backupurile proprii ale serverului dispar în termenele indicate în [[privacy|Politica de confidențialitate]]. Dacă nu te poți conecta, [[delete|pagina de ștergere a contului]] explică ce ai de făcut."
       },
       {
         "q": "Ce vârstă trebuie să am?",

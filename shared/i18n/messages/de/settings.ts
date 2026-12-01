@@ -194,7 +194,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Backup',
   'settings.backup.explanation':
-    'Die Backup-Datei ist eine verschlüsselte Kopie des gesamten Tagebuchs (Einträge, Gewohnheiten und Einstellungen) im Format .mpd. Bewahre sie an einem sicheren Ort auf – zum Beispiel auf einer externen Festplatte. Ohne das Passwort lässt sie sich nicht öffnen.',
+    'Die Backup-Datei ist eine verschlüsselte Kopie des gesamten Tagebuchs (Einträge, Gewohnheiten, Kalendertermine und Einstellungen) im Format .mpd. Bewahre sie an einem sicheren Ort auf – zum Beispiel auf einer externen Festplatte. Ohne das Passwort lässt sie sich nicht öffnen.',
   'settings.backup.ownPassword': 'Eigenes Passwort für das Backup',
   'settings.backup.ownPasswordHint': 'Standardmäßig wird das Backup mit dem Passwort des Kontos verschlüsselt. Du kannst für diese Datei ein anderes Passwort wählen.',
   'settings.backup.password': 'Backup-Passwort',
@@ -216,7 +216,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Aus dem Backup wiederherstellen',
   'settings.restore.confirmTitle': 'Aus dem Backup wiederherstellen?',
   'settings.restore.warning':
-    'Das aktuelle Tagebuch – alle Einträge, Gewohnheiten und Einstellungen – wird durch den Inhalt der Backup-Datei ersetzt. Das kann nicht rückgängig gemacht werden. Es empfiehlt sich, zuerst ein Backup des aktuellen Tagebuchs zu erstellen.',
+    'Das aktuelle Tagebuch – alle Einträge, Gewohnheiten, Kalendertermine und Einstellungen – wird durch den Inhalt der Backup-Datei ersetzt. Das kann nicht rückgängig gemacht werden. Es empfiehlt sich, zuerst ein Backup des aktuellen Tagebuchs zu erstellen.',
   'settings.restore.confirm': 'Wiederherstellen',
   'settings.restore.done': 'Wiederherstellung abgeschlossen: {entries, plural, one {# Eintrag} other {# Einträge}} und {habits, plural, one {# Gewohnheit} other {# Gewohnheiten}}.',
   'settings.restore.needFile': 'Wähle eine Backup-Datei aus',
@@ -225,7 +225,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Export',
   'settings.export.explanation':
-    'Der Export erstellt eine lesbare (unverschlüsselte) Datei mit den Einträgen, zum Beispiel zum Lesen, Drucken oder für ein anderes Programm. Bewahre sie entsprechend sorgfältig auf.',
+    'Der Export erstellt eine lesbare (unverschlüsselte) Datei mit den Einträgen, zum Beispiel zum Lesen, Drucken oder für ein anderes Programm. Bewahre sie entsprechend sorgfältig auf. In TXT, JSON und PDF enthält die Datei auch die Kalendertermine.',
   'settings.export.format': 'Format',
   'settings.export.formatOption.txt': 'TXT – Text',
   'settings.export.formatOption.csv': 'CSV – Tabelle',

@@ -4,6 +4,7 @@
 // account = アカウント · password = パスワード · lock/unlock = ロック/ロック解除 · backup = バックアップ · emotion = 感情
 // Register: です・ます調; no space between numerals and Japanese text ("3件の記録", "過去3か月").
 // 'shell.appName' is the brand "Your Personal Diary" and is never translated.
+// calendar event = カレンダーの予定 · inside the calendar's day window plain 予定（「予定を追加」） · never the entry field "Significant events" = 主な出来事
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

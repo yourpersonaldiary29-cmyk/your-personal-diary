@@ -35,7 +35,7 @@
       },
       {
         "title": "Calendario",
-        "text": "Un calendario mensual gregoriano, hebreo o de la hégira, con las festividades del calendario que elijas."
+        "text": "Un calendario mensual gregoriano, hebreo o de la hégira, con las festividades del calendario que elijas. Al pulsar un día puedes ir a sus entradas o añadir un evento, con hora de inicio y, si quieres, un recordatorio antes de que empiece."
       },
       {
         "title": "Estadísticas y búsqueda inteligente",
@@ -139,7 +139,7 @@
       },
       {
         "q": "¿Cómo funcionan los hábitos y los recordatorios?",
-        "a": "Creas hábitos diarios o semanales, cada uno con un objetivo, y los vas marcando sobre la marcha. La aplicación muestra tu racha y qué parte del objetivo has cumplido. Los recordatorios van con los hábitos: fijas la hora de cada hábito en la página Hábitos y activas los recordatorios en Ajustes, en Recordatorios. En un teléfono Android o en un iPhone que permita las notificaciones de la aplicación, el recordatorio llega aunque la aplicación esté cerrada; en un ordenador aparece mientras el diario está abierto. Los recordatorios se crean en el propio dispositivo; no se envía nada fuera."
+        "a": "Creas hábitos diarios o semanales, cada uno con un objetivo, y los vas marcando sobre la marcha. La aplicación muestra tu racha y qué parte del objetivo has cumplido. Los hábitos y los eventos del calendario pueden tener recordatorios: fijas la hora de cada hábito en la página Hábitos y el recordatorio de un evento en el calendario, y activas los recordatorios en Ajustes, en Recordatorios. En un teléfono Android o en un iPhone que permita las notificaciones de la aplicación, el recordatorio llega aunque la aplicación esté cerrada; en un ordenador aparece mientras el diario está abierto. Los recordatorios se crean en el propio dispositivo; no se envía nada fuera. El teléfono solo te recuerda un evento añadido en otro dispositivo después de que la aplicación se haya abierto en el teléfono con conexión."
       },
       {
         "q": "¿Qué son las observaciones y cómo veo las cifras que hay detrás de una?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "¿En qué formatos puedo exportar mi diario?",
-        "a": "TXT, CSV, JSON y PDF, para todo el diario o para un intervalo de fechas. Un archivo CSV contiene solo las entradas; los demás formatos pueden incluir también tus hábitos. Una exportación es un archivo normal y legible, no cifrado: cualquiera que tenga el archivo puede leerlo, así que guárdalo con el mismo cuidado que el propio diario."
+        "a": "TXT, CSV, JSON y PDF, para todo el diario o para un intervalo de fechas. Un archivo CSV contiene solo las entradas; los demás formatos pueden incluir también tus hábitos y contienen además los eventos del calendario. Una exportación es un archivo normal y legible, no cifrado: cualquiera que tenga el archivo puede leerlo, así que guárdalo con el mismo cuidado que el propio diario."
       },
       {
         "q": "¿Funciona sin conexión?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "¿Cómo hago una copia de seguridad de mi diario y cómo la restauro?",
-        "a": "Abre Copia de seguridad en el menú y crea un archivo de copia de seguridad: una copia cifrada de todo el diario (entradas, hábitos y ajustes), protegida con una contraseña, que guardas donde quieras. Para restaurarla, elige ese archivo en la misma página e introduce su contraseña. La restauración sustituye el diario actual por el contenido del archivo, así que antes crea una copia de seguridad del diario actual."
+        "a": "Abre Copia de seguridad en el menú y crea un archivo de copia de seguridad: una copia cifrada de todo el diario (entradas, hábitos, eventos del calendario y ajustes), protegida con una contraseña, que guardas donde quieras. Para restaurarla, elige ese archivo en la misma página e introduce su contraseña. La restauración sustituye el diario actual por el contenido del archivo, así que antes crea una copia de seguridad del diario actual."
       },
       {
         "q": "¿Cómo elimino mi cuenta?",
-        "a": "Inicia sesión, abre Ajustes y ve a la última tarjeta, Eliminar la cuenta: introduce tu contraseña y confirma. Tu cuenta, tu diario, tus hábitos y tus ajustes se eliminan del servidor al instante, y se cierra tu sesión en todos los dispositivos. Esto no se puede deshacer. Las copias que haya en las copias de seguridad del propio servidor desaparecen en los plazos indicados en la [[privacy|Política de privacidad]]. Si no puedes iniciar sesión, la [[delete|página de eliminación de la cuenta]] explica qué hacer."
+        "a": "Inicia sesión, abre Ajustes y ve a la última tarjeta, Eliminar la cuenta: introduce tu contraseña y confirma. Tu cuenta, tu diario, tus hábitos, tus eventos del calendario y tus ajustes se eliminan del servidor al instante, y se cierra tu sesión en todos los dispositivos. Esto no se puede deshacer. Las copias que haya en las copias de seguridad del propio servidor desaparecen en los plazos indicados en la [[privacy|Política de privacidad]]. Si no puedes iniciar sesión, la [[delete|página de eliminación de la cuenta]] explica qué hacer."
       },
       {
         "q": "¿Qué edad debo tener?",

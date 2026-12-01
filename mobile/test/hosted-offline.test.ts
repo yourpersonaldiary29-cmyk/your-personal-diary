@@ -14,6 +14,8 @@
  *
  * Steps 1-8, conflicts C1-C7 and lifecycle L1-L9 of section 9; the shipped bundles are checked for
  * the test seam module at the end. Fictional accounts only ("Dana", "Lior", "Zohar").
+ * Calendar events (2026-12): step E (an event written without a connection, shown at once, uploaded,
+ * read back from the server under its id) and conflict C8 (the entry rule of C1, for an event).
  *
  * The cases run in order on one server and one account (the scenario of section 9); every case
  * after step 5 starts from a known state (`freshOnline`: online, Dana signed in, no notes), so one
@@ -37,7 +39,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SyncOp } from '@shared/sync';
-import type { AppSettings, Entry, EntryInput, Habit, HabitInput } from '@shared/types';
+import type { AppSettings, CalendarEvent, CalendarEventInput, Entry, EntryInput, Habit, HabitInput } from '@shared/types';
 import { auth, calendar, entries, habits, insights, settings } from '@/api';
 import { getToken, isApiClientError, request } from '@/api/client';
 import { offline, getSyncStatus, isPendingRecord } from '@/offline';
@@ -567,6 +569,87 @@ describe('offline mode end to end: the Android app against the hosted server', {
     const [note] = offline.notes.list();
     expect(note.reason).toBe('otherWon');
     expect((note.other as { value?: number }).value).toBe(3);
+    await dismissAllNotes();
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // Calendar events (2026-11-28): the same path as the entries - the engine's three kinds
+  // (calEvent.create / update / delete) against the real server's sync route and calendar routes
+  // -------------------------------------------------------------------------------------------
+
+  it("step E: a calendar event written without a connection is shown at once, uploaded when the connection returns, and read back from the server with the server's id", async () => {
+    await freshOnline();
+    const day = `/api/calendar/events?from=${TODAY}&to=${TODAY}`;
+    const input = { date: TODAY, name: 'EV1 רופא שיניים 🦷', description: 'A fictional appointment.\nBring the card.', startTime: '18:30', endTime: '19:15', reminder: '1h' } as const;
+    const named = (list: CalendarEvent[]) => list.filter((ev) => ev.name === input.name);
+    // The window of the day, read online first (as the calendar's window reads it): the answer is cached.
+    expect(named(await calendar.events(TODAY, TODAY))).toEqual([]);
+    await goDown();
+    const opsBefore = A.transport.ops.length;
+
+    const written = await calendar.createEvent(input);
+    // Kept on the device: a negative local id, the pending mark, the content as the server will store it.
+    expect(written.id).toBeLessThan(0);
+    expect(isPendingRecord(written)).toBe(true);
+    expect(written).toMatchObject(input);
+    // Shown at once in the day's list, without a connection.
+    const shown = named(await calendar.events(TODAY, TODAY));
+    expect(shown.map((ev) => [ev.id, isPendingRecord(ev), ev.startTime, ev.endTime, ev.reminder])).toEqual([[written.id, true, '18:30', '19:15', '1h']]);
+    expect(offline.pending().map((p) => p.label)).toEqual([{ kind: 'calEvent.create', title: input.name, date: TODAY }]);
+    // Nothing was sent: the server does not know the event yet.
+    expect(A.transport.opsSince(opsBefore).filter((o) => o.mode !== 'down')).toEqual([]);
+    expect(named(await B.ok<CalendarEvent[]>('GET', day))).toEqual([]);
+
+    // The connection returns: one operation, applied.
+    const from = A.transport.ops.length;
+    expect(await comeBack()).toEqual({ remaining: 0, attention: 0 });
+    expect(A.transport.outcomesSince(from)).toEqual(['calEvent.create:applied']);
+    const sent = A.transport.opsSince(from).find((o) => o.op.kind === 'calEvent.create');
+    const clientId = (sent?.op as Extract<SyncOp, { kind: 'calEvent.create' }>).clientId;
+    const serverId = (sent?.result?.record as CalendarEvent).id;
+    expect(serverId).toBeGreaterThan(0);
+    expect(offline.serverIdOf(written.id)).toBe(serverId);
+    expect(offline.notes.list()).toEqual([]);
+
+    // Device B reads it back from the server: once, under the server's id, with what was written offline.
+    const onServer = named(await B.ok<CalendarEvent[]>('GET', day));
+    expect(onServer).toHaveLength(1);
+    expect(onServer[0]).toMatchObject({ ...input, id: serverId, clientId });
+    // Device A now lists it under the server's id, once, no longer pending.
+    expect(named(await calendar.events(TODAY, TODAY)).map((ev) => [ev.id, isPendingRecord(ev)])).toEqual([[serverId, false]]);
+    // On the server's disk: exactly one row, and the permanent clientId row of the create.
+    const disk = await rig.onDisk(danaId, danaPassword, (db) => ({
+      rows: db.all<{ id: number }>('SELECT id FROM calendar_events WHERE name = ?', [input.name]),
+      cid: db.scalar<string>('SELECT value FROM meta WHERE key = ?', [`sync:cid:calEvent:${clientId}`]),
+    }));
+    expect(disk.rows.map((r) => r.id)).toEqual([serverId]);
+    expect(Number(disk.cid)).toBe(serverId);
+  });
+
+  it("C8: B edits a calendar event after A's offline edit - as an entry in C1: A loses, its version is kept in a note, the server has B's", async () => {
+    await freshOnline();
+    const day = `/api/calendar/events?from=${TODAY}&to=${TODAY}`;
+    const created = await B.ok<CalendarEvent>('POST', '/api/calendar/events', { date: TODAY, name: 'EV2 Team dinner', startTime: '20:00', reminder: '1d' });
+    const fields = (ev: CalendarEvent): CalendarEventInput => ({ date: ev.date, name: ev.name, description: ev.description, startTime: ev.startTime, endTime: ev.endTime, reminder: ev.reminder });
+    // A shows the day (the base of an edit is the version the device showed).
+    expect((await calendar.events(TODAY, TODAY)).find((ev) => ev.id === created.id)?.updatedAt).toBe(created.updatedAt);
+    await goDown();
+    const mine = await calendar.updateEvent(created.id, { ...fields(created), description: 'A wrote this offline.' });
+    expect([mine.id, isPendingRecord(mine), mine.description]).toEqual([created.id, true, 'A wrote this offline.']);
+    await serverClockPastLastEdit();
+    const later = await B.op({ kind: 'calEvent.update', target: { id: created.id }, base: created.updatedAt, payload: { ...fields(created), description: 'B wrote this later.' } });
+    expect(later.outcome).toBe('applied');
+
+    const from = A.transport.ops.length;
+    expect(await comeBack()).toEqual({ remaining: 0, attention: 1 });
+    expect(A.transport.outcomesSince(from)).toEqual(['calEvent.update:conflict-lost']);
+    const [note] = offline.notes.list();
+    expect(note.reason).toBe('lost');
+    expect(note.label).toMatchObject({ kind: 'calEvent.update', title: 'EV2 Team dinner', date: TODAY });
+    expect(note.mineCalEvent?.description).toBe('A wrote this offline.');
+    expect((note.other as CalendarEvent).description).toBe('B wrote this later.');
+    expect((await B.ok<CalendarEvent[]>('GET', day)).find((ev) => ev.id === created.id)?.description).toBe('B wrote this later.');
+    expect((await calendar.events(TODAY, TODAY)).find((ev) => ev.id === created.id)?.description).toBe('B wrote this later.');
     await dismissAllNotes();
   });
 

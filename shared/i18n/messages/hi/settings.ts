@@ -194,7 +194,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'बैकअप',
   'settings.backup.explanation':
-    'बैकअप फ़ाइल पूरी डायरी (प्रविष्टियाँ, आदतें और सेटिंग्स) की .mpd प्रारूप में एन्क्रिप्टेड प्रति है। इसे किसी सुरक्षित जगह रखें - उदाहरण के लिए किसी बाहरी ड्राइव पर। पासवर्ड के बिना इसे खोला नहीं जा सकता।',
+    'बैकअप फ़ाइल पूरी डायरी (प्रविष्टियाँ, आदतें, कैलेंडर के कार्यक्रम और सेटिंग्स) की .mpd प्रारूप में एन्क्रिप्टेड प्रति है। इसे किसी सुरक्षित जगह रखें - उदाहरण के लिए किसी बाहरी ड्राइव पर। पासवर्ड के बिना इसे खोला नहीं जा सकता।',
   'settings.backup.ownPassword': 'बैकअप के लिए अलग पासवर्ड',
   'settings.backup.ownPasswordHint': 'डिफ़ॉल्ट रूप से बैकअप खाते के पासवर्ड से एन्क्रिप्ट होता है। केवल इस फ़ाइल के लिए अलग पासवर्ड चुना जा सकता है।',
   'settings.backup.password': 'बैकअप पासवर्ड',
@@ -216,7 +216,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'बैकअप से बहाल करें',
   'settings.restore.confirmTitle': 'बैकअप से बहाल करें?',
   'settings.restore.warning':
-    'मौजूदा डायरी - सभी प्रविष्टियाँ, आदतें और सेटिंग्स - बैकअप फ़ाइल की सामग्री से बदल दी जाएगी। इसे पूर्ववत नहीं किया जा सकता। सलाह है कि पहले मौजूदा डायरी का बैकअप बना लें।',
+    'मौजूदा डायरी - सभी प्रविष्टियाँ, आदतें, कैलेंडर के कार्यक्रम और सेटिंग्स - बैकअप फ़ाइल की सामग्री से बदल दी जाएगी। इसे पूर्ववत नहीं किया जा सकता। सलाह है कि पहले मौजूदा डायरी का बैकअप बना लें।',
   'settings.restore.confirm': 'बहाल करें',
   'settings.restore.done': 'बहाली पूरी हुई: {entries, plural, one {# प्रविष्टि} other {# प्रविष्टियाँ}} और {habits, plural, one {# आदत} other {# आदतें}}।',
   'settings.restore.needFile': 'बैकअप फ़ाइल चुनें',
@@ -225,7 +225,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'निर्यात',
   'settings.export.explanation':
-    'निर्यात से प्रविष्टियों की एक पढ़ने योग्य (बिना एन्क्रिप्शन वाली) फ़ाइल बनती है, जैसे पढ़ने, प्रिंट करने या किसी दूसरे प्रोग्राम में इस्तेमाल के लिए। इसे उसी हिसाब से सँभालकर रखें।',
+    'निर्यात से प्रविष्टियों की एक पढ़ने योग्य (बिना एन्क्रिप्शन वाली) फ़ाइल बनती है, जैसे पढ़ने, प्रिंट करने या किसी दूसरे प्रोग्राम में इस्तेमाल के लिए। इसे उसी हिसाब से सँभालकर रखें। TXT, JSON और PDF फ़ाइल में कैलेंडर के कार्यक्रम भी शामिल होते हैं।',
   'settings.export.format': 'प्रारूप',
   'settings.export.formatOption.txt': 'TXT - टेक्स्ट',
   'settings.export.formatOption.csv': 'CSV - तालिका',

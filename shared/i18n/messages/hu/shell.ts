@@ -4,6 +4,7 @@
 //   reminder = emlékeztető · template = sablon · backup = biztonsági mentés · restore = visszaállítás · export = exportálás
 //   Address: informal "te". Nouns after a numeral stay singular, so plural one/other share the form ("3 nap"). Placeholders never take a suffix
 //   (vowel harmony, a/az): sentences put them before a colon or next to invariable words. Insights stay hedged ("úgy tűnik", "lehetséges kapcsolat").
+//   calendar event = naptáresemény · inside the calendar's day window plain "esemény" ("Esemény hozzáadása") · never the entry field "Significant events" = "Fontos események"
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

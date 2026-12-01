@@ -35,7 +35,7 @@
       },
       {
         "title": "Takvim",
-        "text": "Miladi, İbrani ya da Hicri takvime göre aylık takvim; seçtiğiniz takvimin bayramları ve özel günleriyle."
+        "text": "Miladi, İbrani ya da Hicri takvime göre aylık takvim; seçtiğiniz takvimin bayramları ve özel günleriyle. Bir günü seçerek o günün kayıtlarına gidebilir ya da başlangıç saatiyle ve isterseniz başlamadan önceki bir hatırlatıcıyla etkinlik ekleyebilirsiniz."
       },
       {
         "title": "İstatistikler ve akıllı arama",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Alışkanlıklar ve hatırlatıcılar nasıl çalışır?",
-        "a": "Her birinin bir hedefi olan günlük veya haftalık alışkanlıklar oluşturur ve yaptıkça işaretlersiniz. Uygulama serinizi ve hedefin ne kadarını tamamladığınızı gösterir. Hatırlatıcılar alışkanlıklara bağlıdır: her alışkanlığın saatini Alışkanlıklar sayfasında belirlersiniz, hatırlatıcıları da Ayarlar'da, Hatırlatıcılar bölümünde açarsınız. Uygulamaya bildirim izni veren bir Android telefonda veya iPhone'da hatırlatıcı, uygulama kapalıyken de gelir; bilgisayarda ise günlük açıkken görünür. Hatırlatıcılar cihazın kendisinde oluşturulur; dışarıya hiçbir şey gönderilmez."
+        "a": "Her birinin bir hedefi olan günlük veya haftalık alışkanlıklar oluşturur ve yaptıkça işaretlersiniz. Uygulama serinizi ve hedefin ne kadarını tamamladığınızı gösterir. Alışkanlıklar ve takvim etkinlikleri için hatırlatıcı olabilir: her alışkanlığın saatini Alışkanlıklar sayfasında, bir etkinliğin hatırlatıcısını takvimde belirlersiniz, hatırlatıcıları da Ayarlar'da, Hatırlatıcılar bölümünde açarsınız. Uygulamaya bildirim izni veren bir Android telefonda veya iPhone'da hatırlatıcı, uygulama kapalıyken de gelir; bilgisayarda ise günlük açıkken görünür. Hatırlatıcılar cihazın kendisinde oluşturulur; dışarıya hiçbir şey gönderilmez. Telefon, başka bir cihazda eklenen bir etkinliği ancak telefondaki uygulama bağlantıyla açıldıktan sonra hatırlatır."
       },
       {
         "q": "İçgörüler nedir ve bir içgörünün arkasındaki sayıları nasıl görürüm?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "Günlüğümü hangi biçimlerde dışa aktarabilirim?",
-        "a": "Günlüğün tamamı veya bir tarih aralığı için TXT, CSV, JSON ve PDF. CSV dosyası yalnızca kayıtları içerir; diğer biçimler alışkanlıklarınızı da içerebilir. Dışa aktarılan dosya şifreli değil, sıradan ve okunabilir bir dosyadır: dosyaya sahip olan herkes onu okuyabilir, bu yüzden onu günlüğün kendisi kadar özenle saklayın."
+        "a": "Günlüğün tamamı veya bir tarih aralığı için TXT, CSV, JSON ve PDF. CSV dosyası yalnızca kayıtları içerir; diğer biçimler alışkanlıklarınızı da içerebilir ve takvim etkinliklerini de içerir. Dışa aktarılan dosya şifreli değil, sıradan ve okunabilir bir dosyadır: dosyaya sahip olan herkes onu okuyabilir, bu yüzden onu günlüğün kendisi kadar özenle saklayın."
       },
       {
         "q": "Çevrimdışı çalışır mı?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Günlüğümü nasıl yedeklerim ve geri yüklerim?",
-        "a": "Menüden Yedekleme'yi açın ve bir yedek dosyası oluşturun: günlüğün tamamının (kayıtlar, alışkanlıklar ve ayarlar) parolayla korunan şifreli bir kopyası; onu istediğiniz yerde saklarsınız. Geri yüklemek için aynı sayfada bu dosyayı seçin ve parolasını girin. Geri yükleme, mevcut günlüğün yerine dosyanın içeriğini koyar; bu yüzden önce mevcut günlüğün bir yedeğini oluşturun."
+        "a": "Menüden Yedekleme'yi açın ve bir yedek dosyası oluşturun: günlüğün tamamının (kayıtlar, alışkanlıklar, takvim etkinlikleri ve ayarlar) parolayla korunan şifreli bir kopyası; onu istediğiniz yerde saklarsınız. Geri yüklemek için aynı sayfada bu dosyayı seçin ve parolasını girin. Geri yükleme, mevcut günlüğün yerine dosyanın içeriğini koyar; bu yüzden önce mevcut günlüğün bir yedeğini oluşturun."
       },
       {
         "q": "Hesabımı nasıl silerim?",
-        "a": "Oturum açın, Ayarlar'ı açın ve son kart olan Hesabı sil'e gidin: parolanızı girin ve onaylayın. Hesabınız, günlüğünüz, alışkanlıklarınız ve ayarlarınız sunucudan hemen silinir ve tüm cihazlarda oturumunuz kapatılır. Bu işlem geri alınamaz. Sunucunun kendi yedeklerindeki kopyalar, [[privacy|Gizlilik Politikasında]] belirtilen süreler içinde kaybolur. Oturum açamıyorsanız [[delete|hesap silme sayfası]] ne yapmanız gerektiğini açıklar."
+        "a": "Oturum açın, Ayarlar'ı açın ve son kart olan Hesabı sil'e gidin: parolanızı girin ve onaylayın. Hesabınız, günlüğünüz, alışkanlıklarınız, takvim etkinlikleriniz ve ayarlarınız sunucudan hemen silinir ve tüm cihazlarda oturumunuz kapatılır. Bu işlem geri alınamaz. Sunucunun kendi yedeklerindeki kopyalar, [[privacy|Gizlilik Politikasında]] belirtilen süreler içinde kaybolur. Oturum açamıyorsanız [[delete|hesap silme sayfası]] ne yapmanız gerektiğini açıklar."
       },
       {
         "q": "Kaç yaşında olmalıyım?",

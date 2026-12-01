@@ -4,6 +4,7 @@
 //   mood = διάθεση · energy/stress level = επίπεδο ενέργειας/άγχους · sleep hours = ώρες ύπνου (σε προτάσεις: διάρκεια ύπνου)
 //   sleep quality = ποιότητα ύπνου · exercise = άσκηση (χρόνος άσκησης) · reminder = υπενθύμιση · backup = αντίγραφο ασφαλείας
 //   Προσφώνηση στο β΄ ενικό («εσύ»), κουμπιά ως ουσιαστικά (Αποθήκευση), εισαγωγικά « ». 'shell.appName' = 'Your Personal Diary', αμετάφραστο.
+//   calendar event = συμβάν του μηνιαίου ημερολογίου · μέσα στο παράθυρο της ημέρας απλώς «συμβάν» («Προσθήκη συμβάντος») · ποτέ το πεδίο της καταχώρισης «Σημαντικά γεγονότα»
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

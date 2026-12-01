@@ -5,6 +5,7 @@
  * sleep hours / quality = horas / qualidade do sono · exercise = exercício · backup = cópia de segurança · settings = definições
  * log in / log out / sign up = iniciar sessão / terminar sessão / registar · password = palavra-passe · file = ficheiro · phone = telemóvel
  * 'shell.appName' is the brand 'Your Personal Diary' and is never translated. Quotes: «...». Avoid gendered forms for the user.
+ * calendar event = evento do calendário · inside the calendar's day window plain «evento» («Adicionar evento») · never the entry field "Significant events" = «Acontecimentos importantes»
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

@@ -207,7 +207,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Cópia de segurança',
   'settings.backup.explanation':
-    'O ficheiro de cópia de segurança é uma cópia encriptada de todo o diário (entradas, hábitos e definições) no formato .mpd. Guarde-o num local seguro, por exemplo num disco externo. Sem a palavra-passe, não pode ser aberto.',
+    'O ficheiro de cópia de segurança é uma cópia encriptada de todo o diário (entradas, hábitos, eventos do calendário e definições) no formato .mpd. Guarde-o num local seguro, por exemplo num disco externo. Sem a palavra-passe, não pode ser aberto.',
   'settings.backup.ownPassword': 'Outra palavra-passe para a cópia de segurança',
   'settings.backup.ownPasswordHint':
     'Por predefinição, a cópia de segurança é encriptada com a palavra-passe da conta. Pode escolher outra palavra-passe apenas para este ficheiro.',
@@ -231,7 +231,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Restaurar a partir da cópia de segurança',
   'settings.restore.confirmTitle': 'Restaurar a partir da cópia de segurança?',
   'settings.restore.warning':
-    'O diário atual (todas as entradas, hábitos e definições) será substituído pelo conteúdo do ficheiro de cópia de segurança. Esta ação não pode ser anulada. Recomenda-se criar primeiro uma cópia de segurança do diário atual.',
+    'O diário atual (todas as entradas, hábitos, eventos do calendário e definições) será substituído pelo conteúdo do ficheiro de cópia de segurança. Esta ação não pode ser anulada. Recomenda-se criar primeiro uma cópia de segurança do diário atual.',
   'settings.restore.confirm': 'Restaurar',
   'settings.restore.done':
     'Restauro concluído: {entries, plural, one {# entrada} other {# entradas}} e {habits, plural, one {# hábito} other {# hábitos}}.',
@@ -241,7 +241,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Exportar',
   'settings.export.explanation':
-    'A exportação cria um ficheiro legível (não encriptado) com as entradas, por exemplo para ler, imprimir ou usar noutro programa. Guarde-o com o devido cuidado.',
+    'A exportação cria um ficheiro legível (não encriptado) com as entradas, por exemplo para ler, imprimir ou usar noutro programa. Guarde-o com o devido cuidado. Em TXT, JSON e PDF, o ficheiro inclui também os eventos do calendário.',
   'settings.export.format': 'Formato',
   'settings.export.formatOption.txt': 'TXT: texto',
   'settings.export.formatOption.csv': 'CSV: tabela',

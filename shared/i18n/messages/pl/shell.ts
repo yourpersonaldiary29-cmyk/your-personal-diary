@@ -4,6 +4,7 @@
 //   exercise = aktywność fizyczna (minuty aktywności) · reminder = przypomnienie · backup = kopia zapasowa · emotion = emocja (etykiety to rzeczowniki)
 //   Zwracamy się na "ty" (małą literą); bez form rodzajowych użytkownika: bezosobowe "zapisano", "sprawdzono", czas teraźniejszy.
 //   Liczebniki: one/few/many/other (other = ułamki, np. "1,5 godziny"). 'shell.appName' to marka 'Your Personal Diary' - nie tłumaczymy.
+//   calendar event = wydarzenie w kalendarzu · w oknie dnia kalendarza po prostu "wydarzenie" ("Dodaj wydarzenie") · nigdy pole wpisu "Significant events" = "Ważne wydarzenia"
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

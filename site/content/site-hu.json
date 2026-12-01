@@ -35,7 +35,7 @@
       },
       {
         "title": "Naptár",
-        "text": "Havi naptár a Gergely-naptár, a zsidó naptár vagy a hidzsra (iszlám naptár) szerint, a választott naptár ünnepeivel."
+        "text": "Havi naptár a Gergely-naptár, a zsidó naptár vagy a hidzsra (iszlám naptár) szerint, a választott naptár ünnepeivel. Egy nap kiválasztásával a nap bejegyzéseihez juthatsz, vagy eseményt adhatsz hozzá kezdési időponttal, és ha szeretnéd, a kezdése előtti emlékeztetővel."
       },
       {
         "title": "Statisztika és okos keresés",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Hogyan működnek a szokások és az emlékeztetők?",
-        "a": "Napi vagy heti szokásokat állítasz be, mindegyiket saját céllal, és menet közben kipipálod őket. Az alkalmazás megmutatja a sorozatodat és azt, hogy a cél mekkora részét teljesítetted. Az emlékeztetők a szokásokhoz tartoznak: az egyes szokások időpontját a Szokások oldalon állítod be, az emlékeztetőket pedig a Beállításokban, az Emlékeztetők résznél kapcsolod be. Ha egy Android-telefon vagy egy iPhone engedélyezi az alkalmazás értesítéseit, az emlékeztető akkor is megérkezik, ha az alkalmazás be van zárva; számítógépen akkor jelenik meg, amikor a napló nyitva van. Az emlékeztetők magán az eszközön jönnek létre; semmi sem megy ki az eszközről."
+        "a": "Napi vagy heti szokásokat állítasz be, mindegyiket saját céllal, és menet közben kipipálod őket. Az alkalmazás megmutatja a sorozatodat és azt, hogy a cél mekkora részét teljesítetted. Emlékeztetője a szokásoknak és a naptáreseményeknek lehet: az egyes szokások időpontját a Szokások oldalon, egy esemény emlékeztetőjét a naptárban állítod be, az emlékeztetőket pedig a Beállításokban, az Emlékeztetők résznél kapcsolod be. Ha egy Android-telefon vagy egy iPhone engedélyezi az alkalmazás értesítéseit, az emlékeztető akkor is megérkezik, ha az alkalmazás be van zárva; számítógépen akkor jelenik meg, amikor a napló nyitva van. Az emlékeztetők magán az eszközön jönnek létre; semmi sem megy ki az eszközről. A telefon egy másik eszközön felvett eseményre csak azután emlékeztet, hogy az alkalmazást kapcsolattal megnyitottad a telefonon."
       },
       {
         "q": "Mik azok a meglátások, és hogyan láthatom a mögöttük álló számokat?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "Milyen formátumokban exportálhatom a naplómat?",
-        "a": "TXT, CSV, JSON és PDF formátumban, az egész naplót vagy egy dátumtartományt. A CSV-fájl csak a bejegyzéseket tartalmazza; a többi formátum a szokásaidat is tartalmazhatja. Az export egy hétköznapi, olvasható fájl, nem titkosított: bárki elolvashatja, akinél a fájl van, ezért ugyanolyan gondosan őrizd, mint magát a naplót."
+        "a": "TXT, CSV, JSON és PDF formátumban, az egész naplót vagy egy dátumtartományt. A CSV-fájl csak a bejegyzéseket tartalmazza; a többi formátum a szokásaidat is tartalmazhatja, és a naptáreseményeket is tartalmazza. Az export egy hétköznapi, olvasható fájl, nem titkosított: bárki elolvashatja, akinél a fájl van, ezért ugyanolyan gondosan őrizd, mint magát a naplót."
       },
       {
         "q": "Működik internetkapcsolat nélkül?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Hogyan készíthetek biztonsági mentést a naplómról, és hogyan állíthatom vissza?",
-        "a": "Nyisd meg a menüben a Biztonsági mentés oldalt, és hozz létre egy biztonsági mentési fájlt: az egész napló (bejegyzések, szokások és beállítások) titkosított, jelszóval védett másolatát, amelyet ott tárolsz, ahol szeretnéd. A visszaállításhoz válaszd ki ezt a fájlt ugyanazon az oldalon, és add meg a jelszavát. A visszaállítás a fájl tartalmával felülírja a jelenlegi naplót, ezért előbb készíts biztonsági mentést a jelenlegi naplóról."
+        "a": "Nyisd meg a menüben a Biztonsági mentés oldalt, és hozz létre egy biztonsági mentési fájlt: az egész napló (bejegyzések, szokások, naptáresemények és beállítások) titkosított, jelszóval védett másolatát, amelyet ott tárolsz, ahol szeretnéd. A visszaállításhoz válaszd ki ezt a fájlt ugyanazon az oldalon, és add meg a jelszavát. A visszaállítás a fájl tartalmával felülírja a jelenlegi naplót, ezért előbb készíts biztonsági mentést a jelenlegi naplóról."
       },
       {
         "q": "Hogyan törölhetem a fiókomat?",
-        "a": "Jelentkezz be, nyisd meg a Beállításokat, és lépj az utolsó kártyára, a Fiók törlése részhez: add meg a jelszavadat, és erősítsd meg. A fiókod, a naplód, a szokásaid és a beállításaid azonnal törlődnek a szerverről, és minden eszközön kijelentkeztetünk. Ez nem vonható vissza. A szerver saját biztonsági mentéseiben lévő másolatok az [[privacy|Adatvédelmi irányelvekben]] megadott határidőkön belül tűnnek el. Ha nem tudsz bejelentkezni, a [[delete|fióktörlési oldal]] elmagyarázza, mi a teendő."
+        "a": "Jelentkezz be, nyisd meg a Beállításokat, és lépj az utolsó kártyára, a Fiók törlése részhez: add meg a jelszavadat, és erősítsd meg. A fiókod, a naplód, a szokásaid, a naptáreseményeid és a beállításaid azonnal törlődnek a szerverről, és minden eszközön kijelentkeztetünk. Ez nem vonható vissza. A szerver saját biztonsági mentéseiben lévő másolatok az [[privacy|Adatvédelmi irányelvekben]] megadott határidőkön belül tűnnek el. Ha nem tudsz bejelentkezni, a [[delete|fióktörlési oldal]] elmagyarázza, mi a teendő."
       },
       {
         "q": "Hány évesnek kell lennem?",

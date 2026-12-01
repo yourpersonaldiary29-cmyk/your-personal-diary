@@ -204,7 +204,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Kopia zapasowa',
   'settings.backup.explanation':
-    'Plik kopii zapasowej to zaszyfrowana kopia całego dziennika (wpisów, nawyków i ustawień) w formacie .mpd. Przechowuj go w bezpiecznym miejscu – na przykład na dysku zewnętrznym. Bez hasła nie da się go otworzyć.',
+    'Plik kopii zapasowej to zaszyfrowana kopia całego dziennika (wpisów, nawyków, wydarzeń w kalendarzu i ustawień) w formacie .mpd. Przechowuj go w bezpiecznym miejscu – na przykład na dysku zewnętrznym. Bez hasła nie da się go otworzyć.',
   'settings.backup.ownPassword': 'Osobne hasło do kopii zapasowej',
   'settings.backup.ownPasswordHint':
     'Domyślnie kopia zapasowa jest szyfrowana hasłem do konta. Możesz wybrać inne hasło tylko dla tego pliku.',
@@ -227,7 +227,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Przywróć z kopii zapasowej',
   'settings.restore.confirmTitle': 'Przywrócić z kopii zapasowej?',
   'settings.restore.warning':
-    'Bieżący dziennik – wszystkie wpisy, nawyki i ustawienia – zostanie zastąpiony zawartością pliku kopii zapasowej. Tej operacji nie można cofnąć. Zalecamy najpierw utworzyć kopię zapasową bieżącego dziennika.',
+    'Bieżący dziennik – wszystkie wpisy, nawyki, wydarzenia w kalendarzu i ustawienia – zostanie zastąpiony zawartością pliku kopii zapasowej. Tej operacji nie można cofnąć. Zalecamy najpierw utworzyć kopię zapasową bieżącego dziennika.',
   'settings.restore.confirm': 'Przywróć',
   'settings.restore.done':
     'Przywracanie zakończone: {entries, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}} i {habits, plural, one {# nawyk} few {# nawyki} many {# nawyków} other {# nawyku}}.',
@@ -237,7 +237,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Eksport',
   'settings.export.explanation':
-    'Eksport tworzy czytelny (niezaszyfrowany) plik z wpisami, na przykład do czytania, drukowania lub użycia w innym programie. Przechowuj go z odpowiednią ostrożnością.',
+    'Eksport tworzy czytelny (niezaszyfrowany) plik z wpisami, na przykład do czytania, drukowania lub użycia w innym programie. Przechowuj go z odpowiednią ostrożnością. W formatach TXT, JSON i PDF plik zawiera też wydarzenia w kalendarzu.',
   'settings.export.format': 'Format',
   'settings.export.formatOption.txt': 'TXT – tekst',
   'settings.export.formatOption.csv': 'CSV – tabela',

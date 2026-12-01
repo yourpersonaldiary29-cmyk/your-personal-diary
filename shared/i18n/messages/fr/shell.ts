@@ -4,6 +4,7 @@
 // Streak = série ; backup = sauvegarde ; emotion = émotion ; rating = note (sur 10) but Notes field = Remarques ; statistics = statistiques.
 // Register: "vous" throughout; typographic apostrophe (U+2019) and a no-break space (U+00A0) before : ; ? ! and inside guillemets.
 // The brand 'Your Personal Diary' (shell.appName) is never translated.
+// Calendar event = événement du calendrier ; inside the calendar's day window plain « événement » (« Ajouter un événement ») ; never the entry field "Significant events" = « Événements marquants ».
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

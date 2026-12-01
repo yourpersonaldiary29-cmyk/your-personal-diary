@@ -153,7 +153,7 @@ const messages: Record<string, string> = {
   // Calendar events (the calendar's own records, NOT the entry field "events"): TXT section heading and PDF appendix title
   'server.export.label.calendarEvents': 'กิจกรรมในปฏิทิน',
   // {when} = one of the calendar.event.reminder.* choices ("A day before")
-  'server.export.label.calendarEventReminder': 'แจ้งเตือน: {when}',
+  'server.export.label.calendarEventReminder': 'การแจ้งเตือน: {when}',
   'server.export.field': '{label}: {value}',
   'server.export.listSeparator': ', ',
   'server.export.nameWithUsername': '{name} ({username})',

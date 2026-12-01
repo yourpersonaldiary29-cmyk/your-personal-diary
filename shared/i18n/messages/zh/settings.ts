@@ -191,7 +191,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': '备份',
   'settings.backup.explanation':
-    '备份文件是整本日记（记录、习惯和设置）的加密副本，格式为 .mpd。请把它保存在安全的地方，例如外部硬盘。没有密码就无法打开。',
+    '备份文件是整本日记（记录、习惯、日历日程和设置）的加密副本，格式为 .mpd。请把它保存在安全的地方，例如外部硬盘。没有密码就无法打开。',
   'settings.backup.ownPassword': '为备份使用单独的密码',
   'settings.backup.ownPasswordHint': '默认情况下，备份使用账户密码加密。您也可以只为这个文件另设一个密码。',
   'settings.backup.password': '备份密码',
@@ -213,7 +213,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': '从备份恢复',
   'settings.restore.confirmTitle': '要从备份恢复吗？',
   'settings.restore.warning':
-    '当前日记（所有记录、习惯和设置）将被备份文件的内容替换，此操作无法撤销。建议先为当前日记创建一个备份。',
+    '当前日记（所有记录、习惯、日历日程和设置）将被备份文件的内容替换，此操作无法撤销。建议先为当前日记创建一个备份。',
   'settings.restore.confirm': '恢复',
   'settings.restore.done': '恢复完成：{entries, plural, other {# 条记录}}和 {habits, plural, other {# 个习惯}}。',
   'settings.restore.needFile': '请选择备份文件',
@@ -222,7 +222,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': '导出',
   'settings.export.explanation':
-    '导出会生成一个可直接阅读（未加密）的记录文件，可用于阅读、打印或在其他程序中使用。请妥善保管。',
+    '导出会生成一个可直接阅读（未加密）的记录文件，可用于阅读、打印或在其他程序中使用。请妥善保管。TXT、JSON 和 PDF 文件还会包含日历日程。',
   'settings.export.format': '格式',
   'settings.export.formatOption.txt': 'TXT - 文本',
   'settings.export.formatOption.csv': 'CSV - 表格',

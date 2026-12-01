@@ -35,7 +35,7 @@
       },
       {
         "title": "Kalender",
-        "text": "Ein Monatskalender nach gregorianischem, hebräischem oder islamischem Kalender (Hidschri), mit den Feiertagen des gewählten Kalenders."
+        "text": "Ein Monatskalender nach gregorianischem, hebräischem oder islamischem Kalender (Hidschri), mit den Feiertagen des gewählten Kalenders. Wählst du einen Tag aus, gelangst du zu seinen Einträgen oder fügst einen Termin hinzu, mit Startzeit und auf Wunsch mit einer Erinnerung vor dem Beginn."
       },
       {
         "title": "Statistiken und intelligente Suche",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Wie funktionieren Gewohnheiten und Erinnerungen?",
-        "a": "Du legst tägliche oder wöchentliche Gewohnheiten an, jede mit einem Ziel, und hakst sie nach und nach ab. Die App zeigt deine Serie und wie viel vom Ziel du geschafft hast. Erinnerungen gehören zu Gewohnheiten: Die Uhrzeit legst du für jede Gewohnheit auf der Seite „Gewohnheiten“ fest, und in den Einstellungen unter „Erinnerungen“ schaltest du die Erinnerungen ein. Auf einem Android-Smartphone oder einem iPhone, das Benachrichtigungen für die App erlaubt, kommt eine Erinnerung auch dann an, wenn die App geschlossen ist; am Computer erscheint sie, solange das Tagebuch geöffnet ist. Erinnerungen entstehen auf dem Gerät selbst; es wird nichts nach außen gesendet."
+        "a": "Du legst tägliche oder wöchentliche Gewohnheiten an, jede mit einem Ziel, und hakst sie nach und nach ab. Die App zeigt deine Serie und wie viel vom Ziel du geschafft hast. Erinnerungen gibt es für Gewohnheiten und Kalendertermine: Die Uhrzeit legst du für jede Gewohnheit auf der Seite „Gewohnheiten“ fest, die Erinnerung an einen Termin im Kalender, und in den Einstellungen unter „Erinnerungen“ schaltest du die Erinnerungen ein. Auf einem Android-Smartphone oder einem iPhone, das Benachrichtigungen für die App erlaubt, kommt eine Erinnerung auch dann an, wenn die App geschlossen ist; am Computer erscheint sie, solange das Tagebuch geöffnet ist. Erinnerungen entstehen auf dem Gerät selbst; es wird nichts nach außen gesendet. Das Smartphone erinnert an einen Termin, der auf einem anderen Gerät eingetragen wurde, erst, nachdem die App auf dem Smartphone mit Verbindung geöffnet wurde."
       },
       {
         "q": "Was sind Erkenntnisse, und wie sehe ich die Zahlen dahinter?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "In welchen Formaten kann ich mein Tagebuch exportieren?",
-        "a": "TXT, CSV, JSON und PDF, für das ganze Tagebuch oder für einen Zeitraum. Eine CSV-Datei enthält nur die Einträge; die anderen Formate können auch deine Gewohnheiten enthalten. Ein Export ist eine gewöhnliche lesbare Datei, keine verschlüsselte: Jeder, der die Datei hat, kann sie lesen. Bewahre sie deshalb so sorgfältig auf wie das Tagebuch selbst."
+        "a": "TXT, CSV, JSON und PDF, für das ganze Tagebuch oder für einen Zeitraum. Eine CSV-Datei enthält nur die Einträge; die anderen Formate können auch deine Gewohnheiten enthalten und enthalten außerdem deine Kalendertermine. Ein Export ist eine gewöhnliche lesbare Datei, keine verschlüsselte: Jeder, der die Datei hat, kann sie lesen. Bewahre sie deshalb so sorgfältig auf wie das Tagebuch selbst."
       },
       {
         "q": "Funktioniert es offline?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Wie sichere ich mein Tagebuch und stelle es wieder her?",
-        "a": "Öffne im Menü „Backup“ und erstelle eine Backup-Datei: eine verschlüsselte Kopie des gesamten Tagebuchs (Einträge, Gewohnheiten und Einstellungen), geschützt durch ein Passwort, die du aufbewahrst, wo du willst. Zum Wiederherstellen wählst du diese Datei auf derselben Seite aus und gibst ihr Passwort ein. Beim Wiederherstellen wird das aktuelle Tagebuch durch den Inhalt der Datei ersetzt; erstelle deshalb vorher ein Backup des aktuellen Tagebuchs."
+        "a": "Öffne im Menü „Backup“ und erstelle eine Backup-Datei: eine verschlüsselte Kopie des gesamten Tagebuchs (Einträge, Gewohnheiten, Kalendertermine und Einstellungen), geschützt durch ein Passwort, die du aufbewahrst, wo du willst. Zum Wiederherstellen wählst du diese Datei auf derselben Seite aus und gibst ihr Passwort ein. Beim Wiederherstellen wird das aktuelle Tagebuch durch den Inhalt der Datei ersetzt; erstelle deshalb vorher ein Backup des aktuellen Tagebuchs."
       },
       {
         "q": "Wie lösche ich mein Konto?",
-        "a": "Melde dich an, öffne die Einstellungen und geh zur letzten Karte, „Konto löschen“: Gib dein Passwort ein und bestätige. Dein Konto, dein Tagebuch, deine Gewohnheiten und deine Einstellungen werden sofort vom Server gelöscht, und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen. Kopien in den eigenen Sicherungen des Servers verschwinden innerhalb der Fristen, die in der [[privacy|Datenschutzerklärung]] stehen. Wenn du dich nicht anmelden kannst, erklärt die [[delete|Seite zum Löschen des Kontos]], was zu tun ist."
+        "a": "Melde dich an, öffne die Einstellungen und geh zur letzten Karte, „Konto löschen“: Gib dein Passwort ein und bestätige. Dein Konto, dein Tagebuch, deine Gewohnheiten, deine Kalendertermine und deine Einstellungen werden sofort vom Server gelöscht, und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen. Kopien in den eigenen Sicherungen des Servers verschwinden innerhalb der Fristen, die in der [[privacy|Datenschutzerklärung]] stehen. Wenn du dich nicht anmelden kannst, erklärt die [[delete|Seite zum Löschen des Kontos]], was zu tun ist."
       },
       {
         "q": "Wie alt muss ich sein?",

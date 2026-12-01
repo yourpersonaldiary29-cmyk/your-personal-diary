@@ -5,6 +5,7 @@
  * emotion = भावना, tag = टैग, backup = बैकअप, smart search = स्मार्ट खोज, lock / unlock = लॉक / अनलॉक.
  * Register: the app addresses the user politely with आप; buttons use the polite imperative (सहेजें, हटाएँ).
  * 'shell.appName' is the brand and stays in English.
+ * calendar event = कैलेंडर का कार्यक्रम (pl. कैलेंडर के कार्यक्रम); inside the calendar's day window plain कार्यक्रम ("कार्यक्रम जोड़ें"); never the entry field "Significant events" = महत्वपूर्ण घटनाएँ.
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

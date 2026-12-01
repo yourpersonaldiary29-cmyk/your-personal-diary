@@ -90,3 +90,8 @@ VERIFIER B (end to end in a real browser, edits nothing in the project):
 - Report with screenshots, or read_page text if the pane is hidden. Stop your server at the end.
 
 FIXER: applies the confirmed findings of both verifiers, re-runs the gates, reports old -> new per file.
+
+UPDATE 2026-12-01 (calendar events, after this package; the text above is the task as it was given on 2026-11-12 and is kept as it was):
+- The calendar page now reads TWO things: the month or range as above, and the calendar events of the shown month's window (calendar.events(view.firstDay, view.lastDay) - /api/calendar/events, in every calendar system), only when the server reports ServerInfo.calendarEvents: 1. The events read has its own offline rules (src/offline/facade.ts, cache class 'calEvents'): the exact cached answer; else, when cached events answers of the last 7 days cover every day of the window, built from them and NOT marked partial; else built from what is cached and marked partial; with nothing cached, an empty list plus the events written on this device, marked partial - never NotCachedError for an ordinary window, so an event written offline in a month never seen shows at once. The pending event changes are laid over it (overlay/calendar-events.ts).
+- The warm-up also caches two events windows: the current Gregorian month and the reminders' window (calEventsReminderWindow: today to today + 35 days); a Hebrew or Hijri month is answered offline from them when they cover all its days.
+- A press (or Enter / Space) on a day no longer goes to the day summary: it opens the window of the day (src/pages/calendar/CalendarDayDialog.tsx), whose first button leads to the day summary. See ARCHITECTURE.md section 9b ("9ב") and docs/android-tasks/OFFLINE-DESIGN.md 4.6.

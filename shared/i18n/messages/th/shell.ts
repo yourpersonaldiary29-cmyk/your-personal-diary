@@ -5,6 +5,7 @@
  * emotion = ความรู้สึก, tag = แท็ก, backup = สำรองข้อมูล, smart search = ค้นหาอัจฉริยะ, lock / unlock = ล็อก / ปลดล็อก.
  * Register: polite and gender-neutral (คุณ, no ครับ/ค่ะ); Thai has no plural forms, so plural messages use 'other' only.
  * 'shell.appName' is the brand and stays in English.
+ * calendar event = กิจกรรมในปฏิทิน; inside the calendar's day window plain กิจกรรม ("เพิ่มกิจกรรม"); never the entry field "Significant events" = เหตุการณ์สำคัญ.
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

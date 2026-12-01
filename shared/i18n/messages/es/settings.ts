@@ -207,7 +207,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Copia de seguridad',
   'settings.backup.explanation':
-    'El archivo de copia de seguridad es una copia cifrada de todo el diario (entradas, hábitos y ajustes) en formato .mpd. Guárdalo en un lugar seguro, por ejemplo en un disco externo. Sin la contraseña no se puede abrir.',
+    'El archivo de copia de seguridad es una copia cifrada de todo el diario (entradas, hábitos, eventos del calendario y ajustes) en formato .mpd. Guárdalo en un lugar seguro, por ejemplo en un disco externo. Sin la contraseña no se puede abrir.',
   'settings.backup.ownPassword': 'Otra contraseña para la copia de seguridad',
   'settings.backup.ownPasswordHint':
     'De forma predeterminada, la copia de seguridad se cifra con la contraseña de la cuenta. Puedes elegir otra contraseña solo para este archivo.',
@@ -231,7 +231,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Restaurar desde la copia de seguridad',
   'settings.restore.confirmTitle': '¿Restaurar desde la copia de seguridad?',
   'settings.restore.warning':
-    'El diario actual (todas las entradas, hábitos y ajustes) se sustituirá por el contenido del archivo de copia de seguridad. No se puede deshacer. Te recomendamos crear antes una copia de seguridad del diario actual.',
+    'El diario actual (todas las entradas, hábitos, eventos del calendario y ajustes) se sustituirá por el contenido del archivo de copia de seguridad. No se puede deshacer. Te recomendamos crear antes una copia de seguridad del diario actual.',
   'settings.restore.confirm': 'Restaurar',
   'settings.restore.done':
     'Restauración completada: {entries, plural, one {# entrada} other {# entradas}} y {habits, plural, one {# hábito} other {# hábitos}}.',
@@ -241,7 +241,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Exportar',
   'settings.export.explanation':
-    'La exportación crea un archivo legible (sin cifrar) con las entradas, por ejemplo para leerlas, imprimirlas o usarlas en otro programa. Guárdalo con el cuidado correspondiente.',
+    'La exportación crea un archivo legible (sin cifrar) con las entradas, por ejemplo para leerlas, imprimirlas o usarlas en otro programa. Guárdalo con el cuidado correspondiente. En TXT, JSON y PDF el archivo también incluye los eventos del calendario.',
   'settings.export.format': 'Formato',
   'settings.export.formatOption.txt': 'TXT: texto',
   'settings.export.formatOption.csv': 'CSV: tabla',

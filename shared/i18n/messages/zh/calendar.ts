@@ -104,7 +104,7 @@ const messages: Record<string, string> = {
   'calendar.event.deleteConfirm.title': '要删除日程“{name}”吗？',
   'calendar.event.deleteConfirm.message': '删除的日程无法恢复，其提醒也会一并取消。',
   'calendar.event.discard.title': '要放弃更改吗？',
-  'calendar.event.discard.message': '你在此日程中输入的内容将不会保存。',
+  'calendar.event.discard.message': '您在此日程中输入的内容将不会保存。',
   'calendar.event.discard.keep': '继续编辑',
   'calendar.event.discard.confirm': '不保存',
   'calendar.event.error.name': '请输入日程名称',
@@ -118,7 +118,7 @@ const messages: Record<string, string> = {
 
   // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
   'calendar.event.notify.title': '日程提醒',
-  'calendar.event.notify.named': '日程“{name}”将于{date} {time}开始。',
-  'calendar.event.notify.generic': '您日历中的一个日程将于{date} {time}开始。',
+  'calendar.event.notify.named': '日程“{name}”将于 {date} {time} 开始。',
+  'calendar.event.notify.generic': '您日历中的一个日程将于 {date} {time} 开始。',
 };
 export default messages;

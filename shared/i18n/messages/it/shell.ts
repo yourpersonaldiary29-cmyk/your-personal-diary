@@ -4,6 +4,7 @@
 // Streak = serie; backup = backup; emotion = emozione; rating = valutazione (su 10); statistics = statistiche.
 // Registro: «tu» amichevole e rispettoso, forme neutre dove possibile (niente benvenuto/benvenuta); apostrofo tipografico (’).
 // Il marchio 'Your Personal Diary' (shell.appName) non si traduce mai.
+// Calendar event = evento del calendario; nella finestra del giorno del calendario semplicemente «evento» («Aggiungi evento»); mai il campo della voce "Significant events" = «Eventi significativi».
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

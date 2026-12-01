@@ -200,7 +200,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Yedekleme',
   'settings.backup.explanation':
-    'Yedek dosyası, günlüğün tamamının (kayıtlar, alışkanlıklar ve ayarlar) .mpd biçimindeki şifreli bir kopyasıdır. Güvenli bir yerde saklayın - örneğin harici bir diskte. Parola olmadan açılamaz.',
+    'Yedek dosyası, günlüğün tamamının (kayıtlar, alışkanlıklar, takvim etkinlikleri ve ayarlar) .mpd biçimindeki şifreli bir kopyasıdır. Güvenli bir yerde saklayın - örneğin harici bir diskte. Parola olmadan açılamaz.',
   'settings.backup.ownPassword': 'Yedek için farklı parola',
   'settings.backup.ownPasswordHint':
     'Varsayılan olarak yedek, hesap parolasıyla şifrelenir. Yalnızca bu dosya için farklı bir parola seçebilirsiniz.',
@@ -223,7 +223,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Yedekten geri yükle',
   'settings.restore.confirmTitle': 'Yedekten geri yüklensin mi?',
   'settings.restore.warning':
-    'Mevcut günlük - tüm kayıtlar, alışkanlıklar ve ayarlar - yedek dosyasının içeriğiyle değiştirilecek. Bu işlem geri alınamaz. Önce mevcut günlüğün bir yedeğini oluşturmanız önerilir.',
+    'Mevcut günlük - tüm kayıtlar, alışkanlıklar, takvim etkinlikleri ve ayarlar - yedek dosyasının içeriğiyle değiştirilecek. Bu işlem geri alınamaz. Önce mevcut günlüğün bir yedeğini oluşturmanız önerilir.',
   'settings.restore.confirm': 'Geri yükle',
   'settings.restore.done':
     'Geri yükleme tamamlandı: {entries, plural, one {# kayıt} other {# kayıt}} ve {habits, plural, one {# alışkanlık} other {# alışkanlık}}.',
@@ -233,7 +233,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Dışa aktarma',
   'settings.export.explanation':
-    'Dışa aktarma, kayıtların okunabilir (şifrelenmemiş) bir dosyasını oluşturur; örneğin okumak, yazdırmak veya başka bir programda kullanmak için. Dosyayı buna göre saklayın.',
+    'Dışa aktarma, kayıtların okunabilir (şifrelenmemiş) bir dosyasını oluşturur; örneğin okumak, yazdırmak veya başka bir programda kullanmak için. Dosyayı buna göre saklayın. TXT, JSON ve PDF dosyaları takvim etkinliklerini de içerir.',
   'settings.export.format': 'Biçim',
   'settings.export.formatOption.txt': 'TXT - metin',
   'settings.export.formatOption.csv': 'CSV - tablo',

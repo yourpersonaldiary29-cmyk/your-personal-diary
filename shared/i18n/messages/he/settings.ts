@@ -193,7 +193,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'גיבוי',
   'settings.backup.explanation':
-    'קובץ הגיבוי הוא עותק מוצפן של היומן כולו (רשומות, הרגלים והגדרות) בפורמט .mpd. שמרו אותו במקום בטוח - למשל בכונן חיצוני. בלי הסיסמה אי אפשר לפתוח אותו.',
+    'קובץ הגיבוי הוא עותק מוצפן של היומן כולו (רשומות, הרגלים, אירועים בלוח השנה והגדרות) בפורמט .mpd. שמרו אותו במקום בטוח - למשל בכונן חיצוני. בלי הסיסמה אי אפשר לפתוח אותו.',
   'settings.backup.ownPassword': 'סיסמה שונה לגיבוי',
   'settings.backup.ownPasswordHint': 'כברירת מחדל הגיבוי מוצפן בסיסמת החשבון. אפשר לבחור סיסמה אחרת רק לקובץ הזה.',
   'settings.backup.password': 'סיסמת הגיבוי',
@@ -215,7 +215,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'שחזר מהגיבוי',
   'settings.restore.confirmTitle': 'לשחזר מהגיבוי?',
   'settings.restore.warning':
-    'היומן הנוכחי - כל הרשומות, ההרגלים וההגדרות - יוחלף בתוכן קובץ הגיבוי. הפעולה אינה הפיכה. מומלץ ליצור קודם גיבוי של היומן הנוכחי.',
+    'היומן הנוכחי - כל הרשומות, ההרגלים, האירועים בלוח השנה וההגדרות - יוחלף בתוכן קובץ הגיבוי. הפעולה אינה הפיכה. מומלץ ליצור קודם גיבוי של היומן הנוכחי.',
   'settings.restore.confirm': 'שחזר',
   'settings.restore.done':
     'השחזור הושלם: {entries, plural, one {רשומה אחת} two {שתי רשומות} other {# רשומות}} {habits, plural, one {והרגל אחד} two {ושני הרגלים} other {ו-# הרגלים}}.',
@@ -224,7 +224,7 @@ const messages: Record<string, string> = {
 
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'ייצוא',
-  'settings.export.explanation': 'ייצוא יוצר קובץ קריא (לא מוצפן) של הרשומות, למשל לקריאה, להדפסה או לשימוש בתוכנה אחרת. שמרו אותו בהתאם.',
+  'settings.export.explanation': 'ייצוא יוצר קובץ קריא (לא מוצפן) של הרשומות, למשל לקריאה, להדפסה או לשימוש בתוכנה אחרת. שמרו אותו בהתאם. ב-TXT, ב-JSON וב-PDF הקובץ כולל גם את האירועים בלוח השנה.',
   'settings.export.format': 'פורמט',
   'settings.export.formatOption.txt': 'TXT - טקסט',
   'settings.export.formatOption.csv': 'CSV - טבלה',

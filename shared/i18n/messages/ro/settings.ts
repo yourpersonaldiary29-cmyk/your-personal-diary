@@ -195,7 +195,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Backup',
   'settings.backup.explanation':
-    'Fișierul de backup este o copie criptată a întregului jurnal (însemnări, obiceiuri și setări) în formatul .mpd. Păstrează-l într-un loc sigur – de exemplu pe un disc extern. Fără parolă nu poate fi deschis.',
+    'Fișierul de backup este o copie criptată a întregului jurnal (însemnări, obiceiuri, evenimente din calendar și setări) în formatul .mpd. Păstrează-l într-un loc sigur – de exemplu pe un disc extern. Fără parolă nu poate fi deschis.',
   'settings.backup.ownPassword': 'Altă parolă pentru backup',
   'settings.backup.ownPasswordHint': 'Implicit, backupul este criptat cu parola contului. Poți alege o altă parolă doar pentru acest fișier.',
   'settings.backup.password': 'Parola backupului',
@@ -217,7 +217,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Restaurează din backup',
   'settings.restore.confirmTitle': 'Restaurezi din backup?',
   'settings.restore.warning':
-    'Jurnalul curent – toate însemnările, obiceiurile și setările – va fi înlocuit cu conținutul fișierului de backup. Acțiunea nu poate fi anulată. Este recomandat să creezi mai întâi un backup al jurnalului curent.',
+    'Jurnalul curent – toate însemnările, obiceiurile, evenimentele din calendar și setările – va fi înlocuit cu conținutul fișierului de backup. Acțiunea nu poate fi anulată. Este recomandat să creezi mai întâi un backup al jurnalului curent.',
   'settings.restore.confirm': 'Restaurează',
   'settings.restore.done': 'Restaurare încheiată: {entries, plural, one {# însemnare} few {# însemnări} other {# de însemnări}} și {habits, plural, one {# obicei} few {# obiceiuri} other {# de obiceiuri}}.',
   'settings.restore.needFile': 'Alege un fișier de backup',
@@ -226,7 +226,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Export',
   'settings.export.explanation':
-    'Exportul creează un fișier lizibil (necriptat) cu însemnările, de exemplu pentru citit, tipărit sau folosit în alt program. Păstrează-l cu grijă.',
+    'Exportul creează un fișier lizibil (necriptat) cu însemnările, de exemplu pentru citit, tipărit sau folosit în alt program. Păstrează-l cu grijă. În TXT, JSON și PDF fișierul conține și evenimentele din calendar.',
   'settings.export.format': 'Format',
   'settings.export.formatOption.txt': 'TXT – text',
   'settings.export.formatOption.csv': 'CSV – tabel',

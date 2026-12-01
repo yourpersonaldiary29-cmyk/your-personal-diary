@@ -4,6 +4,7 @@
 // account = 账户 · password = 密码 · lock/unlock = 锁定/解锁 · backup = 备份 · emotion = 情绪
 // Register: polite 您; half-width space between Arabic numerals / Latin text and Hanzi ("3 条记录").
 // 'shell.appName' is the brand "Your Personal Diary" and is never translated.
+// calendar event = 日历日程 · inside the calendar's day window plain 日程（"添加日程"） · never the entry field "Significant events" = 重要事件
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

@@ -4,6 +4,7 @@
 //   energy/stress level = nivel de energie/stres · sleep hours = ore de somn (insight sentences: durata somnului) · sleep quality = calitatea somnului · reminder = memento
 //   Address: informal "tu"; plurals one/few/other ("# de" from 20 on); insights stay hedged ("se pare că", "poate").
 //   'shell.appName' is the brand 'Your Personal Diary' and is never translated.
+//   calendar event = eveniment din calendar · inside the calendar's day window plain "eveniment" ("Adaugă un eveniment") · never the entry field "Significant events" = "Evenimente importante"
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

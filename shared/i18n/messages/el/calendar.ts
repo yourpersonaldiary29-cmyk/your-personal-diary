@@ -110,6 +110,6 @@ const messages: Record<string, string> = {
   // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
   'calendar.event.notify.title': 'Υπενθύμιση συμβάντος',
   'calendar.event.notify.named': 'Το συμβάν «{name}» ξεκινά στις {date}, ώρα {time}.',
-  'calendar.event.notify.generic': 'Ένα συμβάν του μηνιαίου ημερολογίου σας ξεκινά στις {date}, ώρα {time}.',
+  'calendar.event.notify.generic': 'Ένα συμβάν του μηνιαίου ημερολογίου σου ξεκινά στις {date}, ώρα {time}.',
 };
 export default messages;

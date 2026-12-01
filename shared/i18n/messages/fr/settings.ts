@@ -194,7 +194,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Sauvegarde',
   'settings.backup.explanation':
-    'Le fichier de sauvegarde est une copie chiffrée de tout le journal (entrées, habitudes et paramètres) au format .mpd. Conservez-le en lieu sûr - par exemple sur un disque externe. Il ne peut pas être ouvert sans le mot de passe.',
+    'Le fichier de sauvegarde est une copie chiffrée de tout le journal (entrées, habitudes, événements du calendrier et paramètres) au format .mpd. Conservez-le en lieu sûr - par exemple sur un disque externe. Il ne peut pas être ouvert sans le mot de passe.',
   'settings.backup.ownPassword': 'Mot de passe distinct pour la sauvegarde',
   'settings.backup.ownPasswordHint': 'Par défaut, la sauvegarde est chiffrée avec le mot de passe du compte. Vous pouvez choisir un autre mot de passe pour ce fichier uniquement.',
   'settings.backup.password': 'Mot de passe de la sauvegarde',
@@ -216,7 +216,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Restaurer la sauvegarde',
   'settings.restore.confirmTitle': 'Restaurer la sauvegarde ?',
   'settings.restore.warning':
-    'Le journal actuel - toutes les entrées, habitudes et paramètres - sera remplacé par le contenu du fichier de sauvegarde. Cette action est irréversible. Il est conseillé de sauvegarder d’abord le journal actuel.',
+    'Le journal actuel - toutes les entrées, habitudes, événements du calendrier et paramètres - sera remplacé par le contenu du fichier de sauvegarde. Cette action est irréversible. Il est conseillé de sauvegarder d’abord le journal actuel.',
   'settings.restore.confirm': 'Restaurer',
   'settings.restore.done': 'Restauration terminée : {entries, plural, one {# entrée} other {# entrées}} et {habits, plural, one {# habitude} other {# habitudes}}.',
   'settings.restore.needFile': 'Choisissez un fichier de sauvegarde',
@@ -225,7 +225,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Export',
   'settings.export.explanation':
-    'L’export crée un fichier lisible (non chiffré) des entrées, par exemple pour les lire, les imprimer ou les utiliser dans un autre programme. Conservez-le en conséquence.',
+    'L’export crée un fichier lisible (non chiffré) des entrées, par exemple pour les lire, les imprimer ou les utiliser dans un autre programme. Conservez-le en conséquence. Dans les formats TXT, JSON et PDF, le fichier contient aussi les événements du calendrier.',
   'settings.export.format': 'Format',
   'settings.export.formatOption.txt': 'TXT - texte',
   'settings.export.formatOption.csv': 'CSV - tableau',

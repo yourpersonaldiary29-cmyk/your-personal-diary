@@ -4,6 +4,7 @@
 //   exercise = Sport · sleep hours = Schlafstunden (insight sentences: Schlafdauer) · sleep quality = Schlafqualität · reminder = Erinnerung · template = Vorlage
 //   Address: informal "du" (lower case) throughout; insights stay hedged ("es sieht so aus", "möglicherweise").
 //   'shell.appName' is the brand 'Your Personal Diary' and is never translated.
+//   calendar event = Kalendertermin · inside the calendar's day window plain "Termin" ("Termin hinzufügen") · never the entry field "Significant events" = "Wichtige Ereignisse"
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

@@ -105,6 +105,6 @@ const messages: Record<string, string> = {
   // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
   'calendar.event.notify.title': 'Memento pentru un eveniment',
   'calendar.event.notify.named': 'Evenimentul „{name}” începe pe {date} la ora {time}.',
-  'calendar.event.notify.generic': 'Un eveniment din calendarul dvs. începe pe {date} la ora {time}.',
+  'calendar.event.notify.generic': 'Un eveniment din calendarul tău începe pe {date} la ora {time}.',
 };
 export default messages;

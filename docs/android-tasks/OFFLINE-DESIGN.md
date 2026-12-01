@@ -148,8 +148,8 @@ The owner's words: the app notices by itself that there is no connection, keeps 
 | detects by itself that the server is unreachable (`navigator.onLine` plus a failed health check or request) | §4.2 |
 | non-blocking banner with the given text, 20 locales | §6.1, §6.3 |
 | user keeps working; uploads in order, exactly once, even if the app was closed in between | §3.6, §4.3-4.5 |
-| v1 writes: entry create, update and delete; habit quick log and log edits; habit create, edit and archive; settings | §3.4, §4.4 |
-| offline reads: per-account cache of recent entries, habits, today, calendar month and settings, with queued changes merged in | §4.6 |
+| v1 writes: entry create, update and delete; habit quick log and log edits; habit create, edit and archive; settings; calendar events create, update and delete (2026-12) | §3.4, §4.4 |
+| offline reads: per-account cache of recent entries, habits, today, calendar month, calendar events and settings, with queued changes merged in | §4.6 |
 | insights, search, stats, backup/restore, exports and account management need a connection (clear message) | §6.2 |
 | newer `updatedAt` wins per record; a server-deleted record is not resurrected; one-line note | §3.5, §4.9 |
 | client-generated UUIDs, `clientId` unique per account | §3.1 (`sync:cid:*`), §3.4 |
@@ -926,11 +926,11 @@ step 4  main session: Fly volume snapshot -> deploy H10a -> smoke -> then build/
   - a vault closed during the persist gives 503;
   - two concurrent identical requests give one row;
   - `ServerInfo.offlineSync` appears only in hosted mode and disappears with `DIARY_OFFLINE_SYNC=0` while `/api/sync` still answers;
-  - the local composition gives 404 on `/api/sync` and its `ServerInfo` is unchanged.
+  - the local composition gives 404 on `/api/sync` and its `ServerInfo` is unchanged (apart from `calendarEvents: 1`, which every mode reports since the calendar events).
 - **`sync-restore`:**
   - restore keeps `sync:key` and writes a new epoch;
   - an old-epoch update gives `stale`, an old-epoch create gives `applied`;
-  - a local-mode restore with no `sync:` rows gives an image byte-identical to today's.
+  - a local-mode restore with no `sync:` rows gives an image byte-identical to today's (apart from the ensured `calendar_events` table, which every opening adds to an image that lacks it).
 - **`sync-fixture`:**
   - copy `mobile/test/fixtures/desktop-data` (account `fixture_noa`; `.mpd.fixture` copied to `.mpd`) to a temp dir;
   - boot hosted with `DIARY_DEVICE_KEY` = the manifest's device key;
@@ -1182,7 +1182,7 @@ Agents never deploy. The main session does it with the owner.
 ## 13. Post-implementation notes (2026-10-25, binding; added by the main session from the H10a/H10b verify-and-fix rounds)
 
 - **E3 corrected.** /api/sync answers expose `Retry-After` through CORS (hosted mode only), so the Windows and Android apps can honour the 503 `server.sync.notSaved` back-off. Other routes are unchanged.
-- **§3.7 corrected.** The sync-state carry on restore (`sync:key` kept, new `sync:epoch`) is hosted-only; a local-mode restore of an image without `sync:` rows stays byte-identical.
+- **§3.7 corrected.** The sync-state carry on restore (`sync:key` kept, new `sync:epoch`) is hosted-only; a local-mode restore of an image without `sync:` rows stays byte-identical (apart from the ensured `calendar_events` table, since the calendar events).
 - **§3.9 / §11 rollback window.** No backup may be restored while the server runs a pre-H10 version. If one was restored anyway, the account makes a backup and restores it right after the H10a redeploy, before its devices reconnect if possible. docs/API.md has the same text.
 - **settings.patch outcome.** The code reports `conflict-won` when any key won (with `replaced`), else `applied`, else `conflict-lost`, else `unchanged`; the per-key truth is in `keys`, and the client turns every losing key into a note.
 - **Eviction recovery.** A database without a `meta.keyCheck` row counts as fresh: mirror files are imported, never deleted as orphans; a cache start never creates a missing database.

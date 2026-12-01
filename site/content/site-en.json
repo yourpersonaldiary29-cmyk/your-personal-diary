@@ -35,7 +35,7 @@
       },
       {
         "title": "Calendar",
-        "text": "A month calendar in the Gregorian, Hebrew or Hijri calendar, with the holidays of the calendar you choose."
+        "text": "A month calendar in the Gregorian, Hebrew or Hijri calendar, with the holidays of the calendar you choose. Press a day to go to its entries or to add an event, with a start time and, if you like, a reminder before it starts."
       },
       {
         "title": "Statistics and smart search",
@@ -139,7 +139,7 @@
       },
       {
         "q": "How do habits and reminders work?",
-        "a": "You set up daily or weekly habits, each with a target, and tick them off as you go. The app shows your streak and how much of the target you completed. Reminders belong to habits: you set the time for each habit on the Habits page and turn reminders on in Settings, under Reminders. On an Android phone or an iPhone that allows notifications for the app, a reminder arrives even when the app is closed; on a computer it appears while the diary is open. Reminders are created on the device itself; nothing is sent out."
+        "a": "You set up daily or weekly habits, each with a target, and tick them off as you go. The app shows your streak and how much of the target you completed. Habits and calendar events can have reminders: you set a habit's time on the Habits page and an event's reminder in the calendar, and turn reminders on in Settings, under Reminders. On an Android phone or an iPhone that allows notifications for the app, a reminder arrives even when the app is closed; on a computer it appears while the diary is open. Reminders are created on the device itself; nothing is sent out. A phone reminds you of an event added on another device only after the app on the phone has been opened with a connection."
       },
       {
         "q": "What are insights, and how do I see the numbers behind one?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "In which formats can I export my diary?",
-        "a": "TXT, CSV, JSON and PDF, for the whole diary or for a range of dates. A CSV file contains the entries only; the other formats can include your habits too. An export is an ordinary readable file, not an encrypted one: anyone who has the file can read it, so keep it as carefully as the diary itself."
+        "a": "TXT, CSV, JSON and PDF, for the whole diary or for a range of dates. A CSV file contains the entries only; the other formats can include your habits too, and they also contain your calendar events. An export is an ordinary readable file, not an encrypted one: anyone who has the file can read it, so keep it as carefully as the diary itself."
       },
       {
         "q": "Does it work offline?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "How do I back up my diary and restore it?",
-        "a": "Open Backup in the menu and create a backup file: an encrypted copy of the whole diary (entries, habits and settings), protected by a password, which you keep wherever you choose. To restore, choose that file on the same page and enter its password. Restoring replaces the current diary with the contents of the file, so create a backup of the current diary first."
+        "a": "Open Backup in the menu and create a backup file: an encrypted copy of the whole diary (entries, habits, calendar events and settings), protected by a password, which you keep wherever you choose. To restore, choose that file on the same page and enter its password. Restoring replaces the current diary with the contents of the file, so create a backup of the current diary first."
       },
       {
         "q": "How do I delete my account?",
-        "a": "Sign in, open Settings and go to the last card, Delete account: enter your password and confirm. Your account, your diary, your habits and your settings are deleted from the server at once, and you are signed out on every device. This cannot be undone. Copies in the server's own backups disappear within the times stated in the [[privacy|Privacy Policy]]. If you cannot sign in, the [[delete|account-deletion page]] explains what to do."
+        "a": "Sign in, open Settings and go to the last card, Delete account: enter your password and confirm. Your account, your diary, your habits, your calendar events and your settings are deleted from the server at once, and you are signed out on every device. This cannot be undone. Copies in the server's own backups disappear within the times stated in the [[privacy|Privacy Policy]]. If you cannot sign in, the [[delete|account-deletion page]] explains what to do."
       },
       {
         "q": "How old must I be?",

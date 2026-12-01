@@ -4,6 +4,7 @@
 //   sleep quality = kvalita spánku · reminder = připomínka · template = šablona · backup = záloha · restore = obnovení · export = export
 //   Address: informal "ty"; wording that would need the user's gender (past tense, adjectives) is avoided. Plurals one/few/many/other (many = decimals: "7,5 hodiny").
 //   Insights stay hedged ("vypadá to, že", "možná souvislost"); 'shell.appName' is the brand 'Your Personal Diary' and is never translated.
+//   calendar event = událost v kalendáři · inside the calendar's day window plain "událost" ("Přidat událost") · never the entry field "Significant events" = "Důležité události"
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------
   // Shown when the app cannot open the system browser for a link ({url} = the full address)

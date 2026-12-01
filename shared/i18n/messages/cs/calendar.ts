@@ -68,7 +68,7 @@ const messages: Record<string, string> = {
   'calendar.day.eventsLoadFailed': 'Události tohoto dne se nepodařilo načíst.',
   'calendar.event.timeRange': 'Od {start} do {end}',
   'calendar.event.timeStart': 'V {start}',
-  'calendar.event.reminderLine': 'Připomenutí: {when}',
+  'calendar.event.reminderLine': 'Připomínka: {when}',
 
   'calendar.event.addTitle': 'Přidat událost',
   'calendar.event.editTitle': 'Úprava události: {name}',
@@ -78,10 +78,10 @@ const messages: Record<string, string> = {
   'calendar.event.field.start': 'Čas začátku',
   'calendar.event.field.end': 'Čas konce',
   'calendar.event.hint.end': 'Pokud událost nemá čas konce, můžeš pole nechat prázdné.',
-  'calendar.event.field.reminder': 'Připomenutí události',
+  'calendar.event.field.reminder': 'Připomínka události',
   'calendar.event.hint.reminder': 'Kdy dostaneš připomenutí před začátkem události.',
   'calendar.event.reminderPassed': 'Čas tohoto připomenutí už uplynul, proto žádné připomenutí nepřijde.',
-  'calendar.event.reminderOff': 'Připomínky jsou vypnuté v Nastavení - Připomínky. Dokud jsou vypnuté, žádné připomenutí se nezobrazí.',
+  'calendar.event.reminderOff': 'Připomínky jsou vypnuté v Nastavení - Připomínky. Dokud jsou vypnuté, žádná připomínka se nezobrazí.',
   'calendar.event.reminderWhileOpen': 'V počítači nebo v prohlížeči se připomenutí zobrazí jen tehdy, když je deník otevřený, nebo při jeho dalším otevření, pokud událost ještě nezačala.',
   'calendar.event.submitAdd': 'Přidat událost',
   'calendar.event.delete': 'Smazat událost',
@@ -101,8 +101,8 @@ const messages: Record<string, string> = {
   'calendar.event.deleted': 'Událost „{name}“ byla smazána.',
 
   // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
-  'calendar.event.notify.title': 'Připomenutí události',
+  'calendar.event.notify.title': 'Připomínka události',
   'calendar.event.notify.named': 'Událost „{name}“ začíná {date} v {time}.',
-  'calendar.event.notify.generic': 'Událost ve vašem kalendáři začíná {date} v {time}.',
+  'calendar.event.notify.generic': 'Událost ve tvém kalendáři začíná {date} v {time}.',
 };
 export default messages;

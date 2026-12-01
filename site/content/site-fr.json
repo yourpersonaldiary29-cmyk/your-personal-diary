@@ -35,7 +35,7 @@
       },
       {
         "title": "Calendrier",
-        "text": "Un calendrier mensuel grégorien, hébraïque ou hégirien, avec les fêtes du calendrier choisi."
+        "text": "Un calendrier mensuel grégorien, hébraïque ou hégirien, avec les fêtes du calendrier choisi. En appuyant sur un jour, vous accédez à ses entrées ou vous y ajoutez un événement, avec une heure de début et, si vous le souhaitez, un rappel avant qu’il commence."
       },
       {
         "title": "Statistiques et recherche intelligente",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Comment fonctionnent les habitudes et les rappels ?",
-        "a": "Vous créez des habitudes quotidiennes ou hebdomadaires, chacune avec un objectif, et vous les cochez au fur et à mesure. L’application affiche votre série et la part de l’objectif atteinte. Les rappels sont liés aux habitudes : vous réglez l’heure de chaque habitude sur la page Habitudes et vous activez les rappels dans Paramètres, sous Rappels. Sur un téléphone Android ou un iPhone qui autorise les notifications de l’application, le rappel arrive même quand l’application est fermée ; sur un ordinateur, il apparaît pendant que le journal est ouvert. Les rappels sont créés sur l’appareil lui-même ; rien n’est envoyé à l’extérieur."
+        "a": "Vous créez des habitudes quotidiennes ou hebdomadaires, chacune avec un objectif, et vous les cochez au fur et à mesure. L’application affiche votre série et la part de l’objectif atteinte. Les habitudes et les événements du calendrier peuvent avoir des rappels : vous réglez l’heure de chaque habitude sur la page Habitudes et le rappel d’un événement dans le calendrier, et vous activez les rappels dans Paramètres, sous Rappels. Sur un téléphone Android ou un iPhone qui autorise les notifications de l’application, le rappel arrive même quand l’application est fermée ; sur un ordinateur, il apparaît pendant que le journal est ouvert. Les rappels sont créés sur l’appareil lui-même ; rien n’est envoyé à l’extérieur. Le téléphone ne rappelle un événement ajouté sur un autre appareil qu’après l’ouverture de l’application sur le téléphone avec une connexion."
       },
       {
         "q": "Que sont les observations, et comment voir les chiffres derrière l’une d’elles ?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "Dans quels formats puis-je exporter mon journal ?",
-        "a": "TXT, CSV, JSON et PDF, pour l’ensemble du journal ou pour une période donnée. Un fichier CSV contient uniquement les entrées ; les autres formats peuvent aussi inclure vos habitudes. Un export est un fichier ordinaire et lisible, pas un fichier chiffré : toute personne qui a le fichier peut le lire, alors conservez-le avec autant de soin que le journal lui-même."
+        "a": "TXT, CSV, JSON et PDF, pour l’ensemble du journal ou pour une période donnée. Un fichier CSV contient uniquement les entrées ; les autres formats peuvent aussi inclure vos habitudes et contiennent en plus les événements du calendrier. Un export est un fichier ordinaire et lisible, pas un fichier chiffré : toute personne qui a le fichier peut le lire, alors conservez-le avec autant de soin que le journal lui-même."
       },
       {
         "q": "L’application fonctionne-t-elle hors connexion ?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Comment sauvegarder mon journal et le restaurer ?",
-        "a": "Ouvrez Sauvegarde dans le menu et créez un fichier de sauvegarde : une copie chiffrée de tout le journal (entrées, habitudes et paramètres), protégée par un mot de passe, que vous conservez où vous voulez. Pour restaurer, choisissez ce fichier sur la même page et saisissez son mot de passe. La restauration remplace le journal actuel par le contenu du fichier, alors créez d’abord une sauvegarde du journal actuel."
+        "a": "Ouvrez Sauvegarde dans le menu et créez un fichier de sauvegarde : une copie chiffrée de tout le journal (entrées, habitudes, événements du calendrier et paramètres), protégée par un mot de passe, que vous conservez où vous voulez. Pour restaurer, choisissez ce fichier sur la même page et saisissez son mot de passe. La restauration remplace le journal actuel par le contenu du fichier, alors créez d’abord une sauvegarde du journal actuel."
       },
       {
         "q": "Comment supprimer mon compte ?",
-        "a": "Connectez-vous, ouvrez Paramètres et allez à la dernière carte, Supprimer le compte : saisissez votre mot de passe et confirmez. Votre compte, votre journal, vos habitudes et vos paramètres sont aussitôt supprimés du serveur, et vous êtes déconnecté sur tous vos appareils. Cette action est irréversible. Les copies dans les sauvegardes du serveur lui-même disparaissent dans les délais indiqués dans la [[privacy|Politique de confidentialité]]. Si vous ne pouvez pas vous connecter, la [[delete|page de suppression du compte]] explique comment faire."
+        "a": "Connectez-vous, ouvrez Paramètres et allez à la dernière carte, Supprimer le compte : saisissez votre mot de passe et confirmez. Votre compte, votre journal, vos habitudes, vos événements du calendrier et vos paramètres sont aussitôt supprimés du serveur, et vous êtes déconnecté sur tous vos appareils. Cette action est irréversible. Les copies dans les sauvegardes du serveur lui-même disparaissent dans les délais indiqués dans la [[privacy|Politique de confidentialité]]. Si vous ne pouvez pas vous connecter, la [[delete|page de suppression du compte]] explique comment faire."
       },
       {
         "q": "Quel âge faut-il avoir ?",

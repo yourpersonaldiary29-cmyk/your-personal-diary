@@ -5,6 +5,7 @@
  * mood = настроение; energy = ниво на енергия; stress = ниво на стрес; backup = резервно копие; account = профил.
  * server log = журнал (never "дневник", which is the diary); the user is addressed with a lowercase "вие".
  * The app speaks in the aorist ("Проверих", "Разбрах"), the same for every speaker; brand stays English.
+ * calendar event = събитие в календара (събития в календара); inside the calendar's day window plain "събитие" ("Добавяне на събитие"); never the entry field "Significant events" = "Важни събития".
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

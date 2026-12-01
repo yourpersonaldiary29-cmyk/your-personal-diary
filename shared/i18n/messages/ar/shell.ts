@@ -6,6 +6,7 @@
  *  mood = المزاج · energy level = مستوى الطاقة · stress level = مستوى التوتر · exercise = النشاط البدني · sleep hours = ساعات النوم
  *  streak = سلسلة (أيام متتالية) · tag = وسم / وسوم · backup = نسخة احتياطية · emotions = المشاعر (labels are nouns: سعادة، توتر…)
  *  The user is addressed gender-neutrally where possible (past tense, verbal nouns, «يُرجى …»). 'shell.appName' stays in English.
+ *  calendar event = حدث في التقويم / أحداث التقويم (exports, the review of changes, notes) · inside the calendar's day window: plain حدث ("إضافة حدث") · never the entry field "Significant events" = أحداث مهمة
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

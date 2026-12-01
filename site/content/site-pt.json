@@ -35,7 +35,7 @@
       },
       {
         "title": "Calendário",
-        "text": "Um calendário mensal gregoriano, hebraico ou da Hégira (islâmico), com as festividades do calendário que escolher."
+        "text": "Um calendário mensal gregoriano, hebraico ou da Hégira (islâmico), com as festividades do calendário que escolher. Ao selecionar um dia, pode ir para as entradas desse dia ou adicionar um evento, com hora de início e, se quiser, um lembrete antes de começar."
       },
       {
         "title": "Estatísticas e pesquisa inteligente",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Como funcionam os hábitos e os lembretes?",
-        "a": "Define hábitos diários ou semanais, cada um com um objetivo, e vai marcando-os à medida que os cumpre. A aplicação mostra a sua sequência e quanto do objetivo cumpriu. Os lembretes pertencem aos hábitos: define a hora de cada hábito na página Hábitos e ativa os lembretes nas Definições, em Lembretes. Num telemóvel Android ou num iPhone que permita notificações da aplicação, o lembrete chega mesmo com a aplicação fechada; num computador aparece enquanto o diário está aberto. Os lembretes são criados no próprio dispositivo; nada é enviado para fora."
+        "a": "Define hábitos diários ou semanais, cada um com um objetivo, e vai marcando-os à medida que os cumpre. A aplicação mostra a sua sequência e quanto do objetivo cumpriu. Os hábitos e os eventos do calendário podem ter lembretes: define a hora de cada hábito na página Hábitos e o lembrete de um evento no calendário, e ativa os lembretes nas Definições, em Lembretes. Num telemóvel Android ou num iPhone que permita notificações da aplicação, o lembrete chega mesmo com a aplicação fechada; num computador aparece enquanto o diário está aberto. Os lembretes são criados no próprio dispositivo; nada é enviado para fora. O telemóvel só lembra um evento adicionado noutro dispositivo depois de a aplicação ter sido aberta no telemóvel com ligação."
       },
       {
         "q": "O que são as observações, e como vejo os números por trás de uma?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "Em que formatos posso exportar o meu diário?",
-        "a": "TXT, CSV, JSON e PDF, para o diário inteiro ou para um intervalo de datas. Um ficheiro CSV contém apenas as entradas; os outros formatos podem incluir também os seus hábitos. Uma exportação é um ficheiro comum e legível, não encriptado: quem tiver o ficheiro pode lê-lo, por isso guarde-o com o mesmo cuidado que o próprio diário."
+        "a": "TXT, CSV, JSON e PDF, para o diário inteiro ou para um intervalo de datas. Um ficheiro CSV contém apenas as entradas; os outros formatos podem incluir também os seus hábitos e contêm ainda os eventos do calendário. Uma exportação é um ficheiro comum e legível, não encriptado: quem tiver o ficheiro pode lê-lo, por isso guarde-o com o mesmo cuidado que o próprio diário."
       },
       {
         "q": "Funciona sem ligação à Internet?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Como faço uma cópia de segurança do diário e como a restauro?",
-        "a": "Abra Cópia de segurança no menu e crie um ficheiro de cópia de segurança: uma cópia encriptada de todo o diário (entradas, hábitos e definições), protegida por uma palavra-passe, que guarda onde quiser. Para restaurar, escolha esse ficheiro na mesma página e introduza a palavra-passe dele. O restauro substitui o diário atual pelo conteúdo do ficheiro, por isso crie primeiro uma cópia de segurança do diário atual."
+        "a": "Abra Cópia de segurança no menu e crie um ficheiro de cópia de segurança: uma cópia encriptada de todo o diário (entradas, hábitos, eventos do calendário e definições), protegida por uma palavra-passe, que guarda onde quiser. Para restaurar, escolha esse ficheiro na mesma página e introduza a palavra-passe dele. O restauro substitui o diário atual pelo conteúdo do ficheiro, por isso crie primeiro uma cópia de segurança do diário atual."
       },
       {
         "q": "Como elimino a minha conta?",
-        "a": "Inicie sessão, abra as Definições e vá ao último cartão, Eliminar a conta: introduza a sua palavra-passe e confirme. A sua conta, o seu diário, os seus hábitos e as suas definições são eliminados do servidor de imediato, e a sessão é terminada em todos os dispositivos. Isto não pode ser anulado. As cópias nas cópias de segurança do próprio servidor desaparecem dentro dos prazos indicados na [[privacy|Política de privacidade]]. Se não conseguir iniciar sessão, a [[delete|página de eliminação da conta]] explica o que fazer."
+        "a": "Inicie sessão, abra as Definições e vá ao último cartão, Eliminar a conta: introduza a sua palavra-passe e confirme. A sua conta, o seu diário, os seus hábitos, os seus eventos do calendário e as suas definições são eliminados do servidor de imediato, e a sessão é terminada em todos os dispositivos. Isto não pode ser anulado. As cópias nas cópias de segurança do próprio servidor desaparecem dentro dos prazos indicados na [[privacy|Política de privacidade]]. Se não conseguir iniciar sessão, a [[delete|página de eliminação da conta]] explica o que fazer."
       },
       {
         "q": "Que idade é preciso ter?",

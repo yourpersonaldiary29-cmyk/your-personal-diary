@@ -35,7 +35,7 @@
       },
       {
         "title": "Kalendarz",
-        "text": "Kalendarz miesięczny gregoriański, hebrajski lub muzułmański (hidżry), ze świętami wybranego kalendarza."
+        "text": "Kalendarz miesięczny gregoriański, hebrajski lub muzułmański (hidżry), ze świętami wybranego kalendarza. Po naciśnięciu dnia możesz przejść do jego wpisów albo dodać wydarzenie z godziną rozpoczęcia i, jeśli chcesz, z przypomnieniem przed jego początkiem."
       },
       {
         "title": "Statystyki i inteligentne wyszukiwanie",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Jak działają nawyki i przypomnienia?",
-        "a": "Ustalasz nawyki codzienne lub cotygodniowe, każdy z własnym celem, i odhaczasz je na bieżąco. Aplikacja pokazuje twoją serię i to, jaką część celu udało ci się wykonać. Przypomnienia należą do nawyków: godzinę dla każdego nawyku ustawiasz na stronie Nawyki, a przypomnienia włączasz w Ustawieniach, w sekcji Przypomnienia. Na telefonie z Androidem lub na iPhonie, który zezwala aplikacji na powiadomienia, przypomnienie przychodzi nawet wtedy, gdy aplikacja jest zamknięta; na komputerze pojawia się, gdy dziennik jest otwarty. Przypomnienia są tworzone na samym urządzeniu; nic nie jest wysyłane na zewnątrz."
+        "a": "Ustalasz nawyki codzienne lub cotygodniowe, każdy z własnym celem, i odhaczasz je na bieżąco. Aplikacja pokazuje twoją serię i to, jaką część celu udało ci się wykonać. Przypomnienia mogą mieć nawyki i wydarzenia w kalendarzu: godzinę dla każdego nawyku ustawiasz na stronie Nawyki, przypomnienie o wydarzeniu w kalendarzu, a przypomnienia włączasz w Ustawieniach, w sekcji Przypomnienia. Na telefonie z Androidem lub na iPhonie, który zezwala aplikacji na powiadomienia, przypomnienie przychodzi nawet wtedy, gdy aplikacja jest zamknięta; na komputerze pojawia się, gdy dziennik jest otwarty. Przypomnienia są tworzone na samym urządzeniu; nic nie jest wysyłane na zewnątrz. Telefon przypomina o wydarzeniu dodanym na innym urządzeniu dopiero po otwarciu aplikacji na telefonie z połączeniem."
       },
       {
         "q": "Czym są spostrzeżenia i jak zobaczyć liczby, które za nimi stoją?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "W jakich formatach mogę wyeksportować dziennik?",
-        "a": "TXT, CSV, JSON i PDF, dla całego dziennika lub dla zakresu dat. Plik CSV zawiera tylko wpisy; pozostałe formaty mogą obejmować także nawyki. Eksport to zwykły, czytelny plik, a nie zaszyfrowany: każdy, kto ma ten plik, może go przeczytać, więc przechowuj go równie starannie jak sam dziennik."
+        "a": "TXT, CSV, JSON i PDF, dla całego dziennika lub dla zakresu dat. Plik CSV zawiera tylko wpisy; pozostałe formaty mogą obejmować także nawyki i zawierają też wydarzenia w kalendarzu. Eksport to zwykły, czytelny plik, a nie zaszyfrowany: każdy, kto ma ten plik, może go przeczytać, więc przechowuj go równie starannie jak sam dziennik."
       },
       {
         "q": "Czy działa offline?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Jak zrobić kopię zapasową dziennika i ją przywrócić?",
-        "a": "Otwórz w menu stronę Kopia zapasowa i utwórz plik kopii zapasowej: zaszyfrowaną kopię całego dziennika (wpisów, nawyków i ustawień), chronioną hasłem, którą przechowujesz, gdzie chcesz. Aby ją przywrócić, wybierz ten plik na tej samej stronie i wpisz jego hasło. Przywrócenie zastępuje obecny dziennik zawartością pliku, więc najpierw utwórz kopię zapasową obecnego dziennika."
+        "a": "Otwórz w menu stronę Kopia zapasowa i utwórz plik kopii zapasowej: zaszyfrowaną kopię całego dziennika (wpisów, nawyków, wydarzeń w kalendarzu i ustawień), chronioną hasłem, którą przechowujesz, gdzie chcesz. Aby ją przywrócić, wybierz ten plik na tej samej stronie i wpisz jego hasło. Przywrócenie zastępuje obecny dziennik zawartością pliku, więc najpierw utwórz kopię zapasową obecnego dziennika."
       },
       {
         "q": "Jak usunąć konto?",
-        "a": "Zaloguj się, otwórz Ustawienia i przejdź do ostatniej karty, Usuwanie konta: wpisz hasło i potwierdź. Twoje konto, dziennik, nawyki i ustawienia zostają od razu usunięte z serwera i nastąpi wylogowanie na wszystkich urządzeniach. Tego nie można cofnąć. Dane w kopiach zapasowych samego serwera znikają w terminach podanych w [[privacy|Polityce prywatności]]. Jeśli nie możesz się zalogować, [[delete|strona usuwania konta]] wyjaśnia, co zrobić."
+        "a": "Zaloguj się, otwórz Ustawienia i przejdź do ostatniej karty, Usuwanie konta: wpisz hasło i potwierdź. Twoje konto, dziennik, nawyki, wydarzenia w kalendarzu i ustawienia zostają od razu usunięte z serwera i nastąpi wylogowanie na wszystkich urządzeniach. Tego nie można cofnąć. Dane w kopiach zapasowych samego serwera znikają w terminach podanych w [[privacy|Polityce prywatności]]. Jeśli nie możesz się zalogować, [[delete|strona usuwania konta]] wyjaśnia, co zrobić."
       },
       {
         "q": "Ile muszę mieć lat?",

@@ -204,7 +204,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Biztonsági mentés',
   'settings.backup.explanation':
-    'A mentési fájl a teljes napló (bejegyzések, szokások és beállítások) titkosított másolata .mpd formátumban. Tartsd biztonságos helyen – például külső meghajtón. Jelszó nélkül nem nyitható meg.',
+    'A mentési fájl a teljes napló (bejegyzések, szokások, naptáresemények és beállítások) titkosított másolata .mpd formátumban. Tartsd biztonságos helyen – például külső meghajtón. Jelszó nélkül nem nyitható meg.',
   'settings.backup.ownPassword': 'Külön jelszó a mentéshez',
   'settings.backup.ownPasswordHint':
     'Alapértelmezés szerint a mentést a fiók jelszava titkosítja. Csak ehhez a fájlhoz választhatsz másik jelszót is.',
@@ -227,7 +227,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Visszaállítás a mentésből',
   'settings.restore.confirmTitle': 'Visszaállítod a mentést?',
   'settings.restore.warning':
-    'A jelenlegi napló – az összes bejegyzés, szokás és beállítás – a mentési fájl tartalmára cserélődik. Ez nem vonható vissza. Érdemes előbb biztonsági mentést készíteni a jelenlegi naplóról.',
+    'A jelenlegi napló – az összes bejegyzés, szokás, naptáresemény és beállítás – a mentési fájl tartalmára cserélődik. Ez nem vonható vissza. Érdemes előbb biztonsági mentést készíteni a jelenlegi naplóról.',
   'settings.restore.confirm': 'Visszaállítás',
   'settings.restore.done':
     'A visszaállítás kész: {entries, plural, one {# bejegyzés} other {# bejegyzés}} és {habits, plural, one {# szokás} other {# szokás}}.',
@@ -237,7 +237,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Exportálás',
   'settings.export.explanation':
-    'Az exportálás olvasható (titkosítatlan) fájlt készít a bejegyzésekből, például olvasáshoz, nyomtatáshoz vagy más programban való felhasználáshoz. Ennek megfelelően tárold.',
+    'Az exportálás olvasható (titkosítatlan) fájlt készít a bejegyzésekből, például olvasáshoz, nyomtatáshoz vagy más programban való felhasználáshoz. Ennek megfelelően tárold. A TXT, a JSON és a PDF formátumú fájl a naptáreseményeket is tartalmazza.',
   'settings.export.format': 'Formátum',
   'settings.export.formatOption.txt': 'TXT – szöveg',
   'settings.export.formatOption.csv': 'CSV – táblázat',

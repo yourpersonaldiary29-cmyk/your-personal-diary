@@ -204,7 +204,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Záloha',
   'settings.backup.explanation':
-    'Záložní soubor je zašifrovaná kopie celého deníku (záznamy, návyky a nastavení) ve formátu .mpd. Ulož ho na bezpečné místo – například na externí disk. Bez hesla ho nelze otevřít.',
+    'Záložní soubor je zašifrovaná kopie celého deníku (záznamy, návyky, události v kalendáři a nastavení) ve formátu .mpd. Ulož ho na bezpečné místo – například na externí disk. Bez hesla ho nelze otevřít.',
   'settings.backup.ownPassword': 'Jiné heslo pro zálohu',
   'settings.backup.ownPasswordHint':
     'Ve výchozím nastavení se záloha šifruje heslem k účtu. Jen pro tento soubor můžeš zvolit jiné heslo.',
@@ -227,7 +227,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Obnovit ze zálohy',
   'settings.restore.confirmTitle': 'Obnovit ze zálohy?',
   'settings.restore.warning':
-    'Současný deník – všechny záznamy, návyky a nastavení – bude nahrazen obsahem záložního souboru. Tuto akci nelze vrátit. Doporučujeme nejdřív vytvořit zálohu současného deníku.',
+    'Současný deník – všechny záznamy, návyky, události v kalendáři a nastavení – bude nahrazen obsahem záložního souboru. Tuto akci nelze vrátit. Doporučujeme nejdřív vytvořit zálohu současného deníku.',
   'settings.restore.confirm': 'Obnovit',
   'settings.restore.done':
     'Obnovení dokončeno: {entries, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamů}} a {habits, plural, one {# návyk} few {# návyky} many {# návyku} other {# návyků}}.',
@@ -237,7 +237,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Export',
   'settings.export.explanation':
-    'Export vytvoří čitelný (nešifrovaný) soubor se záznamy, například ke čtení, tisku nebo použití v jiném programu. Podle toho s ním zacházej.',
+    'Export vytvoří čitelný (nešifrovaný) soubor se záznamy, například ke čtení, tisku nebo použití v jiném programu. Podle toho s ním zacházej. Ve formátech TXT, JSON a PDF obsahuje soubor i události v kalendáři.',
   'settings.export.format': 'Formát',
   'settings.export.formatOption.txt': 'TXT – text',
   'settings.export.formatOption.csv': 'CSV – tabulka',

@@ -5,6 +5,7 @@
  * mood = настроение; energy = уровень энергии; stress = уровень стресса; backup = резервная копия.
  * account = аккаунт (not "учётная запись", which would clash with "запись" = entry); the user is "вы".
  * The app never speaks in a gendered first person ("Мы проверили", "Вопрос понят так"); brand stays English.
+ * calendar event = событие календаря; inside the calendar's day window plain "событие" ("Добавить событие"); never the entry field "Significant events" = "Важные события".
  */
 const messages: Record<string, string> = {
   // App / network (src/api/client.ts, src/i18n) ------------------------------------

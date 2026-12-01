@@ -35,7 +35,7 @@
       },
       {
         "title": "Kalendář",
-        "text": "Měsíční kalendář gregoriánský, židovský nebo islámský (hidžra), se svátky zvoleného kalendáře."
+        "text": "Měsíční kalendář gregoriánský, židovský nebo islámský (hidžra), se svátky zvoleného kalendáře. Po stisknutí dne můžeš přejít k jeho záznamům nebo přidat událost s časem začátku a, pokud chceš, s připomínkou před jejím začátkem."
       },
       {
         "title": "Statistiky a chytré hledání",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Jak fungují návyky a připomínky?",
-        "a": "Nastavíš si denní nebo týdenní návyky, každý s vlastním cílem, a průběžně je odškrtáváš. Aplikace ukazuje tvou sérii a to, jakou část cíle jsi splnil. Připomínky patří k návykům: čas pro každý návyk nastavíš na stránce Návyky a připomínky zapneš v Nastavení, v části Připomínky. V telefonu s Androidem nebo v iPhonu, který aplikaci povoluje oznámení, připomínka přijde, i když je aplikace zavřená; v počítači se zobrazí, dokud je deník otevřený. Připomínky se vytvářejí přímo v zařízení; nic se neodesílá ven."
+        "a": "Nastavíš si denní nebo týdenní návyky, každý s vlastním cílem, a průběžně je odškrtáváš. Aplikace ukazuje tvou sérii a to, jakou část cíle jsi splnil. Připomínky můžou mít návyky i události v kalendáři: čas pro každý návyk nastavíš na stránce Návyky, připomínku události v kalendáři, a připomínky zapneš v Nastavení, v části Připomínky. V telefonu s Androidem nebo v iPhonu, který aplikaci povoluje oznámení, připomínka přijde, i když je aplikace zavřená; v počítači se zobrazí, dokud je deník otevřený. Připomínky se vytvářejí přímo v zařízení; nic se neodesílá ven. Telefon připomene událost přidanou v jiném zařízení až poté, co se aplikace v telefonu otevře s připojením."
       },
       {
         "q": "Co jsou postřehy a jak zjistím, jaká čísla za nimi stojí?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "Do jakých formátů můžu deník exportovat?",
-        "a": "TXT, CSV, JSON a PDF, pro celý deník nebo pro zvolené období. Soubor CSV obsahuje jen záznamy; ostatní formáty mohou zahrnovat i návyky. Export je obyčejný čitelný soubor, ne zašifrovaný: kdokoli, kdo soubor má, si ho může přečíst, takže ho uchovávej stejně pečlivě jako samotný deník."
+        "a": "TXT, CSV, JSON a PDF, pro celý deník nebo pro zvolené období. Soubor CSV obsahuje jen záznamy; ostatní formáty mohou zahrnovat i návyky a obsahují také události v kalendáři. Export je obyčejný čitelný soubor, ne zašifrovaný: kdokoli, kdo soubor má, si ho může přečíst, takže ho uchovávej stejně pečlivě jako samotný deník."
       },
       {
         "q": "Funguje offline?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Jak deník zálohovat a obnovit?",
-        "a": "V nabídce otevři Záloha a vytvoř záložní soubor: zašifrovanou kopii celého deníku (záznamů, návyků a nastavení) chráněnou heslem, kterou si uložíš, kam chceš. Při obnovení zvol tento soubor na stejné stránce a zadej jeho heslo. Obnovení nahradí současný deník obsahem souboru, proto si nejdřív vytvoř zálohu současného deníku."
+        "a": "V nabídce otevři Záloha a vytvoř záložní soubor: zašifrovanou kopii celého deníku (záznamů, návyků, událostí v kalendáři a nastavení) chráněnou heslem, kterou si uložíš, kam chceš. Při obnovení zvol tento soubor na stejné stránce a zadej jeho heslo. Obnovení nahradí současný deník obsahem souboru, proto si nejdřív vytvoř zálohu současného deníku."
       },
       {
         "q": "Jak smažu svůj účet?",
-        "a": "Přihlas se, otevři Nastavení a přejdi na poslední kartu, Smazání účtu: zadej heslo a potvrď. Tvůj účet, deník, návyky a nastavení se ze serveru okamžitě smažou a budeš odhlášen na všech zařízeních. Tento krok nelze vrátit zpět. Kopie ve vlastních zálohách serveru zmizí ve lhůtách uvedených v [[privacy|Zásadách ochrany osobních údajů]]. Pokud se nemůžeš přihlásit, [[delete|stránka o smazání účtu]] vysvětluje, co dělat."
+        "a": "Přihlas se, otevři Nastavení a přejdi na poslední kartu, Smazání účtu: zadej heslo a potvrď. Tvůj účet, deník, návyky, události v kalendáři a nastavení se ze serveru okamžitě smažou a budeš odhlášen na všech zařízeních. Tento krok nelze vrátit zpět. Kopie ve vlastních zálohách serveru zmizí ve lhůtách uvedených v [[privacy|Zásadách ochrany osobních údajů]]. Pokud se nemůžeš přihlásit, [[delete|stránka o smazání účtu]] vysvětluje, co dělat."
       },
       {
         "q": "Kolik mi musí být let?",

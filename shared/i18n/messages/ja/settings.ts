@@ -193,7 +193,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'バックアップ',
   'settings.backup.explanation':
-    'バックアップファイルは、日記全体（記録、習慣、設定）を暗号化した.mpd形式のコピーです。外付けドライブなど安全な場所に保管してください。パスワードがなければ開けません。',
+    'バックアップファイルは、日記全体（記録、習慣、カレンダーの予定、設定）を暗号化した.mpd形式のコピーです。外付けドライブなど安全な場所に保管してください。パスワードがなければ開けません。',
   'settings.backup.ownPassword': 'バックアップに別のパスワードを使う',
   'settings.backup.ownPasswordHint': '通常、バックアップはアカウントのパスワードで暗号化されます。このファイルだけに別のパスワードを設定することもできます。',
   'settings.backup.password': 'バックアップのパスワード',
@@ -215,7 +215,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'バックアップから復元',
   'settings.restore.confirmTitle': 'バックアップから復元しますか？',
   'settings.restore.warning':
-    '現在の日記（すべての記録、習慣、設定）がバックアップファイルの内容に置き換わります。この操作は元に戻せません。先に現在の日記のバックアップを作成することをおすすめします。',
+    '現在の日記（すべての記録、習慣、カレンダーの予定、設定）がバックアップファイルの内容に置き換わります。この操作は元に戻せません。先に現在の日記のバックアップを作成することをおすすめします。',
   'settings.restore.confirm': '復元',
   'settings.restore.done': '復元が完了しました：{entries, plural, other {#件の記録}}と{habits, plural, other {#件の習慣}}。',
   'settings.restore.needFile': 'バックアップファイルを選んでください',
@@ -224,7 +224,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'エクスポート',
   'settings.export.explanation':
-    'エクスポートでは、記録を読める形式（暗号化なし）のファイルに書き出します。読む、印刷する、ほかのプログラムで使うといった用途向けです。取り扱いには注意してください。',
+    'エクスポートでは、記録を読める形式（暗号化なし）のファイルに書き出します。読む、印刷する、ほかのプログラムで使うといった用途向けです。取り扱いには注意してください。TXT・JSON・PDFには、カレンダーの予定も含まれます。',
   'settings.export.format': '形式',
   'settings.export.formatOption.txt': 'TXT - テキスト',
   'settings.export.formatOption.csv': 'CSV - 表',

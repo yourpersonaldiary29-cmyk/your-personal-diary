@@ -35,7 +35,7 @@
       },
       {
         "title": "Calendario",
-        "text": "Un calendario mensile gregoriano, ebraico o islamico (Egira), con le festività del calendario che scegli."
+        "text": "Un calendario mensile gregoriano, ebraico o islamico (Egira), con le festività del calendario che scegli. Premendo un giorno puoi andare alle sue voci o aggiungere un evento, con l’ora di inizio e, se vuoi, un promemoria prima che cominci."
       },
       {
         "title": "Statistiche e ricerca intelligente",
@@ -139,7 +139,7 @@
       },
       {
         "q": "Come funzionano abitudini e promemoria?",
-        "a": "Imposti abitudini giornaliere o settimanali, ciascuna con un obiettivo, e le spunti man mano. L’app mostra la tua serie e quanta parte dell’obiettivo hai completato. I promemoria fanno parte delle abitudini: imposti l’orario di ogni abitudine nella pagina Abitudini e attivi i promemoria in Impostazioni, sotto Promemoria. Su un telefono Android o su un iPhone che consente le notifiche dell’app, il promemoria arriva anche quando l’app è chiusa; su un computer compare mentre il diario è aperto. I promemoria vengono creati sul dispositivo stesso; non viene inviato nulla all’esterno."
+        "a": "Imposti abitudini giornaliere o settimanali, ciascuna con un obiettivo, e le spunti man mano. L’app mostra la tua serie e quanta parte dell’obiettivo hai completato. Le abitudini e gli eventi del calendario possono avere promemoria: imposti l’orario di ogni abitudine nella pagina Abitudini e il promemoria di un evento nel calendario, e attivi i promemoria in Impostazioni, sotto Promemoria. Su un telefono Android o su un iPhone che consente le notifiche dell’app, il promemoria arriva anche quando l’app è chiusa; su un computer compare mentre il diario è aperto. I promemoria vengono creati sul dispositivo stesso; non viene inviato nulla all’esterno. Il telefono ricorda un evento aggiunto su un altro dispositivo solo dopo che l’app è stata aperta sul telefono con una connessione."
       },
       {
         "q": "Che cosa sono le osservazioni, e come vedo i numeri dietro ciascuna?",
@@ -159,7 +159,7 @@
       },
       {
         "q": "In quali formati posso esportare il mio diario?",
-        "a": "TXT, CSV, JSON e PDF, per l’intero diario o per un intervallo di date. Un file CSV contiene solo le voci; gli altri formati possono includere anche le tue abitudini. Un’esportazione è un normale file leggibile, non cifrato: chiunque abbia il file può leggerlo, quindi conservalo con la stessa cura del diario."
+        "a": "TXT, CSV, JSON e PDF, per l’intero diario o per un intervallo di date. Un file CSV contiene solo le voci; gli altri formati possono includere anche le tue abitudini e contengono inoltre gli eventi del calendario. Un’esportazione è un normale file leggibile, non cifrato: chiunque abbia il file può leggerlo, quindi conservalo con la stessa cura del diario."
       },
       {
         "q": "Funziona offline?",
@@ -203,11 +203,11 @@
       },
       {
         "q": "Come faccio il backup del diario e come lo ripristino?",
-        "a": "Apri Backup nel menu e crea un file di backup: una copia cifrata dell’intero diario (voci, abitudini e impostazioni), protetta da una password, che conservi dove preferisci. Per ripristinare, scegli quel file nella stessa pagina e inserisci la sua password. Il ripristino sostituisce il diario attuale con il contenuto del file, quindi crea prima un backup del diario attuale."
+        "a": "Apri Backup nel menu e crea un file di backup: una copia cifrata dell’intero diario (voci, abitudini, eventi del calendario e impostazioni), protetta da una password, che conservi dove preferisci. Per ripristinare, scegli quel file nella stessa pagina e inserisci la sua password. Il ripristino sostituisce il diario attuale con il contenuto del file, quindi crea prima un backup del diario attuale."
       },
       {
         "q": "Come elimino il mio account?",
-        "a": "Accedi, apri Impostazioni e vai all’ultima scheda, Eliminazione dell’account: inserisci la tua password e conferma. Il tuo account, il tuo diario, le tue abitudini e le tue impostazioni vengono eliminati subito dal server, e vieni disconnesso da tutti i dispositivi. L’operazione non può essere annullata. Le copie nei backup del server stesso scompaiono entro i tempi indicati nell’[[privacy|Informativa sulla privacy]]. Se non riesci ad accedere, la [[delete|pagina sull’eliminazione dell’account]] spiega che cosa fare."
+        "a": "Accedi, apri Impostazioni e vai all’ultima scheda, Eliminazione dell’account: inserisci la tua password e conferma. Il tuo account, il tuo diario, le tue abitudini, i tuoi eventi del calendario e le tue impostazioni vengono eliminati subito dal server, e vieni disconnesso da tutti i dispositivi. L’operazione non può essere annullata. Le copie nei backup del server stesso scompaiono entro i tempi indicati nell’[[privacy|Informativa sulla privacy]]. Se non riesci ad accedere, la [[delete|pagina sull’eliminazione dell’account]] spiega che cosa fare."
       },
       {
         "q": "Quanti anni devo avere?",

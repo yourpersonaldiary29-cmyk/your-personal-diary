@@ -194,7 +194,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'สำรองข้อมูล',
   'settings.backup.explanation':
-    'ไฟล์สำรองข้อมูลคือสำเนาที่เข้ารหัสของไดอารี่ทั้งหมด (บันทึก นิสัย และการตั้งค่า) ในรูปแบบ .mpd โปรดเก็บไว้ในที่ปลอดภัย เช่น ในไดรฟ์ภายนอก หากไม่มีรหัสผ่านจะเปิดไฟล์นี้ไม่ได้',
+    'ไฟล์สำรองข้อมูลคือสำเนาที่เข้ารหัสของไดอารี่ทั้งหมด (บันทึก นิสัย กิจกรรมในปฏิทิน และการตั้งค่า) ในรูปแบบ .mpd โปรดเก็บไว้ในที่ปลอดภัย เช่น ในไดรฟ์ภายนอก หากไม่มีรหัสผ่านจะเปิดไฟล์นี้ไม่ได้',
   'settings.backup.ownPassword': 'ใช้รหัสผ่านอื่นสำหรับไฟล์สำรอง',
   'settings.backup.ownPasswordHint': 'โดยค่าเริ่มต้น ไฟล์สำรองจะเข้ารหัสด้วยรหัสผ่านของบัญชี คุณเลือกรหัสผ่านอื่นสำหรับไฟล์นี้โดยเฉพาะได้',
   'settings.backup.password': 'รหัสผ่านไฟล์สำรอง',
@@ -216,7 +216,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'กู้คืนจากไฟล์สำรอง',
   'settings.restore.confirmTitle': 'กู้คืนจากไฟล์สำรองหรือไม่?',
   'settings.restore.warning':
-    'ไดอารี่ปัจจุบัน ทั้งบันทึก นิสัย และการตั้งค่าทั้งหมด จะถูกแทนที่ด้วยเนื้อหาของไฟล์สำรอง และไม่สามารถย้อนกลับได้ แนะนำให้สร้างไฟล์สำรองของไดอารี่ปัจจุบันไว้ก่อน',
+    'ไดอารี่ปัจจุบัน ทั้งบันทึก นิสัย กิจกรรมในปฏิทิน และการตั้งค่าทั้งหมด จะถูกแทนที่ด้วยเนื้อหาของไฟล์สำรอง และไม่สามารถย้อนกลับได้ แนะนำให้สร้างไฟล์สำรองของไดอารี่ปัจจุบันไว้ก่อน',
   'settings.restore.confirm': 'กู้คืน',
   'settings.restore.done': 'กู้คืนเสร็จสมบูรณ์: {entries, plural, other {# บันทึก}} และ {habits, plural, other {# นิสัย}}',
   'settings.restore.needFile': 'โปรดเลือกไฟล์สำรอง',
@@ -225,7 +225,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'ส่งออก',
   'settings.export.explanation':
-    'การส่งออกจะสร้างไฟล์บันทึกที่อ่านได้ (ไม่เข้ารหัส) เช่น สำหรับอ่าน พิมพ์ หรือใช้ในโปรแกรมอื่น โปรดเก็บรักษาไฟล์นี้อย่างระมัดระวัง',
+    'การส่งออกจะสร้างไฟล์บันทึกที่อ่านได้ (ไม่เข้ารหัส) เช่น สำหรับอ่าน พิมพ์ หรือใช้ในโปรแกรมอื่น โปรดเก็บรักษาไฟล์นี้อย่างระมัดระวัง ไฟล์ TXT, JSON และ PDF จะมีกิจกรรมในปฏิทินด้วย',
   'settings.export.format': 'รูปแบบ',
   'settings.export.formatOption.txt': 'TXT - ข้อความ',
   'settings.export.formatOption.csv': 'CSV - ตาราง',

@@ -196,7 +196,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'النسخ الاحتياطي',
   'settings.backup.explanation':
-    'ملف النسخة الاحتياطية نسخة مشفّرة من اليوميات كاملة (التدوينات والعادات والإعدادات) بصيغة ‎.mpd. يُنصح بحفظه في مكان آمن - مثل قرص خارجي. ولا يمكن فتحه دون كلمة المرور.',
+    'ملف النسخة الاحتياطية نسخة مشفّرة من اليوميات كاملة (التدوينات والعادات وأحداث التقويم والإعدادات) بصيغة ‎.mpd. يُنصح بحفظه في مكان آمن - مثل قرص خارجي. ولا يمكن فتحه دون كلمة المرور.',
   'settings.backup.ownPassword': 'كلمة مرور مختلفة للنسخة الاحتياطية',
   'settings.backup.ownPasswordHint': 'افتراضيًا تُشفَّر النسخة الاحتياطية بكلمة مرور الحساب. ويمكن اختيار كلمة مرور مختلفة لهذا الملف فقط.',
   'settings.backup.password': 'كلمة مرور النسخة الاحتياطية',
@@ -218,7 +218,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'الاستعادة من النسخة الاحتياطية',
   'settings.restore.confirmTitle': 'الاستعادة من النسخة الاحتياطية؟',
   'settings.restore.warning':
-    'ستُستبدل اليوميات الحالية - بكل تدويناتها وعاداتها وإعداداتها - بمحتوى ملف النسخة الاحتياطية، ولا يمكن التراجع عن ذلك. يُنصح بإنشاء نسخة احتياطية من اليوميات الحالية أولًا.',
+    'ستُستبدل اليوميات الحالية - بكل تدويناتها وعاداتها وأحداث التقويم فيها وإعداداتها - بمحتوى ملف النسخة الاحتياطية، ولا يمكن التراجع عن ذلك. يُنصح بإنشاء نسخة احتياطية من اليوميات الحالية أولًا.',
   'settings.restore.confirm': 'استعادة',
   'settings.restore.done':
     'اكتملت الاستعادة: {entries, plural, zero {# تدوينة} one {تدوينة واحدة} two {تدوينتان} few {# تدوينات} many {# تدوينة} other {# تدوينة}} و{habits, plural, zero {# عادة} one {عادة واحدة} two {عادتان} few {# عادات} many {# عادة} other {# عادة}}.',
@@ -228,7 +228,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'التصدير',
   'settings.export.explanation':
-    'ينشئ التصدير ملفًا مقروءًا (غير مشفّر) من التدوينات، مثلًا للقراءة أو الطباعة أو الاستخدام في برنامج آخر. لذا يُنصح بحفظه بعناية.',
+    'ينشئ التصدير ملفًا مقروءًا (غير مشفّر) من التدوينات، مثلًا للقراءة أو الطباعة أو الاستخدام في برنامج آخر. لذا يُنصح بحفظه بعناية. وتتضمّن ملفات TXT وJSON وPDF أيضًا أحداث التقويم.',
   'settings.export.format': 'الصيغة',
   'settings.export.formatOption.txt': 'TXT - نص',
   'settings.export.formatOption.csv': 'CSV - جدول',

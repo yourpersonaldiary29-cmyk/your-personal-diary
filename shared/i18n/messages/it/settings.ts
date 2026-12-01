@@ -194,7 +194,7 @@ const messages: Record<string, string> = {
   // Backup page: backup card (src/pages/settings/BackupCreateSection.tsx)
   'settings.backup.title': 'Backup',
   'settings.backup.explanation':
-    'Il file di backup è una copia cifrata dell’intero diario (voci, abitudini e impostazioni) in formato .mpd. Conservalo in un posto sicuro, per esempio su un disco esterno. Senza la password non può essere aperto.',
+    'Il file di backup è una copia cifrata dell’intero diario (voci, abitudini, eventi del calendario e impostazioni) in formato .mpd. Conservalo in un posto sicuro, per esempio su un disco esterno. Senza la password non può essere aperto.',
   'settings.backup.ownPassword': 'Password diversa per il backup',
   'settings.backup.ownPasswordHint': 'Per impostazione predefinita il backup è cifrato con la password dell’account. Puoi scegliere una password diversa solo per questo file.',
   'settings.backup.password': 'Password del backup',
@@ -216,7 +216,7 @@ const messages: Record<string, string> = {
   'settings.restore.action': 'Ripristina dal backup',
   'settings.restore.confirmTitle': 'Ripristinare dal backup?',
   'settings.restore.warning':
-    'Il diario attuale - tutte le voci, le abitudini e le impostazioni - verrà sostituito dal contenuto del file di backup. L’operazione non può essere annullata. Ti consigliamo di creare prima un backup del diario attuale.',
+    'Il diario attuale - tutte le voci, le abitudini, gli eventi del calendario e le impostazioni - verrà sostituito dal contenuto del file di backup. L’operazione non può essere annullata. Ti consigliamo di creare prima un backup del diario attuale.',
   'settings.restore.confirm': 'Ripristina',
   'settings.restore.done': 'Ripristino completato: {entries, plural, one {# voce} other {# voci}} e {habits, plural, one {# abitudine} other {# abitudini}}.',
   'settings.restore.needFile': 'Scegli un file di backup',
@@ -225,7 +225,7 @@ const messages: Record<string, string> = {
   // Backup page: export card (src/pages/settings/ExportSection.tsx)
   'settings.export.title': 'Esportazione',
   'settings.export.explanation':
-    'L’esportazione crea un file leggibile (non cifrato) delle voci, per esempio per leggerle, stamparle o usarle in un altro programma. Conservalo con la dovuta cura.',
+    'L’esportazione crea un file leggibile (non cifrato) delle voci, per esempio per leggerle, stamparle o usarle in un altro programma. Conservalo con la dovuta cura. In TXT, JSON e PDF il file contiene anche gli eventi del calendario.',
   'settings.export.format': 'Formato',
   'settings.export.formatOption.txt': 'TXT - testo',
   'settings.export.formatOption.csv': 'CSV - tabella',
