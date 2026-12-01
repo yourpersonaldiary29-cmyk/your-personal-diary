@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Gewohnheits-Erinnerungen',
   'mobile.reminders.channelDescription': 'Erinnerungen zu den Zeiten, die Sie für Ihre Gewohnheiten festgelegt haben.',
+  'mobile.reminders.eventChannel': 'Termin-Erinnerungen',
+  'mobile.reminders.eventChannelDescription': 'Erinnerungen vor den Terminen in Ihrem Kalender.',
   'mobile.reminders.genericBody': 'Zeit für eine Ihrer Gewohnheiten.',
   'mobile.reminders.permissionText': 'Damit das Telefon Sie auch bei geschlossener App erinnert, muss es Benachrichtigungen für Your Personal Diary erlauben. Die Erinnerungen entstehen auf dem Telefon selbst - nichts verlässt es.',
   'mobile.reminders.allow': 'Benachrichtigungen erlauben',
   'mobile.reminders.granted': 'Benachrichtigungen sind erlaubt. Erinnerungen kommen auch bei geschlossener App an, meist innerhalb weniger Minuten nach der festgelegten Zeit.',
   'mobile.reminders.denied': 'Benachrichtigungen sind für diese App ausgeschaltet. Bis Sie sie in den Telefoneinstellungen einschalten (Apps → Your Personal Diary → Benachrichtigungen), erscheinen Erinnerungen nur bei geöffneter App.',
-  'mobile.reminders.showNames': 'Namen der Gewohnheiten in Benachrichtigungen anzeigen',
-  'mobile.reminders.showNamesHint': 'Aus: Die Benachrichtigung sagt nur, dass es Zeit für eine Gewohnheit ist. An: Der Name der Gewohnheit wird angezeigt - auch auf dem Sperrbildschirm.',
+  'mobile.reminders.deniedIos': 'Benachrichtigungen sind für diese App ausgeschaltet. Bis Sie sie in den iPhone-Einstellungen einschalten (Einstellungen → Mitteilungen → Your Personal Diary), erscheinen Erinnerungen nur bei geöffneter App.',
+  'mobile.reminders.showNames': 'Namen in Benachrichtigungen anzeigen',
+  'mobile.reminders.showNamesHint': 'Aus: Die Benachrichtigung sagt nur, dass es Zeit für eine Gewohnheit ist oder dass ein Termin beginnt. An: Der Name der Gewohnheit oder des Termins wird angezeigt - auch auf dem Sperrbildschirm.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Sperren, wenn ich die App verlasse',

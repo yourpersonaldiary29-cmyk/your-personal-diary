@@ -110,8 +110,8 @@ const messages: Record<string, string> = {
   'calendar.event.hint.reminder': 'When to get a reminder before the event starts.',
   // Live hints under the reminder choice: the chosen moment is already past; the reminders switch of Settings is off; (computer and browser only) a reminder needs the diary open
   'calendar.event.reminderPassed': 'This reminder time has already passed, so no reminder will be sent.',
-  'calendar.event.reminderOff': 'Reminders are turned off in Settings - Reminders, so no reminder will be shown.',
-  'calendar.event.reminderWhileOpen': 'On a computer or in a browser, a reminder appears only while the diary is open.',
+  'calendar.event.reminderOff': 'Reminders are turned off in Settings - Reminders. While they are off, no reminder is shown.',
+  'calendar.event.reminderWhileOpen': 'On a computer or in a browser, a reminder appears only while the diary is open, or the next time it is opened if the event has not started yet.',
   // The footer: the submit button when adding (editing uses shell.save; Cancel is shell.cancel) and, when editing, the delete button at the start
   'calendar.event.submitAdd': 'Add event',
   'calendar.event.delete': 'Delete event',
@@ -133,5 +133,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'The event "{name}" was added.',
   'calendar.event.saved': 'The event "{name}" was saved.',
   'calendar.event.deleted': 'The event "{name}" was deleted.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Event reminder',
+  'calendar.event.notify.named': 'The event "{name}" starts on {date} at {time}.',
+  'calendar.event.notify.generic': 'An event in your calendar starts on {date} at {time}.',
 };
 export default messages;

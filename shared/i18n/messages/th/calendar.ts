@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'การแจ้งเตือนกิจกรรม',
   'calendar.event.hint.reminder': 'เวลาที่ต้องการรับการแจ้งเตือนก่อนกิจกรรมเริ่ม',
   'calendar.event.reminderPassed': 'เวลาของการแจ้งเตือนนี้ผ่านไปแล้ว จึงจะไม่มีการส่งการแจ้งเตือน',
-  'calendar.event.reminderOff': 'การแจ้งเตือนปิดอยู่ใน การตั้งค่า - การแจ้งเตือน จึงจะไม่แสดงการแจ้งเตือน',
-  'calendar.event.reminderWhileOpen': 'บนคอมพิวเตอร์หรือในเบราว์เซอร์ การแจ้งเตือนจะปรากฏเฉพาะตอนที่ไดอารี่เปิดอยู่เท่านั้น',
+  'calendar.event.reminderOff': 'การแจ้งเตือนปิดอยู่ใน การตั้งค่า - การแจ้งเตือน ระหว่างที่ปิดอยู่จะไม่แสดงการแจ้งเตือน',
+  'calendar.event.reminderWhileOpen': 'บนคอมพิวเตอร์หรือในเบราว์เซอร์ การแจ้งเตือนจะปรากฏเฉพาะตอนที่ไดอารี่เปิดอยู่ หรือเมื่อเปิดไดอารี่ครั้งถัดไปหากกิจกรรมยังไม่เริ่ม',
   'calendar.event.submitAdd': 'เพิ่มกิจกรรม',
   'calendar.event.delete': 'ลบกิจกรรม',
   'calendar.event.deleteConfirm.title': 'ลบกิจกรรม "{name}" หรือไม่?',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'เพิ่มกิจกรรม "{name}" แล้ว',
   'calendar.event.saved': 'บันทึกกิจกรรม "{name}" แล้ว',
   'calendar.event.deleted': 'ลบกิจกรรม "{name}" แล้ว',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'การแจ้งเตือนกิจกรรม',
+  'calendar.event.notify.named': 'กิจกรรม "{name}" จะเริ่มในวันที่ {date} เวลา {time}',
+  'calendar.event.notify.generic': 'กิจกรรมในปฏิทินของคุณจะเริ่มในวันที่ {date} เวลา {time}',
 };
 export default messages;

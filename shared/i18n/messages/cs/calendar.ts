@@ -81,8 +81,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Připomenutí události',
   'calendar.event.hint.reminder': 'Kdy dostaneš připomenutí před začátkem události.',
   'calendar.event.reminderPassed': 'Čas tohoto připomenutí už uplynul, proto žádné připomenutí nepřijde.',
-  'calendar.event.reminderOff': 'Připomínky jsou vypnuté v Nastavení - Připomínky, proto se žádné připomenutí nezobrazí.',
-  'calendar.event.reminderWhileOpen': 'V počítači nebo v prohlížeči se připomenutí zobrazí jen tehdy, když je deník otevřený.',
+  'calendar.event.reminderOff': 'Připomínky jsou vypnuté v Nastavení - Připomínky. Dokud jsou vypnuté, žádné připomenutí se nezobrazí.',
+  'calendar.event.reminderWhileOpen': 'V počítači nebo v prohlížeči se připomenutí zobrazí jen tehdy, když je deník otevřený, nebo při jeho dalším otevření, pokud událost ještě nezačala.',
   'calendar.event.submitAdd': 'Přidat událost',
   'calendar.event.delete': 'Smazat událost',
   'calendar.event.deleteConfirm.title': 'Smazat událost „{name}“?',
@@ -99,5 +99,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Událost „{name}“ byla přidána.',
   'calendar.event.saved': 'Událost „{name}“ byla uložena.',
   'calendar.event.deleted': 'Událost „{name}“ byla smazána.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Připomenutí události',
+  'calendar.event.notify.named': 'Událost „{name}“ začíná {date} v {time}.',
+  'calendar.event.notify.generic': 'Událost ve vašem kalendáři začíná {date} v {time}.',
 };
 export default messages;

@@ -82,8 +82,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Emlékeztető az eseményről',
   'calendar.event.hint.reminder': 'Mikor kapj emlékeztetőt az esemény kezdete előtt.',
   'calendar.event.reminderPassed': 'Ennek az emlékeztetőnek az időpontja már elmúlt, ezért nem érkezik emlékeztető.',
-  'calendar.event.reminderOff': 'Az emlékeztetők ki vannak kapcsolva a Beállítások - Emlékeztetők részben, ezért nem jelenik meg emlékeztető.',
-  'calendar.event.reminderWhileOpen': 'Számítógépen vagy böngészőben az emlékeztető csak akkor jelenik meg, ha a napló nyitva van.',
+  'calendar.event.reminderOff': 'Az emlékeztetők ki vannak kapcsolva a Beállítások - Emlékeztetők részben. Amíg ki vannak kapcsolva, nem jelenik meg emlékeztető.',
+  'calendar.event.reminderWhileOpen': 'Számítógépen vagy böngészőben az emlékeztető csak akkor jelenik meg, ha a napló nyitva van, vagy a következő megnyitáskor, ha az esemény még nem kezdődött el.',
   'calendar.event.submitAdd': 'Esemény hozzáadása',
   'calendar.event.delete': 'Esemény törlése',
   'calendar.event.deleteConfirm.title': 'Törlöd ezt az eseményt: „{name}”?',
@@ -100,5 +100,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Az esemény hozzáadva: „{name}”.',
   'calendar.event.saved': 'Az esemény mentve: „{name}”.',
   'calendar.event.deleted': 'Az esemény törölve: „{name}”.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Eseményemlékeztető',
+  'calendar.event.notify.named': 'Esemény kezdete: „{name}”, {date}, {time}.',
+  'calendar.event.notify.generic': 'Egy naptáresemény kezdete: {date}, {time}.',
 };
 export default messages;

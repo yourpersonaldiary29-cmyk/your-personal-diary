@@ -1,30 +1,44 @@
 /**
- * Habit reminders: while a session exists and reminders are enabled, asks the
- * server once a minute for reminders due at the current time and shows each
- * one as a system notification (Tauri plugin / browser Notification API; in the
+ * Reminders: while a session exists and reminders are enabled (the account's one switch, "Show
+ * reminders"), once a minute
+ *  - habits: asks the server for the reminders due at the current time;
+ *  - calendar events: checks the coming events on the device (./calendar-event-reminders.ts) - each
+ *    reminder once, at its moment or at the next opening while the event has not started;
+ * and shows each one as a system notification (Tauri plugin / browser Notification API; in the
  * Microsoft Store version a toast sent by the shell itself).
  * When no system notification can be shown (no permission, plain browser)
  * the reminder falls back to an in-app toast, so nothing is lost.
  */
 import { useEffect, useRef, useState } from 'react';
-import { habits as habitsApi } from '@/api';
+import type { CalendarEvent } from '@shared/types';
+import { calendar as calendarApi, getServerInfo, habits as habitsApi, LOCKED_EVENT } from '@/api';
 import { T } from '@/constants/texts';
 import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/context/LanguageContext';
 import { useLock } from '@/context/LockContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useToast } from '@/context/ToastContext';
-import { nowHHMM } from '@/utils/dates';
+import { tr } from '@/i18n/runtime';
+import { calEventsReminderWindow, getSyncStatus, offline } from '@/offline';
+import { formatClock, formatLongDate, nowHHMM, todayIso } from '@/utils/dates';
 import { isTauri, showSystemNotification } from '@/utils/platform';
+import {
+  CAL_EVENT_REMINDERS_REREAD_MS,
+  calEventAlreadyFired,
+  calEventFiredKey,
+  dueCalendarEventReminders,
+  readCalEventFired,
+  rememberCalEventFired,
+} from './calendar-event-reminders';
 
 export const REMINDER_POLL_MS = 60_000;
 
 // ---------------------------------------------------------------------------------------------
-// Phone (Android app): reminders are notifications the SYSTEM fires, planned by the native host
-// (mobile/platform/notifications.ts) so they arrive while the app is closed. This hook tells the
-// planner when the session, the reminders setting or the language changed, and keeps the in-app
-// polling below only as the fallback while the phone does not allow notifications. The desktop
-// never sets this seam.
+// Phone (Android app, iPhone): reminders - habits and calendar events - are notifications the SYSTEM
+// fires, planned by the native host (mobile/platform/notifications.ts) so they arrive while the app is
+// closed. This hook tells the planner when the session, the reminders setting or the language changed,
+// and keeps the in-app polling below (habits and events) only as the fallback while the phone does not
+// allow notifications. The desktop never sets this seam.
 // ---------------------------------------------------------------------------------------------
 
 export type PhoneNotificationPermission = 'granted' | 'denied' | 'prompt';
@@ -35,7 +49,7 @@ export interface PhoneReminders {
   requestPermission(): Promise<PhoneNotificationPermission>;
   /** Re-plans the system notifications; `enabled` = a session exists and reminders are on. */
   sync(options: { enabled: boolean }): Promise<unknown>;
-  /** The phone setting "Show habit names in notifications". */
+  /** The phone setting "Show names in notifications" (habits and events; stored as `showHabitNames`). */
   getShowNames(): boolean;
   setShowNames(value: boolean): Promise<void>;
   /** Notifies when the permission or a phone setting changed; returns the unsubscribe function. */
@@ -57,7 +71,8 @@ export function getPhoneReminders(): PhoneReminders | null {
  * bridge also maps Android's 'prompt-with-rationale' to it) shows the system dialog "Allow Your
  * Personal Diary to send you notifications?" and resolves with the answer; 'granted' and 'denied'
  * ask nothing and resolve with the state as it is. Called from the user's own tap (the Reminders
- * card, the habit form's "Daily reminder", the notice of the Habits page) - never on its own.
+ * card, the habit form's "Daily reminder", the notice of the Habits page, the reminder choice of a
+ * calendar event) - never on its own.
  * Never throws: when the phone could not answer it resolves null and the caller changes nothing.
  * Quick taps while an ask is still open share that ask, so the dialog is never requested twice.
  */
@@ -139,7 +154,7 @@ export async function showReminderNotification(title: string, body: string): Pro
 }
 
 export function useReminders(): void {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const { settings } = useSettings();
   const { locked } = useLock();
   const locale = useLocale();
@@ -183,14 +198,33 @@ export function useReminders(): void {
   // Desktop / browser: poll. Phone: only while the system does not deliver the reminders.
   const poll = enabled && (!phone || systemDelivers === false);
 
+  // Read by the tick (not dependencies of the poll: a change must not restart the habit poll).
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
+  const userIdRef = useRef(user?.id ?? null);
+  userIdRef.current = user?.id ?? null;
+
   useEffect(() => {
     if (!poll) return;
     let cancelled = false;
     let inFlight = false;
+    let calEventsInFlight = false;
+    // The coming calendar events (today .. today + 35 days), when they were read and at which data version.
+    let calEvents: CalendarEvent[] = [];
+    let calEventsReadAt: number | null = null;
+    let calEventsVersion = -1;
+    // A 423 seen during this tick (the api client dispatches LOCKED_EVENT): another tab locked the
+    // session, and this tab's lock state (lockedRef) follows only at its next render - the events part
+    // of the tick must not show anything meanwhile. Cleared at the start of each tick: by then the lock
+    // state has been rendered, and a 423 that locks nothing (a guest) does not silence the events.
+    let lockSeen = false;
+    const onLocked = () => {
+      lockSeen = true;
+    };
+    window.addEventListener(LOCKED_EVENT, onLocked);
+    const isLocked = () => lockedRef.current || lockSeen;
 
-    const tick = async () => {
-      if (inFlight) return;
-      inFlight = true;
+    const habitTick = async () => {
       try {
         const due = await habitsApi.dueReminders(nowHHMM());
         if (cancelled) return;
@@ -201,8 +235,71 @@ export function useReminders(): void {
         }
       } catch {
         /* the server may be busy or the session gone - try again next minute */
+      }
+    };
+
+    // Calendar events: checked on the device (calendar-event-reminders.ts). Nothing while locked (the
+    // server would answer 423, the device's copy must not show one either); every error is swallowed and
+    // the habits above are never disturbed.
+    const calEventTick = async () => {
+      const userId = userIdRef.current;
+      if (isLocked() || userId === null) return;
+      try {
+        const info = getServerInfo();
+        if (info === null) {
+          // Not known yet: nothing is read; what was read before still counts.
+        } else if (info.calendarEvents !== 1) {
+          calEvents = []; // a server without calendar events
+        } else {
+          const version = getSyncStatus().dataVersion;
+          const stale = calEventsReadAt === null || Date.now() - calEventsReadAt >= CAL_EVENT_REMINDERS_REREAD_MS || version !== calEventsVersion;
+          if (stale) {
+            const { from, to } = calEventsReminderWindow();
+            const list = await calendarApi.events(from, to);
+            if (cancelled) return;
+            calEvents = list;
+            calEventsReadAt = Date.now();
+            calEventsVersion = version;
+          }
+        }
+      } catch {
+        /* offline without a cached answer, 423, a busy server: the list read before stands; again next minute */
+      }
+      if (cancelled || isLocked() || userIdRef.current !== userId || calEvents.length === 0) return;
+      const today = todayIso();
+      const serverIdOf = (id: number) => offline.serverIdOf(id);
+      for (const ev of dueCalendarEventReminders(calEvents, Date.now(), readCalEventFired(userId, today), serverIdOf)) {
+        // Read again right before: another tab of this browser may have shown it meanwhile.
+        if (cancelled || isLocked()) return; // signed out, switched off or locked meanwhile
+        if (calEventAlreadyFired(ev, readCalEventFired(userId, today), serverIdOf)) continue;
+        rememberCalEventFired(userId, calEventFiredKey(ev), today);
+        // The same words in the system notification and the in-app message; the description never.
+        const body = tr('calendar.event.notify.named', { name: ev.name, date: formatLongDate(ev.date), time: formatClock(ev.startTime) });
+        const shown = await showReminderNotification(tr('calendar.event.notify.title'), body);
+        if (cancelled) return;
+        if (!shown) toastRef.current.info(body);
+      }
+    };
+
+    // One tick, the habits first. Each part has its own in-flight guard: a slow or hanging events read
+    // (a request has no timeout of its own) never makes the habit poll skip a minute, and neither part
+    // ever runs twice at the same time.
+    const tick = async () => {
+      lockSeen = false;
+      if (!inFlight) {
+        inFlight = true;
+        try {
+          await habitTick();
+        } finally {
+          inFlight = false;
+        }
+      }
+      if (cancelled || calEventsInFlight) return;
+      calEventsInFlight = true;
+      try {
+        await calEventTick();
       } finally {
-        inFlight = false;
+        calEventsInFlight = false;
       }
     };
 
@@ -211,6 +308,7 @@ export function useReminders(): void {
     return () => {
       cancelled = true;
       window.clearInterval(id);
+      window.removeEventListener(LOCKED_EVENT, onLocked);
     };
   }, [poll]);
 }

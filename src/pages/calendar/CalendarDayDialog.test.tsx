@@ -40,6 +40,7 @@ import {
   CALENDAR_EVENT_CONFIRM_CANCEL_ID,
   CALENDAR_EVENT_DELETE_BUTTON_ID,
   CALENDAR_EVENT_DISCARD_KEEP_ID,
+  calendarDayWindowHasUnsavedChanges,
   calendarEventRowId,
   eventTimeText,
   groupEventsByDate,
@@ -958,17 +959,17 @@ describe('the reminder choice: the three live hints', () => {
     expect(document.getElementById(CALENDAR_EVENT_HINT_IDS.whileOpen)).toBeNull();
 
     await user.selectOptions(reminder, 'שעה לפני');
-    expect(reminder).toHaveAccessibleDescription('מתי לקבל תזכורת לפני שהאירוע מתחיל. במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח.');
+    expect(reminder).toHaveAccessibleDescription('מתי לקבל תזכורת לפני שהאירוע מתחיל. במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח, או בפתיחה הבאה שלו אם האירוע עוד לא התחיל.');
     expect(document.getElementById(CALENDAR_EVENT_HINT_IDS.passed)).toBeNull(); // no start time yet
 
     // 7 September 2026 at 10:00 is in the past: the moment has passed.
     setTime(CALENDAR_EVENT_FIELD_IDS.startTime, '10:00');
     expect(reminder).toHaveAccessibleDescription(
-      'מתי לקבל תזכורת לפני שהאירוע מתחיל. מועד התזכורת הזה כבר עבר, ולכן לא תישלח תזכורת. במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח.',
+      'מתי לקבל תזכורת לפני שהאירוע מתחיל. מועד התזכורת הזה כבר עבר, ולכן לא תישלח תזכורת. במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח, או בפתיחה הבאה שלו אם האירוע עוד לא התחיל.',
     );
     // Heard when they appear: a polite region inside the dialog.
     const regions = [...dialog.querySelectorAll('[data-testid="live-region-polite"]')];
-    expect(regions.some((r) => r.textContent === 'מועד התזכורת הזה כבר עבר, ולכן לא תישלח תזכורת. במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח.')).toBe(true);
+    expect(regions.some((r) => r.textContent === 'מועד התזכורת הזה כבר עבר, ולכן לא תישלח תזכורת. במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח, או בפתיחה הבאה שלו אם האירוע עוד לא התחיל.')).toBe(true);
 
     await user.selectOptions(reminder, 'ללא תזכורת');
     expect(reminder).toHaveAccessibleDescription('מתי לקבל תזכורת לפני שהאירוע מתחיל.');
@@ -980,7 +981,7 @@ describe('the reminder choice: the three live hints', () => {
     const dialog = await openAddForm(user);
     expect(document.getElementById(CALENDAR_EVENT_HINT_IDS.off)).toBeNull();
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'תזכורת על האירוע' }), 'שבוע לפני');
-    expect(document.getElementById(CALENDAR_EVENT_HINT_IDS.off)).toHaveTextContent('התזכורות כבויות בהגדרות - תזכורות, ולכן לא תוצג תזכורת.');
+    expect(document.getElementById(CALENDAR_EVENT_HINT_IDS.off)).toHaveTextContent('התזכורות כבויות בהגדרות - תזכורות. כל עוד הן כבויות, לא מוצגת תזכורת.');
   });
 
   it('the moment rule: a moment in the future is not "passed"; the phone app never shows "only while the diary is open"', () => {
@@ -1135,6 +1136,92 @@ describe('after the reviews: the window and the rest of the app', () => {
     });
     await grid();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('the reading for the phone\'s notification tap: true exactly while the window holds something not saved (package 4)', async () => {
+    const { user } = renderWithShortcuts(() => undefined);
+    await grid();
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+    // The day view, and a form nobody typed in: nothing to lose.
+    const dialog = await openAddForm(user);
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Grandma birthday');
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(true);
+    // The discard step still holds it; "Keep editing" too; "Don't save" lets it go.
+    pressEscape();
+    await waitFor(() => expect(dialog).toHaveAccessibleName('לבטל את השינויים?'));
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(true);
+    await user.click(within(dialog).getByRole('button', { name: 'לא לשמור' }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+
+    // A changed reminder choice is a change too; going back to what it was is none.
+    await user.click(control(CALENDAR_DAY_ADD_EVENT_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('הוספת אירוע'));
+    await user.selectOptions(control<HTMLSelectElement>(CALENDAR_EVENT_FIELD_IDS.reminder), '1h');
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(true);
+    await user.selectOptions(control<HTMLSelectElement>(CALENDAR_EVENT_FIELD_IDS.reminder), 'none');
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+
+    // The window closed by a change of the month (what the tap avoids while the reading is true): false again.
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'x');
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(true);
+    act(() => {
+      void navigateTo('/calendar?year=2026&month=12');
+    });
+    await screen.findByText('דצמבר 2026', { selector: 'caption' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+  });
+
+  it('the reading for the tap: the delete step with typed changes and a running delete hold it; leaving the page with a dirty form lets it go', async () => {
+    let answer: () => void = () => undefined;
+    vi.mocked(api.calendar.removeEvent).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const { user } = renderWithShortcuts(() => undefined);
+    await grid();
+    await user.click(cell('2026-09-07'));
+    const dialog = await screen.findByRole('dialog', { name: DAY_TITLE() });
+    const edit = 'עריכת אירוע: Choir rehearsal';
+    await user.click(await within(dialog).findByRole('button', { name: /^Choir rehearsal/ }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(edit));
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+
+    // Typed changes, then the delete step: still held.
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), '!');
+    await user.click(control(CALENDAR_EVENT_DELETE_BUTTON_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('למחוק את האירוע "Choir rehearsal"?'));
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(true);
+    await user.click(control(CALENDAR_EVENT_CONFIRM_CANCEL_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(edit));
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), '{Backspace}');
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+
+    // A delete of the unchanged event still running: held (the form is clean, the window busy).
+    await user.click(control(CALENDAR_EVENT_DELETE_BUTTON_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('למחוק את האירוע "Choir rehearsal"?'));
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'מחיקה' }));
+    await waitFor(() => expect(calendarDayWindowHasUnsavedChanges()).toBe(true));
+    await act(async () => answer());
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
+
+    // A half-written event, then the page is left (a habit notification's tap goes to the Habits page):
+    // the window is gone, so the reading is false - later event taps navigate again.
+    await user.click(control(CALENDAR_DAY_ADD_EVENT_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('הוספת אירוע'));
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Half written');
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(true);
+    act(() => {
+      void navigateTo('/habits');
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(calendarDayWindowHasUnsavedChanges()).toBe(false);
   });
 
   it('the server\'s info loses calendar events while "Add event" has the focus: the focus goes to the heading of the list, never <body>', async () => {

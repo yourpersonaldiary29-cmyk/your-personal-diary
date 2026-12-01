@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'การเตือนนิสัย',
   'mobile.reminders.channelDescription': 'การเตือนตามเวลาที่คุณตั้งไว้สำหรับนิสัยของคุณ',
+  'mobile.reminders.eventChannel': 'การเตือนกิจกรรม',
+  'mobile.reminders.eventChannelDescription': 'การเตือนก่อนกิจกรรมในปฏิทินของคุณ',
   'mobile.reminders.genericBody': 'ถึงเวลาทำนิสัยอย่างหนึ่งของคุณแล้ว',
   'mobile.reminders.permissionText': 'เพื่อให้เตือนคุณได้แม้ปิดแอปอยู่ โทรศัพท์ต้องอนุญาตการแจ้งเตือนของ Your Personal Diary การเตือนถูกสร้างขึ้นในโทรศัพท์เอง ไม่มีสิ่งใดถูกส่งออกไป',
   'mobile.reminders.allow': 'อนุญาตการแจ้งเตือน',
   'mobile.reminders.granted': 'อนุญาตการแจ้งเตือนแล้ว การเตือนจะมาถึงแม้ปิดแอปอยู่ โดยปกติภายในไม่กี่นาทีหลังเวลาที่ตั้งไว้',
   'mobile.reminders.denied': 'การแจ้งเตือนของแอปนี้ถูกปิดอยู่ จนกว่าคุณจะเปิดในการตั้งค่าโทรศัพท์ (แอป → Your Personal Diary → การแจ้งเตือน) การเตือนจะแสดงเฉพาะตอนที่เปิดแอปอยู่เท่านั้น',
-  'mobile.reminders.showNames': 'แสดงชื่อนิสัยในการแจ้งเตือน',
-  'mobile.reminders.showNamesHint': 'ปิด: การแจ้งเตือนบอกเพียงว่าถึงเวลาทำนิสัยแล้ว เปิด: แสดงชื่อนิสัยด้วย รวมถึงบนหน้าจอล็อก',
+  'mobile.reminders.deniedIos': 'การแจ้งเตือนของแอปนี้ถูกปิดอยู่ จนกว่าคุณจะเปิดในการตั้งค่าของ iPhone (การตั้งค่า → การแจ้งเตือน → Your Personal Diary) การเตือนจะแสดงเฉพาะตอนที่เปิดแอปอยู่เท่านั้น',
+  'mobile.reminders.showNames': 'แสดงชื่อในการแจ้งเตือน',
+  'mobile.reminders.showNamesHint': 'ปิด: การแจ้งเตือนบอกเพียงว่าถึงเวลาทำนิสัยแล้วหรือกิจกรรมกำลังจะเริ่ม เปิด: แสดงชื่อนิสัยหรือกิจกรรมด้วย รวมถึงบนหน้าจอล็อก',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'ล็อกเมื่อฉันออกจากแอป',

@@ -94,13 +94,13 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'Připomínky',
-  'settings.reminders.enabled': 'Zobrazovat připomínky návyků',
+  'settings.reminders.enabled': 'Zobrazovat připomínky',
   'settings.reminders.hint':
     'Připomínky jsou jen místní oznámení – v počítači nebo v prohlížeči, kde je deník otevřený. Nic se nikam neodesílá.',
   'settings.reminders.hintPhone':
     'V tomto telefonu přichází připomínka jako oznámení, i když je aplikace zavřená. Připomínky vznikají přímo v telefonu; nic se nikam neodesílá.',
   'settings.reminders.explanation':
-    'Čas připomínky se nastavuje u každého návyku zvlášť na stránce návyků. Dokud je tato volba vypnutá, žádná připomínka se nezobrazí.',
+    'Čas připomínky návyku se nastavuje na stránce návyků, připomenutí události přímo v události v kalendáři. Dokud je tato volba vypnutá, žádná připomínka se nezobrazí.',
   'settings.reminders.on': 'Připomínky jsou zapnuté.',
   'settings.reminders.off': 'Připomínky jsou vypnuté.',
   'settings.reminders.habitsLink': 'Přejít na stránku návyků',

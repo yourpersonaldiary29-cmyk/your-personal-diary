@@ -93,10 +93,10 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'Promemoria',
-  'settings.reminders.enabled': 'Mostra i promemoria delle abitudini',
+  'settings.reminders.enabled': 'Mostra i promemoria',
   'settings.reminders.hint': 'I promemoria sono solo notifiche locali - sul computer o nel browser in cui il diario è aperto. Non viene inviato nulla all’esterno.',
   'settings.reminders.hintPhone': 'Su questo telefono un promemoria arriva come notifica, anche ad app chiusa. I promemoria vengono creati sul telefono stesso; non viene inviato nulla all’esterno.',
-  'settings.reminders.explanation': 'L’orario del promemoria si imposta per ogni abitudine nella pagina delle abitudini. Finché questa opzione è disattivata, non viene mostrato alcun promemoria.',
+  'settings.reminders.explanation': 'L’orario del promemoria di un’abitudine si imposta nella pagina delle abitudini, il promemoria di un evento nell’evento stesso, nel calendario. Finché questa opzione è disattivata, non viene mostrato alcun promemoria.',
   'settings.reminders.on': 'Promemoria attivati.',
   'settings.reminders.off': 'Promemoria disattivati.',
   'settings.reminders.habitsLink': 'Vai alla pagina delle abitudini',

@@ -93,13 +93,13 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'Hatırlatıcılar',
-  'settings.reminders.enabled': 'Alışkanlık hatırlatıcılarını göster',
+  'settings.reminders.enabled': 'Hatırlatıcıları göster',
   'settings.reminders.hint':
     'Hatırlatıcılar yalnızca yerel bildirimlerdir - günlüğün açık olduğu bilgisayarda veya tarayıcıda. Dışarıya hiçbir şey gönderilmez.',
   'settings.reminders.hintPhone':
     'Bu telefonda hatırlatıcı, uygulama kapalıyken de bildirim olarak gelir. Hatırlatıcılar telefonun kendisinde oluşturulur; dışarıya hiçbir şey gönderilmez.',
   'settings.reminders.explanation':
-    'Hatırlatma saati, alışkanlıklar sayfasında her alışkanlık için ayrı ayrı belirlenir. Bu seçenek kapalıyken hiçbir hatırlatıcı gösterilmez.',
+    'Bir alışkanlığın hatırlatma saati alışkanlıklar sayfasında, bir etkinliğin hatırlatıcısı ise takvimdeki etkinliğin kendisinde belirlenir. Bu seçenek kapalıyken hiçbir hatırlatıcı gösterilmez.',
   'settings.reminders.on': 'Hatırlatıcılar açıldı.',
   'settings.reminders.off': 'Hatırlatıcılar kapatıldı.',
   'settings.reminders.habitsLink': 'Alışkanlıklar sayfasına git',

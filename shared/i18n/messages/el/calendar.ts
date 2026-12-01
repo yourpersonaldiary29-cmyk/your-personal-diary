@@ -88,8 +88,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Υπενθύμιση για το συμβάν',
   'calendar.event.hint.reminder': 'Πότε να λάβεις υπενθύμιση πριν από την έναρξη του συμβάντος.',
   'calendar.event.reminderPassed': 'Η ώρα αυτής της υπενθύμισης έχει ήδη περάσει, γι’ αυτό δεν θα σταλεί υπενθύμιση.',
-  'calendar.event.reminderOff': 'Οι υπενθυμίσεις είναι απενεργοποιημένες στις Ρυθμίσεις - Υπενθυμίσεις, γι’ αυτό δεν θα εμφανιστεί υπενθύμιση.',
-  'calendar.event.reminderWhileOpen': 'Σε υπολογιστή ή σε πρόγραμμα περιήγησης, η υπενθύμιση εμφανίζεται μόνο όσο το ημερολόγιο είναι ανοιχτό.',
+  'calendar.event.reminderOff': 'Οι υπενθυμίσεις είναι απενεργοποιημένες στις Ρυθμίσεις - Υπενθυμίσεις. Όσο είναι απενεργοποιημένες, δεν εμφανίζεται καμία υπενθύμιση.',
+  'calendar.event.reminderWhileOpen': 'Σε υπολογιστή ή σε πρόγραμμα περιήγησης, η υπενθύμιση εμφανίζεται μόνο όσο το ημερολόγιο είναι ανοιχτό ή την επόμενη φορά που θα ανοίξει, αν το συμβάν δεν έχει αρχίσει ακόμη.',
   'calendar.event.submitAdd': 'Προσθήκη συμβάντος',
   'calendar.event.delete': 'Διαγραφή συμβάντος',
   'calendar.event.deleteConfirm.title': 'Διαγραφή του συμβάντος «{name}»;',
@@ -106,5 +106,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Το συμβάν «{name}» προστέθηκε.',
   'calendar.event.saved': 'Το συμβάν «{name}» αποθηκεύτηκε.',
   'calendar.event.deleted': 'Το συμβάν «{name}» διαγράφηκε.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Υπενθύμιση συμβάντος',
+  'calendar.event.notify.named': 'Το συμβάν «{name}» ξεκινά στις {date}, ώρα {time}.',
+  'calendar.event.notify.generic': 'Ένα συμβάν του μηνιαίου ημερολογίου σας ξεκινά στις {date}, ώρα {time}.',
 };
 export default messages;

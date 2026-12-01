@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Mementouri pentru obiceiuri',
   'mobile.reminders.channelDescription': 'Mementouri la orele pe care le-ați stabilit pentru obiceiurile dvs.',
+  'mobile.reminders.eventChannel': 'Mementouri pentru evenimente',
+  'mobile.reminders.eventChannelDescription': 'Mementouri înaintea evenimentelor din calendarul dvs.',
   'mobile.reminders.genericBody': 'E timpul pentru unul dintre obiceiurile dvs.',
   'mobile.reminders.permissionText': 'Pentru a vă aminti și când aplicația este închisă, telefonul trebuie să permită notificările pentru Your Personal Diary. Mementourile sunt create pe telefon - nimic nu îl părăsește.',
   'mobile.reminders.allow': 'Permite notificările',
   'mobile.reminders.granted': 'Notificările sunt permise. Mementourile sosesc chiar și cu aplicația închisă, de obicei în câteva minute de la ora stabilită.',
   'mobile.reminders.denied': 'Notificările sunt dezactivate pentru această aplicație. Până le activați în setările telefonului (Aplicații → Your Personal Diary → Notificări), mementourile apar doar cât timp aplicația este deschisă.',
-  'mobile.reminders.showNames': 'Afișează numele obiceiurilor în notificări',
-  'mobile.reminders.showNamesHint': 'Dezactivat: notificarea spune doar că e timpul pentru un obicei. Activat: se afișează numele obiceiului - și pe ecranul de blocare.',
+  'mobile.reminders.deniedIos': 'Notificările sunt dezactivate pentru această aplicație. Până le activați în configurările iPhone-ului (Configurări → Notificări → Your Personal Diary), mementourile apar doar cât timp aplicația este deschisă.',
+  'mobile.reminders.showNames': 'Afișează numele în notificări',
+  'mobile.reminders.showNamesHint': 'Dezactivat: notificarea spune doar că e timpul pentru un obicei sau că începe un eveniment. Activat: se afișează numele obiceiului sau al evenimentului - și pe ecranul de blocare.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Blochează când părăsesc aplicația',

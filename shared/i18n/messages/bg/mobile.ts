@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Напомняния за навици',
   'mobile.reminders.channelDescription': 'Напомняния в часовете, които сте задали за навиците си.',
+  'mobile.reminders.eventChannel': 'Напомняния за събития',
+  'mobile.reminders.eventChannelDescription': 'Напомняния преди събитията в календара ви.',
   'mobile.reminders.genericBody': 'Време е за един от вашите навици.',
   'mobile.reminders.permissionText': 'За да ви напомня и при затворено приложение, телефонът трябва да разреши известията за Your Personal Diary. Напомнянията се създават на самия телефон - нищо не излиза от него.',
   'mobile.reminders.allow': 'Разрешаване на известията',
   'mobile.reminders.granted': 'Известията са разрешени. Напомнянията пристигат дори при затворено приложение, обикновено до няколко минути след зададения час.',
   'mobile.reminders.denied': 'Известията за това приложение са изключени. Докато не ги включите в настройките на телефона (Приложения → Your Personal Diary → Известия), напомнянията ще се показват само при отворено приложение.',
-  'mobile.reminders.showNames': 'Показване на имената на навиците в известията',
-  'mobile.reminders.showNamesHint': 'Изключено: известието казва само, че е време за навик. Включено: показва се името на навика - и на заключения екран.',
+  'mobile.reminders.deniedIos': 'Известията за това приложение са изключени. Докато не ги включите в настройките на iPhone (Настройки → Известия → Your Personal Diary), напомнянията ще се показват само при отворено приложение.',
+  'mobile.reminders.showNames': 'Показване на имената в известията',
+  'mobile.reminders.showNamesHint': 'Изключено: известието казва само, че е време за навик или че започва събитие. Включено: показва се името на навика или на събитието - и на заключения екран.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Заключване, когато напусна приложението',

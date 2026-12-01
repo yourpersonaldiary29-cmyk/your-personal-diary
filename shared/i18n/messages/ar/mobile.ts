@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'تذكيرات العادات',
   'mobile.reminders.channelDescription': 'تذكيرات في الأوقات التي حددتها لعاداتك.',
+  'mobile.reminders.eventChannel': 'تذكيرات الأحداث',
+  'mobile.reminders.eventChannelDescription': 'تذكيرات قبل الأحداث في تقويمك.',
   'mobile.reminders.genericBody': 'حان وقت إحدى عاداتك.',
   'mobile.reminders.permissionText': 'لكي يذكّرك الهاتف حتى عندما يكون التطبيق مغلقًا، يجب أن يسمح بالإشعارات لتطبيق Your Personal Diary. تُنشأ التذكيرات على الهاتف نفسه - ولا يخرج منه أي شيء.',
   'mobile.reminders.allow': 'السماح بالإشعارات',
   'mobile.reminders.granted': 'الإشعارات مسموح بها. تصل التذكيرات حتى عندما يكون التطبيق مغلقًا، عادةً خلال دقائق قليلة من الوقت المحدد.',
   'mobile.reminders.denied': 'الإشعارات متوقفة لهذا التطبيق. إلى أن تفعّلها في إعدادات الهاتف (التطبيقات ← Your Personal Diary ← الإشعارات)، ستظهر التذكيرات فقط عندما يكون التطبيق مفتوحًا.',
-  'mobile.reminders.showNames': 'إظهار أسماء العادات في الإشعارات',
-  'mobile.reminders.showNamesHint': 'متوقف: يذكر الإشعار فقط أن وقت إحدى العادات قد حان. مفعّل: يظهر اسم العادة - وعلى شاشة القفل أيضًا.',
+  'mobile.reminders.deniedIos': 'الإشعارات متوقفة لهذا التطبيق. إلى أن تفعّلها في إعدادات iPhone (الإعدادات ← الإشعارات ← Your Personal Diary)، ستظهر التذكيرات فقط عندما يكون التطبيق مفتوحًا.',
+  'mobile.reminders.showNames': 'إظهار الأسماء في الإشعارات',
+  'mobile.reminders.showNamesHint': 'متوقف: يذكر الإشعار فقط أن وقت إحدى العادات قد حان أو أن حدثًا سيبدأ. مفعّل: يظهر اسم العادة أو الحدث - وعلى شاشة القفل أيضًا.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'القفل عند مغادرة التطبيق',

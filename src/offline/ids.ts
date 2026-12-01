@@ -65,12 +65,25 @@ export function idKindOf(kind: SyncOpKind): IdKind {
   }
 }
 
+/** True when both byte arrays hold the same bytes (false when `a` is missing). */
+function sameBytes(a: Uint8Array | undefined, b: Uint8Array): boolean {
+  if (!a || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 export class IdMap {
   private byLocal = new Map<number, IdMapEntry>();
   private byClient = new Map<string, IdMapEntry>();
   private byServer = new Map<string, IdMapEntry>();
   /** `LEARN_FLOOR` as this tab last saw it (device ms; -Infinity: no restore). */
   private restoredAt = Number.NEGATIVE_INFINITY;
+  /**
+   * `LEARN_FLOOR` as the map in memory last took it (`load`, `follow`). Not raised by `learn`, which reads
+   * the floor without dropping anything: a restore of another tab that `learn` met first is still taken
+   * over by the next `follow`.
+   */
+  private mapFloor = Number.NEGATIVE_INFINITY;
 
   constructor(
     private readonly store: OfflineStore,
@@ -80,6 +93,7 @@ export class IdMap {
   async load(): Promise<void> {
     const { rows, floor } = await this.store.tx(['idmap', 'meta'], 'readonly', async (t) => ({ rows: await t.getAll('idmap'), floor: await t.get('meta', LEARN_FLOOR) }));
     if (typeof floor?.value === 'number' && floor.value > this.restoredAt) this.restoredAt = floor.value;
+    if (typeof floor?.value === 'number' && floor.value > this.mapFloor) this.mapFloor = floor.value;
     const entries: IdMapEntry[] = [];
     for (const row of rows) {
       try {
@@ -91,7 +105,77 @@ export class IdMap {
     this.replaceAll(entries);
   }
 
+  /**
+   * Another tab of this account changed the id map at rest (its message on the engine's channel): take
+   * what this tab lacks. One read-only transaction reads the rows and `LEARN_FLOOR`; then, in memory and
+   * without a further await, an entry whose local id this tab does not hold is ADDED, and an entry this
+   * tab holds without a server id gets the server id the row names (same client id). Nothing is ever
+   * removed and a server id this tab holds is never replaced: every writer of this tab remembers AFTER its
+   * own transaction committed (`enqueue`, the replayer's acknowledgement, `learn`, `restore`), so a
+   * snapshot read before that commit can only lack what memory already has - and a 401 purge in another
+   * tab (the rows cleared, the outbox kept) does not empty this tab's memory. A row whose local id this
+   * tab holds under another client id is left alone (the rule of `taught`), and so is a row whose server
+   * id this tab holds for another local id. Only the rows that can teach something are decrypted (a local
+   * id held WITH a server id teaches nothing); a row this key cannot read is ignored, as in `load`.
+   *
+   * The one exception: `LEARN_FLOOR` at rest is later than what this tab's map last took - another tab handled a
+   * restore on the server since, integer ids may name other records now, and this tab takes the map as it
+   * is at rest, as `dropServerMappings` does for itself (server ids the other tab dropped go here too;
+   * that tab wrote the floor and deleted those rows in one transaction, so a floor at rest never stands
+   * next to the rows it dropped).
+   * Kept from memory then: entries without a server id that are not at rest (creates of this tab still
+   * waiting, also after a 401 purge there), and whatever this tab remembered while the read ran.
+   *
+   * When this tab replaced or cleared its own map while the read ran (`load`, `dropServerMappings`,
+   * `forgetAll`), the snapshot may be older than that: it is read again.
+   */
+  async follow(): Promise<void> {
+    for (;;) {
+      const generation = this.generation;
+      const touched = new Set<number>();
+      this.touchedDuringFollow.add(touched);
+      try {
+        const { rows, floor } = await this.store.tx(['idmap', 'meta'], 'readonly', async (t) => ({ rows: await t.getAll('idmap'), floor: await t.get('meta', LEARN_FLOOR) }));
+        const restored = typeof floor?.value === 'number' && floor.value > this.mapFloor ? floor.value : null;
+        const read: IdMapEntry[] = [];
+        for (const row of rows) {
+          if (restored === null && this.byLocal.get(row.localId)?.serverId !== undefined) continue;
+          try {
+            read.push(await decryptValue<IdMapEntry>(this.keys, 'idmap', row.localId, row.ct));
+          } catch {
+            /* unreadable row: ignored (never written by this key) */
+          }
+        }
+        if (generation !== this.generation) continue;
+        if (restored !== null) {
+          this.mapFloor = restored;
+          if (restored > this.restoredAt) this.restoredAt = restored;
+          const atRest = new Set(read.map((e) => e.localId));
+          const kept = [...this.byLocal.values()].filter((e) => !touched.has(e.localId) && e.serverId === undefined && !atRest.has(e.localId));
+          const lately = [...touched].map((id) => this.byLocal.get(id)).filter((e): e is IdMapEntry => e !== undefined);
+          this.replaceAll([...read.filter((e) => !touched.has(e.localId)), ...kept, ...lately]);
+          return;
+        }
+        for (const e of read) {
+          const held = this.byLocal.get(e.localId);
+          if (held && (held.clientId !== e.clientId || held.serverId !== undefined || e.serverId === undefined)) continue;
+          if (e.serverId !== undefined && this.byServer.has(`${e.kind}:${e.serverId}`)) continue;
+          this.remember(e);
+        }
+        return;
+      } finally {
+        this.touchedDuringFollow.delete(touched);
+      }
+    }
+  }
+
+  /** Counts `replaceAll` (a follow whose read ran across one reads again). */
+  private generation = 0;
+  /** Per running `follow`: the local ids this tab remembered while its read ran. */
+  private readonly touchedDuringFollow = new Set<Set<number>>();
+
   private replaceAll(entries: IdMapEntry[]): void {
+    this.generation++;
     this.byLocal.clear();
     this.byClient.clear();
     this.byServer.clear();
@@ -109,6 +193,7 @@ export class IdMap {
     const old = this.byLocal.get(e.localId);
     if (old && old.serverId !== undefined) this.byServer.delete(`${old.kind}:${old.serverId}`);
     this.index(e);
+    for (const touched of this.touchedDuringFollow) touched.add(e.localId);
   }
 
   /**
@@ -267,22 +352,45 @@ export class IdMap {
    * still in the outbox, addressed by their client id - stay. A create still in the outbox whose server
    * id was LEARNED from an answer (`learn`) has one, so its entry goes here too: the engine writes it again
    * without the server id right after (`OfflineEngine.forgetAfterRestore` -> `reconcileLocalIds`).
-   * Re-reads the store first, so mappings written by another tab go too. First it records the restore's
-   * time (`LEARN_FLOOR`): an answer obtained before it never teaches a server id again (`learn`).
+   * Re-reads the store first, so mappings written by another tab go too. It records the restore's time
+   * (`LEARN_FLOOR`: an answer obtained before it never teaches a server id again, `learn`) and deletes the
+   * rows that hold a server id in ONE transaction, so another tab never finds the new floor next to the
+   * old rows (`follow` takes the map at rest when the floor moved). The rows are decrypted before that
+   * transaction (no other await may run inside it); when they changed in between (another tab wrote one),
+   * nothing is written and they are read again.
    */
   async dropServerMappings(at: number = Date.now()): Promise<void> {
     this.restoredAt = Math.max(this.restoredAt, at);
-    await this.store.tx(['meta'], 'readwrite', async (t) => {
-      const row = await t.get('meta', LEARN_FLOOR);
-      if (!(typeof row?.value === 'number' && row.value >= at)) await t.put('meta', { name: LEARN_FLOOR, value: at });
-    });
-    await this.load();
-    const gone = [...this.byLocal.values()].filter((e) => e.serverId !== undefined).map((e) => e.localId);
-    if (!gone.length) return;
-    await this.store.tx(['idmap'], 'readwrite', async (t) => {
-      for (const localId of gone) await t.delete('idmap', localId);
-    });
-    this.replaceAll([...this.byLocal.values()].filter((e) => e.serverId === undefined));
+    for (;;) {
+      const { rows } = await this.store.tx(['idmap', 'meta'], 'readonly', async (t) => ({ rows: await t.getAll('idmap') }));
+      const read = new Map<number, { ct: Uint8Array; entry: IdMapEntry | null }>();
+      for (const row of rows) {
+        let entry: IdMapEntry | null = null;
+        try {
+          entry = await decryptValue<IdMapEntry>(this.keys, 'idmap', row.localId, row.ct);
+        } catch {
+          /* unreadable row: ignored (never written by this key), as in `load` */
+        }
+        read.set(row.localId, { ct: row.ct, entry });
+      }
+      const floor = await this.store.tx(['idmap', 'meta'], 'readwrite', async (t) => {
+        const now = await t.getAll('idmap');
+        if (now.length !== read.size || now.some((r) => !sameBytes(read.get(r.localId)?.ct, r.ct))) return null;
+        const row = await t.get('meta', LEARN_FLOOR);
+        let value = typeof row?.value === 'number' ? row.value : Number.NEGATIVE_INFINITY;
+        if (!(value >= at)) {
+          await t.put('meta', { name: LEARN_FLOOR, value: at });
+          value = at;
+        }
+        for (const [localId, { entry }] of read) if (entry?.serverId !== undefined) await t.delete('idmap', localId);
+        return value;
+      });
+      if (floor === null) continue;
+      if (floor > this.restoredAt) this.restoredAt = floor;
+      if (floor > this.mapFloor) this.mapFloor = floor;
+      this.replaceAll([...read.values()].flatMap(({ entry }) => (entry && entry.serverId === undefined ? [entry] : [])));
+      return;
+    }
   }
 
   /** The encrypted row of an entry (encrypt BEFORE the transaction that writes it). */

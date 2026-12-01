@@ -63,6 +63,19 @@ import {
 } from './CalendarEventForm';
 import { CALENDAR_EVENT_TEXTS as CET } from './texts';
 
+/**
+ * True while the window of a day holds something not saved yet: a form (or its discard / delete step)
+ * whose content differs from what it was opened with, or a save or a delete still running. Kept
+ * current by the open window and false whenever no window is open. Read by the phone's notification
+ * tap (mobile/platform/index.ts): a change of the shown month closes the window and would drop the
+ * form without the "Discard the changes?" step, so the tap then leaves the month alone.
+ */
+let unsavedChangesInWindow = false;
+
+export function calendarDayWindowHasUnsavedChanges(): boolean {
+  return unsavedChangesInWindow;
+}
+
 /** The four views of the window (see the module comment). */
 export type CalendarDayView = 'day' | 'form' | 'discard' | 'confirm';
 
@@ -373,6 +386,15 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
   };
 
   const formDirty = state.view !== 'day' && draftHasChanges(state.draft, state.baseline);
+
+  // The reading of calendarDayWindowHasUnsavedChanges (a layout effect: current before the browser paints).
+  const holdsUnsaved = open && (formDirty || state.busy);
+  useLayoutEffect(() => {
+    unsavedChangesInWindow = holdsUnsaved;
+    return () => {
+      unsavedChangesInWindow = false;
+    };
+  }, [holdsUnsaved]);
 
   /** Back to the day view without saving: the focus on the edited event's row, or on "Add event". */
   const leaveForm = () => go('day', { event: null, focus: rowFocusTarget(state.event?.id ?? null) });

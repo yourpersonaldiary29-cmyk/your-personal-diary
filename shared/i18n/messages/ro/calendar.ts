@@ -83,8 +83,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Memento pentru eveniment',
   'calendar.event.hint.reminder': 'Când să primești un memento înainte de începerea evenimentului.',
   'calendar.event.reminderPassed': 'Momentul acestui memento a trecut deja, așa că nu va fi trimis niciun memento.',
-  'calendar.event.reminderOff': 'Mementourile sunt dezactivate în Setări - Mementouri, așa că nu va fi afișat niciun memento.',
-  'calendar.event.reminderWhileOpen': 'Pe un computer sau într-un browser, mementoul apare doar cât timp jurnalul este deschis.',
+  'calendar.event.reminderOff': 'Mementourile sunt dezactivate în Setări - Mementouri. Cât timp sunt dezactivate, nu este afișat niciun memento.',
+  'calendar.event.reminderWhileOpen': 'Pe un computer sau într-un browser, mementoul apare doar cât timp jurnalul este deschis sau la următoarea deschidere, dacă evenimentul nu a început încă.',
   'calendar.event.submitAdd': 'Adaugă un eveniment',
   'calendar.event.delete': 'Șterge evenimentul',
   'calendar.event.deleteConfirm.title': 'Ștergi evenimentul „{name}”?',
@@ -101,5 +101,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Evenimentul „{name}” a fost adăugat.',
   'calendar.event.saved': 'Evenimentul „{name}” a fost salvat.',
   'calendar.event.deleted': 'Evenimentul „{name}” a fost șters.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Memento pentru un eveniment',
+  'calendar.event.notify.named': 'Evenimentul „{name}” începe pe {date} la ora {time}.',
+  'calendar.event.notify.generic': 'Un eveniment din calendarul dvs. începe pe {date} la ora {time}.',
 };
 export default messages;

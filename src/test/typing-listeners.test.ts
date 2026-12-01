@@ -49,6 +49,8 @@ const KNOWN: Record<string, string> = {
   "/src/hooks/useAutoLock.ts: document.addEventListener('visibilitychange')": 'Not a typing event, never dispatched inside one.',
   "/src/hooks/useKeyboardShortcuts.ts: window.addEventListener('keydown')":
     'Bubble phase, after React; a shortcut calls preventDefault, so no text is inserted and no input event follows.',
+  "/src/hooks/useReminders.ts: window.addEventListener(LOCKED_EVENT)":
+    "The app's own event for a locked session (a 423 answer); dispatched by the api client after an answer, never inside a typing event. It only sets a local flag of the reminders' minute tick and renders nothing.",
   "/src/hooks/useUnsavedChangesGuard.ts: window.addEventListener('beforeunload')": 'Not a typing event.',
   "/src/hooks/useUpdateGate.ts: document.addEventListener('input')":
     'Capture phase, on purpose; it only RECORDS the typing - setTypedOnPage(true) notifies nobody (the fault of 1.1.0 when it did).',

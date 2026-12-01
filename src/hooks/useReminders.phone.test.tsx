@@ -5,9 +5,15 @@
  */
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, screen, waitFor } from '@testing-library/react';
+import type { CalendarEvent } from '@shared/types';
 import * as api from '@/api';
+import { __resetConnectionForTests, setServerInfo } from '@/api';
+import { tr } from '@/i18n/runtime';
+import { fakeServerInfo } from '@/offline/test-utils/fake-sync-server';
 import { Providers, type ProviderOptions } from '@/test/render';
+import { formatClock, formatLongDate } from '@/utils/dates';
+import { __resetCalEventFiredMemoryForTests } from './calendar-event-reminders';
 import { askPhoneNotificationPermission, setPhoneReminders, useReminders, type PhoneNotificationPermission, type PhoneReminders } from './useReminders';
 
 vi.mock('@/api', async (importOriginal) => {
@@ -96,6 +102,52 @@ describe('useReminders on the phone', () => {
     options.lock = { locked: false };
     rerender();
     await waitFor(() => expect(phone.sync).toHaveBeenCalledTimes(2));
+  });
+
+  it('the fallback poll (notifications not allowed) includes the calendar events; once allowed, the phone plans them and the poll stops', async () => {
+    const MINUTE = 60_000;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 3, 9, 59, 30)); // the event starts at 10:00, its reminder was at 09:00
+      __resetCalEventFiredMemoryForTests();
+      localStorage.clear();
+      act(() => setServerInfo(fakeServerInfo({ calendarEvents: 1 })));
+      const event: CalendarEvent = {
+        id: 4,
+        date: '2026-12-03',
+        name: 'Dentist',
+        description: '',
+        startTime: '10:00',
+        endTime: null,
+        reminder: '1h',
+        createdAt: '2026-12-01T08:00:00.000Z',
+        updatedAt: '2026-12-01T08:00:00.000Z',
+      };
+      vi.mocked(api.calendar.events).mockReset().mockResolvedValue([event]);
+      const settle = async () => {
+        for (let i = 0; i < 10; i += 1) await act(async () => void (await vi.advanceTimersByTimeAsync(1)));
+      };
+      const body = tr('calendar.event.notify.named', { name: 'Dentist', date: formatLongDate(event.date), time: formatClock('10:00') });
+
+      const phone = fakePhone('denied');
+      setPhoneReminders(phone);
+      renderHook(() => useReminders(), { wrapper: wrapperFor({ auth: 'authenticated', settings: { remindersEnabled: true } }) });
+      await settle();
+      expect(api.calendar.events).toHaveBeenCalledTimes(1);
+      // No system notification inside the phone's web view: the in-app message.
+      expect(screen.getByText(body)).toBeInTheDocument();
+
+      // Allowed now: the host plans (habits and events); the poll stops.
+      phone.state = 'granted';
+      phone.notify();
+      await settle();
+      await act(async () => void (await vi.advanceTimersByTimeAsync(3 * MINUTE)));
+      await settle();
+      expect(api.calendar.events).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+      act(() => __resetConnectionForTests());
+    }
   });
 
   it('plans "disabled" without a session or with reminders off', async () => {

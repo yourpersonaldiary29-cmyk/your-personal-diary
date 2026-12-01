@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Promemoria delle abitudini',
   'mobile.reminders.channelDescription': 'Promemoria agli orari che hai impostato per le tue abitudini.',
+  'mobile.reminders.eventChannel': 'Promemoria degli eventi',
+  'mobile.reminders.eventChannelDescription': 'Promemoria prima degli eventi del tuo calendario.',
   'mobile.reminders.genericBody': 'È ora di una delle tue abitudini.',
   'mobile.reminders.permissionText': 'Per ricordartelo anche ad app chiusa, il telefono deve consentire le notifiche di Your Personal Diary. I promemoria vengono creati sul telefono stesso: nulla lo lascia.',
   'mobile.reminders.allow': 'Consenti le notifiche',
   'mobile.reminders.granted': 'Le notifiche sono consentite. I promemoria arrivano anche ad app chiusa, di solito entro pochi minuti dall\'orario impostato.',
   'mobile.reminders.denied': 'Le notifiche sono disattivate per questa app. Finché non le attivi nelle impostazioni del telefono (App → Your Personal Diary → Notifiche), i promemoria compaiono solo ad app aperta.',
-  'mobile.reminders.showNames': 'Mostra i nomi delle abitudini nelle notifiche',
-  'mobile.reminders.showNamesHint': 'Disattivato: la notifica dice solo che è ora di un\'abitudine. Attivato: viene mostrato il nome dell\'abitudine, anche nella schermata di blocco.',
+  'mobile.reminders.deniedIos': 'Le notifiche sono disattivate per questa app. Finché non le attivi nelle impostazioni dell’iPhone (Impostazioni → Notifiche → Your Personal Diary), i promemoria compaiono solo ad app aperta.',
+  'mobile.reminders.showNames': 'Mostra i nomi nelle notifiche',
+  'mobile.reminders.showNamesHint': 'Disattivato: la notifica dice solo che è ora di un’abitudine o che sta per iniziare un evento. Attivato: viene mostrato il nome dell’abitudine o dell’evento, anche nella schermata di blocco.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Blocca quando esco dall\'app',

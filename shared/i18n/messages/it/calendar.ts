@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Promemoria dell’evento',
   'calendar.event.hint.reminder': 'Quando ricevere un promemoria prima che l’evento inizi.',
   'calendar.event.reminderPassed': 'L’ora di questo promemoria è già passata, quindi non verrà inviato alcun promemoria.',
-  'calendar.event.reminderOff': 'I promemoria sono disattivati in Impostazioni - Promemoria, quindi non verrà mostrato alcun promemoria.',
-  'calendar.event.reminderWhileOpen': 'Su un computer o in un browser, il promemoria compare solo mentre il diario è aperto.',
+  'calendar.event.reminderOff': 'I promemoria sono disattivati in Impostazioni - Promemoria. Finché sono disattivati, non viene mostrato alcun promemoria.',
+  'calendar.event.reminderWhileOpen': 'Su un computer o in un browser, il promemoria compare solo mentre il diario è aperto, oppure alla successiva apertura se l’evento non è ancora iniziato.',
   'calendar.event.submitAdd': 'Aggiungi evento',
   'calendar.event.delete': 'Elimina evento',
   'calendar.event.deleteConfirm.title': 'Eliminare l’evento “{name}”?',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'L’evento “{name}” è stato aggiunto.',
   'calendar.event.saved': 'L’evento “{name}” è stato salvato.',
   'calendar.event.deleted': 'L’evento “{name}” è stato eliminato.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Promemoria evento',
+  'calendar.event.notify.named': 'L’evento “{name}” inizia il {date} alle {time}.',
+  'calendar.event.notify.generic': 'Un evento del tuo calendario inizia il {date} alle {time}.',
 };
 export default messages;

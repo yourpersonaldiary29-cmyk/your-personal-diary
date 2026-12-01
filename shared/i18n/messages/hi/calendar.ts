@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'कार्यक्रम का रिमाइंडर',
   'calendar.event.hint.reminder': 'कार्यक्रम शुरू होने से कितना पहले रिमाइंडर मिले।',
   'calendar.event.reminderPassed': 'इस रिमाइंडर का समय पहले ही निकल चुका है, इसलिए कोई रिमाइंडर नहीं भेजा जाएगा।',
-  'calendar.event.reminderOff': 'सेटिंग्स - रिमाइंडर में रिमाइंडर बंद हैं, इसलिए कोई रिमाइंडर नहीं दिखाया जाएगा।',
-  'calendar.event.reminderWhileOpen': 'कंप्यूटर या ब्राउज़र में रिमाइंडर तभी दिखता है जब डायरी खुली हो।',
+  'calendar.event.reminderOff': 'सेटिंग्स - रिमाइंडर में रिमाइंडर बंद हैं। जब तक वे बंद हैं, कोई रिमाइंडर नहीं दिखाया जाता।',
+  'calendar.event.reminderWhileOpen': 'कंप्यूटर या ब्राउज़र में रिमाइंडर तभी दिखता है जब डायरी खुली हो, या अगली बार डायरी खोलने पर, अगर कार्यक्रम अभी शुरू नहीं हुआ है।',
   'calendar.event.submitAdd': 'कार्यक्रम जोड़ें',
   'calendar.event.delete': 'कार्यक्रम हटाएँ',
   'calendar.event.deleteConfirm.title': 'कार्यक्रम "{name}" हटाएँ?',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'कार्यक्रम "{name}" जोड़ा गया।',
   'calendar.event.saved': 'कार्यक्रम "{name}" सहेजा गया।',
   'calendar.event.deleted': 'कार्यक्रम "{name}" हटाया गया।',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'कार्यक्रम रिमाइंडर',
+  'calendar.event.notify.named': 'कार्यक्रम "{name}" {date} को {time} पर शुरू होगा।',
+  'calendar.event.notify.generic': 'आपके कैलेंडर का एक कार्यक्रम {date} को {time} पर शुरू होगा।',
 };
 export default messages;

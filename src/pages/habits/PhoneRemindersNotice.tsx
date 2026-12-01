@@ -15,6 +15,7 @@ import { useAnnouncer } from '@/context/AnnouncerContext';
 import { askPhoneNotificationPermission, type PhoneNotificationPermission, type PhoneReminders } from '@/hooks/useReminders';
 import { tr } from '@/i18n/runtime';
 import { errorMessage } from '@/utils/errors';
+import { notificationsDeniedText } from '@/utils/notification-texts';
 
 export interface PhoneRemindersNoticeProps {
   phone: PhoneReminders;
@@ -64,7 +65,7 @@ export function PhoneRemindersNotice({ phone, onSettled }: PhoneRemindersNoticeP
     // 'prompt' after "Don't allow" (Android's first refusal): the button stays, and the sentence
     // with the settings path would not match the screen - so nothing is announced then.
     if (next === 'prompt') return;
-    announce(next === 'granted' ? tr('mobile.reminders.granted') : tr('mobile.reminders.denied'), 'polite');
+    announce(next === 'granted' ? tr('mobile.reminders.granted') : notificationsDeniedText(), 'polite');
     onSettled?.();
   };
 
@@ -83,7 +84,7 @@ export function PhoneRemindersNotice({ phone, onSettled }: PhoneRemindersNoticeP
   if (permission === 'denied') {
     return (
       <Alert kind="warning" role="none" data-testid="phone-reminders-notice">
-        {tr('mobile.reminders.denied')}
+        {notificationsDeniedText()}
       </Alert>
     );
   }

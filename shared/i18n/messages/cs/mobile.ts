@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Připomínky návyků',
   'mobile.reminders.channelDescription': 'Připomínky v časech, které jste nastavili pro své návyky.',
+  'mobile.reminders.eventChannel': 'Připomínky událostí',
+  'mobile.reminders.eventChannelDescription': 'Připomínky před událostmi ve vašem kalendáři.',
   'mobile.reminders.genericBody': 'Je čas na jeden z vašich návyků.',
   'mobile.reminders.permissionText': 'Aby vám telefon připomínal i při zavřené aplikaci, musí povolit oznámení pro Your Personal Diary. Připomínky vznikají přímo v telefonu - nic z něj neodchází.',
   'mobile.reminders.allow': 'Povolit oznámení',
   'mobile.reminders.granted': 'Oznámení jsou povolena. Připomínky přicházejí i při zavřené aplikaci, obvykle do několika minut od nastaveného času.',
   'mobile.reminders.denied': 'Oznámení jsou pro tuto aplikaci vypnutá. Dokud je nezapnete v nastavení telefonu (Aplikace → Your Personal Diary → Oznámení), připomínky se zobrazí jen při otevřené aplikaci.',
-  'mobile.reminders.showNames': 'Zobrazovat názvy návyků v oznámeních',
-  'mobile.reminders.showNamesHint': 'Vypnuto: oznámení jen říká, že je čas na návyk. Zapnuto: zobrazí se název návyku - i na zamykací obrazovce.',
+  'mobile.reminders.deniedIos': 'Oznámení jsou pro tuto aplikaci vypnutá. Dokud je nezapnete v nastavení iPhonu (Nastavení → Oznámení → Your Personal Diary), připomínky se zobrazí jen při otevřené aplikaci.',
+  'mobile.reminders.showNames': 'Zobrazovat názvy v oznámeních',
+  'mobile.reminders.showNamesHint': 'Vypnuto: oznámení jen říká, že je čas na návyk nebo že začíná událost. Zapnuto: zobrazí se název návyku nebo události - i na zamykací obrazovce.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Zamknout, když opustím aplikaci',

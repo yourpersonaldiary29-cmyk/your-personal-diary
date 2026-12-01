@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Alışkanlık hatırlatıcıları',
   'mobile.reminders.channelDescription': 'Alışkanlıklarınız için belirlediğiniz saatlerde hatırlatmalar.',
+  'mobile.reminders.eventChannel': 'Etkinlik hatırlatıcıları',
+  'mobile.reminders.eventChannelDescription': 'Takviminizdeki etkinliklerden önce hatırlatmalar.',
   'mobile.reminders.genericBody': 'Alışkanlıklarınızdan birinin zamanı geldi.',
   'mobile.reminders.permissionText': 'Uygulama kapalıyken de hatırlatabilmesi için telefonun Your Personal Diary bildirimlerine izin vermesi gerekir. Hatırlatıcılar telefonun kendisinde oluşturulur - hiçbir şey dışarı çıkmaz.',
   'mobile.reminders.allow': 'Bildirimlere izin ver',
   'mobile.reminders.granted': 'Bildirimlere izin verildi. Hatırlatıcılar uygulama kapalıyken de gelir; genellikle belirlenen saatten birkaç dakika sonra.',
   'mobile.reminders.denied': 'Bu uygulama için bildirimler kapalı. Telefon ayarlarından açana kadar (Uygulamalar → Your Personal Diary → Bildirimler) hatırlatıcılar yalnızca uygulama açıkken görünür.',
-  'mobile.reminders.showNames': 'Bildirimlerde alışkanlık adlarını göster',
-  'mobile.reminders.showNamesHint': 'Kapalı: bildirim yalnızca bir alışkanlığın zamanının geldiğini söyler. Açık: alışkanlığın adı gösterilir - kilit ekranında da.',
+  'mobile.reminders.deniedIos': 'Bu uygulama için bildirimler kapalı. iPhone ayarlarından açana kadar (Ayarlar → Bildirimler → Your Personal Diary) hatırlatıcılar yalnızca uygulama açıkken görünür.',
+  'mobile.reminders.showNames': 'Bildirimlerde adları göster',
+  'mobile.reminders.showNamesHint': 'Kapalı: bildirim yalnızca bir alışkanlığın zamanının geldiğini ya da bir etkinliğin başladığını söyler. Açık: alışkanlığın ya da etkinliğin adı gösterilir - kilit ekranında da.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Uygulamadan çıkınca kilitle',

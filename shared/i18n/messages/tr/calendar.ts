@@ -96,8 +96,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Etkinlik hatırlatıcısı',
   'calendar.event.hint.reminder': 'Etkinlik başlamadan ne zaman hatırlatıcı almak istediğiniz.',
   'calendar.event.reminderPassed': 'Bu hatırlatıcının zamanı geçti, bu yüzden hatırlatıcı gönderilmeyecek.',
-  'calendar.event.reminderOff': 'Hatırlatıcılar Ayarlar - Hatırlatıcılar bölümünde kapalı, bu yüzden hatırlatıcı gösterilmeyecek.',
-  'calendar.event.reminderWhileOpen': 'Bilgisayarda veya tarayıcıda hatırlatıcı yalnızca günlük açıkken görünür.',
+  'calendar.event.reminderOff': 'Hatırlatıcılar Ayarlar - Hatırlatıcılar bölümünde kapalı. Kapalı oldukları sürece hiçbir hatırlatıcı gösterilmez.',
+  'calendar.event.reminderWhileOpen': 'Bilgisayarda veya tarayıcıda hatırlatıcı yalnızca günlük açıkken ya da etkinlik henüz başlamadıysa günlüğün bir sonraki açılışında görünür.',
   'calendar.event.submitAdd': 'Etkinlik ekle',
   'calendar.event.delete': 'Etkinliği sil',
   'calendar.event.deleteConfirm.title': '"{name}" etkinliği silinsin mi?',
@@ -114,5 +114,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': '"{name}" etkinliği eklendi.',
   'calendar.event.saved': '"{name}" etkinliği kaydedildi.',
   'calendar.event.deleted': '"{name}" etkinliği silindi.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Etkinlik hatırlatıcısı',
+  'calendar.event.notify.named': '"{name}" etkinliğinin başlangıcı: {date}, saat {time}.',
+  'calendar.event.notify.generic': 'Takviminizdeki bir etkinliğin başlangıcı: {date}, saat {time}.',
 };
 export default messages;

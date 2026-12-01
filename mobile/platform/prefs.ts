@@ -6,7 +6,7 @@
  *
  *  - lockOnLeave     "Lock when I leave the app"                                default ON
  *  - privacyScreen   "Hide content in recent apps and block screenshots"       default ON
- *  - showHabitNames  "Show habit names in notifications"                        default OFF
+ *  - showHabitNames  "Show names in notifications" (habits and events; the key kept) default OFF
  *  - biometricUnlock "Unlock with fingerprint or face" (behind a feature flag)   default OFF
  */
 import type { PreferencesPlugin } from '@capacitor/preferences';

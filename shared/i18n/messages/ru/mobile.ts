@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Напоминания о привычках',
   'mobile.reminders.channelDescription': 'Напоминания в то время, которое вы задали для своих привычек.',
+  'mobile.reminders.eventChannel': 'Напоминания о событиях',
+  'mobile.reminders.eventChannelDescription': 'Напоминания перед событиями в вашем календаре.',
   'mobile.reminders.genericBody': 'Время для одной из ваших привычек.',
   'mobile.reminders.permissionText': 'Чтобы напоминать вам и при закрытом приложении, телефон должен разрешить уведомления для Your Personal Diary. Напоминания создаются на самом телефоне - ничто его не покидает.',
   'mobile.reminders.allow': 'Разрешить уведомления',
   'mobile.reminders.granted': 'Уведомления разрешены. Напоминания приходят даже при закрытом приложении, обычно в течение нескольких минут после заданного времени.',
   'mobile.reminders.denied': 'Уведомления для этого приложения отключены. Пока вы не включите их в настройках телефона (Приложения → Your Personal Diary → Уведомления), напоминания будут появляться только при открытом приложении.',
-  'mobile.reminders.showNames': 'Показывать названия привычек в уведомлениях',
-  'mobile.reminders.showNamesHint': 'Выкл.: уведомление лишь сообщает, что пора заняться привычкой. Вкл.: показывается название привычки - в том числе на экране блокировки.',
+  'mobile.reminders.deniedIos': 'Уведомления для этого приложения отключены. Пока вы не включите их в настройках iPhone (Настройки → Уведомления → Your Personal Diary), напоминания будут появляться только при открытом приложении.',
+  'mobile.reminders.showNames': 'Показывать названия в уведомлениях',
+  'mobile.reminders.showNamesHint': 'Выкл.: уведомление лишь сообщает, что пора заняться привычкой или что начинается событие. Вкл.: показывается название привычки или события - в том числе на экране блокировки.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Блокировать, когда я выхожу из приложения',

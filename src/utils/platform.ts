@@ -154,6 +154,26 @@ export async function showSystemNotification(title: string, body: string): Promi
 }
 
 /**
+ * True only while the browser's notification permission is still undecided ('default') AND this browser
+ * can show a page notification (`new Notification(...)`, the way showSystemNotification shows one) - the
+ * one case in which asking the browser's question can lead to a notification. An exact feature test, not
+ * a guess from the user agent: while the permission is 'default' a constructed notification shows nothing
+ * in any browser (the Notifications standard runs its show steps only once the permission is 'granted'),
+ * and a browser without page notifications - Chrome on an Android phone, where they exist only through a
+ * service worker - throws from the constructor. So an empty one is constructed and closed at once. Never
+ * constructed while the permission is 'granted' (it would show) or 'denied': false then.
+ */
+export function canAskForPageNotifications(): boolean {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'default') return false;
+  try {
+    new Notification('').close();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Asks the browser for notification permission (must be called from a user
  * gesture, e.g. an "Enable notifications" button). No-op on the desktop (Tauri asks itself).
  */

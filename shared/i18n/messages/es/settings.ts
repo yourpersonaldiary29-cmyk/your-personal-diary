@@ -96,13 +96,13 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'Recordatorios',
-  'settings.reminders.enabled': 'Mostrar recordatorios de hábitos',
+  'settings.reminders.enabled': 'Mostrar recordatorios',
   'settings.reminders.hint':
     'Los recordatorios son solo notificaciones locales, en el ordenador o en el navegador donde está abierto el diario. No se envía nada al exterior.',
   'settings.reminders.hintPhone':
     'En este teléfono, el recordatorio llega como notificación, también con la aplicación cerrada. Los recordatorios se crean en el propio teléfono; no se envía nada al exterior.',
   'settings.reminders.explanation':
-    'La hora del recordatorio se define para cada hábito por separado en la página de hábitos. Mientras esta opción esté desactivada, no se muestra ningún recordatorio.',
+    'La hora del recordatorio de un hábito se define en la página de hábitos, y el recordatorio de un evento, en el propio evento del calendario. Mientras esta opción esté desactivada, no se muestra ningún recordatorio.',
   'settings.reminders.on': 'Se han activado los recordatorios.',
   'settings.reminders.off': 'Se han desactivado los recordatorios.',
   'settings.reminders.habitsLink': 'Ir a la página de hábitos',

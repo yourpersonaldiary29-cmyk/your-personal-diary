@@ -771,7 +771,9 @@ describe('installPhonePlatform wires the offline seams (mobile/platform/index.ts
           expect((native.fs.current as unknown as FakeFilesystemPlugin).files('LIBRARY_NO_CLOUD:').size, name).toBe(0);
           expect(native.appListeners.has('pause'), name).toBe(false);
           expect(await android.reminders.sync({ enabled: true }), name).toEqual({ scheduled: 0, reason: 'scheduled' });
-          expect(android.createChannel, name).toHaveBeenCalledTimes(1);
+          // Two channels since the calendar events' reminders (package 4): the habits' one first, then the events' own.
+          expect(android.createChannel, name).toHaveBeenCalledTimes(2);
+          expect(android.createChannel.mock.calls.map((call) => (call as unknown[] as [{ id: string }])[0].id), name).toEqual(['habit-reminders', 'event-reminders']);
           // The dialog came first there: the answer of closeWrite is not read.
           expect(await android.files.save(new Blob(['x']), 'backup.mpd'), name).toBe('saved');
         } finally {

@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Recordatorios de hábitos',
   'mobile.reminders.channelDescription': 'Recordatorios a las horas que fijaste para tus hábitos.',
+  'mobile.reminders.eventChannel': 'Recordatorios de eventos',
+  'mobile.reminders.eventChannelDescription': 'Recordatorios antes de los eventos de tu calendario.',
   'mobile.reminders.genericBody': 'Es hora de uno de tus hábitos.',
   'mobile.reminders.permissionText': 'Para recordártelo con la aplicación cerrada, el teléfono debe permitir las notificaciones de Your Personal Diary. Los recordatorios se crean en el propio teléfono: nada sale de él.',
   'mobile.reminders.allow': 'Permitir notificaciones',
   'mobile.reminders.granted': 'Las notificaciones están permitidas. Los recordatorios llegan aunque la aplicación esté cerrada, normalmente pocos minutos después de la hora fijada.',
   'mobile.reminders.denied': 'Las notificaciones están desactivadas para esta aplicación. Hasta que las actives en los ajustes del teléfono (Aplicaciones → Your Personal Diary → Notificaciones), los recordatorios solo aparecerán con la aplicación abierta.',
-  'mobile.reminders.showNames': 'Mostrar los nombres de los hábitos en las notificaciones',
-  'mobile.reminders.showNamesHint': 'Desactivado: la notificación solo dice que es hora de un hábito. Activado: se muestra el nombre del hábito, también en la pantalla de bloqueo.',
+  'mobile.reminders.deniedIos': 'Las notificaciones están desactivadas para esta aplicación. Hasta que las actives en los ajustes del iPhone (Ajustes → Notificaciones → Your Personal Diary), los recordatorios solo aparecerán con la aplicación abierta.',
+  'mobile.reminders.showNames': 'Mostrar los nombres en las notificaciones',
+  'mobile.reminders.showNamesHint': 'Desactivado: la notificación solo dice que es hora de un hábito o que empieza un evento. Activado: se muestra el nombre del hábito o del evento, también en la pantalla de bloqueo.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Bloquear al salir de la aplicación',

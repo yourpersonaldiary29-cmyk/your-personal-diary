@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': '日程提醒',
   'calendar.event.hint.reminder': '在日程开始前多久收到提醒。',
   'calendar.event.reminderPassed': '此提醒的时间已过，因此不会发送提醒。',
-  'calendar.event.reminderOff': '提醒已在“设置 - 提醒”中关闭，因此不会显示提醒。',
-  'calendar.event.reminderWhileOpen': '在电脑或浏览器上，只有日记打开时才会显示提醒。',
+  'calendar.event.reminderOff': '提醒已在“设置 - 提醒”中关闭。关闭期间不会显示任何提醒。',
+  'calendar.event.reminderWhileOpen': '在电脑或浏览器上，只有日记打开时才会显示提醒；如果日程尚未开始，下次打开日记时也会显示。',
   'calendar.event.submitAdd': '添加日程',
   'calendar.event.delete': '删除日程',
   'calendar.event.deleteConfirm.title': '要删除日程“{name}”吗？',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': '已添加日程“{name}”。',
   'calendar.event.saved': '已保存日程“{name}”。',
   'calendar.event.deleted': '已删除日程“{name}”。',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': '日程提醒',
+  'calendar.event.notify.named': '日程“{name}”将于{date} {time}开始。',
+  'calendar.event.notify.generic': '您日历中的一个日程将于{date} {time}开始。',
 };
 export default messages;

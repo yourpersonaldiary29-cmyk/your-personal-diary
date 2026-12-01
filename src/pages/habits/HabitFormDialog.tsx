@@ -30,6 +30,7 @@ import { askPhoneNotificationPermission, getPhoneReminders } from '@/hooks/useRe
 import { getCurrentLocale, tr } from '@/i18n/runtime';
 import { isValidTime } from '@/utils/dates';
 import { errorField, errorMessage } from '@/utils/errors';
+import { notificationsDeniedText } from '@/utils/notification-texts';
 
 export const HABIT_FORM_TEXTS = {
   get newTitle() {
@@ -182,7 +183,7 @@ export interface HabitFormDialogProps {
   /** Called with the saved habit after a successful create/update. */
   onSaved: (habit: Habit, mode: 'create' | 'edit') => void | Promise<void>;
   /**
-   * The account switch "Show habit reminders" of Settings (default: on). While it is off no reminder can arrive,
+   * The account switch "Show reminders" of Settings (habits and calendar events) (default: on). While it is off no reminder can arrive,
    * so ticking the box does not ask the phone for its permission; turning the switch on asks (RemindersSection).
    */
   remindersEnabled?: boolean;
@@ -387,7 +388,7 @@ export function HabitFormDialog({ open, habit, onClose, onSaved, remindersEnable
         />
         {form.reminderEnabled && notificationsDenied && (
           <Alert kind="warning" role="none" id="habit-form-reminder-denied">
-            {tr('mobile.reminders.denied')}
+            {notificationsDeniedText()}
           </Alert>
         )}
         {form.reminderEnabled && (
@@ -409,7 +410,7 @@ export function HabitFormDialog({ open, habit, onClose, onSaved, remindersEnable
         </button>
       </form>
       <LiveRegion politeness="assertive" message={liveMessage} />
-      <LiveRegion politeness="polite" message={form.reminderEnabled && notificationsDenied ? tr('mobile.reminders.denied') : ''} />
+      <LiveRegion politeness="polite" message={form.reminderEnabled && notificationsDenied ? notificationsDeniedText() : ''} />
     </Dialog>
   );
 }

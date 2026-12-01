@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Rappel de l’événement',
   'calendar.event.hint.reminder': 'Quand recevoir un rappel avant le début de l’événement.',
   'calendar.event.reminderPassed': 'L’heure de ce rappel est déjà passée : aucun rappel ne sera envoyé.',
-  'calendar.event.reminderOff': 'Les rappels sont désactivés dans Paramètres - Rappels : aucun rappel ne sera affiché.',
-  'calendar.event.reminderWhileOpen': 'Sur un ordinateur ou dans un navigateur, un rappel n’apparaît que lorsque le journal est ouvert.',
+  'calendar.event.reminderOff': 'Les rappels sont désactivés dans Paramètres - Rappels. Tant qu’ils sont désactivés, aucun rappel n’est affiché.',
+  'calendar.event.reminderWhileOpen': 'Sur un ordinateur ou dans un navigateur, un rappel n’apparaît que lorsque le journal est ouvert, ou à sa prochaine ouverture si l’événement n’a pas encore commencé.',
   'calendar.event.submitAdd': 'Ajouter un événement',
   'calendar.event.delete': 'Supprimer l’événement',
   'calendar.event.deleteConfirm.title': 'Supprimer l’événement « {name} » ?',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'L’événement « {name} » a été ajouté.',
   'calendar.event.saved': 'L’événement « {name} » a été enregistré.',
   'calendar.event.deleted': 'L’événement « {name} » a été supprimé.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Rappel d’événement',
+  'calendar.event.notify.named': 'L’événement « {name} » commence le {date} à {time}.',
+  'calendar.event.notify.generic': 'Un événement de votre calendrier commence le {date} à {time}.',
 };
 export default messages;

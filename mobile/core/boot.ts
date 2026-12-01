@@ -143,11 +143,16 @@ const defaultLog: CoreLog = (level, message) => {
   else console.info(line);
 };
 
-/** Requests after which the host's reminder scheduler should look again (habits, restore, seed, diary settings). */
+/**
+ * Requests after which the host's reminder scheduler should look again (habits, calendar events,
+ * restore, seed, diary settings) - the same rule as mobile/platform/notifications.ts `changesHabits`.
+ */
 export function changesHabits(method: string, path: string, status: number): boolean {
   if (status < 200 || status >= 300 || method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return false;
   const clean = path.split('?')[0].replace(/\/+$/, '');
   if (clean.startsWith('/api/habits')) return true;
+  // A calendar event created, edited or deleted: its reminder moves with it.
+  if (/^\/api\/calendar\/events(?:\/[^/]+)?$/.test(clean)) return true;
   return clean === '/api/backup/restore' || clean === '/api/settings/seed-demo' || clean === '/api/settings';
 }
 

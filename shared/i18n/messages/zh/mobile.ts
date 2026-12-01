@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': '习惯提醒',
   'mobile.reminders.channelDescription': '在您为习惯设定的时间发出提醒。',
+  'mobile.reminders.eventChannel': '日程提醒',
+  'mobile.reminders.eventChannelDescription': '在您日历中的日程开始前发出提醒。',
   'mobile.reminders.genericBody': '该做您的一个习惯了。',
   'mobile.reminders.permissionText': '要在应用关闭时也能提醒您，手机需要允许 Your Personal Diary 显示通知。提醒在手机本地创建，不会向外发送任何内容。',
   'mobile.reminders.allow': '允许通知',
   'mobile.reminders.granted': '已允许通知。即使应用关闭，提醒也会送达，通常在设定时间后的几分钟内。',
   'mobile.reminders.denied': '此应用的通知已关闭。在您于手机设置中开启之前（应用 → Your Personal Diary → 通知），提醒只会在应用打开时显示。',
-  'mobile.reminders.showNames': '在通知中显示习惯名称',
-  'mobile.reminders.showNamesHint': '关闭：通知只说明到了做某个习惯的时间。开启：显示习惯名称，锁屏上也会显示。',
+  'mobile.reminders.deniedIos': '此应用的通知已关闭。在您于 iPhone 设置中开启之前（设置 → 通知 → Your Personal Diary），提醒只会在应用打开时显示。',
+  'mobile.reminders.showNames': '在通知中显示名称',
+  'mobile.reminders.showNamesHint': '关闭：通知只说明到了做某个习惯的时间，或某个日程即将开始。开启：显示习惯或日程的名称，锁屏上也会显示。',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': '离开应用时锁定',

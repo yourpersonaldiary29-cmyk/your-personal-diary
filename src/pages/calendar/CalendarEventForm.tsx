@@ -3,8 +3,10 @@
  * editing one calendar event, modelled on HabitFormDialog. The fields come in the owner's order - the
  * name (required), the description, the start time (required), the end time (may stay empty), the
  * reminder choice (a week, 3 days, a day, an hour before, no reminder; it opens on "no reminder") - with
- * the three live hints under the choice (the chosen moment is already past; the account's reminders are
- * switched off; on the computer and in the browser a reminder appears only while the diary is open).
+ * the live hints under the choice (the chosen moment is already past; the account's reminders are
+ * switched off; on the computer and in the browser a reminder appears only while the diary is open or at
+ * its next opening before the start; on the phone, after a "no" to notifications, the way to allow them).
+ * Choosing a reminder asks for the permission to show notifications (calendarEventReminderChosen).
  *
  * The form is CONTROLLED: the draft, its errors and the server's refusal live in the window's state, so
  * that the discard step and the delete confirmation - other views of the same dialog, which unmount this
@@ -15,7 +17,7 @@
  * the same as the server and the offline sync, mapped to the form's own texts.
  * Texts: CALENDAR_EVENT_TEXTS ('calendar.event.*').
  */
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CALENDAR_EVENT_LIMITS, CALENDAR_EVENT_REMINDERS, calendarEventReminderMoment, checkCalendarEventInput, type ValidCalendarEventInput } from '@shared/calendar-events';
 import type { CalendarEvent, CalendarEventReminder } from '@shared/types';
 import { LiveRegion } from '@/components/a11y/LiveRegion';
@@ -25,7 +27,10 @@ import { TextArea } from '@/components/ui/TextArea';
 import { TextInput } from '@/components/ui/TextInput';
 import { TimeInput } from '@/components/forms/TimeInput';
 import { T } from '@/constants/texts';
+import { askPhoneNotificationPermission, getPhoneReminders, type PhoneNotificationPermission, type PhoneReminders } from '@/hooks/useReminders';
 import { formatLongDate } from '@/utils/dates';
+import { notificationsDeniedText } from '@/utils/notification-texts';
+import { canAskForPageNotifications, isTauri, requestBrowserNotificationPermission } from '@/utils/platform';
 import { CALENDAR_EVENT_TEXTS as CET } from './texts';
 
 /** What the form holds while it is edited (the times are 'HH:MM' or '' as the time inputs give them). */
@@ -161,16 +166,39 @@ export function calendarEventReminderHints(
 }
 
 /**
- * THE SEAM FOR THE REMINDERS PACKAGE: called once for every change of the reminder choice, before the
- * draft takes the new choice. Package 4 asks here for the permission to show notifications (the phone:
- * askPhoneNotificationPermission, with an ask counter as in HabitFormDialog; the browser outside the
- * desktop app: requestBrowserNotificationPermission while Notification.permission is 'default') - only
- * when a reminder is chosen (`choice !== 'none'`) and the account's reminders are on. Today it does
- * nothing: no reminder is sent before package 4.
+ * Called once for every change of the reminder choice, before the draft takes the new choice - the
+ * person's own choice is the moment to ask for the permission to show notifications (never the opening
+ * of the form, never start-up). Only when a reminder is chosen (`choice !== 'none'`, a different one than
+ * before) and the account's reminders are on (otherwise nothing could arrive yet):
+ *  - the phone app (`phone` given): the phone's own question through askPhoneNotificationPermission -
+ *    only while the phone was never asked; quick choices share one ask. Resolves with the phone's
+ *    answer (null when it could not answer); the form shows the denied sentence after a "no";
+ *  - a browser (not the desktop apps) whose permission is still undecided and that can show a page
+ *    notification (canAskForPageNotifications: not Chrome on an Android phone, where the permission
+ *    could never be used): the browser's own question (requestBrowserNotificationPermission). It must
+ *    start inside the person's change, so it is not awaited here;
+ *  - the desktop apps: nothing - the notification plugin asks at the first reminder.
+ * Returns null whenever nothing is to be learnt about the phone.
  */
-export function calendarEventReminderChosen(_choice: CalendarEventReminder, _previous: CalendarEventReminder, _context: { remindersEnabled: boolean }): void {
-  // Intentionally empty until package 4 (the reminders).
+export function calendarEventReminderChosen(
+  choice: CalendarEventReminder,
+  previous: CalendarEventReminder,
+  context: { remindersEnabled: boolean; phone: PhoneReminders | null },
+): Promise<PhoneNotificationPermission | null> | null {
+  if (choice === 'none' || choice === previous || !context.remindersEnabled) return null;
+  if (context.phone) return askPhoneNotificationPermission(context.phone);
+  const phoneBuild = typeof __MOBILE__ !== 'undefined' && __MOBILE__;
+  if (!phoneBuild && !isTauri() && canAskForPageNotifications()) {
+    void requestBrowserNotificationPermission();
+  }
+  return null;
 }
+
+/** The phone answered "denied": the sentence under the reminder choice (the fourth place of notificationsDeniedText). */
+export const CALENDAR_EVENT_DENIED_ID = 'calendar-event-reminder-denied';
+
+/** How often the hints are drawn again while the form stays open (the "already passed" hint follows the clock). */
+const HINTS_REFRESH_MS = 30_000;
 
 export interface CalendarEventFormProps {
   /** The civil day of the event. */
@@ -190,12 +218,54 @@ export interface CalendarEventFormProps {
 /** The form's body: the date line, the refusal (if any), the five fields and the hints. */
 export function CalendarEventForm({ date, draft, errors, serverError, remindersEnabled, onChange, onSubmit }: CalendarEventFormProps) {
   // `__MOBILE__` is a build-time constant (true in the phone build); under the root vitest config it is not defined.
-  const phone = typeof __MOBILE__ !== 'undefined' && __MOBILE__;
-  const hints = calendarEventReminderHints(date, draft, { remindersEnabled, phone });
+  const phoneBuild = typeof __MOBILE__ !== 'undefined' && __MOBILE__;
+  const phone = phoneBuild ? getPhoneReminders() : null;
+  // Phone only: the phone answered 'denied' (the sentence under the choice).
+  const [notificationsDenied, setNotificationsDenied] = useState(false);
+  // Counts the questions: an answer that arrives after another choice (or after this body left) is ignored.
+  const askRef = useRef(0);
+  // The clock of the hints: drawn again every half minute, so "already passed" appears while the form is open.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), HINTS_REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // An event that already has a reminder, on a phone that refused (also after the discard or delete
+  // step brought this body back): the sentence shows at once. The state is only READ - never asked.
+  const openedWithReminder = draft.reminder !== 'none';
+  useEffect(() => {
+    if (!phone || !remindersEnabled || !openedWithReminder) return;
+    const ask = (askRef.current += 1);
+    void phone
+      .permission()
+      .then((state) => {
+        if (ask === askRef.current) setNotificationsDenied(state === 'denied');
+      })
+      .catch(() => undefined);
+    return () => {
+      askRef.current += 1;
+    };
+    // Only at the opening of this body: a later choice asks through calendarEventReminderChosen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone]);
+
+  const chooseReminder = (choice: CalendarEventReminder) => {
+    const ask = (askRef.current += 1);
+    setNotificationsDenied(false);
+    const answer = calendarEventReminderChosen(choice, draft.reminder, { remindersEnabled, phone });
+    void answer?.then((state) => {
+      if (ask === askRef.current) setNotificationsDenied(state === 'denied');
+    });
+    onChange({ reminder: choice });
+  };
+
+  const hints = calendarEventReminderHints(date, draft, { remindersEnabled, phone: phoneBuild, now: Math.max(now, Date.now()) });
   const hintTexts: { id: string; text: string }[] = [];
   if (hints.passed) hintTexts.push({ id: CALENDAR_EVENT_HINT_IDS.passed, text: CET.reminderPassed });
   if (hints.off) hintTexts.push({ id: CALENDAR_EVENT_HINT_IDS.off, text: CET.reminderOff });
   if (hints.whileOpen) hintTexts.push({ id: CALENDAR_EVENT_HINT_IDS.whileOpen, text: CET.reminderWhileOpen });
+  if (phone && notificationsDenied && draft.reminder !== 'none' && remindersEnabled) hintTexts.push({ id: CALENDAR_EVENT_DENIED_ID, text: notificationsDeniedText() });
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -254,11 +324,7 @@ export function CalendarEventForm({ date, draft, errors, serverError, remindersE
                 aria-describedby={[a11y['aria-describedby'], ...hintTexts.map((h) => h.id)].filter(Boolean).join(' ') || undefined}
                 className="select"
                 value={draft.reminder}
-                onChange={(e) => {
-                  const choice = e.currentTarget.value as CalendarEventReminder;
-                  calendarEventReminderChosen(choice, draft.reminder, { remindersEnabled });
-                  onChange({ reminder: choice });
-                }}
+                onChange={(e) => chooseReminder(e.currentTarget.value as CalendarEventReminder)}
               >
                 {CALENDAR_EVENT_REMINDERS.map((choice) => (
                   <option key={choice} value={choice}>

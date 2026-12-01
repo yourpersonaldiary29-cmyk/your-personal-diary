@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Lembretes de hábitos',
   'mobile.reminders.channelDescription': 'Lembretes às horas que definiu para os seus hábitos.',
+  'mobile.reminders.eventChannel': 'Lembretes de eventos',
+  'mobile.reminders.eventChannelDescription': 'Lembretes antes dos eventos do seu calendário.',
   'mobile.reminders.genericBody': 'Está na hora de um dos seus hábitos.',
   'mobile.reminders.permissionText': 'Para o lembrar com a aplicação fechada, o telemóvel tem de permitir as notificações do Your Personal Diary. Os lembretes são criados no próprio telemóvel - nada sai dele.',
   'mobile.reminders.allow': 'Permitir notificações',
   'mobile.reminders.granted': 'As notificações estão permitidas. Os lembretes chegam mesmo com a aplicação fechada, normalmente poucos minutos depois da hora definida.',
   'mobile.reminders.denied': 'As notificações estão desativadas para esta aplicação. Até as ativar nas definições do telemóvel (Aplicações → Your Personal Diary → Notificações), os lembretes só aparecem com a aplicação aberta.',
-  'mobile.reminders.showNames': 'Mostrar os nomes dos hábitos nas notificações',
-  'mobile.reminders.showNamesHint': 'Desativado: a notificação diz apenas que está na hora de um hábito. Ativado: o nome do hábito é mostrado - também no ecrã de bloqueio.',
+  'mobile.reminders.deniedIos': 'As notificações estão desativadas para esta aplicação. Até as ativar nas definições do iPhone (Definições → Notificações → Your Personal Diary), os lembretes só aparecem com a aplicação aberta.',
+  'mobile.reminders.showNames': 'Mostrar os nomes nas notificações',
+  'mobile.reminders.showNamesHint': 'Desativado: a notificação diz apenas que está na hora de um hábito ou que um evento vai começar. Ativado: o nome do hábito ou do evento é mostrado - também no ecrã de bloqueio.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Bloquear quando saio da aplicação',

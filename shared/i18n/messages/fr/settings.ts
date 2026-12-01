@@ -93,10 +93,10 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'Rappels',
-  'settings.reminders.enabled': 'Afficher les rappels d’habitudes',
+  'settings.reminders.enabled': 'Afficher les rappels',
   'settings.reminders.hint': 'Les rappels sont uniquement des notifications locales - sur l’ordinateur ou dans le navigateur où le journal est ouvert. Rien n’est envoyé à l’extérieur.',
   'settings.reminders.hintPhone': 'Sur ce téléphone, un rappel arrive sous forme de notification, même quand l’application est fermée. Les rappels sont créés sur le téléphone lui-même ; rien n’est envoyé à l’extérieur.',
-  'settings.reminders.explanation': 'L’heure du rappel se règle pour chaque habitude, sur la page des habitudes. Tant que cette option est désactivée, aucun rappel n’est affiché.',
+  'settings.reminders.explanation': 'L’heure du rappel d’une habitude se règle sur la page des habitudes, et le rappel d’un événement dans l’événement lui-même, dans le calendrier. Tant que cette option est désactivée, aucun rappel n’est affiché.',
   'settings.reminders.on': 'Rappels activés.',
   'settings.reminders.off': 'Rappels désactivés.',
   'settings.reminders.habitsLink': 'Aller à la page des habitudes',

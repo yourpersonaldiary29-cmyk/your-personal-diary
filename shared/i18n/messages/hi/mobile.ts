@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'आदतों के रिमाइंडर',
   'mobile.reminders.channelDescription': 'आपकी आदतों के लिए तय किए गए समय पर रिमाइंडर।',
+  'mobile.reminders.eventChannel': 'कार्यक्रमों के रिमाइंडर',
+  'mobile.reminders.eventChannelDescription': 'आपके कैलेंडर के कार्यक्रमों से पहले रिमाइंडर।',
   'mobile.reminders.genericBody': 'आपकी किसी आदत का समय हो गया है।',
   'mobile.reminders.permissionText': 'ऐप बंद होने पर भी याद दिलाने के लिए फ़ोन को Your Personal Diary की सूचनाओं की अनुमति देनी होगी। रिमाइंडर फ़ोन में ही बनते हैं - कुछ भी बाहर नहीं जाता।',
   'mobile.reminders.allow': 'सूचनाओं की अनुमति दें',
   'mobile.reminders.granted': 'सूचनाओं की अनुमति है। ऐप बंद होने पर भी रिमाइंडर आते हैं, आमतौर पर तय समय के कुछ मिनटों के भीतर।',
   'mobile.reminders.denied': 'इस ऐप के लिए सूचनाएँ बंद हैं। जब तक आप उन्हें फ़ोन की सेटिंग में चालू नहीं करते (ऐप्स → Your Personal Diary → सूचनाएँ), रिमाइंडर केवल ऐप खुला होने पर दिखेंगे।',
-  'mobile.reminders.showNames': 'सूचनाओं में आदतों के नाम दिखाएँ',
-  'mobile.reminders.showNamesHint': 'बंद: सूचना केवल यह बताती है कि किसी आदत का समय हो गया है। चालू: आदत का नाम दिखता है - लॉक स्क्रीन पर भी।',
+  'mobile.reminders.deniedIos': 'इस ऐप के लिए सूचनाएँ बंद हैं। जब तक आप iPhone की सेटिंग में Your Personal Diary के लिए उन्हें चालू नहीं करते, रिमाइंडर केवल ऐप खुला होने पर दिखेंगे।',
+  'mobile.reminders.showNames': 'सूचनाओं में नाम दिखाएँ',
+  'mobile.reminders.showNamesHint': 'बंद: सूचना केवल यह बताती है कि किसी आदत का समय हो गया है या कोई कार्यक्रम शुरू हो रहा है। चालू: आदत या कार्यक्रम का नाम दिखता है - लॉक स्क्रीन पर भी।',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'ऐप से बाहर जाने पर लॉक करें',

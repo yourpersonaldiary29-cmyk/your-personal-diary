@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'تذكير بالحدث',
   'calendar.event.hint.reminder': 'متى تتلقى تذكيرًا قبل بدء الحدث.',
   'calendar.event.reminderPassed': 'لقد مضى موعد هذا التذكير، لذلك لن يُرسَل أي تذكير.',
-  'calendar.event.reminderOff': 'التذكيرات متوقفة في الإعدادات - التذكيرات، لذلك لن يظهر أي تذكير.',
-  'calendar.event.reminderWhileOpen': 'على الحاسوب وفي المتصفح لا يظهر التذكير إلا عندما تكون اليوميات مفتوحة.',
+  'calendar.event.reminderOff': 'التذكيرات متوقفة في الإعدادات - التذكيرات. ما دامت متوقفة، لا يظهر أي تذكير.',
+  'calendar.event.reminderWhileOpen': 'على الحاسوب وفي المتصفح لا يظهر التذكير إلا عندما تكون اليوميات مفتوحة، أو عند فتحها في المرة التالية إذا لم يكن الحدث قد بدأ بعد.',
   'calendar.event.submitAdd': 'إضافة حدث',
   'calendar.event.delete': 'حذف الحدث',
   'calendar.event.deleteConfirm.title': 'حذف الحدث «{name}»؟',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'أُضيف الحدث «{name}».',
   'calendar.event.saved': 'حُفظ الحدث «{name}».',
   'calendar.event.deleted': 'حُذف الحدث «{name}».',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'تذكير بحدث',
+  'calendar.event.notify.named': 'يبدأ الحدث «{name}» في {date} الساعة {time}.',
+  'calendar.event.notify.generic': 'يبدأ حدث في تقويمك في {date} الساعة {time}.',
 };
 export default messages;

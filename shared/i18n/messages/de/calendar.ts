@@ -82,8 +82,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Erinnerung an den Termin',
   'calendar.event.hint.reminder': 'Wann du vor Beginn des Termins erinnert werden möchtest.',
   'calendar.event.reminderPassed': 'Der Zeitpunkt dieser Erinnerung ist schon vorbei, deshalb wird keine Erinnerung gesendet.',
-  'calendar.event.reminderOff': 'Erinnerungen sind unter Einstellungen - Erinnerungen ausgeschaltet, deshalb wird keine Erinnerung angezeigt.',
-  'calendar.event.reminderWhileOpen': 'Auf einem Computer oder im Browser erscheint eine Erinnerung nur, solange das Tagebuch geöffnet ist.',
+  'calendar.event.reminderOff': 'Erinnerungen sind unter Einstellungen - Erinnerungen ausgeschaltet. Solange sie ausgeschaltet sind, wird keine Erinnerung angezeigt.',
+  'calendar.event.reminderWhileOpen': 'Auf einem Computer oder im Browser erscheint eine Erinnerung nur, solange das Tagebuch geöffnet ist, oder beim nächsten Öffnen, wenn der Termin noch nicht begonnen hat.',
   'calendar.event.submitAdd': 'Termin hinzufügen',
   'calendar.event.delete': 'Termin löschen',
   'calendar.event.deleteConfirm.title': 'Den Termin „{name}“ löschen?',
@@ -100,5 +100,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Der Termin „{name}“ wurde hinzugefügt.',
   'calendar.event.saved': 'Der Termin „{name}“ wurde gespeichert.',
   'calendar.event.deleted': 'Der Termin „{name}“ wurde gelöscht.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Erinnerung an einen Termin',
+  'calendar.event.notify.named': 'Der Termin „{name}“ beginnt am {date} um {time}.',
+  'calendar.event.notify.generic': 'Ein Termin in Ihrem Kalender beginnt am {date} um {time}.',
 };
 export default messages;

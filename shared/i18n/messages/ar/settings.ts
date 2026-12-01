@@ -93,10 +93,10 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'التذكيرات',
-  'settings.reminders.enabled': 'عرض تذكيرات العادات',
+  'settings.reminders.enabled': 'عرض التذكيرات',
   'settings.reminders.hint': 'التذكيرات إشعارات محلية فقط - على الحاسوب أو في المتصفح المفتوحة فيه اليوميات. لا يُرسل أي شيء إلى الخارج.',
   'settings.reminders.hintPhone': 'على هذا الهاتف يصل التذكير كإشعار، حتى عندما يكون التطبيق مغلقًا. تُنشأ التذكيرات على الهاتف نفسه؛ ولا يُرسل أي شيء إلى الخارج.',
-  'settings.reminders.explanation': 'يُحدَّد وقت التذكير لكل عادة على حدة في صفحة العادات. وما دام هذا الخيار متوقفًا فلن يظهر أي تذكير.',
+  'settings.reminders.explanation': 'يُحدَّد وقت تذكير العادة في صفحة العادات، ويُحدَّد تذكير الحدث في الحدث نفسه في التقويم. وما دام هذا الخيار متوقفًا فلن يظهر أي تذكير.',
   'settings.reminders.on': 'تم تشغيل التذكيرات.',
   'settings.reminders.off': 'تم إيقاف التذكيرات.',
   'settings.reminders.habitsLink': 'الانتقال إلى صفحة العادات',

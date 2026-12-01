@@ -88,6 +88,34 @@ describe('phone: Habits page notice about notifications', { timeout: 20000 }, ()
     expect(screen.queryByRole('button', { name: tr('mobile.reminders.allow') })).not.toBeInTheDocument();
   });
 
+  it('the denied sentence names the path of THIS phone: the iPhone its own, Android the one of before (shown and announced)', async () => {
+    type Globals = { Capacitor?: unknown };
+    try {
+      for (const [platform, key, other] of [
+        ['ios', 'mobile.reminders.deniedIos', 'mobile.reminders.denied'],
+        ['android', 'mobile.reminders.denied', 'mobile.reminders.deniedIos'],
+      ] as const) {
+        (globalThis as Globals).Capacitor = { isNativePlatform: () => true, getPlatform: () => platform };
+        setPhoneReminders(fakePhoneReminders('denied'));
+        const shown = renderPage();
+        await waitFor(() => expect(screen.getByTestId('phone-reminders-notice')).toHaveTextContent(tr(key)));
+        expect(screen.getByTestId('phone-reminders-notice')).not.toHaveTextContent(tr(other));
+        shown.unmount();
+
+        setPhoneReminders(fakePhoneReminders('prompt', { answer: 'denied' }));
+        const { user, unmount } = renderPage();
+        await user.click(await screen.findByRole('button', { name: tr('mobile.reminders.allow') }));
+        await waitFor(() => expect(screen.getByTestId('phone-reminders-notice')).toHaveTextContent(tr(key)));
+        await waitFor(() => expect(politeRegion()).toHaveTextContent(tr(key)));
+        expect(politeRegion()).not.toHaveTextContent(tr(other));
+        unmount();
+        setPhoneReminders(null);
+      }
+    } finally {
+      delete (globalThis as Globals).Capacitor;
+    }
+  });
+
   it('a refusal from the notice shows the sentence instead of the button', async () => {
     const phone = fakePhoneReminders('prompt', { answer: 'denied' });
     setPhoneReminders(phone);

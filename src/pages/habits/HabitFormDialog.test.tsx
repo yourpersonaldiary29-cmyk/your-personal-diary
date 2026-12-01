@@ -117,6 +117,27 @@ describe('phone: habit form "Daily reminder"', () => {
     expect(phone.requestPermission).not.toHaveBeenCalled();
   });
 
+  it('the denied sentence names the path of THIS phone: the iPhone its own, Android the one of before (shown and announced)', async () => {
+    type Globals = { Capacitor?: unknown };
+    try {
+      for (const [platform, key, other] of [
+        ['ios', 'mobile.reminders.deniedIos', 'mobile.reminders.denied'],
+        ['android', 'mobile.reminders.denied', 'mobile.reminders.deniedIos'],
+      ] as const) {
+        (globalThis as Globals).Capacitor = { isNativePlatform: () => true, getPlatform: () => platform };
+        setPhoneReminders(fakePhoneReminders('prompt', { answer: 'denied' }));
+        const form = renderForm();
+        await form.user.click(form.reminder());
+        expect(await within(form.dialog).findByText(tr(key), { ignore: '.visually-hidden' }), platform).toBeInTheDocument();
+        expect(form.politeRegion()).toHaveTextContent(tr(key));
+        expect(within(form.dialog).queryByText(tr(other), { ignore: '.visually-hidden' }), platform).not.toBeInTheDocument();
+        form.unmount();
+      }
+    } finally {
+      delete (globalThis as Globals).Capacitor;
+    }
+  });
+
   it('never asks outside the phone app', async () => {
     const phone = fakePhoneReminders('prompt');
     setPhoneReminders(phone);

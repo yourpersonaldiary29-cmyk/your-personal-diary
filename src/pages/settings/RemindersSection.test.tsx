@@ -8,7 +8,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { setPhoneReminders } from '@/hooks/useReminders';
 import { fakePhoneReminders as fakePhone } from '@/test/fake-phone-reminders';
 import { tr } from '@/i18n/runtime';
-import { renderWithProviders } from '@/test/render';
+import { politeRegion, renderWithProviders } from '@/test/render';
 import { RemindersSection } from './RemindersSection';
 import { ST } from './texts';
 
@@ -97,6 +97,55 @@ describe('phone: Reminders card', () => {
       expect(phone.requestPermission).not.toHaveBeenCalled();
       off.unmount();
     }
+  });
+
+  describe('the denied sentence names the path of THIS phone', () => {
+    type Globals = { Capacitor?: unknown };
+    const onPhone = (platform: 'ios' | 'android') => {
+      (globalThis as Globals).Capacitor = { isNativePlatform: () => true, getPlatform: () => platform };
+    };
+    afterEach(() => {
+      delete (globalThis as Globals).Capacitor;
+    });
+
+    it('iPhone: shows and announces the iPhone path, never the Android one', async () => {
+      onPhone('ios');
+      setPhoneReminders(fakePhone('denied'));
+      const shown = renderWithProviders(<RemindersSection />, { auth: 'authenticated', settings: { remindersEnabled: true } });
+      expect(await screen.findByText(tr('mobile.reminders.deniedIos'))).toBeInTheDocument();
+      expect(screen.queryByText(tr('mobile.reminders.denied'))).not.toBeInTheDocument();
+      shown.unmount();
+
+      const phone = fakePhone('prompt', { answer: 'denied' });
+      setPhoneReminders(phone);
+      const { user } = renderWithProviders(<RemindersSection />, { auth: 'authenticated', settings: { remindersEnabled: true } });
+      await user.click(await screen.findByRole('button', { name: tr('mobile.reminders.allow') }));
+      await waitFor(() => expect(politeRegion()).toHaveTextContent(tr('mobile.reminders.deniedIos')));
+      expect(politeRegion()).not.toHaveTextContent(tr('mobile.reminders.denied'));
+    });
+
+    it('Android: the sentence of before, shown and announced', async () => {
+      onPhone('android');
+      const phone = fakePhone('prompt', { answer: 'denied' });
+      setPhoneReminders(phone);
+      const { user } = renderWithProviders(<RemindersSection />, { auth: 'authenticated', settings: { remindersEnabled: true } });
+      await user.click(await screen.findByRole('button', { name: tr('mobile.reminders.allow') }));
+      await waitFor(() => expect(politeRegion()).toHaveTextContent(tr('mobile.reminders.denied')));
+      expect(screen.getByTestId('phone-reminders')).toHaveTextContent(tr('mobile.reminders.denied'));
+      expect(screen.queryByText(tr('mobile.reminders.deniedIos'))).not.toBeInTheDocument();
+    });
+  });
+
+  it('the switch and the "show names" setting speak of habits AND events (the stored phone setting is the same)', async () => {
+    const phone = fakePhone('granted');
+    setPhoneReminders(phone);
+    const { user } = renderWithProviders(<RemindersSection />, { auth: 'authenticated', settings: { remindersEnabled: true } });
+    expect(screen.getByRole('checkbox', { name: tr('settings.reminders.enabled') })).toBeChecked();
+    const names = await screen.findByRole('checkbox', { name: tr('mobile.reminders.showNames') });
+    expect(screen.getByText(tr('mobile.reminders.showNamesHint'))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(tr('settings.reminders.explanation').slice(0, 30)))).toBeInTheDocument();
+    await user.click(names);
+    await waitFor(() => expect(phone.setShowNames).toHaveBeenCalledWith(true));
   });
 
   it('keeps the desktop hint without the phone bridge', () => {

@@ -98,8 +98,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Lembrete do evento',
   'calendar.event.hint.reminder': 'Quando receber um lembrete antes de o evento começar.',
   'calendar.event.reminderPassed': 'A hora deste lembrete já passou, por isso não será enviado nenhum lembrete.',
-  'calendar.event.reminderOff': 'Os lembretes estão desativados em Definições - Lembretes, por isso não será mostrado nenhum lembrete.',
-  'calendar.event.reminderWhileOpen': 'Num computador ou num navegador, o lembrete só aparece enquanto o diário estiver aberto.',
+  'calendar.event.reminderOff': 'Os lembretes estão desativados em Definições - Lembretes. Enquanto estiverem desativados, não é mostrado nenhum lembrete.',
+  'calendar.event.reminderWhileOpen': 'Num computador ou num navegador, o lembrete só aparece enquanto o diário estiver aberto, ou da próxima vez que for aberto, se o evento ainda não tiver começado.',
   'calendar.event.submitAdd': 'Adicionar evento',
   'calendar.event.delete': 'Eliminar evento',
   'calendar.event.deleteConfirm.title': 'Eliminar o evento «{name}»?',
@@ -116,5 +116,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'O evento «{name}» foi adicionado.',
   'calendar.event.saved': 'O evento «{name}» foi guardado.',
   'calendar.event.deleted': 'O evento «{name}» foi eliminado.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Lembrete de evento',
+  'calendar.event.notify.named': 'O evento «{name}» começa a {date} às {time}.',
+  'calendar.event.notify.generic': 'Um evento do seu calendário começa a {date} às {time}.',
 };
 export default messages;

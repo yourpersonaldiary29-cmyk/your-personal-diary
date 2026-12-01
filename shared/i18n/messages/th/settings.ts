@@ -93,10 +93,10 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'การแจ้งเตือน',
-  'settings.reminders.enabled': 'แสดงการแจ้งเตือนนิสัย',
+  'settings.reminders.enabled': 'แสดงการแจ้งเตือน',
   'settings.reminders.hint': 'การแจ้งเตือนเป็นการแจ้งเตือนภายในเครื่องเท่านั้น - บนคอมพิวเตอร์หรือในเบราว์เซอร์ที่เปิดไดอารี่อยู่ ไม่มีสิ่งใดถูกส่งออกไปภายนอก',
   'settings.reminders.hintPhone': 'บนโทรศัพท์เครื่องนี้ การเตือนจะมาถึงเป็นการแจ้งเตือน แม้ปิดแอปอยู่ การเตือนถูกสร้างขึ้นในโทรศัพท์เอง ไม่มีสิ่งใดถูกส่งออกไปภายนอก',
-  'settings.reminders.explanation': 'เวลาแจ้งเตือนกำหนดแยกสำหรับแต่ละนิสัยในหน้านิสัย ขณะที่ตัวเลือกนี้ปิดอยู่ จะไม่มีการแจ้งเตือนใด ๆ',
+  'settings.reminders.explanation': 'เวลาแจ้งเตือนของนิสัยกำหนดในหน้านิสัย ส่วนการแจ้งเตือนของกิจกรรมกำหนดในตัวกิจกรรมเองในปฏิทิน ขณะที่ตัวเลือกนี้ปิดอยู่ จะไม่มีการแจ้งเตือนใด ๆ',
   'settings.reminders.on': 'เปิดการแจ้งเตือนแล้ว',
   'settings.reminders.off': 'ปิดการแจ้งเตือนแล้ว',
   'settings.reminders.habitsLink': 'ไปที่หน้านิสัย',

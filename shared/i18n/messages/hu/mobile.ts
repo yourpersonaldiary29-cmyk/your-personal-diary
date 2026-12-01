@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Szokás-emlékeztetők',
   'mobile.reminders.channelDescription': 'Emlékeztetők a szokásaihoz beállított időpontokban.',
+  'mobile.reminders.eventChannel': 'Eseményemlékeztetők',
+  'mobile.reminders.eventChannelDescription': 'Emlékeztetők a naptárában szereplő események előtt.',
   'mobile.reminders.genericBody': 'Itt az ideje az egyik szokásának.',
   'mobile.reminders.permissionText': 'Hogy zárt alkalmazás mellett is emlékeztesse, a telefonnak engedélyeznie kell a Your Personal Diary értesítéseit. Az emlékeztetők magán a telefonon jönnek létre - semmi sem hagyja el azt.',
   'mobile.reminders.allow': 'Értesítések engedélyezése',
   'mobile.reminders.granted': 'Az értesítések engedélyezve vannak. Az emlékeztetők zárt alkalmazás mellett is megérkeznek, általában a beállított időpont után néhány percen belül.',
   'mobile.reminders.denied': 'Az értesítések ki vannak kapcsolva ehhez az alkalmazáshoz. Amíg be nem kapcsolja őket a telefon beállításaiban (Alkalmazások → Your Personal Diary → Értesítések), az emlékeztetők csak nyitott alkalmazásnál jelennek meg.',
-  'mobile.reminders.showNames': 'Szokásnevek megjelenítése az értesítésekben',
-  'mobile.reminders.showNamesHint': 'Kikapcsolva: az értesítés csak annyit mond, hogy itt az ideje egy szokásnak. Bekapcsolva: megjelenik a szokás neve - a lezárási képernyőn is.',
+  'mobile.reminders.deniedIos': 'Az értesítések ki vannak kapcsolva ehhez az alkalmazáshoz. Amíg be nem kapcsolja őket az iPhone beállításaiban (Beállítások → Értesítések → Your Personal Diary), az emlékeztetők csak nyitott alkalmazásnál jelennek meg.',
+  'mobile.reminders.showNames': 'Nevek megjelenítése az értesítésekben',
+  'mobile.reminders.showNamesHint': 'Kikapcsolva: az értesítés csak annyit mond, hogy itt az ideje egy szokásnak, vagy hogy kezdődik egy esemény. Bekapcsolva: megjelenik a szokás vagy az esemény neve - a lezárási képernyőn is.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Zárolás, amikor elhagyom az alkalmazást',

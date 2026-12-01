@@ -97,8 +97,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': '予定のリマインダー',
   'calendar.event.hint.reminder': '予定の開始前のいつリマインダーを受け取るかを選びます。',
   'calendar.event.reminderPassed': 'このリマインダーの時刻はすでに過ぎているため、リマインダーは送信されません。',
-  'calendar.event.reminderOff': '「設定 - リマインダー」でリマインダーがオフになっているため、リマインダーは表示されません。',
-  'calendar.event.reminderWhileOpen': 'パソコンやブラウザーでは、日記を開いている間だけリマインダーが表示されます。',
+  'calendar.event.reminderOff': '「設定 - リマインダー」でリマインダーがオフになっています。オフの間はリマインダーは表示されません。',
+  'calendar.event.reminderWhileOpen': 'パソコンやブラウザーでは、リマインダーは日記を開いている間だけ表示されます。予定がまだ始まっていなければ、次に日記を開いたときに表示されます。',
   'calendar.event.submitAdd': '予定を追加',
   'calendar.event.delete': '予定を削除',
   'calendar.event.deleteConfirm.title': '予定「{name}」を削除しますか？',
@@ -115,5 +115,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': '予定「{name}」を追加しました。',
   'calendar.event.saved': '予定「{name}」を保存しました。',
   'calendar.event.deleted': '予定「{name}」を削除しました。',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': '予定のリマインダー',
+  'calendar.event.notify.named': '予定「{name}」は{date} {time}に始まります。',
+  'calendar.event.notify.generic': 'カレンダーの予定が{date} {time}に始まります。',
 };
 export default messages;

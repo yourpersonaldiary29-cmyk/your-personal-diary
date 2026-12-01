@@ -77,8 +77,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'תזכורת על האירוע',
   'calendar.event.hint.reminder': 'מתי לקבל תזכורת לפני שהאירוע מתחיל.',
   'calendar.event.reminderPassed': 'מועד התזכורת הזה כבר עבר, ולכן לא תישלח תזכורת.',
-  'calendar.event.reminderOff': 'התזכורות כבויות בהגדרות - תזכורות, ולכן לא תוצג תזכורת.',
-  'calendar.event.reminderWhileOpen': 'במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח.',
+  'calendar.event.reminderOff': 'התזכורות כבויות בהגדרות - תזכורות. כל עוד הן כבויות, לא מוצגת תזכורת.',
+  'calendar.event.reminderWhileOpen': 'במחשב ובדפדפן תזכורת מופיעה רק כשהיומן פתוח, או בפתיחה הבאה שלו אם האירוע עוד לא התחיל.',
   'calendar.event.submitAdd': 'הוספת אירוע',
   'calendar.event.delete': 'מחיקת אירוע',
   'calendar.event.deleteConfirm.title': 'למחוק את האירוע "{name}"?',
@@ -95,5 +95,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'האירוע "{name}" נוסף.',
   'calendar.event.saved': 'האירוע "{name}" נשמר.',
   'calendar.event.deleted': 'האירוע "{name}" נמחק.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'תזכורת לאירוע',
+  'calendar.event.notify.named': 'האירוע "{name}" מתחיל ב-{date} בשעה {time}.',
+  'calendar.event.notify.generic': 'אירוע בלוח השנה מתחיל ב-{date} בשעה {time}.',
 };
 export default messages;

@@ -99,8 +99,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Напомняне за събитието',
   'calendar.event.hint.reminder': 'Кога да получите напомняне преди началото на събитието.',
   'calendar.event.reminderPassed': 'Времето за това напомняне вече е минало, затова няма да бъде изпратено напомняне.',
-  'calendar.event.reminderOff': 'Напомнянията са изключени в Настройки - Напомняния, затова няма да се покаже напомняне.',
-  'calendar.event.reminderWhileOpen': 'На компютър или в браузър напомнянето се появява само докато дневникът е отворен.',
+  'calendar.event.reminderOff': 'Напомнянията са изключени в Настройки - Напомняния. Докато са изключени, не се показва напомняне.',
+  'calendar.event.reminderWhileOpen': 'На компютър или в браузър напомнянето се появява само докато дневникът е отворен или при следващото му отваряне, ако събитието още не е започнало.',
   'calendar.event.submitAdd': 'Добавяне на събитие',
   'calendar.event.delete': 'Изтриване на събитието',
   'calendar.event.deleteConfirm.title': 'Да изтрием ли събитието „{name}“?',
@@ -117,5 +117,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Събитието „{name}“ е добавено.',
   'calendar.event.saved': 'Събитието „{name}“ е запазено.',
   'calendar.event.deleted': 'Събитието „{name}“ е изтрито.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Напомняне за събитие',
+  'calendar.event.notify.named': 'Събитието „{name}“ започва на {date} в {time}.',
+  'calendar.event.notify.generic': 'Събитие в календара ви започва на {date} в {time}.',
 };
 export default messages;

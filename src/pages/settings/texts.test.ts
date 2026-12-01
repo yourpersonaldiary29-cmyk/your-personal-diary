@@ -9,7 +9,7 @@ import { LOCALE_CODES } from '@shared/i18n';
 import { getArea } from '@shared/i18n/messages';
 import enSettings from '@shared/i18n/messages/en/settings';
 import heSettings from '@shared/i18n/messages/he/settings';
-import { __resetLocaleForTests, setCurrentLocale } from '@/i18n/runtime';
+import { __resetLocaleForTests, setCurrentLocale, tr } from '@/i18n/runtime';
 import { formatBytes } from '@/utils/format';
 import { ST } from './texts';
 
@@ -137,6 +137,19 @@ describe('ST (settings texts)', () => {
     expect(ST.dataReassurance).toBe('Your diary data is stored in your personal account and encrypted end to end.');
     expect(ST.editDetails).toBe('Edit details');
     expect(ST.setEmail).toBe('Set');
+  });
+
+  it('the one reminders switch covers habits and calendar events: its label and explanation say so (the plan\'s wording)', () => {
+    setCurrentLocale('he');
+    expect(ST.remindersEnabled).toBe('הצג תזכורות');
+    expect(ST.remindersExplanation).toBe('שעת התזכורת של הרגל נקבעת בעמוד ההרגלים, והתזכורת של אירוע נקבעת באירוע עצמו בלוח השנה. כשהאפשרות כבויה, לא מוצגת שום תזכורת.');
+    expect(tr('mobile.reminders.showNames')).toBe('הצגת שמות בהתראות');
+    expect(tr('mobile.reminders.showNamesHint')).toBe('כבוי: ההתראה אומרת רק שהגיע הזמן להרגל או שאירוע מתחיל. דלוק: שם ההרגל או האירוע מוצג - גם במסך הנעילה.');
+    setCurrentLocale('en');
+    expect(ST.remindersEnabled).toBe('Show reminders');
+    expect(ST.remindersExplanation).toBe("A habit's reminder time is set on the habits page, and an event's reminder in the event itself in the calendar. While this option is off, no reminder is shown.");
+    expect(tr('mobile.reminders.showNames')).toBe('Show names in notifications');
+    expect(tr('mobile.reminders.showNamesHint')).toBe('Off: a notification only says that it is time for a habit or that an event is starting. On: the name of the habit or the event is shown - also on the lock screen.');
   });
 
   it('uses plural forms per language for counted phrases', () => {

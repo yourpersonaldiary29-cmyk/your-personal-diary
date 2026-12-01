@@ -640,26 +640,56 @@ export class OfflineEngine {
     });
   }
 
+  /**
+   * Another tab of this account reports a change (a stored write, an upload answer, a learned id): the
+   * outbox is read again, the id map follows (`IdMap.follow`: what that tab taught - the local id of its
+   * create, a server id - is known here too), and THEN the data version moves, so a page that re-reads on
+   * it already sees those ids. The store can be closed under a running engine (another tab deleted the
+   * database: onversionchange) or by stop() while a read runs: nothing to count or learn then, never an
+   * unhandled rejection, and the data version still moves (the pages must not miss the change).
+   */
   private openChannel(): void {
     if (typeof BroadcastChannel === 'undefined') return;
     try {
       this.channel = new BroadcastChannel(`ypd-offline-${this.userId}`);
       this.channel.onmessage = (ev: MessageEvent<{ type?: string }>) => {
         if (this.stopped) return;
-        // The store can be closed under a running engine (another tab deleted the database: onversionchange)
-        // or by stop() while the read runs: nothing to count then, and never an unhandled rejection.
         void this.outbox
           .load()
           .then(() => {
             if (!this.stopped) this.publishCounts();
           })
           .catch(() => undefined);
-        bumpDataVersion();
+        this.followOtherTabs();
         if (ev.data?.type === 'enqueued') this.replayer.kick();
       };
     } catch {
       this.channel = null;
     }
+  }
+
+  /** The follow under way (at most one), and whether a message arrived while it ran. */
+  private following: Promise<void> | null = null;
+  private followAgain = false;
+
+  /**
+   * One follow of the id map, then the data version moves. Messages that arrive meanwhile do not start
+   * more reads: one more follow runs after it, so the last message is always followed by a read that
+   * started after it. Nothing after `stopped`.
+   */
+  private followOtherTabs(): void {
+    this.followAgain = true;
+    if (this.following) return;
+    this.following = (async () => {
+      while (this.followAgain && !this.stopped) {
+        this.followAgain = false;
+        await this.idmap.follow().catch(() => undefined);
+        if (this.stopped) return;
+        bumpDataVersion();
+      }
+    })().finally(() => {
+      this.following = null;
+    });
   }
 
   broadcast(type: 'enqueued' | 'changed'): void {

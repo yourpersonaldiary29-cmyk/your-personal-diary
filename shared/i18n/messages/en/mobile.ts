@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Habit reminders',
   'mobile.reminders.channelDescription': 'Reminders at the times you set for your habits.',
+  'mobile.reminders.eventChannel': 'Event reminders',
+  'mobile.reminders.eventChannelDescription': 'Reminders before the events in your calendar.',
   'mobile.reminders.genericBody': 'Time for one of your habits.',
   'mobile.reminders.permissionText': 'To remind you while the app is closed, the phone must allow notifications for Your Personal Diary. Reminders are created on the phone itself - nothing leaves it.',
   'mobile.reminders.allow': 'Allow notifications',
   'mobile.reminders.granted': 'Notifications are allowed. Reminders arrive even when the app is closed, usually within a few minutes of the set time.',
   'mobile.reminders.denied': 'Notifications are turned off for this app. Until you turn them on in the phone settings (Apps → Your Personal Diary → Notifications), reminders appear only while the app is open.',
-  'mobile.reminders.showNames': 'Show habit names in notifications',
-  'mobile.reminders.showNamesHint': 'Off: the notification only says it is time for a habit. On: the habit name is shown - also on the lock screen.',
+  'mobile.reminders.deniedIos': 'Notifications are turned off for this app. Until you turn them on in the iPhone settings (Settings → Notifications → Your Personal Diary), reminders appear only while the app is open.',
+  'mobile.reminders.showNames': 'Show names in notifications',
+  'mobile.reminders.showNamesHint': 'Off: a notification only says that it is time for a habit or that an event is starting. On: the name of the habit or the event is shown - also on the lock screen.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Lock when I leave the app',

@@ -1,13 +1,14 @@
 /**
- * "Reminders" card: the global on/off switch for habit reminders. The reminders are
- * local notifications only (useReminders polls the local server; the Android app
- * schedules system notifications instead); nothing leaves the device.
+ * "Reminders" card: the global on/off switch for the reminders of habits AND of calendar events
+ * ("Show reminders"). The reminders are local notifications only (useReminders polls the local
+ * server; the phone apps schedule system notifications instead); nothing leaves the device.
  *
  * Phone (Android app) only: the notification permission of Android 13+ is asked when this switch is
  * turned on, and HERE with an explanation and a button as the fallback - never at start-up - and a
- * denial is explained; the hint under the switch is the phone's own sentence; plus the phone
- * setting "Show habit names in notifications" (off by default: a reminder on the lock screen
- * then says only that it is time for a habit).
+ * denial is explained with the path of THIS phone (notificationsDeniedText); the hint under the
+ * switch is the phone's own sentence; plus the phone setting "Show names in notifications" (stored
+ * as showHabitNames; off by default: a reminder on the lock screen then says only that it is time
+ * for a habit or that an event is starting).
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -21,11 +22,12 @@ import { useSettings } from '@/context/SettingsContext';
 import { askPhoneNotificationPermission, getPhoneReminders, type PhoneNotificationPermission, type PhoneReminders } from '@/hooks/useReminders';
 import { tr } from '@/i18n/runtime';
 import { errorMessage } from '@/utils/errors';
+import { notificationsDeniedText } from '@/utils/notification-texts';
 import { ST } from './texts';
 import { useSettingsSaver } from './useSettingsSaver';
 
 /**
- * Phone only: the notification permission and the "show habit names" setting. Module-private on
+ * Phone only: the notification permission and the "show names" setting. Module-private on
  * purpose: referenced only behind `isMobileUi()`, so the desktop bundle drops it entirely.
  */
 function PhoneRemindersBlock({ phone }: { phone: PhoneReminders }) {
@@ -70,7 +72,7 @@ function PhoneRemindersBlock({ phone }: { phone: PhoneReminders }) {
     setPermission(next);
     // After Android's first "Don't allow" the phone still answers 'prompt' and the button stays: nothing to say.
     if (next === 'granted') announce(tr('mobile.reminders.granted'), 'polite');
-    else if (next === 'denied') announce(tr('mobile.reminders.denied'), 'polite');
+    else if (next === 'denied') announce(notificationsDeniedText(), 'polite');
   };
 
   const onShowNames = async (checked: boolean) => {
@@ -103,7 +105,7 @@ function PhoneRemindersBlock({ phone }: { phone: PhoneReminders }) {
       )}
       {permission === 'denied' && (
         <Alert kind="warning" role="none">
-          {tr('mobile.reminders.denied')}
+          {notificationsDeniedText()}
         </Alert>
       )}
       <Checkbox

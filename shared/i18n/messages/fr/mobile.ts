@@ -25,13 +25,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Rappels d\'habitudes',
   'mobile.reminders.channelDescription': 'Rappels aux heures que vous avez fixées pour vos habitudes.',
+  'mobile.reminders.eventChannel': 'Rappels d’événements',
+  'mobile.reminders.eventChannelDescription': 'Rappels avant les événements de votre calendrier.',
   'mobile.reminders.genericBody': 'C\'est l\'heure de l\'une de vos habitudes.',
   'mobile.reminders.permissionText': 'Pour vous le rappeler même quand l\'application est fermée, le téléphone doit autoriser les notifications de Your Personal Diary. Les rappels sont créés sur le téléphone lui-même : rien n\'en sort.',
   'mobile.reminders.allow': 'Autoriser les notifications',
   'mobile.reminders.granted': 'Les notifications sont autorisées. Les rappels arrivent même quand l\'application est fermée, généralement dans les minutes qui suivent l\'heure fixée.',
   'mobile.reminders.denied': 'Les notifications sont désactivées pour cette application. Tant que vous ne les activez pas dans les réglages du téléphone (Applications → Your Personal Diary → Notifications), les rappels n\'apparaissent que lorsque l\'application est ouverte.',
-  'mobile.reminders.showNames': 'Afficher le nom des habitudes dans les notifications',
-  'mobile.reminders.showNamesHint': 'Désactivé : la notification dit seulement que c\'est l\'heure d\'une habitude. Activé : le nom de l\'habitude s\'affiche, y compris sur l\'écran de verrouillage.',
+  'mobile.reminders.deniedIos': 'Les notifications sont désactivées pour cette application. Tant que vous ne les activez pas dans les réglages de l’iPhone (Réglages → Notifications → Your Personal Diary), les rappels n’apparaissent que lorsque l’application est ouverte.',
+  'mobile.reminders.showNames': 'Afficher les noms dans les notifications',
+  'mobile.reminders.showNamesHint': 'Désactivé : la notification dit seulement que c’est l’heure d’une habitude ou qu’un événement commence. Activé : le nom de l’habitude ou de l’événement s’affiche, y compris sur l’écran de verrouillage.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Verrouiller quand je quitte l\'application',

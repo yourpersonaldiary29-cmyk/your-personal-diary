@@ -22,7 +22,7 @@
  * The React UI never imports Capacitor: it reaches these features through small seams that the
  * desktop never fills in -
  *   src/utils/download.ts          setPhoneFiles      "Save to device", "Share", "Choose backup file", "Open with"
- *   src/hooks/useReminders.ts      setPhoneReminders  permission, "show habit names", re-planning
+ *   src/hooks/useReminders.ts      setPhoneReminders  permission, "show names", re-planning
  *   src/context/LockContext.tsx    setPhoneSecurity   lock on leave, privacy screen, biometrics
  *   src/offline/seams.ts           setOfflinePlatform Keystore key vault, outbox mirror, screen-lock check; notifyResume
  * - and the API transport is wrapped so that a request that changed the habits (a log, an edit, a
@@ -34,14 +34,18 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Preferences } from '@capacitor/preferences';
 import { Share } from '@capacitor/share';
-import { habits as habitsApi, LOCKED_EVENT } from '@/api';
+import { calendar as calendarApi, habits as habitsApi, LOCKED_EVENT } from '@/api';
 import { ApiClientError, request, setApiTransport, type ApiTransport } from '@/api/client';
+import { getServerInfo, subscribeConnection } from '@/api/connection';
 import { PATHS } from '@/constants/routes';
 import { setPhoneSecurity, type PhoneBiometric, type PhoneSecurity } from '@/context/LockContext';
 import { setPhoneReminders, type PhoneReminders } from '@/hooks/useReminders';
 import { tr } from '@/i18n/runtime';
+import { calEventsReminderWindow, getSyncStatus, isPartialView, isPendingRecord, offline, subscribeSyncStatus } from '@/offline';
+import { calendarDayWindowHasUnsavedChanges } from '@/pages/calendar/CalendarDayDialog';
 import { handleBack } from '@/utils/back-handler';
-import { todayIso } from '@/utils/dates';
+import { readStoredSystem } from '@/utils/calendar-extras';
+import { formatClock, formatLongDate, todayIso } from '@/utils/dates';
 import { setPhoneFiles, type PhoneFiles } from '@/utils/download';
 import { notifyResume } from '@/offline/seams';
 import { CapacitorFilesystemStorage } from '../host/storage/capacitor-filesystem';
@@ -53,7 +57,7 @@ import { DiaryPrivacyScreen } from '../plugins/diary-privacy-screen';
 import { BIOMETRIC_UNLOCK_ENABLED, createBiometricUnlock, type BiometricCore } from './biometric';
 import { cleanShareCache, pickFile, readOpenedFile, saveToDevice, shareFile, watchOpenedFiles, type PhoneFilesDeps } from './files';
 import { installLifecycle } from './lifecycle';
-import { createReminderScheduler, observeHabitChanges } from './notifications';
+import { calEventMonthPath, createReminderScheduler, followValue, observeHabitChanges } from './notifications';
 import { installPhoneOffline, MIRROR_BASE, mirrorDirectory } from './offline';
 import { phoneOsOf } from './os';
 import { createPhonePrefsStore } from './prefs';
@@ -134,7 +138,50 @@ export async function installPhonePlatform(options: PhonePlatformOptions): Promi
       channelName: tr('mobile.reminders.channel'),
       channelDescription: tr('mobile.reminders.channelDescription'),
     }),
-    onTap: () => navigate(PATHS.habits),
+    // Calendar events: the reminder window through the offline-aware api (an event written without a
+    // connection is in the answer). The server's info not known yet: null - the planned event reminders
+    // stay; a server without calendar events: none. A failure (also 423) keeps them (notifications.ts).
+    loadCalendarEvents: async () => {
+      const info = getServerInfo();
+      if (info === null) return null;
+      if (info.calendarEvents !== 1) return [];
+      const { from, to } = calEventsReminderWindow();
+      const events = await calendarApi.events(from, to);
+      // Device-only: a partial (offline) answer in which every listed event has a change waiting here -
+      // no cached answer of the server of the last 7 days, or one that no longer lists any server event
+      // of the window. The server's events are not known then: their planned reminders stay, except those
+      // of the events this device changed (the engine's exact answer; notifications.ts `CalendarEventsAnswer`).
+      // A partial answer that lists one event of the server counts as whole. Two known ways in which such
+      // an event is not from a recent read of this window, so that the reminders of the other server events
+      // go although they still exist (accepted limits): the scheduler's and the warm-up's reads both failed
+      // while a month read of the calendar page succeeded, then more than 7 days without a connection; and
+      // an event this device changed while it had a connection, whose acknowledged change the engine still
+      // holds (its journal is pruned only at a start) when no cached answer of the last 7 days is left.
+      return isPartialView(events) && events.every(isPendingRecord)
+        ? { deviceOnly: true as const, events, changedHere: (calEventId: number) => offline.hasPending('calEvent', calEventId) }
+        : events;
+    },
+    calEventTexts: () => ({
+      title: tr('calendar.event.notify.title'),
+      genericBody: (date, time) => tr('calendar.event.notify.generic', { date: formatLongDate(date), time: formatClock(time) }),
+      namedBody: (name, date, time) => tr('calendar.event.notify.named', { name, date: formatLongDate(date), time: formatClock(time) }),
+      channelName: tr('mobile.reminders.eventChannel'),
+      channelDescription: tr('mobile.reminders.eventChannelDescription'),
+    }),
+    // The Habits page - unless the window of a day holds unsaved changes: leaving the calendar page would
+    // drop them without asking, so the app only comes to the front then (as for an event's tap below).
+    onTap: () => {
+      if (calendarDayWindowHasUnsavedChanges()) return;
+      navigate(PATHS.habits);
+    },
+    // The calendar at the event's month in the calendar the person reads (the stored choice; Gregorian
+    // when none, an unreadable one or one this device lacks) - unless the window of a day holds unsaved
+    // changes: a change of the month would close it and drop them without asking, so the app only comes
+    // to the front then.
+    onCalEventTap: ({ date }) => {
+      if (calendarDayWindowHasUnsavedChanges()) return;
+      navigate(calEventMonthPath(date, PATHS.calendar, readStoredSystem()));
+    },
     os,
   });
   disposers.push(scheduler.start());
@@ -163,7 +210,7 @@ export async function installPhonePlatform(options: PhonePlatformOptions): Promi
   };
   setPhoneReminders(phoneReminders);
   disposers.push(() => setPhoneReminders(null));
-  // A changed phone setting ("show habit names") makes the hook re-plan with the new texts.
+  // A changed phone setting ("show names": habits and calendar events) makes the hook re-plan with the new texts.
   disposers.push(prefs.subscribe(notifyReminderListeners));
   disposers.push(
     host.onEvent((event) => {
@@ -174,6 +221,17 @@ export async function installPhonePlatform(options: PhonePlatformOptions): Promi
   // events; the core's event and this arrive together and the debounce makes one sync of them).
   setApiTransport(observeHabitChanges(host.transport, () => scheduler.resync()));
   disposers.push(() => setApiTransport(host.transport));
+  // A calendar event written WITHOUT a connection is stored on the device and never reaches the
+  // transport: the offline engine's data version moves at every stored write (and at an upload's
+  // answer, when a local id becomes the server's). Reads do not move it, so the re-plan makes no loop.
+  disposers.push(followValue(subscribeSyncStatus, () => getSyncStatus().dataVersion, () => scheduler.resync()));
+  // The server's info may arrive after the first plan (a start without a connection, a slow probe):
+  // the events are planned once it says whether it has calendar events.
+  const calendarEventsOffered = () => {
+    const info = getServerInfo();
+    return info === null ? 'unknown' : info.calendarEvents === 1 ? 'yes' : 'no';
+  };
+  disposers.push(followValue(subscribeConnection, calendarEventsOffered, () => scheduler.resync()));
 
   // WP-9 lifecycle and Back (before the files: their system dialogs hold its lock-suspension token).
   const lifecycle = installLifecycle({

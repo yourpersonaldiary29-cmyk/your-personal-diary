@@ -479,7 +479,7 @@ Chain order guarantees that P has been answered before its successor is sealed.
 
 **Single flight**
 - `navigator.locks.request('ypd-outbox-' + userId)` across tabs and windows. If Web Locks are missing (the jsdom test environment), an in-process mutex is used.
-- A `BroadcastChannel('ypd-offline-' + userId)` refreshes other tabs.
+- A `BroadcastChannel('ypd-offline-' + userId)` refreshes other tabs: a tab that hears another tab's message (a stored write, an upload answer, a learned id) reads its outbox again, lets its id map follow the map at rest (`IdMap.follow`: it adds the local ids and server ids it lacks, never removes one and never replaces a server id it holds - except after a restore on the server that another tab handled (`meta.idLearnFloor` moved), when it takes the map as it is at rest, keeping its own creates still waiting; the tab that handles a restore writes the floor and deletes the rows that hold a server id in ONE transaction, so the floor is never seen next to the old rows), and THEN moves its data version, so a page that re-reads already sees those ids. At most one such read runs; messages that arrive meanwhile give one more read after it. A failed read (the store closed under the engine) still moves the data version.
 
 **Triggers**
 - app start (after the session is restored);

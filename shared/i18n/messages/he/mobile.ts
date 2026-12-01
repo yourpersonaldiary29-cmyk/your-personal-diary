@@ -24,13 +24,16 @@ const messages: Record<string, string> = {
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'תזכורות להרגלים',
   'mobile.reminders.channelDescription': 'תזכורות בשעות שקבעתם להרגלים שלכם.',
+  'mobile.reminders.eventChannel': 'תזכורות לאירועים',
+  'mobile.reminders.eventChannelDescription': 'תזכורות לפני האירועים בלוח השנה שלכם.',
   'mobile.reminders.genericBody': 'הגיע הזמן לאחד ההרגלים שלכם.',
   'mobile.reminders.permissionText': 'כדי להזכיר לכם גם כשהאפליקציה סגורה, הטלפון צריך לאפשר התראות ל-Your Personal Diary. התזכורות נוצרות בטלפון עצמו - שום דבר לא יוצא ממנו.',
   'mobile.reminders.allow': 'אפשר התראות',
   'mobile.reminders.granted': 'ההתראות מאופשרות. התזכורות מגיעות גם כשהאפליקציה סגורה, בדרך כלל בתוך כמה דקות מהשעה שנקבעה.',
   'mobile.reminders.denied': 'ההתראות כבויות לאפליקציה הזו. עד שתדליקו אותן בהגדרות הטלפון (אפליקציות ← Your Personal Diary ← התראות), התזכורות יופיעו רק כשהאפליקציה פתוחה.',
-  'mobile.reminders.showNames': 'הצגת שמות ההרגלים בהתראות',
-  'mobile.reminders.showNamesHint': 'כבוי: ההתראה אומרת רק שהגיע הזמן להרגל. דלוק: שם ההרגל מוצג - גם במסך הנעילה.',
+  'mobile.reminders.deniedIos': 'ההתראות כבויות לאפליקציה הזו. עד שתדליקו אותן בהגדרות האייפון (הגדרות ← עדכונים ← Your Personal Diary), התזכורות יופיעו רק כשהאפליקציה פתוחה.',
+  'mobile.reminders.showNames': 'הצגת שמות בהתראות',
+  'mobile.reminders.showNamesHint': 'כבוי: ההתראה אומרת רק שהגיע הזמן להרגל או שאירוע מתחיל. דלוק: שם ההרגל או האירוע מוצג - גם במסך הנעילה.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'נעילה כשאני יוצא/ת מהאפליקציה',

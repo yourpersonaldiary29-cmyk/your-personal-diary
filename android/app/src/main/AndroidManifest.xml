@@ -10,8 +10,10 @@
                            build): the WebView is confined by the CSP of index.html to its own assets
                            plus that one https origin, and res/xml/network_security_config.xml names
                            the same host, TLS only;
-    POST_NOTIFICATIONS     WP-8 habit reminders as system notifications (asked at runtime on Android
-                           13+ from the Reminders card, never at start-up);
+    POST_NOTIFICATIONS     WP-8 the reminders of habits and of calendar events as system notifications
+                           (asked at runtime on Android 13+ where the person turns reminders on or
+                           chooses one: the Reminders card, the Habits page, the habit form, the event
+                           form; never at start-up);
     RECEIVE_BOOT_COMPLETED WP-8: @capacitor/local-notifications re-arms the pending reminders after a
                            reboot (its LocalNotificationRestoreReceiver, not exported);
     USE_BIOMETRIC          WP-9: the BiometricPrompt of the lock screen (DiaryBiometricPlugin).

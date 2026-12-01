@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   CALENDAR_EVENT_LIMITS,
   CALENDAR_EVENT_REMINDERS,
@@ -128,4 +128,69 @@ describe('calendar events: the moment of the reminder', () => {
     expect(at('1d', '2026-02-30')).toBeNull();
     expect(at('1h', '2026-12-03', '25:00')).toBeNull();
   });
+});
+
+/**
+ * The device's zone in a test (the plan's first "unknown", found out on the build PC - Windows, Node 24,
+ * vitest 5): ASSIGNING process.env.TZ while the test runs changes the zone of `Date` in that worker at
+ * once, and assigning the old value back restores it. A run STARTED with TZ in the environment is not
+ * reliable here: from PowerShell Node receives it, but Git Bash does not pass TZ on to a Windows program at
+ * all (Node then sees no TZ and uses the PC's own zone). So the zones are set by the test itself. The first test proves the switch takes effect (two zones with different change dates), so a
+ * machine where it did not would fail loudly instead of passing by luck.
+ */
+describe('calendar events: the moment across the daylight-saving changes of the device zone', () => {
+  // The test runs in Node; the shared folder is type-checked without Node's types.
+  const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+  const HOUR = 3_600_000;
+  // Restored by ASSIGNING the zone that was in force: deleting process.env.TZ does not bring the PC's zone
+  // back in Node (measured: the last assigned zone stays).
+  let previous = '';
+  beforeAll(() => {
+    previous = env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  });
+  afterEach(() => {
+    env.TZ = previous;
+  });
+  const start = (date: string, time: string) => {
+    const [y, m, d] = date.split('-').map(Number);
+    const [hh, mm] = time.split(':').map(Number);
+    return new Date(y, m - 1, d, hh, mm).getTime();
+  };
+  const moment = (reminder: '1w' | '3d' | '1d' | '1h', date: string, time: string) => calendarEventReminderMoment({ date, startTime: time, reminder })!;
+
+  it('the zone really changes with the assignment (Israel and New York, summer and winter)', () => {
+    env.TZ = 'Asia/Jerusalem';
+    expect([new Date(2026, 6, 1, 12).getTimezoneOffset(), new Date(2026, 11, 1, 12).getTimezoneOffset()]).toEqual([-180, -120]);
+    env.TZ = 'America/New_York';
+    expect([new Date(2026, 6, 1, 12).getTimezoneOffset(), new Date(2026, 11, 1, 12).getTimezoneOffset()]).toEqual([240, 300]);
+  });
+
+  for (const zone of [
+    // Israel: forward on Friday 27 March 2026 (02:00 -> 03:00), back on Sunday 25 October 2026 (02:00 -> 01:00).
+    { name: 'Asia/Jerusalem', spring: '2026-03-27', autumn: '2026-10-25' },
+    // New York: forward on Sunday 8 March 2026, back on Sunday 1 November 2026 (both at 02:00).
+    { name: 'America/New_York', spring: '2026-03-08', autumn: '2026-11-01' },
+  ]) {
+    it(`${zone.name}: "a day / 3 days / a week before" keep the wall-clock time; "an hour before" is 3,600,000 ms`, () => {
+      env.TZ = zone.name;
+      // Spring: the day of the change has 23 hours.
+      const dayBefore = moment('1d', zone.spring, '10:00');
+      expect([dayBefore.getHours(), dayBefore.getMinutes()]).toEqual([10, 0]);
+      expect(start(zone.spring, '10:00') - dayBefore.getTime()).toBe(23 * HOUR);
+      for (const r of ['3d', '1w'] as const) {
+        const m = moment(r, zone.spring, '10:00');
+        expect([m.getHours(), m.getMinutes()], r).toEqual([10, 0]);
+      }
+      expect(start(zone.spring, '10:00') - moment('1w', zone.spring, '10:00').getTime()).toBe(7 * 24 * HOUR - HOUR);
+      expect(start(zone.spring, '04:30') - moment('1h', zone.spring, '04:30').getTime()).toBe(HOUR);
+      // 04:30 summer time minus one hour is 03:30 - after the jump, on the same day.
+      expect(moment('1h', zone.spring, '04:30').getHours()).toBe(3);
+
+      // Autumn: the day of the change has 25 hours.
+      const autumnDay = moment('1d', zone.autumn, '10:00');
+      expect([autumnDay.getHours(), autumnDay.getMinutes()]).toEqual([10, 0]);
+      expect(start(zone.autumn, '10:00') - autumnDay.getTime()).toBe(25 * HOUR);
+      expect(start(zone.autumn, '03:00') - moment('1h', zone.autumn, '03:00').getTime()).toBe(HOUR);
+    });
+  }
 });

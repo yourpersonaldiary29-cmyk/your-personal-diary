@@ -96,13 +96,13 @@ const messages: Record<string, string> = {
 
   // Reminders card (src/pages/settings/RemindersSection.tsx)
   'settings.reminders.title': 'Lembretes',
-  'settings.reminders.enabled': 'Mostrar lembretes de hábitos',
+  'settings.reminders.enabled': 'Mostrar lembretes',
   'settings.reminders.hint':
     'Os lembretes são apenas notificações locais, no computador ou no navegador onde o diário está aberto. Nada é enviado para fora.',
   'settings.reminders.hintPhone':
     'Neste telemóvel, o lembrete chega como notificação, mesmo com a aplicação fechada. Os lembretes são criados no próprio telemóvel; nada é enviado para fora.',
   'settings.reminders.explanation':
-    'A hora do lembrete é definida para cada hábito separadamente, na página de hábitos. Enquanto esta opção estiver desativada, não é mostrado nenhum lembrete.',
+    'A hora do lembrete de um hábito é definida na página de hábitos, e o lembrete de um evento no próprio evento, no calendário. Enquanto esta opção estiver desativada, não é mostrado nenhum lembrete.',
   'settings.reminders.on': 'Os lembretes foram ativados.',
   'settings.reminders.off': 'Os lembretes foram desativados.',
   'settings.reminders.habitsLink': 'Ir para a página de hábitos',

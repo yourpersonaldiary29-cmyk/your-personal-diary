@@ -87,8 +87,8 @@ const messages: Record<string, string> = {
   'calendar.event.field.reminder': 'Przypomnienie o wydarzeniu',
   'calendar.event.hint.reminder': 'Kiedy dostać przypomnienie przed rozpoczęciem wydarzenia.',
   'calendar.event.reminderPassed': 'Pora tego przypomnienia już minęła, więc przypomnienie nie zostanie wysłane.',
-  'calendar.event.reminderOff': 'Przypomnienia są wyłączone w Ustawienia - Przypomnienia, więc przypomnienie się nie pojawi.',
-  'calendar.event.reminderWhileOpen': 'Na komputerze lub w przeglądarce przypomnienie pojawia się tylko wtedy, gdy dziennik jest otwarty.',
+  'calendar.event.reminderOff': 'Przypomnienia są wyłączone w Ustawienia - Przypomnienia. Dopóki są wyłączone, żadne przypomnienie się nie pojawia.',
+  'calendar.event.reminderWhileOpen': 'Na komputerze lub w przeglądarce przypomnienie pojawia się tylko wtedy, gdy dziennik jest otwarty, albo przy jego następnym otwarciu, jeśli wydarzenie jeszcze się nie rozpoczęło.',
   'calendar.event.submitAdd': 'Dodaj wydarzenie',
   'calendar.event.delete': 'Usuń wydarzenie',
   'calendar.event.deleteConfirm.title': 'Usunąć wydarzenie „{name}”?',
@@ -105,5 +105,10 @@ const messages: Record<string, string> = {
   'calendar.event.added': 'Dodano wydarzenie „{name}”.',
   'calendar.event.saved': 'Zapisano wydarzenie „{name}”.',
   'calendar.event.deleted': 'Usunięto wydarzenie „{name}”.',
+
+  // The reminder of a calendar event as a notification (package 4): title, the body with the name, the body without it
+  'calendar.event.notify.title': 'Przypomnienie o wydarzeniu',
+  'calendar.event.notify.named': 'Wydarzenie „{name}” zaczyna się {date} o {time}.',
+  'calendar.event.notify.generic': 'Wydarzenie z Twojego kalendarza zaczyna się {date} o {time}.',
 };
 export default messages;
