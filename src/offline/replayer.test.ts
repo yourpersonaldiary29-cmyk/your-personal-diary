@@ -1,18 +1,24 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Entry, EntryInput, HabitInput } from '@shared/types';
+import type { CalendarEvent, CalendarEventInput, Entry, EntryInput, HabitInput } from '@shared/types';
 import * as api from '@/api';
 import { request } from '@/api/client';
+import { labelText, noteActions, noteCopyText, noteRecordId, noteRecordKind, noteText } from '@/components/sync/labels';
+import { tr } from '@/i18n/runtime';
+import { formatClock, formatLongDate, formatShortDate } from '@/utils/dates';
 import { OfflineEngine } from './engine';
+import { IdMap } from './ids';
+import { MemoryStore } from './store/memory';
+import type { QueuedOp } from './types';
 import { offline } from './index';
 import { aokBytes, armKeys, fetchSyncKey, META } from './keys';
 import { isPendingRecord } from './optimistic';
-import { CLAIMED_ANSWER_MS, __setOpTimeoutForTests } from './replayer';
+import { CLAIMED_ANSWER_MS, __setOpTimeoutForTests, displayIdOf } from './replayer';
 import { ONLINE_CONFIRM_MS } from './facade';
 import { BINDING_KEY, tokenTagOf } from './session';
 import { getSyncStatus } from './status';
 import { openAccountStore } from './store/idb';
 import { MIRROR_NAME_RE } from './mirror';
-import { bootDevice, DANA, fakeKeyVault, fakeMirror, flush, freshIndexedDb, installWebCrypto, LIOR, resetOfflineTestEnv, waitFor, wireDevice } from './test-utils/env';
+import { bootDevice, DANA, fakeKeyVault, fakeMirror, flush, freshIndexedDb, installWebCrypto, LIOR, resetOfflineTestEnv, testKeys, waitFor, wireDevice } from './test-utils/env';
 import { FakeSyncServer } from './test-utils/fake-sync-server';
 
 beforeAll(() => installWebCrypto());
@@ -884,4 +890,467 @@ describe('a full wipe fences the mirror: a native call that answers after it wri
     expect(filesOf(m.mirror).filter((n) => n.endsWith('.op'))).toEqual([]);
     expect((await onDisk()).notes).toBe(1);
   }, 20000);
+});
+
+// ---------------------------------------------------------------------------
+// Calendar events (the engine package of the calendar events feature)
+// ---------------------------------------------------------------------------
+
+function eventInput(name: string, over: Partial<CalendarEventInput> = {}): CalendarEventInput {
+  return { date: '2026-10-23', name, description: `${name} - לא לשכוח את הכרטיס 🦷`, startTime: '09:30', endTime: '10:00', reminder: '1h', ...over };
+}
+
+/** The kinds of the operations the fake server received, in order. */
+function sentKinds(server: FakeSyncServer): string[] {
+  return server.calls('/api/sync/op').map((r) => (r.body as { kind: string }).kind);
+}
+
+describe('calendar events: written without a connection, uploaded later', () => {
+  let server: FakeSyncServer;
+
+  beforeEach(() => {
+    server = new FakeSyncServer();
+    __setOpTimeoutForTests(null);
+  });
+
+  afterEach(async () => {
+    __setOpTimeoutForTests(null);
+    await resetOfflineTestEnv();
+  });
+
+  it('create, edit, edit again offline: shown at once with a local id, uploaded as ONE create; the local id becomes the server id and keeps working', async () => {
+    await bootDevice({ server, rememberMe: true, app: true, mirror: fakeMirror(), keyVault: fakeKeyVault() });
+    server.mode = 'down';
+    const created = await api.calendar.createEvent(eventInput('Dentist', { description: '  Bring the card  ' }));
+    expect(created.id).toBe(-1);
+    expect(isPendingRecord(created)).toBe(true);
+    // Shown as the server will store it: trimmed, the defaults filled in.
+    expect(created).toMatchObject({ date: '2026-10-23', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:00', reminder: '1h' });
+    expect(typeof created.createdAt).toBe('string');
+    expect(created.updatedAt).toBe(created.createdAt);
+
+    const edited = await api.calendar.updateEvent(-1, eventInput('Dentist', { startTime: '11:00', endTime: null, reminder: '1d' }));
+    expect(edited).toMatchObject({ id: -1, startTime: '11:00', endTime: null, reminder: '1d', createdAt: created.createdAt });
+    expect(isPendingRecord(edited)).toBe(true);
+    const again = await api.calendar.updateEvent(-1, eventInput('Dentist, Dr Cohen', { date: '2026-10-24', startTime: '11:00', endTime: '11:30', reminder: 'none' }));
+    expect(again).toMatchObject({ id: -1, name: 'Dentist, Dr Cohen', date: '2026-10-24' });
+    expect(offline.pending().map((p) => p.label)).toEqual([{ kind: 'calEvent.create', title: 'Dentist, Dr Cohen', date: '2026-10-24' }]);
+    expect(offline.hasPending('calEvent', -1)).toBe(true);
+    expect(offline.hasPending('entry', -1)).toBe(false);
+    expect(getSyncStatus().pending).toBe(1);
+    expect(server.calls('/api/sync/op')).toHaveLength(0);
+
+    server.mode = 'online';
+    expect(await offline.drain()).toEqual({ remaining: 0, attention: 0 });
+    const stored = [...server.diary(DANA).calEvents.values()];
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ name: 'Dentist, Dr Cohen', date: '2026-10-24', description: `Dentist, Dr Cohen - לא לשכוח את הכרטיס 🦷`, startTime: '11:00', endTime: '11:30', reminder: 'none' });
+    expect(sentKinds(server)).toEqual(['calEvent.create']);
+    expect([...server.applied.values()]).toEqual([1]);
+    expect(offline.serverIdOf(-1)).toBe(stored[0].id);
+    expect(offline.__engineForTests()!.idmap.byServerId('calEvent', stored[0].id)?.localId).toBe(-1);
+    expect(offline.__engineForTests()!.idmap.byServerId('entry', stored[0].id)).toBeUndefined();
+    expect(offline.hasPending('calEvent', -1)).toBe(false);
+
+    // The page still holds -1: an edit and a delete by the local id reach the server's record, with the base the device showed.
+    const online = await api.calendar.updateEvent(-1, eventInput('Dentist at noon', { date: '2026-10-24', startTime: '12:00', endTime: '12:30' }));
+    expect(online.id).toBe(stored[0].id);
+    expect(isPendingRecord(online)).toBe(false);
+    await offline.drain();
+    expect(server.diary(DANA).calEvents.get(stored[0].id)?.name).toBe('Dentist at noon');
+    const update = server.calls('/api/sync/op').at(-1)!.body as { kind: string; target: unknown };
+    expect(update).toMatchObject({ kind: 'calEvent.update', target: { id: stored[0].id } });
+    await api.calendar.removeEvent(-1);
+    await offline.drain();
+    expect(server.diary(DANA).calEvents.size).toBe(0);
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['applied', 'applied', 'applied']);
+    expect(offline.notes.list()).toEqual([]);
+  }, 20000);
+
+  it('a create followed by a delete uploads nothing; a create whose answer was lost is uploaded once (its client id)', async () => {
+    await bootDevice({ server, rememberMe: true, app: true });
+    server.mode = 'down';
+    const gone = await api.calendar.createEvent(eventInput('Never mind'));
+    await api.calendar.removeEvent(gone.id);
+    expect(offline.pending()).toEqual([]);
+    expect(offline.hasPending('calEvent', gone.id)).toBe(false);
+    await api.calendar.createEvent(eventInput('Once'));
+    server.mode = 'online';
+    server.dropOpResponses = 1;
+    await offline.drain();
+    expect(offline.pending()).toHaveLength(0);
+    expect([...server.diary(DANA).calEvents.values()].map((e) => e.name)).toEqual(['Once']);
+    const ops = server.calls('/api/sync/op');
+    expect(ops).toHaveLength(2);
+    expect(ops[0].body).toEqual(ops[1].body); // byte-identical retry
+    expect(server.applied.get((ops[0].body as { opId: string }).opId)).toBe(1);
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('event 7 and entry 7 are different records everywhere: the id map, the pending marks, the uploads, the notes', async () => {
+    const old = '2026-10-20T08:00:00.000Z';
+    for (let i = 0; i < 7; i++) {
+      server.seedEntry(DANA, { title: `Entry ${i + 1}` }, old);
+      server.seedCalEvent(DANA, { name: `Event ${i + 1}` }, old);
+    }
+    await bootDevice({ server, rememberMe: true, app: true });
+    await api.entries.get(7);
+    expect((await api.calendar.events('2026-10-01', '2026-10-31')).map((e) => e.id)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    server.mode = 'down';
+    await api.calendar.updateEvent(7, eventInput('Event seven, mine'));
+    expect(offline.hasPending('calEvent', 7)).toBe(true);
+    expect(offline.hasPending('entry', 7)).toBe(false);
+    expect(offline.hasPending('habit', 7)).toBe(false);
+    await api.entries.update(7, entryInput('Entry seven, mine'));
+    expect(offline.hasPending('entry', 7)).toBe(true);
+    // Two chains: neither change is merged into the other.
+    expect(offline.pending().map((p) => p.label.kind)).toEqual(['calEvent.update', 'entry.update']);
+    // A new entry and a new event offline: -1 and -2, each in its own kind.
+    const entry = await api.entries.create(entryInput('New entry'));
+    const event = await api.calendar.createEvent(eventInput('New event'));
+    expect([entry.id, event.id]).toEqual([-1, -2]);
+    // Another device changes both 7s after us: both changes lose, each against its own record.
+    const later = new Date(Date.now() + 60_000).toISOString();
+    server.editEntry(DANA, 7, { title: 'Entry seven, other' }, later);
+    server.editCalEvent(DANA, 7, { name: 'Event seven, other' }, later);
+    server.mode = 'online';
+    await offline.drain();
+
+    const e = offline.__engineForTests()!;
+    // Both creates got the server id 8 (one counter per table): two rows of the id map, never one.
+    expect(server.diary(DANA).entries.get(8)?.title).toBe('New entry');
+    expect(server.diary(DANA).calEvents.get(8)?.name).toBe('New event');
+    expect(e.idmap.byServerId('entry', 8)?.localId).toBe(-1);
+    expect(e.idmap.byServerId('calEvent', 8)?.localId).toBe(-2);
+    expect([offline.serverIdOf(-1), offline.serverIdOf(-2)]).toEqual([8, 8]);
+    expect(e.idmap.displayId('calEvent', e.idmap.recordKey('calEvent', -2)!)).toBe(8);
+    expect(e.idmap.displayId('entry', e.idmap.recordKey('calEvent', -2)!)).toBeNull();
+
+    const notes = offline.notes.list();
+    expect(notes.map((n) => [n.label.kind, n.reason])).toEqual([
+      ['calEvent.update', 'lost'],
+      ['entry.update', 'lost'],
+    ]);
+    const [eventNote, entryNote] = notes;
+    expect(noteRecordKind(eventNote)).toBe('calEvent');
+    expect(noteRecordId(eventNote)).toBe(7);
+    expect(noteRecordKind(entryNote)).toBe('entry');
+    expect(noteRecordId(entryNote)).toBe(7);
+    expect(eventNote.mine).toBeNull();
+    expect(eventNote.mineCalEvent).toMatchObject({ id: 7, name: 'Event seven, mine' });
+    expect((eventNote.other as { name: string }).name).toBe('Event seven, other');
+    expect(entryNote.mine).toMatchObject({ id: 7, title: 'Entry seven, mine' });
+
+    // Edits by the local ids after the upload reach the right record of the right kind.
+    server.mode = 'down';
+    await api.entries.update(-1, entryInput('New entry, edited'));
+    await api.calendar.updateEvent(-2, eventInput('New event, edited'));
+    expect(offline.hasPending('entry', -1)).toBe(true);
+    expect(offline.hasPending('calEvent', -1)).toBe(false);
+    expect(offline.hasPending('calEvent', -2)).toBe(true);
+    server.mode = 'online';
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(8)?.title).toBe('New entry, edited');
+    expect(server.diary(DANA).calEvents.get(8)?.name).toBe('New event, edited');
+    expect(server.diary(DANA).entries.get(7)?.title).toBe('Entry seven, other');
+    expect(server.diary(DANA).calEvents.get(7)?.name).toBe('Event seven, other');
+  }, 30000);
+
+  it('every outcome of an event upload leaves the entry kinds\' note, and each keeps the person\'s text reachable through "Copy text"', async () => {
+    const old = '2026-10-20T08:00:00.000Z';
+    const names = ['Lost', 'Won', 'Gone', 'DeleteLost', 'DeleteWon', 'Stale'];
+    const seeded = names.map((n) => server.seedCalEvent(DANA, { name: `${n} (as seen)` }, old));
+    await bootDevice({ server, rememberMe: true, app: true });
+    await api.calendar.events('2026-10-01', '2026-10-31'); // shown: the bases are known
+    const [lost, won, gone, deleteLost, deleteWon, stale] = seeded;
+    server.mode = 'down';
+    await api.calendar.updateEvent(lost.id, eventInput('Lost, mine', { reminder: '1w' }));
+    await api.calendar.updateEvent(won.id, eventInput('Won, mine'));
+    await api.calendar.updateEvent(gone.id, eventInput('Gone, mine', { endTime: null }));
+    await api.calendar.removeEvent(deleteLost.id);
+    await api.calendar.removeEvent(deleteWon.id);
+    // Another device: changes after ours (we lose), before ours but after what we saw (we win), deletes.
+    const later = new Date(Date.now() + 60_000).toISOString();
+    const earlier = '2026-10-21T08:00:00.000Z';
+    server.editCalEvent(DANA, lost.id, { name: 'Lost, other' }, later);
+    server.editCalEvent(DANA, won.id, { name: 'Won, other' }, earlier);
+    server.deleteCalEvent(DANA, gone.id);
+    server.editCalEvent(DANA, deleteLost.id, { name: 'DeleteLost, other' }, later);
+    server.editCalEvent(DANA, deleteWon.id, { name: 'DeleteWon, other' }, earlier);
+    server.mode = 'online';
+    await offline.drain();
+    // A restore on the server after the next change was queued.
+    server.mode = 'down';
+    await api.calendar.updateEvent(stale.id, eventInput('Stale, mine'));
+    server.restore(DANA);
+    server.mode = 'online';
+    await offline.drain();
+
+    const d = server.diary(DANA).calEvents;
+    expect(d.get(lost.id)?.name).toBe('Lost, other');
+    expect(d.get(won.id)?.name).toBe('Won, mine');
+    expect(d.has(gone.id)).toBe(false);
+    expect(d.get(deleteLost.id)?.name).toBe('DeleteLost, other');
+    expect(d.has(deleteWon.id)).toBe(false);
+    expect(d.get(stale.id)?.name).toBe('Stale (as seen)');
+
+    const byReason = new Map(offline.notes.list().map((n) => [n.reason, n]));
+    expect([...byReason.keys()].sort()).toEqual(['deleteLost', 'deleteWon', 'gone', 'lost', 'stale', 'won']);
+    for (const n of byReason.values()) expect(n.label.kind.startsWith('calEvent.')).toBe(true);
+    expect(noteActions(byReason.get('lost')!)).toEqual(['copyMine', 'ok']);
+    expect(noteActions(byReason.get('won')!)).toEqual(['copyOther', 'ok']);
+    expect(noteActions(byReason.get('gone')!)).toEqual(['copyMine', 'discard']);
+    expect(noteActions(byReason.get('stale')!)).toEqual(['copyMine', 'discard']);
+    expect(noteActions(byReason.get('deleteLost')!)).toEqual(['ok']);
+    expect(noteActions(byReason.get('deleteWon')!)).toEqual(['copyOther', 'ok']);
+    // "Copy text": the name, the date, the times, the description and the reminder of the version.
+    const lostText = noteCopyText(byReason.get('lost')!, 'mine')!;
+    for (const part of ['Lost, mine', formatLongDate('2026-10-23'), formatClock('09:30'), formatClock('10:00'), 'Lost, mine - לא לשכוח את הכרטיס 🦷', tr('calendar.event.reminder.1w')]) expect(lostText).toContain(part);
+    expect(noteCopyText(byReason.get('won')!, 'other')).toContain('Won, other');
+    expect(noteCopyText(byReason.get('won')!, 'mine')).toContain('Won, mine');
+    expect(noteCopyText(byReason.get('gone')!, 'mine')).toContain('Gone, mine');
+    expect(noteCopyText(byReason.get('stale')!, 'mine')).toContain('Stale, mine');
+    expect(noteCopyText(byReason.get('deleteWon')!, 'other')).toContain('DeleteWon, other');
+    expect(byReason.get('deleteLost')!.other).toMatchObject({ name: 'DeleteLost, other' });
+    expect(noteText(byReason.get('gone')!)).toBe(tr('shell.sync.reason.gone', { title: 'Gone, mine' }));
+    expect(labelText(byReason.get('deleteWon')!.label)).toBe(tr('shell.sync.label.calEvent', { name: 'DeleteWon (as seen)', date: formatShortDate('2026-10-20') }));
+  }, 30000);
+
+  it('a server that does not know the kind (an older one, a rollback): 400 "kind" -> a "not saved" note that keeps the event and offers "Copy text"', async () => {
+    server.calendarEvents = false;
+    await bootDevice({ server, rememberMe: true, app: true });
+    server.mode = 'down';
+    await api.calendar.createEvent(eventInput('Queued before the rollback'));
+    server.mode = 'online';
+    await offline.drain();
+    expect(offline.pending()).toEqual([]);
+    const [note] = offline.notes.list();
+    expect(note).toMatchObject({ reason: 'rejected', label: { kind: 'calEvent.create', title: 'Queued before the rollback' } });
+    expect(note.mineCalEvent).toMatchObject({ id: -1, name: 'Queued before the rollback', startTime: '09:30' });
+    expect(noteActions(note)).toEqual(['copyMine', 'discard']);
+    expect(noteCopyText(note, 'mine')).toContain('Queued before the rollback');
+    expect(noteRecordKind(note)).toBe('calEvent');
+    expect(noteRecordId(note)).toBe(-1);
+    // The server's own refusal of a payload is a note too (an invalid end time).
+    server.calendarEvents = true;
+    server.mode = 'down';
+    await api.calendar.createEvent(eventInput('Ends before it starts', { startTime: '10:00', endTime: '09:00' }));
+    server.mode = 'online';
+    await offline.drain();
+    const refused = offline.notes.list().find((n) => n.label.title === 'Ends before it starts')!;
+    expect(refused.reason).toBe('rejected');
+    expect(refused.message).toMatch(/endAfterStart/);
+    expect(noteActions(refused)).toEqual(['copyMine', 'discard']);
+  }, 20000);
+
+  it('a rollback in the middle of an event chain: the refused update and the blocked one behind it both keep the person\'s text ("Copy text")', async () => {
+    const ev = server.seedCalEvent(DANA, { name: 'Five' }, '2026-10-20T08:00:00.000Z');
+    await bootDevice({ server, rememberMe: true, app: true });
+    await api.calendar.events('2026-10-01', '2026-10-31');
+    // The first upload of the first edit fails (500): the row stays in the outbox, sealed.
+    server.failNext({ status: 500, pathPrefix: '/api/sync/op' });
+    await api.calendar.updateEvent(ev.id, eventInput('Five, first edit'));
+    server.mode = 'down';
+    expect(sentKinds(server)).toEqual(['calEvent.update']);
+    // The second edit cannot merge into a sealed row: a second update waits behind it, with the latest text.
+    await api.calendar.updateEvent(ev.id, eventInput('Five, latest text', { startTime: '15:00', endTime: null }));
+    expect(offline.pending().map((p) => p.label.kind)).toEqual(['calEvent.update', 'calEvent.update']);
+    server.calendarEvents = false; // the server is rolled back to 1.1.0
+    server.mode = 'online';
+    await offline.drain();
+    expect(offline.pending()).toEqual([]);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['rejected', 'blocked']);
+    expect(notes[0].mineCalEvent).toMatchObject({ id: ev.id, name: 'Five, first edit' });
+    const blocked = notes[1];
+    expect(blocked.mine).toBeNull();
+    expect(blocked.mineCalEvent).toMatchObject({ id: ev.id, name: 'Five, latest text', startTime: '15:00', endTime: null });
+    expect(noteActions(blocked)).toEqual(['copyMine', 'discard']);
+    expect(noteCopyText(blocked, 'mine')).toContain('Five, latest text');
+  }, 20000);
+
+  it('a delete queued before a rollback: a "not saved" note that offers only Discard, and the event stays on the server', async () => {
+    const ev = server.seedCalEvent(DANA, { name: 'Keep me', date: '2026-10-21' });
+    await bootDevice({ server, rememberMe: true, app: true });
+    await api.calendar.events('2026-10-01', '2026-10-31');
+    server.mode = 'down';
+    await api.calendar.removeEvent(ev.id);
+    server.calendarEvents = false;
+    server.mode = 'online';
+    await offline.drain();
+    expect(sentKinds(server)).toEqual(['calEvent.delete']);
+    const [note] = offline.notes.list();
+    expect(note).toMatchObject({ reason: 'rejected', label: { kind: 'calEvent.delete', title: 'Keep me', date: '2026-10-21' } });
+    expect(noteActions(note)).toEqual(['discard']);
+    expect(server.diary(DANA).calEvents.get(ev.id)?.name).toBe('Keep me');
+  }, 20000);
+
+  it('base resolution at seal time: an event update queued behind a sealed one uses the version its answer produced', async () => {
+    const ev = server.seedCalEvent(DANA, { name: 'Five' }, '2026-10-20T08:00:00.000Z');
+    const { engine } = await bootDevice({ server, rememberMe: true, app: true });
+    await api.calendar.events('2026-10-01', '2026-10-31');
+    const first = await api.calendar.updateEvent(ev.id, eventInput('Five v2'));
+    expect(first.id).toBe(ev.id);
+    expect(server.calls('/api/sync/op').at(-1)!.body).toMatchObject({ kind: 'calEvent.update', base: '2026-10-20T08:00:00.000Z' });
+    const journal = engine.journal.all();
+    const producedAt = (journal[0].result.record as CalendarEvent).updatedAt;
+    const q = {
+      op: { v: 1 as const, account: DANA, opId: '66666666-6666-4666-8666-666666666666', editedAt: new Date().toISOString(), epoch: engine.epoch, kind: 'calEvent.update' as const, target: { id: ev.id }, payload: eventInput('Five v3') },
+      baseOp: journal[0].opId,
+      record: `i:${ev.id}`,
+      chain: `calEvent:i:${ev.id}`,
+      hint: { displayId: ev.id },
+      queuedAt: Date.now(),
+    };
+    await engine.enqueue({ q, deps: [], idmap: [] });
+    await offline.drain();
+    const sent = server.calls('/api/sync/op').at(-1)!.body as { base?: string; opId: string };
+    expect(sent.base).toBe(producedAt);
+    expect(engine.journal.get(sent.opId)?.result.outcome).toBe('applied');
+  });
+
+  it('after a 401 (the id map is dropped) a pending event with a local id stays editable and deletable; it is uploaded at the next sign-in', async () => {
+    const keyVault = fakeKeyVault();
+    const mirror = fakeMirror();
+    const { account, idb } = await bootDevice({ server, rememberMe: true, app: true, keyVault, mirror });
+    server.mode = 'down';
+    await api.entries.list().catch(() => undefined); // the data layer notices the lost connection
+    const kept = await api.calendar.createEvent(eventInput('Waiting through a 401'));
+    const dropped = await api.calendar.createEvent(eventInput('Deleted after the 401'));
+    expect([kept.id, dropped.id]).toEqual([-1, -2]);
+    server.revoke(account.token);
+    server.mode = 'online';
+    await offline.drain();
+    await waitFor(() => !offline.isActive());
+    expect(await onDisk()).toMatchObject({ outbox: 2, idmap: 0 });
+
+    // The same account signs in again (section 4.8). The waiting creates cannot be uploaded yet (507), so
+    // nothing but the outbox can give their local ids back.
+    const again = wireDevice({ server, rememberMe: true, app: true, keyVault, mirror, idb, token: 'tok-again' });
+    server.quotaFull = true;
+    expect(await offline.start({ user: again.account.user, rememberMe: true, token: 'tok-again' })).toMatchObject({ enabled: true });
+    await offline.drain();
+    expect(getSyncStatus().pending).toBe(2);
+    expect(offline.serverIdOf(-1)).toBeNull();
+    server.mode = 'down';
+    await api.entries.list().catch(() => undefined);
+    const edited = await api.calendar.updateEvent(-1, eventInput('Waiting through a 401, edited'));
+    expect(edited).toMatchObject({ id: -1, name: 'Waiting through a 401, edited' });
+    await api.calendar.removeEvent(-2);
+    expect(offline.hasPending('calEvent', -1)).toBe(true);
+    // A new create never reuses a local id still in use.
+    expect((await api.calendar.createEvent(eventInput('After the sign-in'))).id).toBe(-3);
+    server.mode = 'online';
+    server.quotaFull = false;
+    await offline.tryNow();
+    await offline.drain();
+    expect([...server.diary(DANA).calEvents.values()].map((e) => e.name).sort()).toEqual(['After the sign-in', 'Waiting through a 401, edited']);
+    expect(getSyncStatus().pending).toBe(0);
+    // The edit was made without a view of the event since the sign-in (no base: the time rule, as for an
+    // entry): the edit and the delete win, with "won" / "deleteWon" notes - never a lost text. A page that
+    // read the event first (the overlay marks it pending) gives the pending opId as the base: no note.
+    expect(offline.notes.list().map((n) => n.reason)).toEqual(['won', 'deleteWon']);
+  }, 30000);
+
+  it('after a recovery from the mirror (an evicted database) a pending event stays editable and deletable by its local id', async () => {
+    const mirror = fakeMirror();
+    const keyVault = fakeKeyVault();
+    const { account } = await bootDevice({ server, rememberMe: true, app: true, mirror, keyVault });
+    server.mode = 'down';
+    await api.calendar.createEvent(eventInput('A before the eviction'));
+    await api.calendar.createEvent(eventInput('B before the eviction'));
+    await offline.__resetForTests();
+
+    const evicted = freshIndexedDb();
+    wireDevice({ server, rememberMe: true, app: true, mirror, keyVault, idb: evicted, token: account.token });
+    server.mode = 'online';
+    server.quotaFull = true; // the recovered creates wait (507)
+    expect(await offline.start({ user: account.user, rememberMe: true, token: account.token })).toMatchObject({ enabled: true, recovered: 2 });
+    await offline.drain();
+    expect(getSyncStatus().pending).toBe(2);
+
+    server.mode = 'down';
+    await api.entries.list().catch(() => undefined);
+    expect(await api.calendar.updateEvent(-1, eventInput('A edited after the recovery'))).toMatchObject({ id: -1, name: 'A edited after the recovery' });
+    await api.calendar.removeEvent(-2);
+    expect(offline.hasPending('calEvent', -1)).toBe(true);
+    expect((await api.calendar.createEvent(eventInput('C after the recovery'))).id).toBe(-3);
+
+    server.mode = 'online';
+    server.quotaFull = false;
+    await offline.tryNow();
+    await offline.drain();
+    expect([...server.diary(DANA).calEvents.values()].map((e) => e.name).sort()).toEqual(['A edited after the recovery', 'C after the recovery']);
+    expect(getSyncStatus().pending).toBe(0);
+    // As after the 401: edited without a view since the recovery (no base), so the time rule applies it.
+    expect(offline.notes.list().map((n) => n.reason)).toEqual(['won', 'deleteWon']);
+  }, 30000);
+
+  it('a wipe of the account leaves no event on the device; another account on the device never sees or sends it', async () => {
+    const mirror = fakeMirror();
+    const keyVault = fakeKeyVault();
+    const { idb } = await bootDevice({ server, rememberMe: true, app: true, mirror, keyVault });
+    server.mode = 'down';
+    await api.calendar.createEvent(eventInput("Dana's event"));
+    expect(offline.pending()).toHaveLength(1);
+
+    // Lior signs in on the same device: Dana's event is not his.
+    server.mode = 'online';
+    const lior = wireDevice({ server, userId: LIOR, token: 'tok-lior', rememberMe: false, app: true, idb, mirror, keyVault });
+    expect(await offline.start({ user: lior.account.user, rememberMe: false, token: 'tok-lior' })).toMatchObject({ enabled: true });
+    expect(offline.pending()).toEqual([]);
+    await offline.drain();
+    expect(server.calls('/api/sync/op').filter((r) => r.token === 'tok-lior')).toHaveLength(0);
+    expect(server.diary(LIOR).calEvents.size).toBe(0);
+
+    // Dana's account is wiped ("Delete them and sign out"): nothing of the event is left, on disk or in the mirror.
+    await offline.stop();
+    await offline.wipeAccount(DANA);
+    expect([...(mirror.files.get(DANA)?.keys() ?? [])]).toEqual([]);
+    await offline.__resetForTests();
+    await bootDevice({ server, rememberMe: true, app: true, mirror, keyVault, idb });
+    expect(offline.pending()).toEqual([]);
+    expect(offline.notes.list()).toEqual([]);
+    await offline.drain();
+    expect(server.diary(DANA).calEvents.size).toBe(0);
+  }, 30000);
+});
+
+describe('displayIdOf: an explicit kind per operation (the old kinds get exactly the id they had)', () => {
+  it('entry, habit, log and settings operations: the same id as the old "habit* -> habit, else entry" rule; events: their own kind', async () => {
+    const idmap = new IdMap(new MemoryStore(), await testKeys());
+    const cE = '77777777-7777-4777-8777-777777777771';
+    const cH = '77777777-7777-4777-8777-777777777772';
+    const cV = '77777777-7777-4777-8777-777777777773';
+    idmap.remember({ localId: -1, kind: 'entry', clientId: cE, serverId: 7 });
+    idmap.remember({ localId: -2, kind: 'habit', clientId: cH, serverId: 7 });
+    idmap.remember({ localId: -3, kind: 'calEvent', clientId: cV, serverId: 7 });
+    const base = { v: 1 as const, account: DANA, opId: 'x', editedAt: '2026-10-23T08:00:00.000Z', epoch: 'e' };
+    const E = entryInput('e');
+    const H = HABIT;
+    const qs: QueuedOp[] = [];
+    for (const record of [`c:${cE}`, `c:${cH}`, `c:${cV}`, 'i:7', 'c:unknown']) {
+      qs.push(
+        { op: { ...base, kind: 'entry.create', clientId: cE, payload: E }, record, chain: 'x', localId: -9, queuedAt: 1 },
+        { op: { ...base, kind: 'entry.update', target: { id: 7 }, payload: E }, record, chain: 'x', hint: { displayId: 5 }, queuedAt: 1 },
+        { op: { ...base, kind: 'entry.delete', target: { id: 7 } }, record, chain: 'x', queuedAt: 1 },
+        { op: { ...base, kind: 'habit.create', clientId: cH, payload: H }, record, chain: 'habits', localId: -8, queuedAt: 1 },
+        { op: { ...base, kind: 'habit.update', target: { id: 7 }, payload: H }, record, chain: 'habits', queuedAt: 1 },
+        { op: { ...base, kind: 'habit.archive', target: { id: 7 }, payload: { archived: true } }, record, chain: 'habits', hint: { displayId: 4 }, queuedAt: 1 },
+      );
+    }
+    qs.push(
+      { op: { ...base, kind: 'log.set', habit: { id: 7 }, date: '2026-10-23', payload: { value: 1, note: '' } }, record: `l:c:${cH}:2026-10-23`, chain: `log:c:${cH}:2026-10-23`, localId: -6, hint: { displayId: -2 }, queuedAt: 1 },
+      { op: { ...base, kind: 'log.delete', habit: { id: 7 }, date: '2026-10-23' }, record: 'l:i:7:2026-10-23', chain: 'log:i:7:2026-10-23', hint: { displayId: 7 }, queuedAt: 1 },
+      { op: { ...base, kind: 'settings.patch', payload: { theme: 'dark' } }, record: 'settings', chain: 'settings', queuedAt: 1 },
+    );
+    const oldRule = (q: QueuedOp) => idmap.displayId(q.op.kind.startsWith('habit') ? 'habit' : 'entry', q.record) ?? q.hint?.displayId ?? q.localId ?? 0;
+    for (const q of qs) expect([q.op.kind, q.record, displayIdOf(idmap, q)]).toEqual([q.op.kind, q.record, oldRule(q)]);
+    // An event operation is looked up as an event: its own mapping, never the entry's or the habit's.
+    const ev = (record: string): QueuedOp => ({ op: { ...base, kind: 'calEvent.update', target: { clientId: cV }, payload: eventInput('v') }, record, chain: `calEvent:${record}`, hint: { displayId: -3 }, queuedAt: 1 });
+    expect(displayIdOf(idmap, ev(`c:${cV}`))).toBe(7);
+    expect(displayIdOf(idmap, ev(`c:${cE}`))).toBe(-3); // an entry's client id is not an event's: the hint
+    expect(displayIdOf(idmap, ev('i:7'))).toBe(7);
+  });
 });

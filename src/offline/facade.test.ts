@@ -1,8 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monthViewContaining, monthViewFor } from '@shared/calendars/month-view';
-import type { CalendarDay, DaySummary, EntryInput, EntryPage } from '@shared/types';
+import type { SyncOp } from '@shared/sync';
+import type { CalendarDay, CalendarEvent, CalendarEventInput, DaySummary, EntryInput, EntryPage } from '@shared/types';
 import * as api from '@/api';
-import { __setApiBaseForTests, ApiClientError, isConnectionError, setApiTransport, withQuery, type ApiTransport } from '@/api/client';
+import { __setApiBaseForTests, ApiClientError, isConnectionError, request, setApiTransport, withQuery, type ApiTransport } from '@/api/client';
 import { __resetConnectionForTests } from '@/api/connection';
 import { CALENDAR_SYSTEM_KEY } from '@/utils/calendar-extras';
 import { resolveView } from '@/utils/calendar-years';
@@ -12,7 +13,7 @@ import { offline } from './index';
 import { isPendingRecord } from './optimistic';
 import { entryToSummary } from './overlay/effects';
 import { getSyncStatus } from './status';
-import { bootDevice, DANA, installWebCrypto, resetOfflineTestEnv, waitFor, waitForAsync } from './test-utils/env';
+import { bootDevice, DANA, fakeKeyVault, fakeMirror, installWebCrypto, LIOR, resetOfflineTestEnv, waitFor, waitForAsync, wireDevice } from './test-utils/env';
 import { FakeSyncServer } from './test-utils/fake-sync-server';
 
 beforeAll(() => installWebCrypto());
@@ -698,5 +699,1111 @@ describe('offline: a month of any calendar system the cache never held (OFFLINE-
       expect(isPartialView(view)).toBe(true);
       expect(view.days).toHaveLength(31);
     }
+  });
+});
+
+describe('calendar events in every window, with and without a connection (section 4.6, row "Calendar events")', () => {
+  // Tishrei 5787 runs from 12 September to 11 October 2026: a Hebrew month's window across two Gregorian months.
+  const TISHREI = monthViewFor('hebrew', 5787, 1, 'en');
+  const OCTOBER = { from: '2026-10-01', to: '2026-10-31' };
+  let server: FakeSyncServer;
+  /** How far the server's clock runs ahead of the device's (ms; negative: the device's clock is ahead). */
+  let serverAhead = 0;
+
+  beforeEach(() => {
+    serverAhead = 0;
+    server = new FakeSyncServer({ now: () => Date.now() + serverAhead });
+  });
+
+  afterEach(async () => {
+    await resetOfflineTestEnv();
+  });
+
+  /**
+   * A device with "Remember me" whose start-up warm-up has run (its last request when no entry is recent: the
+   * locations). Unless `keepWarmUp`, the two event windows of the warm-up (they depend on today) are taken out of
+   * the cache again, so that each test decides which windows the device holds.
+   */
+  async function device(keepWarmUp = false) {
+    const booted = await bootDevice({ server, rememberMe: true, app: true });
+    await waitForAsync(async () => (await booted.engine.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    if (!keepWarmUp) for (const r of server.calls('/api/calendar/events', 'GET')) await booted.engine.cache.delete(r.path);
+    return booted;
+  }
+
+  function evInput(name: string, over: Partial<CalendarEventInput> = {}): CalendarEventInput {
+    return { date: '2026-10-05', name, description: '', startTime: '09:00', endTime: null, reminder: 'none', ...over };
+  }
+
+  /** One line per event: "date start id name". */
+  const lines = (list: readonly CalendarEvent[]) => list.map((e) => `${e.date} ${e.startTime} ${e.id} ${e.name}`);
+  const read = async (from: string, to: string) => {
+    const list = await api.calendar.events(from, to);
+    return { lines: lines(list), partial: isPartialView(list), list };
+  };
+
+  it('online the answer is the server\'s, cached under its own request; an event written online has the server\'s id', async () => {
+    server.seedCalEvent(DANA, { name: 'Known', date: '2026-10-03' });
+    const { engine } = await device();
+    const url = withQuery('/api/calendar/events', OCTOBER);
+    const online = await read(OCTOBER.from, OCTOBER.to);
+    expect(online).toMatchObject({ lines: ['2026-10-03 09:00 1 Known'], partial: false });
+    expect(server.calls(url)).toHaveLength(1);
+    expect((await engine.cache.get<CalendarEvent[]>(url))?.value).toEqual(online.list);
+    const saved = await api.calendar.createEvent(evInput('Online'));
+    expect(saved.id).toBe(2);
+    expect(isPendingRecord(saved)).toBe(false);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-03 09:00 1 Known', '2026-10-05 09:00 2 Online']);
+  });
+
+  it('offline a create, an edit, a move to another day and a delete are in the answer at once, in a Gregorian and in a Hebrew month\'s window', async () => {
+    const known = server.seedCalEvent(DANA, { name: 'Known', date: '2026-10-03', startTime: '08:00' });
+    await device();
+    // Online the device showed October and Tishrei (each cached under its own request).
+    await api.calendar.events(OCTOBER.from, OCTOBER.to);
+    await api.calendar.events(TISHREI.firstDay, TISHREI.lastDay);
+    server.mode = 'down';
+    const both = async () => {
+      const oct = await read(OCTOBER.from, OCTOBER.to);
+      const heb = await read(TISHREI.firstDay, TISHREI.lastDay);
+      // Each is the cached answer of its own request with the changes on top: not put together, not partial.
+      expect([oct.partial, heb.partial]).toEqual([false, false]);
+      return { october: oct.lines, tishrei: heb.lines };
+    };
+    expect(await both()).toEqual({ october: ['2026-10-03 08:00 1 Known'], tishrei: ['2026-10-03 08:00 1 Known'] });
+
+    const versions: number[] = [getSyncStatus().dataVersion];
+    const a = await api.calendar.createEvent(evInput('Offline A', { date: '2026-10-05' }));
+    versions.push(getSyncStatus().dataVersion);
+    expect(a.id).toBe(-1);
+    expect(isPendingRecord(a)).toBe(true);
+    const b = await api.calendar.createEvent(evInput('Offline B', { date: '2026-09-20', startTime: '18:30' }));
+    versions.push(getSyncStatus().dataVersion);
+    expect(await both()).toEqual({
+      october: ['2026-10-03 08:00 1 Known', '2026-10-05 09:00 -1 Offline A'],
+      tishrei: ['2026-09-20 18:30 -2 Offline B', '2026-10-03 08:00 1 Known', '2026-10-05 09:00 -1 Offline A'],
+    });
+    expect((await api.calendar.events(OCTOBER.from, OCTOBER.to)).map(isPendingRecord)).toEqual([false, true]);
+
+    // Edited: the new name; the known event moved to a day of October that Tishrei does not hold (gone there, once in October).
+    await api.calendar.updateEvent(a.id, evInput('Offline A2', { date: '2026-10-05' }));
+    versions.push(getSyncStatus().dataVersion);
+    await api.calendar.updateEvent(known.id, evInput('Known moved', { date: '2026-10-20', startTime: '08:00' }));
+    versions.push(getSyncStatus().dataVersion);
+    expect(await both()).toEqual({
+      october: ['2026-10-05 09:00 -1 Offline A2', '2026-10-20 08:00 1 Known moved'],
+      tishrei: ['2026-09-20 18:30 -2 Offline B', '2026-10-05 09:00 -1 Offline A2'],
+    });
+    // Moved back into Tishrei, onto the same day as another event: ordered by start time.
+    await api.calendar.updateEvent(known.id, evInput('Known back', { date: '2026-10-05', startTime: '07:00' }));
+    versions.push(getSyncStatus().dataVersion);
+    expect((await both()).tishrei).toEqual(['2026-09-20 18:30 -2 Offline B', '2026-10-05 07:00 1 Known back', '2026-10-05 09:00 -1 Offline A2']);
+
+    // Deleted: gone from both.
+    await api.calendar.removeEvent(a.id);
+    versions.push(getSyncStatus().dataVersion);
+    await api.calendar.removeEvent(known.id);
+    versions.push(getSyncStatus().dataVersion);
+    expect(await both()).toEqual({ october: [], tishrei: ['2026-09-20 18:30 -2 Offline B'] });
+    // Every write moved dataVersion, so a page that reads with `offline: true` reads again.
+    expect(new Set(versions).size).toBe(versions.length);
+    // Left to upload: B's create and the known event's delete (A's create and its delete cancelled out).
+    expect(offline.pending().map((p) => p.label.kind).sort()).toEqual(['calEvent.create', 'calEvent.delete']);
+
+    server.mode = 'online';
+    await offline.drain();
+    expect([...server.diary(DANA).calEvents.values()].map((e) => `${e.date} ${e.name}`)).toEqual(['2026-09-20 Offline B']);
+    expect(b.id).toBe(-2);
+    expect((await read(TISHREI.firstDay, TISHREI.lastDay)).lines).toEqual([`2026-09-20 18:30 ${offline.serverIdOf(-2)} Offline B`]);
+  });
+
+  it('removeEvent without a connection is kept and uploaded later, never refused', async () => {
+    const ev = server.seedCalEvent(DANA, { name: 'To delete', date: '2026-10-07' });
+    await device();
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-07 09:00 1 To delete']);
+    server.mode = 'down';
+    await expect(api.calendar.removeEvent(ev.id)).resolves.toBeUndefined();
+    expect(offline.hasPending('calEvent', ev.id)).toBe(true);
+    expect(offline.hasPending('entry', ev.id)).toBe(false);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual([]);
+    expect(server.diary(DANA).calEvents.size).toBe(1);
+    server.mode = 'online';
+    await offline.drain();
+    expect(server.diary(DANA).calEvents.size).toBe(0);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('a cached window that contains the request answers it (not partial); otherwise the cached windows are put together (partial)', async () => {
+    server.seedCalEvent(DANA, { name: 'September', date: '2026-09-15' });
+    server.seedCalEvent(DANA, { name: 'October', date: '2026-10-08' });
+    server.seedCalEvent(DANA, { name: 'Before Tishrei', date: '2026-09-11' });
+    server.seedCalEvent(DANA, { name: 'After Tishrei', date: '2026-10-12' });
+    await device();
+    // Two months read online as one window (the diary's two-month view, say).
+    await api.calendar.events('2026-09-01', '2026-10-31');
+    server.mode = 'down';
+    await api.calendar.createEvent(evInput('Pending', { date: '2026-10-01' }));
+    const contained = await read(TISHREI.firstDay, TISHREI.lastDay);
+    expect(contained).toMatchObject({ partial: false, lines: ['2026-09-15 09:00 1 September', '2026-10-01 09:00 -1 Pending', '2026-10-08 09:00 2 October'] });
+    // Also a Gregorian month inside it.
+    expect(await read(OCTOBER.from, OCTOBER.to)).toMatchObject({ partial: false, lines: ['2026-10-01 09:00 -1 Pending', '2026-10-08 09:00 2 October', '2026-10-12 09:00 4 After Tishrei'] });
+    // A window reaching past it: the cached part plus the pending events, marked partial.
+    const past = await read('2026-10-15', '2026-11-15');
+    expect(past).toMatchObject({ partial: true, lines: [] });
+    const across = await read('2026-10-30', '2026-11-02');
+    expect(across.partial).toBe(true);
+  });
+
+  it('the union of the cached windows: each day from the newest answer that covers it, an event moved since counted once; partial only when a day is missing', async () => {
+    const moving = server.seedCalEvent(DANA, { name: 'Moving', date: '2026-09-20' });
+    server.seedCalEvent(DANA, { name: 'Stays in September', date: '2026-09-14' });
+    server.seedCalEvent(DANA, { name: 'In October', date: '2026-10-09' });
+    await device();
+    await api.calendar.events('2026-09-01', '2026-09-30');
+    await tick();
+    server.editCalEvent(DANA, moving.id, { date: '2026-10-02' }); // another device moves it
+    await api.calendar.events(OCTOBER.from, OCTOBER.to); // read later: on 2 October
+    server.mode = 'down';
+    const tishrei = await read(TISHREI.firstDay, TISHREI.lastDay);
+    // September and October together cover every day of Tishrei: nothing is missing, so not partial.
+    expect(tishrei.partial).toBe(false);
+    expect(tishrei.lines).toEqual(['2026-09-14 09:00 2 Stays in September', '2026-10-02 09:00 1 Moving', '2026-10-09 09:00 3 In October']);
+
+    // Changes made offline are laid over every part, and a move between the parts is counted once.
+    await api.calendar.createEvent(evInput('New in September', { date: '2026-09-25' }));
+    await api.calendar.updateEvent(3, evInput('In October, moved', { date: '2026-09-28' }));
+    expect((await read(TISHREI.firstDay, TISHREI.lastDay)).lines).toEqual([
+      '2026-09-14 09:00 2 Stays in September',
+      '2026-09-25 09:00 -1 New in September',
+      '2026-09-28 09:00 3 In October, moved',
+      '2026-10-02 09:00 1 Moving',
+    ]);
+    // A day no cached answer covers takes the pending events only.
+    expect(await read('2026-10-25', '2026-11-10')).toMatchObject({ partial: true, lines: [] });
+  });
+
+  it('of two cached answers that cover a day, the more recent one decides it: an event deleted or moved elsewhere since is not brought back', async () => {
+    const gone = server.seedCalEvent(DANA, { name: 'Deleted elsewhere', date: '2026-10-02' });
+    const back = server.seedCalEvent(DANA, { name: 'Moved back', date: '2026-10-06' });
+    await device();
+    // Older: holds both in October (from 13 September: it does not contain Tishrei, which starts on the 12th).
+    await api.calendar.events('2026-09-13', '2026-10-31');
+    await tick();
+    server.deleteCalEvent(DANA, gone.id);
+    await api.calendar.events(OCTOBER.from, OCTOBER.to); // newer: "Moved back" still on 6 October
+    await tick();
+    server.editCalEvent(DANA, back.id, { date: '2026-09-25' });
+    await api.calendar.events('2026-09-15', '2026-09-30'); // newest: on 25 September
+    server.mode = 'down';
+    const tishrei = await read(TISHREI.firstDay, TISHREI.lastDay);
+    expect(tishrei.partial).toBe(true);
+    expect(tishrei.lines).toEqual(['2026-09-25 09:00 2 Moved back']);
+  });
+
+  it('a window nothing cached covers is an empty answer marked partial, with the events written on this device', async () => {
+    await device();
+    server.mode = 'down';
+    const empty = await read('2026-03-01', '2026-03-31');
+    expect(empty).toMatchObject({ partial: true, lines: [] });
+    await api.calendar.createEvent(evInput('Spring', { date: '2026-03-21', startTime: '10:00' }));
+    expect(await read('2026-03-01', '2026-03-31')).toMatchObject({ partial: true, lines: ['2026-03-21 10:00 -1 Spring'] });
+    // The Hebrew month around it (Adar 5786 / Nisan 5786) shows it too.
+    const nisan = monthViewContaining('hebrew', '2026-03-21', 'en');
+    expect(await read(nisan.firstDay, nisan.lastDay)).toMatchObject({ partial: true, lines: ['2026-03-21 10:00 -1 Spring'] });
+    // A window the server refuses is never put together: more than 400 days, days that do not exist, outside 1970-2200.
+    for (const [from, to] of [['2025-01-01', '2026-12-31'], ['2026-02-30', '2026-03-05'], ['2026-03-05', '2026-03-01'], ['1969-01-01', '1969-12-31'], ['2201-01-01', '2201-01-31']]) {
+      expect(await api.calendar.events(from, to).catch((e: unknown) => e)).toBeInstanceOf(NotCachedError);
+    }
+    // 400 days is still answered, and the first and last days the events can have.
+    expect((await read('2026-01-01', '2027-02-04')).lines).toEqual(['2026-03-21 10:00 -1 Spring']);
+    expect((await read('1969-12-20', '1970-01-10')).partial).toBe(true);
+    expect((await read('2200-12-20', '2201-01-10')).partial).toBe(true);
+  });
+
+  it('an event written online on a day nothing cached covers shows from the journal, unless an answer read after it holds the event elsewhere', async () => {
+    await device();
+    const saved = await api.calendar.createEvent(evInput('Online, never read', { date: '2026-03-10' }));
+    expect(saved.id).toBe(1);
+    expect(offline.pending()).toHaveLength(0);
+    server.mode = 'down';
+    expect(await read('2026-03-01', '2026-03-31')).toMatchObject({ partial: true, lines: ['2026-03-10 09:00 1 Online, never read'] });
+    // Another device moves it to May, and this device reads May after that: March no longer shows it.
+    server.mode = 'online';
+    await offline.drain();
+    await tick();
+    server.editCalEvent(DANA, saved.id, { date: '2026-05-05' });
+    const may = withQuery('/api/calendar/events', { from: '2026-05-01', to: '2026-05-31' });
+    expect((await read('2026-05-01', '2026-05-31')).lines).toEqual(['2026-05-05 09:00 1 Online, never read']);
+    expect(server.calls(may)).toHaveLength(1);
+    server.mode = 'down';
+    expect(await read('2026-03-01', '2026-03-31')).toMatchObject({ partial: true, lines: [] });
+    expect((await read('2026-03-01', '2026-05-31')).lines).toEqual(['2026-05-05 09:00 1 Online, never read']);
+  });
+
+  it('a cached window older than the journal\'s 7 days no longer decides a window it does not answer exactly', async () => {
+    server.seedCalEvent(DANA, { name: 'Old answer', date: '2026-10-08' });
+    const { engine } = await device();
+    await api.calendar.events('2026-09-01', '2026-10-31');
+    await ageCached(engine, withQuery('/api/calendar/events', { from: '2026-09-01', to: '2026-10-31' }), 8);
+    server.mode = 'down';
+    expect(await read(OCTOBER.from, OCTOBER.to)).toMatchObject({ partial: true, lines: [] });
+    // Its own request is still answered from it (as a month is).
+    expect(await read('2026-09-01', '2026-10-31')).toMatchObject({ partial: false, lines: ['2026-10-08 09:00 1 Old answer'] });
+  });
+
+  it('the warm-up caches the current Gregorian month and the reminder window (today to today + 35 days); a failure does not stop it', async () => {
+    const today = todayIso();
+    const [y, m] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
+    const first = `${today.slice(0, 7)}-01`;
+    const last = `${today.slice(0, 7)}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+    const monthUrl = withQuery('/api/calendar/events', { from: first, to: last });
+    const reminderUrl = withQuery('/api/calendar/events', { from: today, to: addDays(today, 35) });
+    server.seedCalEvent(DANA, { name: 'Today', date: today });
+    const { engine } = await device(true);
+    expect(server.calls('/api/calendar/events').map((r) => r.path)).toEqual([monthUrl, reminderUrl]);
+    // After the calendar month, before the entries.
+    const paths = server.requests.map((r) => r.path);
+    expect(paths.indexOf(monthUrl)).toBeGreaterThan(paths.findIndex((p) => p.startsWith('/api/calendar/month')));
+    expect(paths.indexOf(reminderUrl)).toBeLessThan(paths.findIndex((p) => p.startsWith('/api/entries?')));
+    expect(await engine.cache.get(monthUrl)).not.toBeNull();
+    expect(await engine.cache.get(reminderUrl)).not.toBeNull();
+    server.mode = 'down';
+    for (const [from, to] of [[first, last], [today, addDays(today, 35)]]) expect(await read(from, to)).toMatchObject({ partial: false, lines: [`${today} 09:00 1 Today`] });
+  });
+
+  it('a server without calendar events: the warm-up goes on past the refused reads', async () => {
+    server.calendarEvents = false;
+    await device(); // waits for the locations, which come after the events
+    expect(server.calls('/api/calendar/events')).toHaveLength(2);
+    for (const path of ['/api/entries?', '/api/entries/meta/tags', '/api/entries/meta/people', '/api/entries/meta/locations']) expect(server.calls(path)).toHaveLength(1);
+  });
+
+  it('after the upload the local id is the server\'s id in every answer, and nothing is doubled', async () => {
+    const { engine } = await device();
+    await api.calendar.events(OCTOBER.from, OCTOBER.to); // cached before the upload: empty
+    server.mode = 'down';
+    const made = await api.calendar.createEvent(evInput('Made offline', { date: '2026-10-10' }));
+    expect(made.id).toBe(-1);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-10 09:00 -1 Made offline']);
+    server.mode = 'online';
+    await offline.drain();
+    const serverId = offline.serverIdOf(-1);
+    expect(serverId).toBe(1);
+    server.mode = 'down';
+    // The cached answer is older than the upload: the journal lays the server's event over it, once, with its id.
+    const after = await read(OCTOBER.from, OCTOBER.to);
+    expect(after).toMatchObject({ partial: false, lines: ['2026-10-10 09:00 1 Made offline'] });
+    expect(isPendingRecord(after.list[0])).toBe(false);
+    // Put together from another window too.
+    expect((await read(TISHREI.firstDay, TISHREI.lastDay)).lines).toEqual(['2026-10-10 09:00 1 Made offline']);
+    expect((await read('2026-10-09', '2026-11-09')).lines).toEqual(['2026-10-10 09:00 1 Made offline']);
+    // Online the server's answer, which holds it, is not added to again.
+    server.mode = 'online';
+    await offline.drain();
+    await tick();
+    const asked = server.calls(withQuery('/api/calendar/events', OCTOBER)).length;
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-10 09:00 1 Made offline']);
+    expect(server.calls(withQuery('/api/calendar/events', OCTOBER))).toHaveLength(asked + 1);
+    server.mode = 'down';
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-10 09:00 1 Made offline']);
+    // An edit of what the page now shows (the server's id) shows at once, once.
+    await api.calendar.updateEvent(1, evInput('Edited', { date: '2026-10-12' }));
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-12 09:00 1 Edited']);
+    expect(engine.idmap.serverIdOf(-1)).toBe(1);
+  });
+
+  it('another account on the device never sees the cached events of the first one; after a wipe none is left (no new code: the cache is per account)', async () => {
+    server.seedCalEvent(DANA, { name: "Dana's dentist", date: '2026-10-03' });
+    const mirror = fakeMirror();
+    const keyVault = fakeKeyVault();
+    const { idb, engine } = await bootDevice({ server, rememberMe: true, app: true, mirror, keyVault });
+    await waitForAsync(async () => (await engine.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(["2026-10-03 09:00 1 Dana's dentist"]);
+    server.mode = 'down';
+    await api.calendar.createEvent(evInput("Dana's offline event", { date: '2026-10-04' }));
+
+    // Lior signs in on the same device, then the connection goes: his answer is his own (nothing cached, nothing pending).
+    server.mode = 'online';
+    const lior = wireDevice({ server, userId: LIOR, token: 'tok-lior', rememberMe: true, app: true, idb, mirror, keyVault });
+    expect(await offline.start({ user: lior.account.user, rememberMe: true, token: 'tok-lior' })).toMatchObject({ enabled: true });
+    const liorEngine = offline.__engineForTests() as OfflineEngine;
+    await waitForAsync(async () => (await liorEngine.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    server.mode = 'down';
+    expect(await read(OCTOBER.from, OCTOBER.to)).toMatchObject({ lines: [] });
+    // His own warm-up cached his two windows: empty.
+    expect(await liorEngine.cache.allOf('calEvents')).toHaveLength(2);
+    for (const c of await liorEngine.cache.allOf<CalendarEvent[]>('calEvents')) expect(c.value).toEqual([]);
+
+    // Dana's account is wiped ("Delete them and sign out"): on her next start nothing of hers answers.
+    await offline.stop();
+    await offline.wipeAccount(DANA);
+    await offline.__resetForTests();
+    server.mode = 'online';
+    server.calendarEvents = false; // her next warm-up caches no events, so only what was left on the device could answer
+    const again = await bootDevice({ server, rememberMe: true, app: true, mirror, keyVault, idb });
+    await waitForAsync(async () => (await again.engine.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    expect(await again.engine.cache.allOf('calEvents')).toEqual([]);
+    expect(offline.pending()).toEqual([]);
+    server.mode = 'down';
+    expect(await read(OCTOBER.from, OCTOBER.to)).toMatchObject({ partial: true, lines: [] });
+  });
+
+  /** The next upload is applied by the server, its answer is lost, and the connection is gone right after it. */
+  function loseNextOpAnswer() {
+    const handle = server.handle.bind(server);
+    server.dropOpResponses = 1;
+    server.handle = (...args: Parameters<FakeSyncServer['handle']>) => {
+      const res = handle(...args);
+      if (args[1].startsWith('/api/sync/op')) {
+        server.mode = 'down';
+        server.handle = handle;
+      }
+      return res;
+    };
+  }
+
+  /**
+   * Scripts the answers of `POST /api/sync/op` by the operation: '500' (refused, nothing applied), 'lose'
+   * (applied, its answer lost, the connection gone right after), anything else as usual. Undone by `unscript`.
+   */
+  function scriptOps(rule: (op: SyncOp) => '500' | 'lose' | undefined): () => void {
+    const handle = server.handle.bind(server);
+    server.handle = (...args: Parameters<FakeSyncServer['handle']>) => {
+      const [method, url, body] = args;
+      const what = method === 'POST' && url.startsWith('/api/sync/op') ? rule(body as SyncOp) : undefined;
+      if (what === '500') server.failNext({ status: 500, pathPrefix: '/api/sync/op' });
+      const res = handle(...args);
+      if (what === 'lose') {
+        server.mode = 'down';
+        throw new TypeError('Failed to fetch');
+      }
+      return res;
+    };
+    return () => {
+      server.handle = handle;
+    };
+  }
+
+  /** A create the server applies while its answer is lost; the device is offline again right after it. */
+  async function loseCreate(input: CalendarEventInput) {
+    loseNextOpAnswer();
+    const made = await api.calendar.createEvent(input);
+    expect(made.id).toBeLessThan(0);
+    expect(server.mode).toBe('down');
+    expect([...server.diary(DANA).calEvents.values()].map((e) => e.name)).toContain(input.name);
+    return made;
+  }
+
+  /** A read of October since: the server's events, put into the cache directly (the device is offline). */
+  async function cacheOctober(engine: OfflineEngine) {
+    await engine.cache.put(withQuery('/api/calendar/events', OCTOBER), [...server.diary(DANA).calEvents.values()]);
+  }
+
+  /**
+   * A create sent once whose answer was lost: the server holds it (with the create's clientId), the device still
+   * waits to send it again, and a read of October since holds the server's event. The clocks are the default
+   * ones (`ahead` moves the server's clock, ms; negative: the device's clock is ahead).
+   */
+  async function lostCreate(engine: OfflineEngine, input: CalendarEventInput, ahead = 0) {
+    serverAhead = ahead;
+    const made = await loseCreate(input);
+    await cacheOctober(engine);
+    return made;
+  }
+
+  /** One line per event, a pending one marked " *". */
+  const marked = (list: readonly CalendarEvent[]) => list.map((e) => `${e.date} ${e.startTime} ${e.id} ${e.name}${isPendingRecord(e) ? ' *' : ''}`);
+  const october = async () => marked(await api.calendar.events(OCTOBER.from, OCTOBER.to));
+  const onServer = () => [...server.diary(DANA).calEvents.values()].map((e) => `${e.id} ${e.name}`);
+  const onServerAt = () => [...server.diary(DANA).calEvents.values()].map((e) => `${e.id} ${e.startTime} ${e.name}`);
+  /** The connection returns: every backoff forgotten, everything uploaded. */
+  async function upload() {
+    server.mode = 'online';
+    await offline.tryNow();
+    await offline.drain();
+  }
+  const clientIdOf = async (engine: OfflineEngine, localId: number) => engine.idmap.get(localId)?.clientId;
+
+  it('the fake server names the clientId of a synced create in every answer, and null for the plain REST create (as the real one does)', async () => {
+    const { engine } = await device();
+    const synced = await api.calendar.createEvent(evInput('Synced', { date: '2026-10-14' }));
+    const cid = await clientIdOf(engine, -1);
+    expect(cid).toMatch(/^[0-9a-f-]{36}$/);
+    expect(synced).toMatchObject({ id: 1, clientId: cid });
+    const rest = await request<CalendarEvent>('/api/calendar/events', { method: 'POST', body: { ...evInput('Plain'), clientId: 'b0b0b0b0-0000-4000-8000-000000000000' } });
+    expect(rest.clientId).toBeNull();
+    const listed = await request<CalendarEvent[]>('/api/calendar/events', { query: OCTOBER });
+    expect(listed.map((e) => [e.id, e.clientId])).toEqual([[2, null], [1, cid]]);
+    const edited = await api.calendar.updateEvent(1, evInput('Synced, edited', { date: '2026-10-14' }));
+    expect(edited.clientId).toBe(cid);
+    expect(server.seedCalEvent(DANA, { name: 'Seeded' }).clientId).toBeNull();
+  });
+
+  it('the fake server\'s restore gives back the backup\'s events as the real one does: a create retried after a restore to a backup without it is applied again, and ids are given again', async () => {
+    const { engine } = await device();
+    await api.calendar.createEvent(evInput('Dentist', { date: '2026-10-14' }));
+    const cid = (await clientIdOf(engine, -1)) as string;
+    type Answer = { outcome: string; record: CalendarEvent | null };
+    const send = (clientId: string) =>
+      request<Answer>('/api/sync/op', { method: 'POST', body: { v: 1, account: DANA, opId: crypto.randomUUID(), editedAt: new Date().toISOString(), epoch: server.epochOf(DANA), kind: 'calEvent.create', clientId, payload: evInput('Dentist', { date: '2026-10-14' }) } });
+    // A backup made before the event: the retry is applied again, and the id 1 is given a second time.
+    server.restore(DANA, { calEvents: [] });
+    expect(await send(cid)).toMatchObject({ outcome: 'applied', record: { id: 1, clientId: cid } });
+    // A backup that holds another device's synced event: that event's create still answers "unchanged" with it.
+    const kept = server.seedCalEvent(DANA, { name: 'In the backup', date: '2026-10-02' }, undefined, { clientId: 'c0c0c0c0-0000-4000-8000-000000000000' });
+    server.restore(DANA, { calEvents: [kept] });
+    expect(await send(kept.clientId as string)).toMatchObject({ outcome: 'unchanged', record: { id: kept.id } });
+    expect(await send(cid)).toMatchObject({ outcome: 'applied', record: { id: kept.id + 1, clientId: cid } });
+  });
+
+  it('R1 a create whose answer was lost is shown once while it waits to be sent again', async () => {
+    const { engine } = await device();
+    await lostCreate(engine, evInput('Twice?', { date: '2026-10-14' }));
+    await api.calendar.createEvent(evInput('Only here', { date: '2026-10-15' }));
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-14 09:00 1 Twice?', '2026-10-15 09:00 -2 Only here']);
+    expect(offline.pending()).toHaveLength(2);
+  });
+
+  it('R1 a create whose answer was lost, then edited offline: shown once, with the edit; uploaded, the server holds the edit', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-14 09:00 1 Dentist']);
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    const shown = await read(OCTOBER.from, OCTOBER.to);
+    expect(shown.lines).toEqual(['2026-10-14 10:00 1 Dentist at 10']);
+    expect(shown.list.map(isPendingRecord)).toEqual([true]);
+    server.mode = 'online';
+    await offline.drain();
+    expect([...server.diary(DANA).calEvents.values()].map((e) => `${e.id} ${e.startTime} ${e.name}`)).toEqual(['1 10:00 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-14 10:00 1 Dentist at 10']);
+  });
+
+  it('R1 the edit made offline BEFORE the answer was read: one line under the server id from the first view', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(await october()).toEqual([`2026-10-14 10:00 ${made.id} Dentist at 10 *`]);
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await upload();
+    expect(onServerAt()).toEqual(['1 10:00 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('R2 a create whose answer was lost, then deleted offline: gone from the answer; uploaded, the server holds nothing', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.removeEvent(made.id);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual([]);
+    server.mode = 'online';
+    await offline.drain();
+    expect(server.diary(DANA).calEvents.size).toBe(0);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('R3 a device whose clock is five minutes ahead of the server\'s: the same as R1 - one line, the edit on it; uploaded, one event', async () => {
+    const { engine } = await device();
+    // Since the device last learned the server's time, its clock has run five minutes ahead.
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }), -5 * 60_000);
+    const [row] = await engine.outbox.load();
+    const [stored] = server.diary(DANA).calEvents.values();
+    // The server stored its own time, not the one the create carries: the identity does not need it.
+    expect(Date.parse(stored.createdAt)).toBeLessThan(Date.parse(row.q.op.editedAt) - 60_000);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await upload();
+    expect(onServer()).toEqual(['1 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-14 10:00 1 Dentist at 10']);
+  });
+
+  it('an event written offline that equals one the server lists is shown next to it: an alike event never hides a create', async () => {
+    server.seedCalEvent(DANA, { name: 'Gym', date: '2026-10-14', startTime: '18:00' });
+    await device();
+    await read(OCTOBER.from, OCTOBER.to);
+    server.mode = 'down';
+    await api.calendar.createEvent(evInput('Gym', { date: '2026-10-14', startTime: '18:00' }));
+    expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual(['2026-10-14 18:00 -1 Gym', '2026-10-14 18:00 1 Gym']);
+  });
+
+  /**
+   * The final review's order of events: a create the server never applied (its send got a 500; the row is
+   * sealed all the same), edited without a connection; then another device of the account adds the same
+   * event - made by the plain REST call (no clientId) or synced from that device (another clientId) - and
+   * this device's October answer learns it.
+   */
+  async function falseMatch(engine: OfflineEngine, theirClientId?: string) {
+    await read(OCTOBER.from, OCTOBER.to); // cached: empty
+    server.failNext({ status: 500, pathPrefix: '/api/sync/op' });
+    const made = await api.calendar.createEvent(evInput('Gym', { date: '2026-10-14', startTime: '18:00' }));
+    server.mode = 'down';
+    await waitForAsync(async () => (await engine.outbox.load()).some((l) => l.row.sealed), 4000);
+    expect(server.diary(DANA).calEvents.size).toBe(0);
+    const other = server.seedCalEvent(DANA, { name: 'Gym', date: '2026-10-14', startTime: '18:00' }, undefined, { clientId: theirClientId });
+    expect(other.clientId).toBe(theirClientId ?? null);
+    await cacheOctober(engine);
+    // Identical, side by side: neither hides the other.
+    expect(await october()).toEqual([`2026-10-14 18:00 ${made.id} Gym *`, `2026-10-14 18:00 ${other.id} Gym`]);
+    await api.calendar.updateEvent(made.id, evInput('Gym evening', { date: '2026-10-14', startTime: '18:00' }));
+    await tick();
+    const shown = await read(OCTOBER.from, OCTOBER.to);
+    // Both: the other device's event as the server lists it, and the person's own, edited, still waiting.
+    expect(shown.lines).toEqual([`2026-10-14 18:00 ${made.id} Gym evening`, `2026-10-14 18:00 ${other.id} Gym`]);
+    expect(shown.list.map(isPendingRecord)).toEqual([true, false]);
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    return { made, other };
+  }
+
+  for (const theirClientId of [undefined, 'a1a1a1a1-0000-4000-8000-000000000000']) {
+    const whose = theirClientId ? 'synced from another device (another clientId)' : 'made by the plain REST call (no clientId)';
+    it(`R4 a create that is only ALIKE an event the server lists, ${whose}, is never attached to it: deleting his own event removes only his own`, async () => {
+      const { engine } = await device();
+      const { made, other } = await falseMatch(engine, theirClientId);
+      await api.calendar.removeEvent(made.id);
+      expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual([`2026-10-14 18:00 ${other.id} Gym`]);
+      server.mode = 'online';
+      await offline.drain();
+      expect(onServer()).toEqual([`${other.id} Gym`]);
+      expect(offline.notes.list()).toEqual([]);
+    });
+
+    it(`R4 a create that is only ALIKE an event the server lists, ${whose}, is never attached to it: deleting the other event leaves exactly his own`, async () => {
+      const { engine } = await device();
+      const { made, other } = await falseMatch(engine, theirClientId);
+      await api.calendar.removeEvent(other.id);
+      expect((await read(OCTOBER.from, OCTOBER.to)).lines).toEqual([`2026-10-14 18:00 ${made.id} Gym evening`]);
+      server.mode = 'online';
+      await offline.drain();
+      expect(onServer()).toEqual([`${other.id + 1} Gym evening`]);
+      expect(offline.notes.list()).toEqual([]);
+    });
+  }
+
+  it('R5 (verifier 02, F1) create A refused with a 500, an identical create B applied with its answer lost, A renamed offline: exactly two lines; uploaded, both, no note', async () => {
+    const { engine } = await device();
+    await read(OCTOBER.from, OCTOBER.to); // cached: empty
+    const gym = evInput('Gym', { date: '2026-10-14', startTime: '18:00' });
+    server.failNext({ status: 500, pathPrefix: '/api/sync/op' });
+    const a = await api.calendar.createEvent(gym);
+    await waitForAsync(async () => (await engine.outbox.load()).some((l) => l.row.sealed), 4000);
+    expect(server.diary(DANA).calEvents.size).toBe(0);
+    // A second "Gym" (on purpose): applied, its answer lost (A's retry keeps getting a 500: chains are per record).
+    const aCid = await clientIdOf(engine, a.id);
+    const unscript = scriptOps((op) => (op.kind === 'calEvent.create' && op.clientId === aCid ? '500' : 'lose'));
+    const b = await api.calendar.createEvent(gym);
+    await waitFor(() => server.mode === 'down', 4000);
+    unscript();
+    expect(b.id).toBeLessThan(0);
+    expect(server.diary(DANA).calEvents.size).toBe(1);
+    const [stored] = server.diary(DANA).calEvents.values();
+    expect(stored.clientId).toBe(await clientIdOf(engine, b.id));
+    expect((await engine.outbox.load()).map((l) => `${l.q.op.kind} ${l.row.sealed}`)).toEqual(['calEvent.create true', 'calEvent.create true']);
+    await cacheOctober(engine);
+    await api.calendar.updateEvent(a.id, evInput('Gym evening', { date: '2026-10-14', startTime: '18:00' }));
+    expect(await october()).toEqual([`2026-10-14 18:00 ${a.id} Gym evening *`, `2026-10-14 18:00 ${stored.id} Gym`]);
+    expect(offline.serverIdOf(b.id)).toBe(stored.id);
+    expect(offline.serverIdOf(a.id)).toBeNull();
+    await upload();
+    expect(onServer()).toEqual([`${stored.id} Gym`, `${stored.id + 1} Gym evening`]);
+    expect(offline.notes.list()).toEqual([]);
+    expect(await october()).toEqual([`2026-10-14 18:00 ${stored.id} Gym`, `2026-10-14 18:00 ${stored.id + 1} Gym evening`]);
+  });
+
+  it('R6 (the verifiers\' F2) lost answer, an offline edit, then he deletes the ONE line he sees: uploaded, the server is empty and there is no note', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await api.calendar.removeEvent(1);
+    expect(await october()).toEqual([]);
+    await upload();
+    expect(onServer()).toEqual([]);
+    expect(offline.notes.list()).toEqual([]);
+    expect(await october()).toEqual([]);
+  });
+
+  it('R6 (the verifiers\' F2b) lost answer, an offline edit, then he edits the one line again: the server ends with the last edit, no note', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await tick();
+    await api.calendar.updateEvent(1, evInput('Dentist, bring card', { date: '2026-10-14', startTime: '09:00' }));
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist, bring card *']);
+    await upload();
+    expect(onServerAt()).toEqual(['1 09:00 Dentist, bring card']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('R7 a delete queued under the local id BEFORE the server\'s event was read removes the line as soon as the answer lists it; uploaded, nothing, no note', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.removeEvent(made.id);
+    expect(await october()).toEqual([]);
+    await cacheOctober(engine);
+    expect(await october()).toEqual([]);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+    await upload();
+    expect(onServer()).toEqual([]);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('R8 a create merged with an edit before its first send, its answer lost: one line under its server id, and a later offline edit lands on it once', async () => {
+    const { engine } = await device();
+    await read(OCTOBER.from, OCTOBER.to); // cached: empty
+    server.mode = 'down';
+    const made = await api.calendar.createEvent(evInput('Dentist', { date: '2026-10-14' }));
+    await tick();
+    await api.calendar.updateEvent(made.id, evInput('Dentist, first edit', { date: '2026-10-14' }));
+    const [merged] = await engine.outbox.load();
+    expect(merged.q.op.kind).toBe('calEvent.create');
+    // The connection returns: the create is applied, its answer is lost, the connection is gone again.
+    loseNextOpAnswer();
+    server.mode = 'online';
+    await offline.drain();
+    const applied = [...server.diary(DANA).calEvents.values()];
+    expect(applied.map((e) => `${e.id} ${e.name}`)).toEqual(['1 Dentist, first edit']);
+    expect(server.mode).toBe('down');
+    expect((await engine.outbox.load()).map((r) => r.q.op.opId)).toEqual([merged.q.op.opId]);
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist, first edit']);
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await upload();
+    expect(onServer()).toEqual(['1 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('R8 two identical events made on purpose, both sent, both answers lost: each is one line under its OWN server id; an edit of the second lands on the second', async () => {
+    const { engine } = await device();
+    await read(OCTOBER.from, OCTOBER.to); // cached: empty
+    const gym = evInput('Gym', { date: '2026-10-14', startTime: '18:00' });
+    const a = await loseCreate(gym);
+    const b = await api.calendar.createEvent(gym); // offline: waits
+    const aCid = await clientIdOf(engine, a.id);
+    // The connection returns: A's retry gets a 500 (its chain waits), B is applied and its answer is lost.
+    const unscript = scriptOps((op) => (op.kind !== 'calEvent.create' ? undefined : op.clientId === aCid ? '500' : 'lose'));
+    server.mode = 'online';
+    await offline.drain();
+    unscript();
+    expect(server.mode).toBe('down');
+    const stored = [...server.diary(DANA).calEvents.values()];
+    expect(stored.map((e) => `${e.id} ${e.name} ${e.clientId === aCid ? 'A' : 'B'}`)).toEqual(['1 Gym A', '2 Gym B']);
+    expect((await engine.outbox.load()).map((l) => `${l.q.op.kind} ${l.row.sealed}`)).toEqual(['calEvent.create true', 'calEvent.create true']);
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 18:00 1 Gym', '2026-10-14 18:00 2 Gym']);
+    expect([offline.serverIdOf(a.id), offline.serverIdOf(b.id)]).toEqual([1, 2]);
+    await api.calendar.updateEvent(b.id, evInput('Gym, second', { date: '2026-10-14', startTime: '18:00' }));
+    expect(await october()).toEqual(['2026-10-14 18:00 1 Gym', '2026-10-14 18:00 2 Gym, second *']);
+    await upload();
+    expect(onServer()).toEqual(['1 Gym', '2 Gym, second']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('R9 another device renamed and moved the event before the retry: one line, the server\'s newer copy, never overwritten by the stale create', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    await tick();
+    server.editCalEvent(DANA, 1, { name: 'Dentist (moved)', date: '2026-10-20' });
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-20 09:00 1 Dentist (moved)']);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+    expect(offline.hasPending('calEvent', 1)).toBe(true);
+    // Moved out of the window that is read (the answer does not list it): the pending create shows there until the retry.
+    await engine.cache.put(withQuery('/api/calendar/events', { from: '2026-10-01', to: '2026-10-15' }), []);
+    expect(marked(await api.calendar.events('2026-10-01', '2026-10-15'))).toEqual(['2026-10-14 09:00 1 Dentist *']);
+    await upload();
+    expect(onServer()).toEqual(['1 Dentist (moved)']);
+    expect(offline.notes.list()).toEqual([]);
+    expect(await october()).toEqual(['2026-10-20 09:00 1 Dentist (moved)']);
+  });
+
+  it('R9 with an edit of this device queued on top: one pending line; the upload ends in the server\'s normal conflict handling, with a TRUE note', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    // The other device's change is a minute later than his edit (a fixed gap: the device's estimate of the
+    // server's clock may be a few ms ahead, which must not decide the test).
+    server.editCalEvent(DANA, 1, { name: 'Dentist (moved)', date: '2026-10-20' }, new Date(Date.now() + 60_000).toISOString());
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await upload();
+    // The retried create is answered "unchanged" with the server's newer copy. The edit was made on the create's
+    // OWN version (its base), so the server meets the other device's change: his edit is older, theirs is kept,
+    // and the note says so (never a silent overwrite of a newer change).
+    expect(onServerAt()).toEqual(['1 09:00 Dentist (moved)']);
+    expect(offline.notes.list().map((n) => n.reason)).toEqual(['lost']);
+    expect(await october()).toEqual(['2026-10-20 09:00 1 Dentist (moved)']);
+  });
+
+  it('R9 the event moved OUT of the window by another device, then he edits the stale pending line: his newer edit wins and the note names the copy it replaced', async () => {
+    const { engine } = await device();
+    await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    // The other device's change: right after the create, a minute before his edit below (a fixed gap, so the
+    // device's estimate of the server's clock does not decide the test).
+    const [created] = server.diary(DANA).calEvents.values();
+    server.editCalEvent(DANA, 1, { name: 'Dentist (moved by Noa)', date: '2026-11-03' }, new Date(Date.parse(created.createdAt) + 1).toISOString());
+    await tick();
+    // The next October answer no longer lists it: the remaining limit shows the pending create on its old day.
+    await engine.cache.put(withQuery('/api/calendar/events', OCTOBER), []);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist *']);
+    await tick();
+    await api.calendar.updateEvent(1, evInput('Dentist, bring card', { date: '2026-10-14' }));
+    await upload();
+    // Never a silent overwrite: the server's conflict rule decides (his edit is the newer one) and tells him.
+    expect(onServerAt()).toEqual(['1 09:00 Dentist, bring card']);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['won']);
+    expect(JSON.stringify(notes[0])).toContain('Dentist (moved by Noa)');
+  });
+
+  it('R10 one record, one chain: a change made on the server-id line has the record key c:<clientId> and waits behind the create, also while a 500 holds the create back', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    const cid = await clientIdOf(engine, made.id);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    await api.calendar.updateEvent(1, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    const rows = await engine.outbox.load();
+    expect(rows.map((l) => `${l.q.op.kind} ${l.q.record} ${l.q.chain}`)).toEqual([`calEvent.create c:${cid} calEvent:c:${cid}`, `calEvent.update c:${cid} calEvent:c:${cid}`]);
+    expect(engine.idmap.recordKey('calEvent', 1)).toBe(`c:${cid}`);
+    // The connection returns but the create's retry gets a 500: the change is NOT sent ahead of it.
+    const sentBefore = server.calls('/api/sync/op').length;
+    server.failNext({ status: 500, pathPrefix: '/api/sync/op' });
+    server.mode = 'online';
+    await offline.drain();
+    const sent = server.calls('/api/sync/op').slice(sentBefore).map((r) => (r.body as SyncOp).kind);
+    expect(sent).toEqual(['calEvent.create']);
+    expect(onServerAt()).toEqual(['1 09:00 Dentist']);
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await upload();
+    expect(onServerAt()).toEqual(['1 10:00 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  /** A device with "Remember me" and a key vault, so it can start again from what it stored. */
+  async function vaultDevice() {
+    const keyVault = fakeKeyVault();
+    const booted = await bootDevice({ server, rememberMe: true, app: true, keyVault });
+    await waitForAsync(async () => (await booted.engine.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    for (const r of server.calls('/api/calendar/events', 'GET')) await booted.engine.cache.delete(r.path);
+    return { ...booted, keyVault };
+  }
+
+  /** The app is closed and opened again without a connection: a start from the same store. */
+  async function restart(dev: Awaited<ReturnType<typeof vaultDevice>>): Promise<OfflineEngine> {
+    await offline.__resetForTests();
+    wireDevice({ server, rememberMe: true, app: true, keyVault: dev.keyVault, idb: dev.idb, token: dev.account.token });
+    server.mode = 'down';
+    const started = await offline.startFromCache({ token: dev.account.token });
+    expect(started.ok).toBe(true);
+    return offline.__engineForTests() as OfflineEngine;
+  }
+
+  it('R11 the id map: after the read serverIdOf / hasPending name the server id; the learned id survives a restart; the later acknowledgement changes nothing', async () => {
+    const dev = await vaultDevice();
+    const made = await lostCreate(dev.engine, evInput('Dentist', { date: '2026-10-14' }));
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    expect(offline.hasPending('calEvent', 1)).toBe(false);
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+    expect(offline.hasPending('calEvent', 1)).toBe(true);
+    expect(offline.hasPending('calEvent', made.id)).toBe(true);
+    expect(offline.hasPending('entry', 1)).toBe(false);
+    const learned = dev.engine.idmap.get(made.id);
+    expect(learned).toMatchObject({ kind: 'calEvent', serverId: 1 });
+    // Closed and opened again without a connection: the id is known before anything is read.
+    const again = await restart(dev);
+    expect(again.idmap.get(made.id)).toEqual(learned);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    // The connection returns: the retried create is answered "unchanged" with the same id - nothing changes, nothing throws.
+    server.mode = 'online';
+    expect(await offline.start({ user: dev.account.user, rememberMe: true, token: dev.account.token })).toMatchObject({ enabled: true });
+    await offline.drain();
+    const engine = offline.__engineForTests() as OfflineEngine;
+    expect(engine.idmap.get(made.id)).toEqual(learned);
+    expect(offline.pending()).toEqual([]);
+    expect(offline.hasPending('calEvent', 1)).toBe(false);
+    expect(onServerAt()).toEqual(['1 10:00 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+  }, 20000);
+
+  it('R11 learning from a CACHED answer after a restart', async () => {
+    const dev = await vaultDevice();
+    const made = await lostCreate(dev.engine, evInput('Dentist', { date: '2026-10-14' })); // cached, never read
+    await restart(dev);
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+  }, 20000);
+
+  it('learning moves the data version once; a read that learns nothing moves nothing; learning twice is a no-op', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    const v0 = getSyncStatus().dataVersion;
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    expect(getSyncStatus().dataVersion).toBe(v0 + 1);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    expect(getSyncStatus().dataVersion).toBe(v0 + 1);
+    const listed = [...server.diary(DANA).calEvents.values()];
+    expect(await engine.learnCalEventIds([{ events: listed, at: engine.now() }])).toBe(false);
+    expect(engine.idmap.taught(made.id, 'calEvent', (await clientIdOf(engine, made.id)) as string, 1)).toBeNull();
+    // A local id that belongs to another record is never given to this one (that mapping is never overwritten).
+    expect(engine.idmap.taught(made.id, 'calEvent', 'b0b0b0b0-0000-4000-8000-000000000000', 7)).toBeNull();
+    expect(getSyncStatus().dataVersion).toBe(v0 + 1);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+  });
+
+  it('the acknowledgement first, then an answer naming the clientId: nothing is learned again, nothing moves', async () => {
+    const { engine } = await device();
+    const made = await api.calendar.createEvent(evInput('Online', { date: '2026-10-14' }));
+    expect(made.id).toBe(1);
+    expect(offline.serverIdOf(-1)).toBe(1);
+    server.mode = 'down';
+    await cacheOctober(engine);
+    const v0 = getSyncStatus().dataVersion;
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Online']);
+    expect(getSyncStatus().dataVersion).toBe(v0);
+  });
+
+  for (const window of [{ from: '2026-09-01', to: '2026-11-30', how: 'a cached window that contains it' }, { from: '2026-10-10', to: '2026-10-20', how: 'the cached windows put together (partial)' }]) {
+    it(`learning also from ${window.how}`, async () => {
+      const { engine } = await device();
+      const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+      await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+      await engine.cache.put(withQuery('/api/calendar/events', window), [...server.diary(DANA).calEvents.values()]);
+      expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+      expect(offline.serverIdOf(made.id)).toBe(1);
+    });
+  }
+
+  it('a restore on the server: an answer obtained before it never teaches a server id again, one obtained after it does', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' })); // cached before the restore
+    // The device handles a restore (a "stale" answer); here the cache cannot be cleared, so the old answer stays.
+    const clear = engine.cache.clear.bind(engine.cache);
+    engine.cache.clear = async () => {
+      throw new Error('the cache could not be cleared');
+    };
+    await engine.forgetAfterRestore();
+    engine.cache.clear = clear;
+    expect(await october()).toEqual(['2026-10-14 09:00 -1 Dentist *', '2026-10-14 09:00 1 Dentist']);
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    expect(await engine.learnCalEventIds([{ events: [...server.diary(DANA).calEvents.values()], at: engine.now() - 60_000 }])).toBe(false);
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    // An answer obtained after the restore names the same clientId: it is the same create (the clientId, not the id, is the identity).
+    await tick();
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    expect(offline.serverIdOf(made.id)).toBe(1);
+  });
+
+  it('a restore the device handles while a create whose id it LEARNED still waits: the create keeps its local id, its line and a change on it find the record, the id is learned again', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    const cid = await clientIdOf(engine, made.id);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    await engine.forgetAfterRestore();
+    expect(engine.idmap.get(made.id)).toEqual({ localId: made.id, kind: 'calEvent', clientId: cid });
+    expect(await october()).toEqual([`2026-10-14 09:00 ${made.id} Dentist *`]);
+    // An answer of the restored server (its backup held the event) teaches the id again: one line.
+    await tick();
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    await api.calendar.updateEvent(made.id, evInput('Dentist at 10', { date: '2026-10-14', startTime: '10:00' }));
+    expect(await october()).toEqual(['2026-10-14 10:00 1 Dentist at 10 *']);
+    await upload();
+    expect(onServerAt()).toEqual(['1 10:00 Dentist at 10']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('a restore on the server this device has not met yet: an answer naming its learned id under ANOTHER clientId makes it forget; his line stays, a change of the other event stays on the other event', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    const cid = await clientIdOf(engine, made.id);
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    // The owner restores a backup made before the event; another device then adds "Yoga", which gets the id 1.
+    server.restore(DANA, { calEvents: [] });
+    const yoga = server.seedCalEvent(DANA, { name: 'Yoga', date: '2026-10-20', startTime: '07:00' }, undefined, { clientId: 'b0b0b0b0-0000-4000-8000-000000000000' });
+    expect(yoga.id).toBe(1);
+    await tick();
+    await cacheOctober(engine);
+    const v0 = getSyncStatus().dataVersion;
+    expect(await october()).toEqual([`2026-10-14 09:00 ${made.id} Dentist *`, '2026-10-20 07:00 1 Yoga']);
+    expect(getSyncStatus().dataVersion).toBe(v0 + 1);
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    expect(engine.idmap.recordKey('calEvent', 1)).toBe('i:1');
+    await api.calendar.updateEvent(1, evInput('Yoga at 8', { date: '2026-10-20', startTime: '08:00' }));
+    expect((await engine.outbox.load()).map((l) => `${l.q.op.kind} ${l.q.record}`)).toEqual([`calEvent.create c:${cid}`, 'calEvent.update i:1']);
+    await upload();
+    // His event is created again (the restored server never held it); the Yoga change is the restore's business
+    // (the old epoch: "stale"), never a change of his Dentist.
+    expect(onServer()).toEqual(['1 Yoga', '2 Dentist']);
+    expect(offline.notes.list().map((n) => n.reason)).toEqual(['stale']);
+  });
+
+  it('the same proof the other way: an answer naming this device\'s clientId under ANOTHER server id (a restore gave the event a new id) makes it forget, then learn the new id', async () => {
+    const { engine } = await device();
+    const made = await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+    const [mine] = server.diary(DANA).calEvents.values();
+    server.restore(DANA, { calEvents: [{ ...mine, id: 5 }] });
+    await tick();
+    await cacheOctober(engine);
+    // The first view after the proof: his create under its local id next to the server's copy (a doubled line
+    // until the next answer - never a hidden one, never one under another event's id).
+    expect(await october()).toEqual([`2026-10-14 09:00 ${made.id} Dentist *`, '2026-10-14 09:00 5 Dentist']);
+    expect(offline.serverIdOf(made.id)).toBeNull();
+    await tick();
+    await cacheOctober(engine);
+    expect(await october()).toEqual(['2026-10-14 09:00 5 Dentist']);
+    expect(offline.serverIdOf(made.id)).toBe(5);
+  });
+
+  it('learning from a FRESH answer: online while the retried create keeps getting a 500, the read shows one line under the server id', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    const unscript = scriptOps((op) => (op.kind === 'calEvent.create' ? '500' : undefined));
+    try {
+      server.mode = 'online';
+      await offline.tryNow();
+      await offline.drain();
+      expect(offline.pending()).toHaveLength(1);
+      const url = withQuery('/api/calendar/events', OCTOBER);
+      expect(await engine.cache.get(url)).toBeNull();
+      const asked = server.calls(url).length;
+      expect(await october()).toEqual(['2026-10-14 09:00 1 Dentist']);
+      expect(server.calls(url)).toHaveLength(asked + 1);
+      expect(offline.serverIdOf(made.id)).toBe(1);
+    } finally {
+      unscript();
+    }
+  });
+
+  it('a GET under way while this device handles a restore on the server is neither cached nor learned from', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    const unscript = scriptOps((op) => (op.kind === 'calEvent.create' ? '500' : undefined));
+    const handle = server.handle.bind(server);
+    let restoring: Promise<void> | null = null;
+    try {
+      server.mode = 'online';
+      await offline.tryNow();
+      await offline.drain();
+      server.handle = (...args: Parameters<FakeSyncServer['handle']>) => {
+        // The answer is on its way when the device handles a restore (a "stale" answer of another operation).
+        if (!restoring && args[0] === 'GET' && args[1].startsWith('/api/calendar/events')) restoring = engine.idmap.dropServerMappings(engine.now());
+        return handle(...args);
+      };
+      const url = withQuery('/api/calendar/events', OCTOBER);
+      const asked = server.calls(url).length;
+      const shown = marked(await api.calendar.events(OCTOBER.from, OCTOBER.to));
+      await restoring;
+      expect(server.calls(url)).toHaveLength(asked + 1);
+      expect(await engine.cache.get(url)).toBeNull();
+      expect(offline.serverIdOf(made.id)).toBeNull();
+      expect(shown).toEqual([`2026-10-14 09:00 ${made.id} Dentist *`, '2026-10-14 09:00 1 Dentist']);
+    } finally {
+      server.handle = handle;
+      unscript();
+    }
+  });
+
+  it('the one rule also on the days no cached answer covers: an event another device moved into a cached window is shown there once, the stale create not brought back on its old day', async () => {
+    const { engine } = await device();
+    const made = await loseCreate(evInput('Dentist', { date: '2026-10-14' }));
+    await tick();
+    server.editCalEvent(DANA, 1, { name: 'Dentist (moved)', date: '2026-10-20' });
+    await engine.cache.put(withQuery('/api/calendar/events', { from: '2026-10-15', to: '2026-10-31' }), [...server.diary(DANA).calEvents.values()]);
+    expect(await read('2026-10-10', '2026-10-20')).toMatchObject({ partial: true, lines: ['2026-10-20 09:00 1 Dentist (moved)'] });
+    expect(offline.serverIdOf(made.id)).toBe(1);
+  });
+
+  it('two reads at the same time that learn the same id move the data version once', async () => {
+    const { engine } = await device();
+    await lostCreate(engine, evInput('Dentist', { date: '2026-10-14' }));
+    const v0 = getSyncStatus().dataVersion;
+    const [a, b] = await Promise.all([october(), october()]);
+    expect([a, b]).toEqual([['2026-10-14 09:00 1 Dentist'], ['2026-10-14 09:00 1 Dentist']]);
+    expect(getSyncStatus().dataVersion).toBe(v0 + 1);
+  });
+
+  it('a newer cached answer decides its days also inside an older window that contains the whole request', async () => {
+    const x = server.seedCalEvent(DANA, { name: 'Deleted elsewhere', date: '2026-10-08' });
+    server.seedCalEvent(DANA, { name: 'Stays', date: '2026-09-20' });
+    await device();
+    await api.calendar.events('2026-09-01', '2026-10-31');
+    await tick();
+    server.deleteCalEvent(DANA, x.id);
+    await api.calendar.events(OCTOBER.from, OCTOBER.to);
+    server.mode = 'down';
+    expect(await read(OCTOBER.from, OCTOBER.to)).toMatchObject({ partial: false, lines: [] });
+    expect(await read(TISHREI.firstDay, TISHREI.lastDay)).toMatchObject({ partial: false, lines: ['2026-09-20 09:00 2 Stays'] });
+  });
+
+  it('an offline edit and delete carry what was shown before (date and name), the first one kept; a deleted event leaves the seen map', async () => {
+    const ev = server.seedCalEvent(DANA, { name: 'Shown', date: '2026-10-07' });
+    const { engine } = await device();
+    await read(OCTOBER.from, OCTOBER.to);
+    expect(engine.seenCalEvent(ev.id)?.event.name).toBe('Shown');
+    server.mode = 'down';
+    await api.calendar.updateEvent(ev.id, evInput('Moved', { date: '2026-10-09' }));
+    const [edit] = await engine.outbox.load();
+    expect(edit.q.hint).toMatchObject({ title: 'Shown', date: '2026-10-07', prevCalEvent: { date: '2026-10-07', name: 'Shown' } });
+    expect(engine.seenCalEvent(ev.id)?.event.name).toBe('Moved');
+    await api.calendar.removeEvent(ev.id);
+    const rows = await engine.outbox.load();
+    expect(rows.map((r) => r.q.op.kind)).toEqual(['calEvent.delete']);
+    expect(rows[0].q.hint?.prevCalEvent).toEqual({ date: '2026-10-07', name: 'Shown' });
+    expect(engine.seenCalEvent(ev.id)).toBeUndefined();
+  });
+
+  it('online a window of days that do not exist is refused by the server (400 on "from" / "to"), as the real route refuses it; nothing is cached', async () => {
+    const { engine } = await device();
+    for (const [from, to, field] of [['2026-02-30', '2026-03-05', 'from'], ['2026-02-01', '2026-02-29', 'to'], ['2026-13-01', '2026-13-05', 'from']] as const) {
+      const err = await api.calendar.events(from, to).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ApiClientError);
+      expect(err).toMatchObject({ status: 400, field });
+    }
+    expect(await engine.cache.allOf('calEvents')).toEqual([]);
+    // A body that is not an object is refused with no field (the real repository: `first.field ?? undefined`).
+    const refused = await request('/api/calendar/events', { method: 'POST', body: 'not an object' }).catch((e: unknown) => e);
+    expect(refused).toMatchObject({ status: 400 });
+    expect((refused as ApiClientError).field).toBeUndefined();
+  });
+});
+
+describe('facade disabled: the calendar event requests are the plain ones', () => {
+  let transport: ReturnType<typeof vi.fn<ApiTransport>>;
+
+  beforeEach(() => {
+    __resetConnectionForTests();
+    __setApiBaseForTests('');
+    transport = vi.fn<ApiTransport>(async (_url, init) => (init.method === 'DELETE' ? okJson(undefined, 204) : init.method === 'GET' ? okJson([]) : okJson({ id: 4 }, init.method === 'POST' ? 201 : 200)));
+    setApiTransport(transport);
+  });
+
+  afterEach(() => {
+    setApiTransport(null);
+    __setApiBaseForTests(null);
+  });
+
+  it('GET / POST / PUT / DELETE /api/calendar/events go straight to the server, nothing cached or queued', async () => {
+    expect(offline.isActive()).toBe(false);
+    const input: CalendarEventInput = { date: '2026-10-05', name: 'Plain', startTime: '09:00' };
+    expect(await api.calendar.events('2026-10-01', '2026-10-31')).toEqual([]);
+    await api.calendar.createEvent(input);
+    await api.calendar.updateEvent(4, input);
+    await api.calendar.removeEvent(4);
+    expect(transport.mock.calls.map(([url, init]) => `${init.method} ${url} ${init.body ?? ''}`)).toEqual([
+      'GET /api/calendar/events?from=2026-10-01&to=2026-10-31 ',
+      `POST /api/calendar/events ${JSON.stringify(input)}`,
+      `PUT /api/calendar/events/4 ${JSON.stringify(input)}`,
+      'DELETE /api/calendar/events/4 ',
+    ]);
   });
 });

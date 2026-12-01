@@ -244,6 +244,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Habitude {name}, {date}',
   'shell.sync.label.logValue': 'Habitude {name}, {date} : {value}',
   'shell.sync.label.setting': 'Paramètre : {keys}',
+  'shell.sync.label.calEvent': '« {name} », {date}',
   'shell.sync.reason.lost': '« {title} » a été modifiée sur un autre appareil après votre modification ; la version la plus récente a été conservée.',
   'shell.sync.reason.won': '« {title} » a aussi été modifiée sur un autre appareil ; votre version, plus récente, a été conservée.',
   'shell.sync.reason.gone': '« {title} » a été supprimée sur un autre appareil. Votre modification n’a pas été appliquée.',

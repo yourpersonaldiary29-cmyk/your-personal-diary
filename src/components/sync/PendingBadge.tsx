@@ -5,14 +5,15 @@
  * stay exactly what they are today.
  */
 import { Badge } from '@/components/ui/Badge';
-import { isPendingRecord, offline } from '@/offline';
+import { isPendingRecord, offline, type IdKind } from '@/offline';
 import { tr } from '@/i18n/runtime';
 import { useSyncEnabled, useSyncItems } from './hooks';
-import { isEntryNote, noteRecordId } from './labels';
+import { noteRecordId, noteRecordKind } from './labels';
 import './sync.css';
 
 export interface PendingBadgeProps {
-  kind: 'entry' | 'habit';
+  /** The kind of the record (entry 7 and calendar event 7 are two records, each with its own badge). */
+  kind: IdKind;
   /** The id the page shows (negative for a record created on this device). */
   id: number;
   /** The record as the page got it (an optimistic record carries the "pending" marker). */
@@ -20,12 +21,11 @@ export interface PendingBadgeProps {
 }
 
 /** Which badge a record gets: 'attention' (a note), 'waiting' (a change not uploaded yet) or null. */
-export function usePendingState(kind: 'entry' | 'habit', id: number, record?: unknown): 'attention' | 'waiting' | null {
+export function usePendingState(kind: IdKind, id: number, record?: unknown): 'attention' | 'waiting' | null {
   const enabled = useSyncEnabled();
   const { notes } = useSyncItems();
   if (!enabled) return null;
-  const entryKind = kind === 'entry';
-  if (notes.some((n) => isEntryNote(n) === entryKind && noteRecordId(n) === id)) return 'attention';
+  if (notes.some((n) => noteRecordKind(n) === kind && noteRecordId(n) === id)) return 'attention';
   if (isPendingRecord(record) || offline.hasPending(kind, id)) return 'waiting';
   return null;
 }

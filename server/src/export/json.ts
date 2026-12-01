@@ -21,9 +21,17 @@ export interface JsonExportDocument {
   habitLogs?: HabitLog[];
   /**
    * The calendar events inside the range, ALWAYS present (an empty list when there are none), as the
-   * last key so every older part of the document stays as it was. Not `entries[].events`.
+   * last key so every older part of the document stays as it was. Not `entries[].events`. Without
+   * `clientId`: that is the offline sync's bookkeeping of a device (like the `sync:*` rows of `meta`,
+   * which no export carries), not something the person wrote.
    */
   calendarEvents: CalendarEvent[];
+}
+
+/** An event as the export document carries it: every field but the sync's `clientId`. */
+function exportedEvent(event: CalendarEvent): CalendarEvent {
+  const { clientId: _syncBookkeeping, ...rest } = event;
+  return rest;
 }
 
 export function buildJsonDocument(data: ExportData): JsonExportDocument {
@@ -44,7 +52,7 @@ export function buildJsonDocument(data: ExportData): JsonExportDocument {
     doc.habitLogs = data.habitLogs;
   }
   // Last, after the optional habit keys.
-  return { ...doc, calendarEvents: data.calendarEvents };
+  return { ...doc, calendarEvents: data.calendarEvents.map(exportedEvent) };
 }
 
 export function exportJson(data: ExportData): Buffer {

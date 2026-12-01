@@ -407,6 +407,15 @@ export interface CalendarEvent {
   createdAt: string;
   /** ISO UTC; also the version of the event for offline sync (like `Entry.updatedAt`). */
   updatedAt: string;
+  /**
+   * The clientId of the offline-sync `calEvent.create` that made the event, or `null` when it was made
+   * by the plain `POST /api/calendar/events`. It lets a device recognise with certainty the event its
+   * own create made, also when the answer of that create was lost. Set once by the server; an update
+   * or a delete never changes it and no request body can set it. The server always sends it; it is
+   * optional here so hand-built events and answers cached before it existed still type-check
+   * (absent = unknown, treated like `null`).
+   */
+  clientId?: string | null;
 }
 
 /** Body of `POST /api/calendar/events` and `PUT /api/calendar/events/:id`. Unknown fields are ignored. */

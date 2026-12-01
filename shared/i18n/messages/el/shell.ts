@@ -246,6 +246,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Συνήθεια {name}, {date}',
   'shell.sync.label.logValue': 'Συνήθεια {name}, {date}: {value}',
   'shell.sync.label.setting': 'Ρύθμιση: {keys}',
+  'shell.sync.label.calEvent': '«{name}», {date}',
   'shell.sync.reason.lost': 'Η καταχώριση «{title}» άλλαξε σε άλλη συσκευή μετά τη δική σου αλλαγή· κρατήθηκε η νεότερη εκδοχή.',
   'shell.sync.reason.won': 'Η καταχώριση «{title}» άλλαξε και σε άλλη συσκευή· κρατήθηκε η δική σου, νεότερη εκδοχή.',
   'shell.sync.reason.gone': 'Η καταχώριση «{title}» διαγράφηκε σε άλλη συσκευή. Η αλλαγή σου δεν εφαρμόστηκε.',

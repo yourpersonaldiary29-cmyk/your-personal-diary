@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { AppSettings, CalendarMonth, DaySummary, Entry, EntryPage, Habit, HabitWithProgress, HomeSummary } from '@shared/types';
+import type { AppSettings, CalendarEvent, CalendarMonth, DaySummary, Entry, EntryPage, Habit, HabitWithProgress, HomeSummary } from '@shared/types';
 import type { SyncOpResult } from '@shared/sync';
 import { DEFAULT_APP_SETTINGS } from '@/constants/settings';
 import type { JournalEntry, QueuedOp } from '../types';
+import { isPendingRecord } from '../optimistic';
 import { overlayDays, overlayMonth } from './calendar';
+import { overlayCalEvents } from './calendar-events';
 import { overlayDay } from './days';
-import { buildEffects, entryToSummary, type Effects } from './effects';
+import { buildEffects, entryToSummary, hasEffects, NO_EFFECTS, type Effects } from './effects';
 import { matchesFilter, overlayEntry, overlayEntryPage } from './entries';
 import { overlayHabits, overlayProgress } from './habits';
 import { overlayHome } from './home';
@@ -266,5 +268,215 @@ describe('overlay: home, settings, counts', () => {
     const counts = overlayCounts([{ name: 'walk', count: 2 }, { name: 'old', count: 1 }], 'tags', fx([pendingUpdate(3, e3, { tags: ['walk', 'new'] }), pendingCreate(-1, { tags: ['walk'] })]));
     expect(counts).toEqual([{ name: 'walk', count: 3 }, { name: 'new', count: 1 }]);
     expect(overlayCounts([{ name: 'Park', count: 1 }], 'location', fx([pendingDelete(3, e3)]))).toEqual([]);
+  });
+});
+
+describe('overlay: calendar events (GET /api/calendar/events)', () => {
+  function calEvent(id: number, over: Partial<CalendarEvent> = {}): CalendarEvent {
+    return { id, date: '2026-10-23', name: `Event ${id}`, description: '', startTime: '09:00', endTime: null, reminder: 'none', createdAt: '2026-10-20T08:00:00.000Z', updatedAt: '2026-10-20T08:00:00.000Z', ...over };
+  }
+  const inputOf = (ev: CalendarEvent) => ({ date: ev.date, name: ev.name, description: ev.description, startTime: ev.startTime, endTime: ev.endTime, reminder: ev.reminder });
+  function evCreate(localId: number, over: Partial<CalendarEvent> = {}): QueuedOp {
+    const clientId = oid();
+    return { op: { ...base, opId: oid(), kind: 'calEvent.create', clientId, payload: inputOf(calEvent(localId, over)) }, record: `c:${clientId}`, chain: `calEvent:c:${clientId}`, localId, hint: { displayId: localId, createdAt: base.editedAt }, queuedAt: 1 };
+  }
+  function evUpdate(prev: CalendarEvent, over: Partial<CalendarEvent>): QueuedOp {
+    return {
+      op: { ...base, opId: oid(), kind: 'calEvent.update', target: { id: prev.id }, base: prev.updatedAt, payload: inputOf({ ...prev, ...over }) },
+      record: `i:${prev.id}`,
+      chain: `calEvent:i:${prev.id}`,
+      hint: { displayId: prev.id, createdAt: prev.createdAt, title: prev.name, date: prev.date, prevCalEvent: { date: prev.date, name: prev.name } },
+      queuedAt: 1,
+    };
+  }
+  function evDelete(prev: CalendarEvent): QueuedOp {
+    return { op: { ...base, opId: oid(), kind: 'calEvent.delete', target: { id: prev.id }, base: prev.updatedAt }, record: `i:${prev.id}`, chain: `calEvent:i:${prev.id}`, hint: { displayId: prev.id, title: prev.name, date: prev.date, prevCalEvent: { date: prev.date, name: prev.name } }, queuedAt: 1 };
+  }
+  const evFx = (pending: QueuedOp[], journal: JournalEntry[] = [], idOf: (kind: string, key: string) => number | null = () => null) => buildEffects({ pending, journal, idOf });
+  const names = (list: CalendarEvent[]) => list.map((e) => `${e.date} ${e.startTime} ${e.id} ${e.name}`);
+  const october: CalendarEvent[] = [calEvent(1, { date: '2026-10-02' }), calEvent(2, { date: '2026-10-23', startTime: '10:00' })];
+
+  it('the effects of the event kinds come from the pending operations and the journal; NO_EFFECTS has none', () => {
+    expect(NO_EFFECTS.calEvents).toEqual([]);
+    expect(hasEffects(NO_EFFECTS)).toBe(false);
+    const create = evCreate(-1, { date: '2026-10-05', name: '  Dentist  ' });
+    const fx1 = evFx([create, evUpdate(october[0], { date: '2026-10-09' }), evDelete(october[1])]);
+    expect(hasEffects(fx1)).toBe(true);
+    expect(fx1.entries).toEqual([]);
+    expect(fx1.calEvents.map((f) => [f.type, f.type === 'upsert' ? f.event.id : f.id, f.pending, f.prevDate, f.type === 'upsert' ? f.created : null])).toEqual([
+      ['upsert', -1, true, undefined, true],
+      ['upsert', 1, true, '2026-10-02', false],
+      ['delete', 2, true, '2026-10-23', null],
+    ]);
+    // The optimistic event is what the server will store: trimmed, the defaults filled in, marked pending.
+    const shown = fx1.calEvents[0].type === 'upsert' ? fx1.calEvents[0].event : null;
+    expect(shown).toMatchObject({ id: -1, name: 'Dentist', description: '', endTime: null, reminder: 'none', createdAt: base.editedAt, updatedAt: base.editedAt });
+    expect(isPendingRecord(shown)).toBe(true);
+
+    const acked = journalOf(create, { record: calEvent(9, { date: '2026-10-05', name: 'Dentist' }) });
+    const gone = journalOf(evUpdate(october[0], { name: 'x' }), { outcome: 'gone' });
+    const lost = journalOf(evDelete(october[1]), { outcome: 'conflict-lost', record: calEvent(2, { name: 'Kept elsewhere' }) });
+    const stale = journalOf(evDelete(october[0]), { outcome: 'stale' });
+    const fx2 = evFx([], [acked, gone, lost, stale]);
+    expect(fx2.calEvents.map((f) => [f.type, f.type === 'upsert' ? `${f.event.id} ${f.event.name}` : f.id, f.pending, f.ackedAt])).toEqual([
+      ['upsert', '9 Dentist', false, 500],
+      ['delete', 1, false, 500],
+      ['upsert', '2 Kept elsewhere', false, 500],
+    ]);
+    // An entry operation never gives an event effect.
+    expect(evFx([pendingCreate(-3)]).calEvents).toEqual([]);
+  });
+
+  it('the id a pending change shows is the event\'s own (the id map is asked for the kind "calEvent")', () => {
+    const create = evCreate(-4, { name: 'Uploaded since' });
+    const asked: string[] = [];
+    const fx1 = evFx([create], [], (kind, key) => {
+      asked.push(`${kind} ${key}`);
+      return kind === 'calEvent' ? 12 : 99;
+    });
+    expect(asked).toEqual([`calEvent ${create.record}`]);
+    expect(fx1.calEvents[0].type === 'upsert' && fx1.calEvents[0].event.id).toBe(12);
+  });
+
+  it('adds, edits, moves and deletes what was written; the order is date, start time, id', () => {
+    const out = overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([evCreate(-1, { date: '2026-10-23', startTime: '09:00', name: 'New early' }), evCreate(-2, { date: '2026-10-23', startTime: '10:00', name: 'New same time' }), evUpdate(october[0], { name: 'Renamed' })]));
+    expect(names(out)).toEqual(['2026-10-02 09:00 1 Renamed', '2026-10-23 09:00 -1 New early', '2026-10-23 10:00 -2 New same time', '2026-10-23 10:00 2 Event 2']);
+    expect(out.map(isPendingRecord)).toEqual([true, true, true, false]);
+    // Moved to another day of the window: gone from the old day, on the new one, once.
+    const moved = overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([evUpdate(october[1], { date: '2026-10-04', startTime: '18:00' })]));
+    expect(names(moved)).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-04 18:00 2 Event 2']);
+    // Deleted: gone; the cached answer itself is not changed.
+    expect(names(overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([evDelete(october[0])])))).toEqual(['2026-10-23 10:00 2 Event 2']);
+    expect(october.map((e) => e.name)).toEqual(['Event 1', 'Event 2']);
+    expect(overlayCalEvents(october, '2026-10-01', '2026-10-31', NO_EFFECTS)).toEqual(october);
+  });
+
+  it('an event moved out of the window leaves it, one moved in arrives, a create outside the window is not shown', () => {
+    const fx1 = evFx([evUpdate(october[1], { date: '2026-11-02' }), evCreate(-1, { date: '2026-11-03', name: 'November' })]);
+    expect(names(overlayCalEvents(october, '2026-10-01', '2026-10-31', fx1))).toEqual(['2026-10-02 09:00 1 Event 1']);
+    const november = [calEvent(5, { date: '2026-11-20' })];
+    expect(names(overlayCalEvents(november, '2026-11-01', '2026-11-30', fx1))).toEqual(['2026-11-02 10:00 2 Event 2', '2026-11-03 09:00 -1 November', '2026-11-20 09:00 5 Event 5']);
+    // Both bounds belong to the window.
+    const first = calEvent(7, { date: '2026-10-01' });
+    expect(names(overlayCalEvents([first], '2026-10-01', '2026-10-31', evFx([evUpdate(first, { date: '2026-10-31' })])))).toEqual(['2026-10-31 09:00 7 Event 7']);
+  });
+
+  // The one rule (overlay/calendar-events.ts): the effect of a still-pending create whose id is a server id the
+  // answer lists is not applied. The id comes from the id map (`idOf`): the server id once the engine learned it
+  // (from the acknowledgement, or from an answer that names the create's clientId), else the local id.
+  describe('a pending create the server already holds (its id learned from an answer that names its clientId)', () => {
+    const local = (id: number, over: Partial<CalendarEvent> = {}) => calEvent(id, { date: '2026-10-12', startTime: '08:30', name: 'Dentist', ...over });
+    const behind = (create: QueuedOp, q: QueuedOp): QueuedOp => ({ ...q, record: create.record, chain: create.chain });
+    /** The id map after learning: each create's record key -> its server id. */
+    const learned = (map: Record<string, number>) => (kind: string, key: string) => (kind === 'calEvent' ? (map[key] ?? null) : null);
+    /** The clientId the server names for the event a create made. */
+    const cidOf = (create: QueuedOp) => (create.op as { clientId: string }).clientId;
+
+    it("is not applied when the answer lists its server id: one line, the server's copy (also a newer one, renamed or moved by another device)", () => {
+      const create = evCreate(-1, { date: '2026-10-12', startTime: '08:30', name: 'Dentist' });
+      const idOf = learned({ [create.record]: 8 });
+      const theirsNewer = local(8, { name: 'Dentist (moved by the other device)', date: '2026-10-20', updatedAt: '2026-10-24T08:00:00.000Z', clientId: cidOf(create) });
+      for (const listed of [local(8, { clientId: cidOf(create) }), theirsNewer]) {
+        const out = overlayCalEvents([...october, listed], '2026-10-01', '2026-10-31', evFx([create], [], idOf));
+        expect(out.filter((e) => e.id === 8)).toEqual([listed]);
+        expect(out.some((e) => e.id === -1)).toBe(false);
+        expect(out.map(isPendingRecord)).toEqual([false, false, false]);
+      }
+      // Moved by the other device OUT of the window this answer shows (it lists it all the same): not brought back.
+      const elsewhere = local(8, { date: '2026-11-20', clientId: cidOf(create) });
+      expect(names(overlayCalEvents([...october, elsewhere], '2026-10-01', '2026-10-31', evFx([create], [], idOf)))).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-23 10:00 2 Event 2']);
+      // The id alone is no proof: the same id under ANOTHER clientId, or none (a restore on the server gave it
+      // to another event), never hides the create - his own line is shown, pending.
+      for (const other of [local(8, { name: 'Yoga', clientId: 'b0b0b0b0-0000-4000-8000-000000000000' }), local(8, { name: 'Yoga', clientId: null }), local(8, { name: 'Yoga' })]) {
+        const out = overlayCalEvents([...october, other], '2026-10-01', '2026-10-31', evFx([create], [], idOf));
+        expect(names(out)).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-12 08:30 8 Dentist', '2026-10-23 10:00 2 Event 2']);
+        expect(isPendingRecord(out[1])).toBe(true);
+      }
+      // An older answer that does not list it: the create adds the event, under its server id, pending.
+      const older = overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([create], [], idOf));
+      expect(names(older)).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-12 08:30 8 Dentist', '2026-10-23 10:00 2 Event 2']);
+      expect(isPendingRecord(older[1])).toBe(true);
+      // An acknowledged create (the journal) is server truth and always applied.
+      const acked = journalOf(create, { record: local(8, { name: 'Dentist (acknowledged)' }) });
+      expect(names(overlayCalEvents([local(8)], '2026-10-01', '2026-10-31', evFx([], [acked], idOf)))).toEqual(['2026-10-12 08:30 8 Dentist (acknowledged)']);
+    });
+
+    it('every change queued behind it is applied by id, in order: an edit shows on the server id once, a move or a delete takes it away', () => {
+      const create = evCreate(-1, { date: '2026-10-12', startTime: '08:30', name: 'Dentist' });
+      const idOf = learned({ [create.record]: 8 });
+      const answer = [...october, local(8, { clientId: cidOf(create) })];
+      const edit = behind(create, evUpdate(local(-1), { startTime: '10:00', name: 'Dentist at 10' }));
+      const edited = overlayCalEvents(answer, '2026-10-01', '2026-10-31', evFx([create, edit], [], idOf));
+      expect(names(edited)).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-12 10:00 8 Dentist at 10', '2026-10-23 10:00 2 Event 2']);
+      expect(isPendingRecord(edited[1])).toBe(true);
+      const moved = behind(create, evUpdate(local(-1), { date: '2026-11-02' }));
+      expect(names(overlayCalEvents(answer, '2026-10-01', '2026-10-31', evFx([create, moved], [], idOf)))).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-23 10:00 2 Event 2']);
+      expect(names(overlayCalEvents(answer, '2026-10-01', '2026-10-31', evFx([create, behind(create, evDelete(local(-1)))], [], idOf)))).toEqual(['2026-10-02 09:00 1 Event 1', '2026-10-23 10:00 2 Event 2']);
+      // Another record's change stays on its own record.
+      expect(names(overlayCalEvents(answer, '2026-10-01', '2026-10-31', evFx([create, evUpdate(october[0], { name: 'Other record' })], [], idOf)))[0]).toBe('2026-10-02 09:00 1 Other record');
+    });
+
+    it('an alike event of another device is never hidden and never hides anything: both are shown, each change stays on its own record', () => {
+      // Same day, start time and name; any createdAt (also the very instant the create carries).
+      for (const theirs of [local(8), local(8, { createdAt: base.editedAt, updatedAt: base.editedAt })]) {
+        const create = evCreate(-1, { date: '2026-10-12', startTime: '08:30', name: 'Dentist' });
+        const out = overlayCalEvents([theirs], '2026-10-01', '2026-10-31', evFx([create]));
+        expect(names(out)).toEqual(['2026-10-12 08:30 -1 Dentist', '2026-10-12 08:30 8 Dentist']);
+        expect(out.map(isPendingRecord)).toEqual([true, false]);
+        const edit = behind(create, evUpdate(local(-1), { name: 'Dentist, mine' }));
+        expect(names(overlayCalEvents([theirs], '2026-10-01', '2026-10-31', evFx([create, edit])))).toEqual(['2026-10-12 08:30 -1 Dentist, mine', '2026-10-12 08:30 8 Dentist']);
+        expect(names(overlayCalEvents([theirs], '2026-10-01', '2026-10-31', evFx([create, behind(create, evDelete(local(-1)))])))).toEqual(['2026-10-12 08:30 8 Dentist']);
+        expect(names(overlayCalEvents([theirs], '2026-10-01', '2026-10-31', evFx([create, evDelete(theirs)])))).toEqual(['2026-10-12 08:30 -1 Dentist']);
+      }
+      // Two pending creates that look alike are both shown (the rule looks only at server ids the answer lists).
+      const two = overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([evCreate(-3, { name: 'Same' }), evCreate(-4, { name: 'Same' })]));
+      expect(two.filter((e) => e.name === 'Same').map((e) => e.id)).toEqual([-4, -3]);
+    });
+
+    it('two identical events made on purpose, both answers lost: each create is one line under its OWN server id, an edit of the second lands on the second', () => {
+      const first = evCreate(-1, { date: '2026-10-12', startTime: '08:30', name: 'Dentist' });
+      const second = evCreate(-2, { date: '2026-10-12', startTime: '08:30', name: 'Dentist' });
+      const idOf = learned({ [first.record]: 9, [second.record]: 8 });
+      const listed = [local(8, { clientId: cidOf(second) }), local(9, { clientId: cidOf(first) })];
+      expect(names(overlayCalEvents(listed, '2026-10-01', '2026-10-31', evFx([first, second], [], idOf)))).toEqual(['2026-10-12 08:30 8 Dentist', '2026-10-12 08:30 9 Dentist']);
+      const edit = behind(second, evUpdate(local(-2), { name: 'Dentist, second' }));
+      const out = overlayCalEvents(listed, '2026-10-01', '2026-10-31', evFx([first, second, edit], [], idOf));
+      expect(names(out)).toEqual(['2026-10-12 08:30 8 Dentist, second', '2026-10-12 08:30 9 Dentist']);
+      expect(out.map(isPendingRecord)).toEqual([true, false]);
+      // Only one of them learned so far (the answer lists only one): the other one is its own pending line.
+      const one = overlayCalEvents([local(9, { clientId: cidOf(first) })], '2026-10-01', '2026-10-31', evFx([first, second], [], learned({ [first.record]: 9 })));
+      expect(names(one)).toEqual(['2026-10-12 08:30 -2 Dentist', '2026-10-12 08:30 9 Dentist']);
+      expect(one.map(isPendingRecord)).toEqual([true, false]);
+    });
+
+    it('the effects carry no guessing fields (no send flag, no time stamp, no record key); a pending create carries its clientId', () => {
+      const create = evCreate(-1, { name: 'Dentist' });
+      const fx1 = evFx([create, evUpdate(october[0], { name: 'x' }), evDelete(october[1])]);
+      expect(fx1.calEvents.map((f) => Object.keys(f).sort())).toEqual([
+        ['clientId', 'created', 'event', 'pending', 'prevDate', 'type'],
+        ['created', 'event', 'pending', 'prevDate', 'type'],
+        ['id', 'pending', 'prevDate', 'type'],
+      ]);
+      expect(fx1.calEvents[0].type === 'upsert' && fx1.calEvents[0].clientId).toBe(cidOf(create));
+    });
+  });
+
+  it('a journal result is server truth for a view cached before it; a later pending change wins over it', () => {
+    const lost = journalOf(evUpdate(october[0], { name: 'Mine' }), { outcome: 'conflict-lost', record: calEvent(1, { date: '2026-10-02', name: 'Theirs', updatedAt: '2026-10-23T10:00:00.000Z' }) });
+    expect(names(overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([], [lost])))[0]).toBe('2026-10-02 09:00 1 Theirs');
+    const again = evUpdate(october[0], { name: 'Mine again' });
+    expect(names(overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([again], [lost])))[0]).toBe('2026-10-02 09:00 1 Mine again');
+    const deletedElsewhere = journalOf(evUpdate(october[1], { name: 'x' }), { outcome: 'gone' });
+    expect(names(overlayCalEvents(october, '2026-10-01', '2026-10-31', evFx([], [deletedElsewhere])))).toEqual(['2026-10-02 09:00 1 Event 1']);
+  });
+
+  it('entry effects never touch the events, and event effects never touch the entry views (event 7 and entry 7)', () => {
+    const e7 = entry(7, { date: '2026-10-02' });
+    const ev7 = calEvent(7, { date: '2026-10-02' });
+    expect(overlayCalEvents([ev7], '2026-10-01', '2026-10-31', evFx([pendingDelete(7, e7)]))).toEqual([ev7]);
+    const fx2 = evFx([evDelete(ev7)]);
+    expect(overlayEntry(7, fx2).kind).toBe('unchanged');
+    const page: EntryPage = { items: [entryToSummary(e7)], total: 1 };
+    expect(overlayEntryPage(page, {}, fx2)).toEqual(page);
   });
 });

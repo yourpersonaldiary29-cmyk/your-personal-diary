@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CalendarMonth, EntryInput, HomeSummary } from '@shared/types';
+import type { CalendarEventInput, CalendarMonth, EntryInput, HomeSummary } from '@shared/types';
 import type { SyncOp } from '@shared/sync';
 import { coalesce } from './coalesce';
 import { randomUuid } from './crypto';
@@ -206,6 +206,98 @@ describe('coalescing (section 4.4 table)', () => {
       expect([...(cell?.titles ?? [])].sort()).toEqual(['E0 Harbour walk (edited offline)', 'E1 Sea (edited)']);
       expect(overlayHome(home, fx, { today: TODAY, firstDayOfWeek: 0 })).toMatchObject({ todayEntryCount: 2, totalEntries: 2 });
     });
+  });
+});
+
+describe('coalescing of calendar events (the entry rows of the section 4.4 table)', () => {
+  const EVENT: CalendarEventInput = { date: '2026-10-23', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:00', reminder: '1h' };
+  const CREATED_AT = '2026-10-23T08:00:00.000Z';
+  /** What the device showed for event 7 before the first offline change (= what the cached views hold). */
+  const shownBefore = { date: '2026-10-23', name: 'Dentist' };
+  /** What the device showed after the first offline change: known to no cached view. */
+  const afterFirstChange = { date: '2026-10-24', name: 'Dentist (moved)' };
+
+  it('create + update gives one create with the final input, the new opId and editedAt, the local id and the create\'s facts (no "shown before")', () => {
+    const create = queued({ ...common(CREATED_AT), kind: 'calEvent.create', clientId: CID, payload: EVENT }, `c:${CID}`, `calEvent:c:${CID}`, { localId: -1, hint: { createdAt: CREATED_AT, displayId: -1 } });
+    const update = queued(
+      { ...common('2026-10-23T08:05:00.000Z'), kind: 'calEvent.update', target: { clientId: CID }, payload: { ...EVENT, startTime: '11:00', endTime: null } },
+      `c:${CID}`,
+      `calEvent:c:${CID}`,
+      { hint: { displayId: -1, createdAt: CREATED_AT, title: EVENT.name, date: EVENT.date, prevCalEvent: { date: EVENT.date, name: EVENT.name } } },
+    );
+    const r = coalesce(create, false, update);
+    expect(r.action).toBe('replace');
+    if (r.action !== 'replace') return;
+    expect(r.merged.op).toMatchObject({ kind: 'calEvent.create', clientId: CID, opId: update.op.opId, editedAt: '2026-10-23T08:05:00.000Z', payload: { startTime: '11:00', endTime: null } });
+    expect(r.merged.localId).toBe(-1);
+    expect(r.merged.chain).toBe(`calEvent:c:${CID}`);
+    expect(r.merged.hint).toMatchObject({ createdAt: CREATED_AT, displayId: -1 });
+    // The update's "shown before" is the create's own optimistic version, which no cached view holds.
+    expect(r.merged.hint).not.toHaveProperty('prevCalEvent');
+  });
+
+  it('create + delete drops both: nothing is uploaded', () => {
+    const create = queued({ ...common(), kind: 'calEvent.create', clientId: CID, payload: EVENT }, `c:${CID}`, `calEvent:c:${CID}`, { localId: -1 });
+    const del = queued({ ...common(), kind: 'calEvent.delete', target: { clientId: CID } }, `c:${CID}`, `calEvent:c:${CID}`);
+    expect(coalesce(create, false, del)).toEqual({ action: 'drop-both' });
+  });
+
+  it('update + update: the latest input and editedAt, the FIRST base and the FIRST "shown before"', () => {
+    const u1 = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, base: 'v1', payload: { ...EVENT, date: afterFirstChange.date, name: afterFirstChange.name } }, 'i:7', 'calEvent:i:7', { hint: { displayId: 7, createdAt: CREATED_AT, prevCalEvent: shownBefore } });
+    const u2 = queued(
+      { ...common('2026-10-23T08:09:00.000Z'), kind: 'calEvent.update', target: { id: 7 }, base: 'v-shown-later', payload: { ...EVENT, name: 'Dentist, later' } },
+      'i:7',
+      'calEvent:i:7',
+      { hint: { displayId: 7, createdAt: CREATED_AT, prevCalEvent: afterFirstChange } },
+    );
+    const r = coalesce(u1, false, u2);
+    expect(r.action).toBe('replace');
+    if (r.action !== 'replace') return;
+    const op = r.merged.op as Extract<SyncOp, { kind: 'calEvent.update' }>;
+    expect(op.base).toBe('v1');
+    expect(op.payload.name).toBe('Dentist, later');
+    expect(op.editedAt).toBe('2026-10-23T08:09:00.000Z');
+    expect(r.merged.hint?.prevCalEvent).toEqual(shownBefore);
+  });
+
+  it('update + update with a pending base (baseOp): the first baseOp is kept, no base is invented', () => {
+    const u1 = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, payload: EVENT }, 'i:7', 'calEvent:i:7', { baseOp: 'op-sealed-before', hint: { displayId: 7, prevCalEvent: shownBefore } });
+    const u2 = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, payload: { ...EVENT, name: 'Later' } }, 'i:7', 'calEvent:i:7', { baseOp: 'op-of-u1', hint: { displayId: 7, prevCalEvent: afterFirstChange } });
+    const r = coalesce(u1, false, u2);
+    if (r.action !== 'replace') throw new Error('expected replace');
+    expect(r.merged.baseOp).toBe('op-sealed-before');
+    expect(r.merged.op).not.toHaveProperty('base');
+  });
+
+  it('update + delete gives one delete with the first base and the first "shown before"; the label facts are the delete\'s', () => {
+    const u1 = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, base: 'v1', payload: EVENT }, 'i:7', 'calEvent:i:7', { hint: { displayId: 7, prevCalEvent: shownBefore } });
+    const del = queued({ ...common(), kind: 'calEvent.delete', target: { id: 7 }, base: 'v2' }, 'i:7', 'calEvent:i:7', { hint: { displayId: 7, title: afterFirstChange.name, date: afterFirstChange.date, prevCalEvent: afterFirstChange } });
+    const r = coalesce(u1, false, del);
+    expect(r.action).toBe('replace');
+    if (r.action !== 'replace') return;
+    expect(r.merged.op).toMatchObject({ kind: 'calEvent.delete', base: 'v1' });
+    expect(r.merged.hint?.prevCalEvent).toEqual(shownBefore);
+    expect(r.merged.hint).toMatchObject({ title: afterFirstChange.name, date: afterFirstChange.date });
+  });
+
+  it('update + update where the first update knew nothing shown: the merged update has no base and no "shown before"', () => {
+    const u1 = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, payload: EVENT }, 'i:7', 'calEvent:i:7', { hint: { displayId: 7 } });
+    const u2 = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, base: 'v2', payload: { ...EVENT, name: 'Later' } }, 'i:7', 'calEvent:i:7', { hint: { displayId: 7, prevCalEvent: afterFirstChange } });
+    const r = coalesce(u1, false, u2);
+    if (r.action !== 'replace') throw new Error('expected replace');
+    expect(r.merged.op).not.toHaveProperty('base');
+    expect(r.merged.hint).not.toHaveProperty('prevCalEvent');
+  });
+
+  it('event 7 and entry 7 share the record key "i:7" but never merge (another chain); a sealed predecessor is never merged', () => {
+    const entry = queued({ ...common(), kind: 'entry.update', target: { id: 7 }, payload: ENTRY }, 'i:7', 'entry:i:7');
+    const event = queued({ ...common(), kind: 'calEvent.update', target: { id: 7 }, payload: EVENT }, 'i:7', 'calEvent:i:7');
+    const eventDelete = queued({ ...common(), kind: 'calEvent.delete', target: { id: 7 } }, 'i:7', 'calEvent:i:7');
+    expect(coalesce(entry, false, event)).toEqual({ action: 'append' });
+    expect(coalesce(event, false, queued({ ...common(), kind: 'entry.delete', target: { id: 7 } }, 'i:7', 'entry:i:7'))).toEqual({ action: 'append' });
+    expect(coalesce(event, true, eventDelete)).toEqual({ action: 'append' });
+    // An event operation after an entry operation of the same chain name would be a facade bug; still never merged across kinds.
+    expect(coalesce({ ...entry, chain: 'calEvent:i:7' }, false, event)).toEqual({ action: 'append' });
   });
 });
 

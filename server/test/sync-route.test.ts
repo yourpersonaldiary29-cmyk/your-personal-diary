@@ -229,7 +229,8 @@ describe('POST /api/sync/op', () => {
   });
 
   it('507 for the growing kinds once the quota is reached, while deletes and archive pass', async () => {
-    const b = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(64 * 1024) } });
+    // 72 KB: an empty diary is 17 pages of 4 KB (68 KB) since the unique index of calendar_events.client_id.
+    const b = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(72 * 1024) } });
     const dana = await register(b, 'dana');
     const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
     const habit = ((await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'habit.create', { clientId: randomUUID(), payload: { name: 'Water', description: '', target: 8, unit: 'glasses', frequency: 'daily', reminderTime: null, reminderEnabled: false } }))).body as SyncOpResult).record as Habit;
@@ -655,20 +656,21 @@ describe('POST /api/sync/op: calendar events (calEvent.*)', () => {
     expect(res.headers['cache-control']).toBe('no-store');
     expect(res.body).toMatchObject({ opId: create.opId, outcome: 'applied', epoch });
     const ev = (res.body as SyncOpResult).record as CalendarEvent;
-    expect(ev).toEqual({ id: ev.id, date: '2026-12-03', name: 'רופא שיניים 🦷', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', createdAt: create.editedAt, updatedAt: create.editedAt });
+    expect(ev).toEqual({ id: ev.id, date: '2026-12-03', name: 'רופא שיניים 🦷', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', createdAt: create.editedAt, updatedAt: create.editedAt, clientId });
     // On disk when the 200 arrives: the row and the permanent clientId row.
     let disk = await diskDiary(b.dataDir, dana.userId);
     expect(disk.get<{ name: string }>('SELECT name FROM calendar_events WHERE id = ?', [ev.id])?.name).toBe('רופא שיניים 🦷');
     expect(getMeta(disk, `sync:cid:calEvent:${clientId}`)).toBe(String(ev.id));
     disk.close();
     expect((await dana.api.get('/api/calendar/events?from=2026-12-01&to=2026-12-31')).body).toEqual([ev]);
-    // The same operation again (a lost 200): unchanged, one event.
+    // The same operation again (a lost 200): unchanged, one event - and under a NEW opId with the same clientId too.
     expect((await dana.api.post('/api/sync/op', create)).body).toMatchObject({ outcome: 'unchanged', record: ev });
+    expect((await dana.api.post('/api/sync/op', { ...create, opId: randomUUID() })).body).toMatchObject({ outcome: 'unchanged', record: { id: ev.id, clientId } });
     // An update by clientId from the shown version.
     const update = op(dana.userId, epoch, 'calEvent.update', { target: { clientId }, base: ev.updatedAt, payload: eventPayload({ name: 'Dentist', startTime: '11:00', endTime: null, reminder: 'none' }) });
     const upd = (await dana.api.post('/api/sync/op', update)).body as SyncOpResult;
     expect(upd.outcome).toBe('applied');
-    expect(upd.record).toMatchObject({ id: ev.id, name: 'Dentist', startTime: '11:00', endTime: null, reminder: 'none', createdAt: ev.createdAt });
+    expect(upd.record).toMatchObject({ id: ev.id, name: 'Dentist', startTime: '11:00', endTime: null, reminder: 'none', createdAt: ev.createdAt, clientId });
     const updated = upd.record as CalendarEvent;
     expect((await dana.api.get('/api/calendar/events?from=2026-12-03&to=2026-12-03')).body).toEqual([updated]);
     // A delete by clientId from the shown version; the replay is unchanged.
@@ -681,6 +683,38 @@ describe('POST /api/sync/op: calendar events (calEvent.*)', () => {
     disk = await diskDiary(b.dataDir, dana.userId);
     expect(Number(disk.scalar('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
     expect(getMeta(disk, `sync:cid:calEvent:${clientId}`)).toBe(String(ev.id));
+    disk.close();
+  });
+
+  it('clientId over HTTP: the list names the clientId of a synced create and null for a POST; a PUT keeps it; on disk with the event', async () => {
+    const b = await boot();
+    const dana = await register(b, 'dana');
+    const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
+    const clientId = randomUUID();
+    const synced = ((await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.create', { clientId, payload: eventPayload({ startTime: '08:00' }) }))).body as SyncOpResult).record as CalendarEvent;
+    const posted = (await dana.api.post('/api/calendar/events', { ...eventPayload({ name: 'By REST' }), clientId: randomUUID() })).body as CalendarEvent;
+    expect([synced.clientId, posted.clientId]).toEqual([clientId, null]);
+    const list = async () => ((await dana.api.get('/api/calendar/events?from=2026-12-03&to=2026-12-03')).body as CalendarEvent[]).map((e) => [e.id, e.clientId]);
+    expect(await list()).toEqual([
+      [synced.id, clientId],
+      [posted.id, null],
+    ]);
+    // Another device edits the synced event through PUT (a body that even names another clientId): it keeps its own.
+    const put = await supertest(b.srv.localUrl)
+      .put(`/api/calendar/events/${synced.id}`)
+      .set('Host', HOST)
+      .set('X-Forwarded-Proto', 'https')
+      .set('Authorization', `Bearer ${dana.token}`)
+      .send({ ...eventPayload({ name: 'Edited elsewhere', startTime: '08:00' }), clientId: randomUUID() });
+    expect(put.status).toBe(200);
+    expect(put.body).toMatchObject({ name: 'Edited elsewhere', clientId });
+    expect(await list()).toEqual([
+      [synced.id, clientId],
+      [posted.id, null],
+    ]);
+    // The synced create was on disk with its clientId when its 200 arrived (the REST writes are saved later).
+    const disk = await diskDiary(b.dataDir, dana.userId);
+    expect(disk.all('SELECT client_id FROM calendar_events WHERE id = ?', [synced.id])).toEqual([{ client_id: clientId }]);
     disk.close();
   });
 
@@ -764,7 +798,8 @@ describe('POST /api/sync/op: calendar events (calEvent.*)', () => {
   }, 30_000);
 
   it('507 for calEvent.create and calEvent.update once the quota is reached, while calEvent.delete passes', async () => {
-    const b = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(64 * 1024) } });
+    // 72 KB: an empty diary is 17 pages of 4 KB (68 KB) since the unique index of calendar_events.client_id.
+    const b = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(72 * 1024) } });
     const dana = await register(b, 'dana');
     const { epoch } = (await dana.api.get('/api/sync/key')).body as SyncKeyResponse;
     const ev = ((await dana.api.post('/api/sync/op', op(dana.userId, epoch, 'calEvent.create', { clientId: randomUUID(), payload: eventPayload() }))).body as SyncOpResult).record as CalendarEvent;

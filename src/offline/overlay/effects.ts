@@ -4,9 +4,10 @@
  * waiting in the outbox, in that order, and applied by the pure view functions of this folder. They
  * are never stored.
  */
-import type { AppSettings, Entry, EntrySummary, Habit, HabitInput, HabitLog } from '@shared/types';
-import type { JournalEntry, QueuedOp } from '../types';
-import { optimisticEntry, optimisticNewHabit } from '../optimistic';
+import type { AppSettings, CalendarEvent, Entry, EntrySummary, Habit, HabitInput, HabitLog } from '@shared/types';
+import { assertNever } from '../never';
+import type { IdKind, JournalEntry, QueuedOp } from '../types';
+import { optimisticCalEvent, optimisticEntry, optimisticNewHabit } from '../optimistic';
 
 /** What the device showed for an entry before a change (calendar counts, tag counts, moves). */
 export type PrevEntry = Pick<Entry, 'date' | 'title' | 'tags' | 'people' | 'location'>;
@@ -32,18 +33,33 @@ export type LogEffect =
   | { type: 'set'; habitId: number; date: string; value: number; note: string; prevValue?: number | null; pending: boolean; logId?: number }
   | { type: 'delete'; habitId: number; date: string; prevValue?: number | null; pending: boolean };
 
+/**
+ * A calendar event written or deleted (the entry pattern): `prevDate` is the date the device showed before
+ * the change (`OpHint.prevCalEvent`; absent after a create), `created` marks a create (the one rule of
+ * `overlayCalEvents`: a pending create whose server id the answer lists is not applied), `ackedAt` as for
+ * an entry. The id is the one the pages see (the id map first: the server id once known - from the
+ * acknowledgement or learned from an answer that names the create's clientId - else the local id).
+ * `clientId` (a pending create only, lower case): the identity the one rule compares with the clientId the
+ * answer names under that id - an integer id alone is not proof (a restore may have given it to another event).
+ */
+export type CalEventEffect =
+  | { type: 'upsert'; event: CalendarEvent; pending: boolean; prevDate?: string; created: boolean; ackedAt?: number; clientId?: string }
+  | { type: 'delete'; id: number; pending: boolean; prevDate?: string; ackedAt?: number };
+
 export interface Effects {
   entries: EntryEffect[];
   habits: HabitEffect[];
   logs: LogEffect[];
   /** Merged settings patch (null: none). */
   settings: Partial<AppSettings> | null;
+  /** Calendar events (`GET /api/calendar/events`), in order: the acknowledged ones, then the pending ones. */
+  calEvents: CalEventEffect[];
 }
 
-export const NO_EFFECTS: Effects = { entries: [], habits: [], logs: [], settings: null };
+export const NO_EFFECTS: Effects = { entries: [], habits: [], logs: [], settings: null, calEvents: [] };
 
 export function hasEffects(e: Effects): boolean {
-  return e.entries.length > 0 || e.habits.length > 0 || e.logs.length > 0 || e.settings !== null;
+  return e.entries.length > 0 || e.habits.length > 0 || e.logs.length > 0 || e.settings !== null || e.calEvents.length > 0;
 }
 
 export interface OverlayContext {
@@ -215,13 +231,13 @@ export interface EffectSources {
   /** Journal entries acknowledged after the view was cached, oldest first. */
   journal: readonly JournalEntry[];
   /** The id the pages see for a record key (`c:<clientId>` / `i:<id>`): the server id when known, else the local id. */
-  idOf: (kind: 'entry' | 'habit', recordKey: string) => number | null;
+  idOf(kind: IdKind, recordKey: string): number | null;
 }
 
 const KEEPS_RECORD = new Set(['applied', 'unchanged', 'conflict-won', 'conflict-lost']);
 
 /** The id a queued operation's record shows (idmap first, then the hints). */
-function displayIdOf(src: EffectSources, kind: 'entry' | 'habit', q: QueuedOp): number | null {
+function displayIdOf(src: EffectSources, kind: IdKind, q: QueuedOp): number | null {
   return src.idOf(kind, q.record) ?? q.hint?.displayId ?? q.localId ?? null;
 }
 
@@ -236,7 +252,7 @@ function habitKeyOfLog(q: QueuedOp): string {
  * acknowledged change is server truth, a pending one is layered on top. Pure.
  */
 export function buildEffects(src: EffectSources): Effects {
-  const fx: Effects = { entries: [], habits: [], logs: [], settings: null };
+  const fx: Effects = { entries: [], habits: [], logs: [], settings: null, calEvents: [] };
   const patchSettings = (p: Partial<AppSettings> | null | undefined) => {
     if (!p) return;
     fx.settings = { ...(fx.settings ?? {}), ...p };
@@ -290,6 +306,30 @@ export function buildEffects(src: EffectSources): Effects {
         if (r.record && 'theme' in r.record) patchSettings(r.record as AppSettings);
         break;
       }
+      case 'calEvent.create':
+      case 'calEvent.update': {
+        const prevDate = j.queued.hint?.prevCalEvent?.date;
+        if (r.outcome === 'gone') {
+          const id = displayIdOf(src, 'calEvent', j.queued);
+          if (id !== null) fx.calEvents.push({ type: 'delete', id, pending: false, prevDate, ackedAt: j.appliedAt });
+        } else if (KEEPS_RECORD.has(r.outcome) && r.record && 'startTime' in r.record) {
+          fx.calEvents.push({ type: 'upsert', event: r.record as CalendarEvent, pending: false, prevDate, created: op.kind === 'calEvent.create', ackedAt: j.appliedAt });
+        }
+        break;
+      }
+      case 'calEvent.delete': {
+        const id = displayIdOf(src, 'calEvent', j.queued);
+        const prevDate = j.queued.hint?.prevCalEvent?.date;
+        if (r.outcome === 'conflict-lost' && r.record && 'startTime' in r.record) {
+          fx.calEvents.push({ type: 'upsert', event: r.record as CalendarEvent, pending: false, prevDate, created: false, ackedAt: j.appliedAt });
+        } else if (r.outcome !== 'stale' && id !== null) {
+          fx.calEvents.push({ type: 'delete', id, pending: false, prevDate, ackedAt: j.appliedAt });
+        }
+        break;
+      }
+      default:
+        // A kind this build does not know (a row of a newer app): no effect, as before the guard.
+        assertNever(op);
     }
   }
 
@@ -338,6 +378,20 @@ export function buildEffects(src: EffectSources): Effects {
       case 'settings.patch':
         patchSettings(op.payload);
         break;
+      case 'calEvent.create':
+      case 'calEvent.update': {
+        const id = displayIdOf(src, 'calEvent', q);
+        const event = id === null ? null : optimisticCalEvent(q, id);
+        if (event) fx.calEvents.push({ type: 'upsert', event, pending: true, prevDate: q.hint?.prevCalEvent?.date, created: op.kind === 'calEvent.create', ...(op.kind === 'calEvent.create' ? { clientId: op.clientId.toLowerCase() } : {}) });
+        break;
+      }
+      case 'calEvent.delete': {
+        const id = displayIdOf(src, 'calEvent', q);
+        if (id !== null) fx.calEvents.push({ type: 'delete', id, pending: true, prevDate: q.hint?.prevCalEvent?.date });
+        break;
+      }
+      default:
+        assertNever(op);
     }
   }
   return fx;

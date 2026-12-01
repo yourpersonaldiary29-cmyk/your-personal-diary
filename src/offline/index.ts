@@ -28,7 +28,7 @@
  *    rest only with "Remember me" on an app). `offline.unlockWithPassword` checks a password on the
  *    device while the server is out of reach; `offline.canUnlockWithPassword` says whether a wrap exists.
  */
-import type { SyncKeyResponse } from '@shared/sync';
+import type { SyncKeyResponse, SyncOpKind } from '@shared/sync';
 import type { ServerInfo, UserProfile } from '@shared/types';
 import { LOCKED_EVENT, UNAUTHORIZED_EVENT, getToken, isConnectionError, isApiClientError } from '@/api/client';
 import { getServerInfo, setServerInfo } from '@/api/connection';
@@ -39,17 +39,19 @@ import { setEngineAccessor, warmUp, WARM_UP_MIN_GAP_MS } from './facade';
 import { aokBytes, armKeys, fetchSyncKey, keyVault, loadWrappedKey, removeVaultKey, removeWrappedKey, storeWrappedKey } from './keys';
 import { makePasswordWrap } from './password-wrap';
 import { accountDbName, idbFactory, openExistingAccountStore } from './store/idb';
+import { idKindOf } from './ids';
 import { DB_PREFIX } from './store/types';
 import { clearBinding, isApp, loadSnapshot, matchingBinding, readBinding, saveSnapshot, tokenTagOf, writeBinding, type SessionSnapshot } from './session';
 import { __resetSyncStatusForTests, getSyncStatus, patchSyncStatus, subscribeSyncStatus } from './status';
-import type { PendingItem, SyncNote } from './types';
+import type { IdKind, PendingItem, SyncNote } from './types';
 
 export { isOfflineEnabled, offlineModeSupported } from './enabled';
 export { getSyncStatus, subscribeSyncStatus, type SyncStatus, type ConnectionPhase, type SyncHalt } from './status';
 export { isPendingRecord } from './optimistic';
+export { calEventsReminderWindow, CAL_EVENTS_REMINDER_DAYS } from './facade';
 export { isPartialView, DeviceStorageError, NotCachedError, type PasswordUnlockResult } from './engine';
 export { setOfflinePlatform, notifyResume, type OfflineKeyVault, type OutboxMirror, type DeviceUserCheck } from './seams';
-export type { SyncNote, PendingItem, NoteReason, OpLabel } from './types';
+export type { SyncNote, PendingItem, NoteReason, OpLabel, IdKind } from './types';
 export type { SessionSnapshot } from './session';
 export { BINDING_KEY } from './session';
 
@@ -196,7 +198,7 @@ function snapshotOf(args: StartArgs, info: ServerInfo | null): SessionSnapshot {
     rememberMe: args.rememberMe,
     locked: args.locked ?? false,
     lastActivityAt: args.lastActivityAt ?? Date.now(),
-    serverInfo: { mode: info?.mode, publicUrl: info?.publicUrl, offlineSync: info?.offlineSync, guestTour: info?.guestTour, passwordResetAvailable: info?.passwordResetAvailable },
+    serverInfo: { mode: info?.mode, publicUrl: info?.publicUrl, offlineSync: info?.offlineSync, guestTour: info?.guestTour, passwordResetAvailable: info?.passwordResetAvailable, calendarEvents: info?.calendarEvents },
   };
 }
 
@@ -626,11 +628,18 @@ export const offline = {
     return engine?.idmap.serverIdOf(id) ?? (id > 0 ? id : null);
   },
 
-  /** True when a pending operation exists for the record the page shows. */
-  hasPending(kind: 'entry' | 'habit', id: number): boolean {
+  /**
+   * True when a pending operation exists for the record the page shows. Entry 7 and calendar event 7
+   * share the record key `i:7`: an event's operations count only for an event, and only they do. (The
+   * entry and habit sides are as they were.)
+   */
+  hasPending(kind: IdKind, id: number): boolean {
     if (!engine) return false;
     const key = engine.idmap.recordKey(kind, id);
-    return !!key && engine.outbox.rows.some((l) => l.q.record === key || (kind === 'habit' && l.q.chain.startsWith(`log:${key}:`)));
+    if (!key) return false;
+    const isEvent = (l: { q: { op: { kind: SyncOpKind } } }) => idKindOf(l.q.op.kind) === 'calEvent';
+    if (kind === 'calEvent') return engine.outbox.rows.some((l) => isEvent(l) && l.q.record === key);
+    return engine.outbox.rows.some((l) => !isEvent(l) && (l.q.record === key || (kind === 'habit' && l.q.chain.startsWith(`log:${key}:`))));
   },
 
   /**

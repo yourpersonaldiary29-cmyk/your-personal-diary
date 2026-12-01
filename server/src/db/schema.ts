@@ -104,6 +104,10 @@ const MIGRATIONS: Record<number, string> = {
  * Plain DDL through `exec`, which does not mark the diary dirty (database.ts): opening an untouched
  * diary writes nothing, and a diary that never gets a write keeps its file as it was (the table is
  * ensured again at its next opening). Never inside a transaction, never together with VACUUM.
+ *
+ * `client_id` (the clientId of the offline-sync `calEvent.create` that made the event, NULL for an
+ * event made by the plain REST call) is part of the table from the start; a table made before it
+ * existed gets it from the ensured step `ENSURE_CALENDAR_EVENT_CLIENT_ID` below.
  */
 export const ENSURE_SQL = `
   CREATE TABLE IF NOT EXISTS calendar_events (
@@ -115,10 +119,31 @@ export const ENSURE_SQL = `
     end_time    TEXT,                             -- HH:MM after start_time, NULL = no end time
     reminder    TEXT    NOT NULL DEFAULT 'none',  -- '1w' | '3d' | '1d' | '1h' | 'none'
     created_at  TEXT    NOT NULL,
-    updated_at  TEXT    NOT NULL                  -- ISO UTC, also the offline sync version
+    updated_at  TEXT    NOT NULL,                 -- ISO UTC, also the offline sync version
+    client_id   TEXT                              -- clientId of the synced create; NULL = made by REST
   );
   CREATE INDEX IF NOT EXISTS idx_calendar_events_date ON calendar_events(date, start_time);
 `;
+
+/**
+ * Ensured step 2 of calendar_events (after `ENSURE_SQL`, on every opening, no version step - the
+ * rollback rule above): the column `client_id` for a table that was made before it existed (the
+ * first calendar-events build), then the unique index over the rows that have one, so two events
+ * can never carry the same clientId. SQLite has no `ADD COLUMN IF NOT EXISTS`, so the column is
+ * looked up first; the index is `IF NOT EXISTS`. Plain DDL through `exec` like `ENSURE_SQL` (it
+ * does not mark the diary dirty). No backfill: the clientId of an older row is not known here.
+ */
+export const ENSURE_CALENDAR_EVENT_CLIENT_ID = {
+  hasColumn: "SELECT COUNT(*) AS n FROM pragma_table_info('calendar_events') WHERE name = 'client_id'",
+  addColumn: 'ALTER TABLE calendar_events ADD COLUMN client_id TEXT;',
+  index: 'CREATE UNIQUE INDEX IF NOT EXISTS idx_calendar_events_client_id ON calendar_events(client_id) WHERE client_id IS NOT NULL;',
+} as const;
+
+function ensureCalendarEventClientId(db: DiaryDb): void {
+  const found = db.get<{ n: number }>(ENSURE_CALENDAR_EVENT_CLIENT_ID.hasColumn);
+  if (!found || Number(found.n) === 0) db.exec(ENSURE_CALENDAR_EVENT_CLIENT_ID.addColumn);
+  db.exec(ENSURE_CALENDAR_EVENT_CLIENT_ID.index);
+}
 
 export function currentVersion(db: DiaryDb): number {
   const hasTable = db.get<{ n: number }>(
@@ -130,9 +155,9 @@ export function currentVersion(db: DiaryDb): number {
 }
 
 /**
- * Applies all pending migrations, then the ensured tables (`ENSURE_SQL`). Safe to call on every
- * open. Throws `NewerSchemaError` - before anything is written - for a database of a newer schema
- * version.
+ * Applies all pending migrations, then the ensured tables (`ENSURE_SQL`, then
+ * `ENSURE_CALENDAR_EVENT_CLIENT_ID`). Safe to call on every open. Throws `NewerSchemaError` -
+ * before anything is written - for a database of a newer schema version.
  */
 export function applySchema(db: DiaryDb): void {
   const from = currentVersion(db);
@@ -148,4 +173,5 @@ export function applySchema(db: DiaryDb): void {
     });
   }
   db.exec(ENSURE_SQL);
+  ensureCalendarEventClientId(db);
 }

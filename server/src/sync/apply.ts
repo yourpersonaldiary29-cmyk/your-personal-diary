@@ -377,7 +377,9 @@ export function applySyncOp(db: DiaryDb, op: SyncOp, now: string): ApplyResult {
     case 'calEvent.create': {
       const known = cidTarget(db, 'calEvent', op.clientId);
       if (known !== null) return { outcome: 'unchanged', record: calEventRow(db, known) };
-      const event = createCalendarEvent(db, calEventInputOf(op.payload), { at: ts });
+      // The event keeps the op's clientId (answered as `CalendarEvent.clientId`): a device that lost
+      // this answer recognises its own event in any later answer, without guessing.
+      const event = createCalendarEvent(db, calEventInputOf(op.payload), { at: ts, clientId: op.clientId });
       recordCid(db, 'calEvent', op.clientId, event.id);
       return { outcome: 'applied', record: event };
     }

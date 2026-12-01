@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { EntryInput } from '@shared/types';
 import * as api from '@/api';
 import { clearToken, setApiTransport } from '@/api/client';
+import { getServerInfo, setServerInfo } from '@/api/connection';
 import { offline } from './index';
 import { isPendingRecord } from './optimistic';
 import { BINDING_KEY, loadSnapshot } from './session';
@@ -79,6 +80,27 @@ describe('offline start (section 4.7) and the key at rest (section 5.1)', () => 
     expect(server.diary(DANA).entries.size).toBe(2);
     expect(getSyncStatus().pending).toBe(0);
   }, 20000);
+
+  // After a start without a connection the pages and the reminders ask the server info whether calendar
+  // events exist: the snapshot must keep the capability (and a server without it must not gain it).
+  for (const calendarEvents of [true, false]) {
+    it(`a cache start restores the calendar events capability of the server info (server ${calendarEvents ? 'with' : 'without'} it)`, async () => {
+      server.calendarEvents = calendarEvents;
+      const keyVault = fakeKeyVault('keystore');
+      const { account, idb, engine } = await bootDevice({ server, rememberMe: true, app: true, keyVault });
+      await waitForAsync(async () => (await engine.cache.get('/api/home')) !== null, 6000);
+      await offline.__resetForTests();
+      wireDevice({ server, rememberMe: true, app: true, keyVault, idb, token: account.token });
+      setServerInfo(null);
+      server.mode = 'down';
+      const started = await offline.startFromCache({ token: account.token });
+      expect(started.ok).toBe(true);
+      if (!started.ok) return;
+      expect(started.snapshot.serverInfo.calendarEvents).toBe(calendarEvents ? 1 : undefined);
+      expect(getServerInfo()?.calendarEvents).toBe(calendarEvents ? 1 : undefined);
+      expect(getServerInfo()?.offlineSync).toBe(1);
+    }, 20000);
+  }
 
   it('refuses a cache start without a binding, on the web, or with another token', async () => {
     const keyVault = fakeKeyVault();

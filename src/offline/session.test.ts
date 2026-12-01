@@ -49,7 +49,7 @@ describe('session snapshot', () => {
     rememberMe: true,
     locked: false,
     lastActivityAt: 1_000_000,
-    serverInfo: { mode: 'hosted', publicUrl: 'https://diary.example.org', offlineSync: 1, guestTour: true, passwordResetAvailable: false },
+    serverInfo: { mode: 'hosted', publicUrl: 'https://diary.example.org', offlineSync: 1, guestTour: true, passwordResetAvailable: false, calendarEvents: 1 },
   };
 
   it('round-trips encrypted and is unreadable with other keys', async () => {

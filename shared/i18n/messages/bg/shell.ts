@@ -246,6 +246,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Навик {name}, {date}',
   'shell.sync.label.logValue': 'Навик {name}, {date}: {value}',
   'shell.sync.label.setting': 'Настройка: {keys}',
+  'shell.sync.label.calEvent': '„{name}“, {date}',
   'shell.sync.reason.lost': 'Записът „{title}“ беше променен на друго устройство след вашата промяна; запазена е по-новата версия.',
   'shell.sync.reason.won': 'Записът „{title}“ беше променен и на друго устройство; запазена е вашата, по-нова версия.',
   'shell.sync.reason.gone': 'Записът „{title}“ беше изтрит на друго устройство. Вашата промяна не е приложена.',

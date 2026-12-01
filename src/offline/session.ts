@@ -34,7 +34,7 @@ export interface SessionSnapshot {
   locked: boolean;
   /** Device epoch ms of the last activity the app saw. */
   lastActivityAt: number;
-  serverInfo: Pick<ServerInfo, 'mode' | 'publicUrl' | 'offlineSync' | 'guestTour' | 'passwordResetAvailable'>;
+  serverInfo: Pick<ServerInfo, 'mode' | 'publicUrl' | 'offlineSync' | 'guestTour' | 'passwordResetAvailable' | 'calendarEvents'>;
 }
 
 /** The Windows app, the Mac app or the Android app (the only places a cache start exists). */

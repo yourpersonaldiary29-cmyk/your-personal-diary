@@ -245,6 +245,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Návyk {name}, {date}',
   'shell.sync.label.logValue': 'Návyk {name}, {date}: {value}',
   'shell.sync.label.setting': 'Nastavení: {keys}',
+  'shell.sync.label.calEvent': '„{name}“, {date}',
   'shell.sync.reason.lost': 'Záznam „{title}“ byl po tvé změně upraven v jiném zařízení; ponechala se novější verze.',
   'shell.sync.reason.won': 'Záznam „{title}“ byl upraven i v jiném zařízení; ponechala se tvoje novější verze.',
   'shell.sync.reason.gone': 'Záznam „{title}“ byl smazán v jiném zařízení. Tvoje změna se nepoužila.',

@@ -240,6 +240,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'הרגל {name}, {date}',
   'shell.sync.label.logValue': 'הרגל {name}, {date}: {value}',
   'shell.sync.label.setting': 'הגדרה: {keys}',
+  'shell.sync.label.calEvent': '"{name}", {date}',
   'shell.sync.reason.lost': '"{title}" שונתה במכשיר אחר אחרי השינוי שלך; הגרסה החדשה יותר נשמרה.',
   'shell.sync.reason.won': '"{title}" שונתה גם במכשיר אחר; הגרסה החדשה יותר שלך נשמרה.',
   'shell.sync.reason.gone': '"{title}" נמחקה במכשיר אחר. השינוי שלך לא הוחל.',

@@ -5,6 +5,8 @@
  *  - entries: [Show my version] / [Show the other version], [Save as a new entry] (an ordinary new entry
  *    with a new client id), [Copy text], [OK] or [Discard] (always confirmed), [Open and fix] for a
  *    rejected change (the entry form, prefilled);
+ *  - calendar events: the entry lines, [Copy text] wherever a version exists (name, date, times,
+ *    description, reminder), [OK] or [Discard];
  *  - habits, logs and settings: one line and [OK].
  * Nothing here deletes a note without the user's action; nothing adds to the diary by itself.
  */
@@ -24,7 +26,7 @@ import { tr } from '@/i18n/runtime';
 import { copyText } from '@/pages/settings/clipboard';
 import { errorMessage } from '@/utils/errors';
 import { useSyncItems, useSyncStatus } from './hooks';
-import { copyTextOf, entryInputOf, kindText, labelText, mineOf, noteActions, noteText, otherOf, type NoteAction } from './labels';
+import { entryInputOf, kindText, labelText, mineOf, noteActions, noteCopyText, noteText, otherOf, type NoteAction } from './labels';
 import './sync.css';
 
 /** Router state of "/new" opened from a note ("Open and fix"): the form starts with the user's version. */
@@ -105,9 +107,10 @@ export function PendingChangesDialog({ open, onClose }: PendingChangesDialogProp
       }
       case 'copyMine':
       case 'copyOther': {
-        const version = action === 'copyMine' ? mine : other;
-        if (!version) return;
-        const ok = await copyText(copyTextOf(version));
+        // An entry's title and text, or a calendar event's name, date, times, description and reminder.
+        const text = noteCopyText(note, action === 'copyMine' ? 'mine' : 'other');
+        if (text === null) return;
+        const ok = await copyText(text);
         toast.show(tr(ok ? 'shell.sync.action.copied' : 'shell.sync.action.copyFailed'), { kind: ok ? 'success' : 'error' });
         return;
       }

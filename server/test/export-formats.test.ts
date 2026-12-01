@@ -18,7 +18,7 @@ import {
   type ExportData,
 } from '../src/export/index';
 import { TXT_SECTION_SEPARATOR, TXT_SEPARATOR } from '../src/export/txt';
-import { listCalendarEvents } from '../src/db/calendar-events-repo';
+import { createCalendarEvent, listCalendarEvents, validateCalendarEventInput } from '../src/db/calendar-events-repo';
 import { weekdayName } from '../src/util/dates';
 import { insertCalendarEvent, seedHebrewCalendarEvents, seedHebrewEntries, seedWalkingHabit } from './export-fixtures.test';
 import { cleanupTempDirs, TEST_ACCOUNT, testConfig } from './helpers';
@@ -505,6 +505,21 @@ describe('calendar events in the exports', () => {
     expect(JSON.parse(exportJson(collectExportData(emptyDb, { format: 'json' }, user, 'he')).toString('utf8')).calendarEvents).toEqual([]);
     emptyDb.close();
     expect(buildJsonDocument(collectExportData(db, { format: 'json', from: '2027-01-01' }, user, 'he')).calendarEvents).toEqual([]);
+  });
+
+  it("JSON: an event made by the offline sync is exported without the sync's clientId (the data the routes answer keeps it)", async () => {
+    const synced = await DiaryDb.create();
+    const clientId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const ev = createCalendarEvent(synced, validateCalendarEventInput({ date: '2026-12-03', name: 'רופא שיניים', startTime: '09:30' }), { clientId });
+    const data = collectExportData(synced, { format: 'json' }, user, 'he');
+    expect(data.calendarEvents).toEqual([ev]);
+    expect(ev.clientId).toBe(clientId);
+    const parsed = JSON.parse(exportJson(data).toString('utf8'));
+    const { clientId: _dropped, ...withoutClientId } = ev;
+    expect(parsed.calendarEvents).toEqual([withoutClientId]);
+    expect(parsed.calendarEvents[0]).not.toHaveProperty('clientId');
+    expect(exportJson(data).toString('utf8')).not.toContain(clientId);
+    synced.close();
   });
 
   it('TXT: a "Calendar events" section after the habits section, with times, description and reminder', () => {

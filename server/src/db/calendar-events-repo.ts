@@ -8,6 +8,11 @@
  * and reports its first problem as `ApiError.validation('server.calendarEvents.<key>', field, params)`.
  * `updated_at` is the version of an event for offline sync, like `entries.updated_at`; deletes are
  * hard deletes.
+ *
+ * `client_id` is the clientId of the offline-sync `calEvent.create` that made the event (stored once
+ * by `createCalendarEvent`, never changed by an update, never set from a request body), NULL for an
+ * event made by the plain REST call. Every `CalendarEvent` read here carries it as `clientId`, so a
+ * device recognises with certainty the event its own create made (shared/types.ts).
  */
 import { checkCalendarEventInput, isCalendarEventReminder, type ValidCalendarEventInput } from '@shared/calendar-events';
 import type { CalendarEvent } from '@shared/types';
@@ -29,6 +34,8 @@ interface CalendarEventRow {
   reminder: string;
   created_at: string;
   updated_at: string;
+  /** NULL for a REST create (and for a row of a table made before the column existed). */
+  client_id: string | null;
 }
 
 export function rowToCalendarEvent(r: CalendarEventRow): CalendarEvent {
@@ -44,6 +51,7 @@ export function rowToCalendarEvent(r: CalendarEventRow): CalendarEvent {
     reminder: isCalendarEventReminder(reminder) ? reminder : 'none',
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
+    clientId: r.client_id == null || r.client_id === '' ? null : String(r.client_id),
   };
 }
 
@@ -79,18 +87,25 @@ export function getCalendarEvent(db: DiaryDb, id: number): CalendarEvent {
 /**
  * Inserts an event. `opts.at` (offline sync) is the time written as both `createdAt` and
  * `updatedAt`: an event created offline yesterday keeps yesterday's time. Default: now.
+ * `opts.clientId` (offline sync only: the clientId of the `calEvent.create`) is stored for good and
+ * answered as `clientId`; the REST create passes none (null). Two events never share one (unique
+ * index, db/schema.ts `ENSURE_CALENDAR_EVENT_CLIENT_ID`).
  */
-export function createCalendarEvent(db: DiaryDb, input: ValidCalendarEventInput, opts: { at?: string } = {}): CalendarEvent {
+export function createCalendarEvent(
+  db: DiaryDb,
+  input: ValidCalendarEventInput,
+  opts: { at?: string; clientId?: string } = {},
+): CalendarEvent {
   const now = opts.at ?? nowIso();
   const { lastId } = db.run(
-    `INSERT INTO calendar_events (date, name, description, start_time, end_time, reminder, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [input.date, input.name, input.description, input.startTime, input.endTime, input.reminder, now, now],
+    `INSERT INTO calendar_events (date, name, description, start_time, end_time, reminder, created_at, updated_at, client_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [input.date, input.name, input.description, input.startTime, input.endTime, input.reminder, now, now, opts.clientId ?? null],
   );
   return getCalendarEvent(db, lastId);
 }
 
-/** Replaces an event's content. `opts.at` (offline sync) is the `updatedAt` written; default: now. 404 when it is missing. */
+/** Replaces an event's content (never its `clientId`). `opts.at` (offline sync) is the `updatedAt` written; default: now. 404 when it is missing. */
 export function updateCalendarEvent(db: DiaryDb, id: number, input: ValidCalendarEventInput, opts: { at?: string } = {}): CalendarEvent {
   if (!fetchRow(db, id)) throw ApiError.notFound(CALENDAR_EVENT_NOT_FOUND_KEY);
   db.run(

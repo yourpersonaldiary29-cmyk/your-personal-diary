@@ -375,9 +375,10 @@ describe('the owner is DIARY_OWNER_ID and nothing else (finding 6)', () => {
 
 describe('quota and device key', () => {
   it('refuses the write that would exceed the quota (507), keeps reads and deletions, refuses a larger restore (413)', async () => {
-    // 72 KB: an empty diary holds the ensured calendar_events table and its index (two pages) since calendar
-    // events; at 64 KB only 3 entries fitted. The 80 KB backup below must stay larger than quota + slack.
-    const { anon, as } = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(72 * 1024) } });
+    // 80 KB: an empty diary holds the ensured calendar_events table and its two indexes (three pages) since
+    // calendar events; at 64 KB, then (with the clientId index) at 72 and 76 KB, only 3 entries fitted. The
+    // 88 KB backup below must stay larger than quota + slack (4 KB).
+    const { anon, as } = await boot({ env: { DIARY_MAX_DIARY_BYTES: String(80 * 1024) } });
     const reg = (await anon().post('/api/auth/register', registerBody('ownertest'))).body as AuthResponse;
     const me = as(reg.token);
     let refused: { status: number; body: { code: string; message: string } } | null = null;
@@ -399,7 +400,7 @@ describe('quota and device key', () => {
     expect((await me.put(`/api/entries/${ids[1]}`, sampleEntry({ title: 'renamed' }))).status).toBe(507);
     expect((await me.post('/api/habits', { name: 'Walk', description: '', target: 1, unit: 'x', frequency: 'daily', reminderTime: null, reminderEnabled: false })).status).toBe(507);
     // A backup larger than the quota is refused before it is decoded.
-    const big = Buffer.alloc(80 * 1024, 7).toString('base64');
+    const big = Buffer.alloc(88 * 1024, 7).toString('base64');
     const restore = await me.post('/api/backup/restore', { fileBase64: big, fileName: 'big.mpd', password: PASSWORD });
     expect(restore.status).toBe(413);
     expect(restore.body.code).toBe('BACKUP');

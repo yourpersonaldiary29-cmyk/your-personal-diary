@@ -243,6 +243,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Obiceiul {name}, {date}',
   'shell.sync.label.logValue': 'Obiceiul {name}, {date}: {value}',
   'shell.sync.label.setting': 'Setare: {keys}',
+  'shell.sync.label.calEvent': '„{name}”, {date}',
   'shell.sync.reason.lost': '„{title}” a fost modificată pe alt dispozitiv după modificarea ta; s-a păstrat versiunea mai nouă.',
   'shell.sync.reason.won': '„{title}” a fost modificată și pe alt dispozitiv; s-a păstrat versiunea ta, mai nouă.',
   'shell.sync.reason.gone': '„{title}” a fost ștearsă pe alt dispozitiv. Modificarea ta nu a fost aplicată.',

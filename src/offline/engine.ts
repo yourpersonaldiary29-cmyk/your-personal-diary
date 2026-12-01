@@ -8,7 +8,7 @@
  * restart). The read cache lives in IndexedDB only on the apps with "Remember me"; everywhere else it
  * is an in-memory twin (section 4.6 "Storage").
  */
-import type { AppSettings, DaySummary, Entry, EntryPage, EntrySummary, Habit, HabitLog, HabitWithProgress, HomeSummary } from '@shared/types';
+import type { AppSettings, CalendarEvent, DaySummary, Entry, EntryPage, EntrySummary, Habit, HabitLog, HabitWithProgress, HomeSummary } from '@shared/types';
 import { ApiClientError } from '@/api/client';
 import { tr } from '@/i18n/runtime';
 import { DEFAULT_APP_SETTINGS } from '@/constants/settings';
@@ -21,8 +21,9 @@ import { IdMap } from './ids';
 import { Journal } from './journal';
 import { ensureKeyCheck, META, removeVaultKey } from './keys';
 import { MirrorSink, clearMirror, decodeMirrorFile, fenceMirror, noteFileName, opFileName } from './mirror';
+import { assertNever } from './never';
 import { Notes } from './notes';
-import { isPendingRecord, pendingOpIdOf } from './optimistic';
+import { calEventOfOp, isPendingRecord, pendingOpIdOf } from './optimistic';
 import { Outbox, OpTooLargeError, opBytes, type EnqueueOutcome } from './outbox';
 import { buildEffects, type Effects, type OverlayContext } from './overlay/effects';
 import { knownHabits } from './overlay/habits';
@@ -45,7 +46,8 @@ export type SeenVersion =
   | { kind: 'summary'; summary: EntrySummary }
   | { kind: 'habit'; opId?: string; habit: Habit }
   | { kind: 'log'; opId?: string; log: HabitLog | null }
-  | { kind: 'settings'; opId?: string; settings: AppSettings };
+  | { kind: 'settings'; opId?: string; settings: AppSettings }
+  | { kind: 'calEvent'; opId?: string; event: CalendarEvent };
 
 /** A write the facade built: the operation plus what the enqueue transaction must write with it. */
 export interface BuiltWrite {
@@ -294,6 +296,18 @@ export class OfflineEngine {
         this.seen.set(key, { kind: 'settings', opId: op.opId, settings: { ...base, ...op.payload } });
         break;
       }
+      case 'calEvent.create':
+      case 'calEvent.update': {
+        const id = q.hint?.displayId ?? q.localId ?? (op.kind === 'calEvent.update' && 'id' in op.target ? op.target.id : 0);
+        const event = calEventOfOp(op, id, q.hint?.createdAt);
+        if (event) this.seen.set(key, { kind: 'calEvent', opId: op.opId, event });
+        break;
+      }
+      case 'calEvent.delete':
+        this.seen.delete(key);
+        break;
+      default:
+        assertNever(op);
     }
   }
 
@@ -334,9 +348,23 @@ export class OfflineEngine {
       case 'settings':
         this.rememberSettings(value as AppSettings);
         break;
+      case 'calEvents':
+        for (const ev of Array.isArray(value) ? (value as CalendarEvent[]) : []) this.rememberCalEvent(ev);
+        break;
       default:
         break;
     }
+  }
+
+  /** A calendar event as a page was shown it: its `updatedAt` is the base of the next edit (or its pending opId). */
+  rememberCalEvent(event: CalendarEvent): void {
+    if (!event || typeof event.id !== 'number') return;
+    this.seen.set(`calEvent:${event.id}`, { kind: 'calEvent', opId: pendingOpIdOf(event) ?? undefined, event });
+  }
+
+  seenCalEvent(id: number): Extract<SeenVersion, { kind: 'calEvent' }> | undefined {
+    const v = this.seen.get(`calEvent:${id}`);
+    return v && v.kind === 'calEvent' ? v : undefined;
   }
 
   rememberEntry(entry: Entry): void {
@@ -396,6 +424,85 @@ export class OfflineEngine {
       journal: this.journal.after(cachedAt),
       idOf: (kind, key) => this.idmap.displayId(kind, key),
     });
+  }
+
+  /**
+   * LEARNING (OFFLINE-DESIGN 4.3 (c), 4.6 "Calendar events"): the server names in every calendar event the
+   * clientId of the `calEvent.create` that made it. For each listed event whose clientId is one of this
+   * device's creates (an id-map entry of kind `calEvent`) that has no server id yet - its create was applied
+   * and its answer lost - the id map learns "that local id is server id N", exactly what the lost answer
+   * would have taught (`IdMap.taught`, the rule the acknowledgement uses), persisted in its own committed
+   * transaction and then remembered (`IdMap.learn`). From then on the existing machinery does the rest:
+   * `displayId` shows every pending change of the record under N, `recordKey(N)` is `c:<clientId>` (one
+   * chain), `serverIdOf` / `hasPending` follow. The outbox is never touched: the create waits for its own
+   * retry, which the server answers `unchanged`.
+   *
+   * `answers`: server answers with the time each was obtained (asked for, or cached). An answer obtained
+   * before the last restore on the server (`IdMap.learn`) teaches nothing. Learning again, or learning what
+   * an acknowledgement already taught, writes nothing. True when something was learned: then the data
+   * version moves once and the other tabs are told; a read that learns nothing moves nothing.
+   *
+   * The identity is used in both directions. The clientId of a server event never changes and a server id is
+   * never given twice - except after a restore on the server, which this device may not have met yet (only a
+   * sync answer says `stale`, and a create never gets one). So an answer obtained after the last restore this
+   * device handled that contradicts a server mapping of this device - it lists that server id under ANOTHER
+   * clientId (or none), or this device's clientId under another server id - proves such a restore: the device
+   * forgets exactly as at `stale` (`forgetAfterRestore`: every server mapping, the read cache and the journal
+   * go; the creates still waiting keep their local ids) and learns nothing from this call. Its pending creates
+   * then show under their local ids - at worst next to their own event until a later answer teaches the id
+   * again - and a change made on another device's event never joins one of this device's records.
+   */
+  async learnCalEventIds(answers: readonly { events: readonly CalendarEvent[]; at: number }[]): Promise<boolean> {
+    if (this.readOnly || this.stopped) return false;
+    if (this.contradicts(answers)) {
+      await this.forgetAfterRestore();
+      bumpDataVersion();
+      this.broadcast('changed');
+      return true;
+    }
+    const found = new Map<number, { entry: IdMapEntry; at: number }>();
+    for (const a of answers) {
+      for (const ev of Array.isArray(a.events) ? a.events : []) {
+        const clientId = ev?.clientId;
+        if (typeof clientId !== 'string' || !clientId || typeof ev.id !== 'number' || !Number.isInteger(ev.id) || ev.id <= 0) continue;
+        const own = this.idmap.byClientId(clientId);
+        if (!own || own.kind !== 'calEvent' || own.serverId !== undefined || found.has(own.localId)) continue;
+        const entry = this.idmap.taught(own.localId, 'calEvent', clientId, ev.id);
+        if (entry) found.set(own.localId, { entry, at: a.at });
+      }
+    }
+    if (!found.size) return false;
+    let learned: IdMapEntry[];
+    try {
+      learned = await this.idmap.learn([...found.values()]);
+    } catch (e) {
+      this.onError(e);
+      return false;
+    }
+    if (!learned.length) return false;
+    bumpDataVersion();
+    this.broadcast('changed');
+    return true;
+  }
+
+  /**
+   * True when an answer obtained after the last restore this device handled contradicts a calendar-event
+   * mapping of this device (see `learnCalEventIds`). An event without the `clientId` key (an answer cached
+   * before the server named it) proves nothing.
+   */
+  private contradicts(answers: readonly { events: readonly CalendarEvent[]; at: number }[]): boolean {
+    for (const a of answers) {
+      if (this.idmap.restoredSince(a.at)) continue;
+      for (const ev of Array.isArray(a.events) ? a.events : []) {
+        if (!ev || typeof ev.id !== 'number' || !Number.isInteger(ev.id) || ev.id <= 0 || ev.clientId === undefined) continue;
+        const clientId = typeof ev.clientId === 'string' && ev.clientId ? ev.clientId : null;
+        const holder = this.idmap.byServerId('calEvent', ev.id);
+        if (holder && holder.clientId !== clientId) return true;
+        const own = clientId ? this.idmap.byClientId(clientId) : undefined;
+        if (own && own.kind === 'calEvent' && own.serverId !== undefined && own.serverId !== ev.id) return true;
+      }
+    }
+    return false;
   }
 
   /** The overlay context: today, the first day of the week and every habit known (cached lists plus effects). */
@@ -593,11 +700,14 @@ export class OfflineEngine {
       consider(q.localId);
       consider(q.hint?.displayId);
       const op = q.op;
-      if ((op.kind === 'entry.create' || op.kind === 'habit.create') && typeof q.localId === 'number' && q.localId < 0) {
-        creates.push({ localId: q.localId, kind: op.kind === 'entry.create' ? 'entry' : 'habit', clientId: op.clientId });
+      if ((op.kind === 'entry.create' || op.kind === 'habit.create' || op.kind === 'calEvent.create') && typeof q.localId === 'number' && q.localId < 0) {
+        creates.push({ localId: q.localId, kind: op.kind === 'entry.create' ? 'entry' : op.kind === 'habit.create' ? 'habit' : 'calEvent', clientId: op.clientId });
       }
     }
-    for (const n of this.notes.list()) consider(n.mine?.id);
+    for (const n of this.notes.list()) {
+      consider(n.mine?.id);
+      consider(n.mineCalEvent?.id);
+    }
     for (const m of this.idmap.all()) consider(m.localId);
     await this.idmap.restore(creates, lowest);
   }
@@ -605,12 +715,20 @@ export class OfflineEngine {
   /**
    * The server restored a backup (a `stale` answer, section 4.5): the read cache and the id map's
    * server mappings go, since integer ids may now name other records (E11); the journal goes too (its
-   * results carry those ids into synthesised views). Creates still in the outbox keep their local ids.
+   * results carry those ids into synthesised views). Creates still in the outbox keep their local ids: a
+   * create whose server id was LEARNED from an answer (its own answer lost) loses that server id with the
+   * others, and its `localId -> clientId` entry is written again without it (`reconcileLocalIds`), so its
+   * line and a change made on it still find the record; a later answer teaches the id again.
    */
   async forgetAfterRestore(): Promise<void> {
     await this.cache.clear().catch(this.onError);
     await this.journal.clear().catch(this.onError);
-    await this.idmap.dropServerMappings().catch(this.onError);
+    await this.idmap.dropServerMappings(this.now()).catch(this.onError);
+    if (this.readOnly) return;
+    await this.outbox
+      .load()
+      .then(() => this.reconcileLocalIds())
+      .catch(this.onError);
   }
 
   /**
@@ -680,7 +798,8 @@ export async function purgeAccountAtRest(userId: string): Promise<boolean> {
   return store !== null;
 }
 
-export type ViewKind = 'entry' | 'entries' | 'day' | 'counts' | 'habits' | 'templates' | 'progress' | 'status' | 'month' | 'range' | 'home' | 'settings';
+/** The kinds of view `rememberView` knows; `calEvents` is a list of calendar events (`GET /api/calendar/events`). */
+export type ViewKind = 'entry' | 'entries' | 'day' | 'counts' | 'habits' | 'templates' | 'progress' | 'status' | 'month' | 'range' | 'home' | 'settings' | 'calEvents';
 
 function emptyHabit(id: number): Habit {
   return { id, name: '', description: '', target: 1, unit: '', frequency: 'daily', reminderTime: null, reminderEnabled: false, isArchived: false, sortOrder: 0, createdAt: '' };
@@ -703,7 +822,7 @@ export function seenKeyOfRecord(q: QueuedOp): string {
       return `log:${q.hint?.displayId ?? ('id' in op.habit ? op.habit.id : 0)}:${op.date}`;
     case 'settings.patch':
       return 'settings';
-    // Calendar events (nothing queues them yet; the engine package wires them in): 'calEvent:<id>'.
+    // Calendar events: 'calEvent:<id>' (never 'entry:<id>': event 7 and entry 7 are two records).
     case 'calEvent.create':
     case 'calEvent.update':
     case 'calEvent.delete':

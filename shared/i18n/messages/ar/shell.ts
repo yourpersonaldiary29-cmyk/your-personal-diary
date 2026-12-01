@@ -251,6 +251,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'العادة {name}، {date}',
   'shell.sync.label.logValue': 'العادة {name}، {date}: {value}',
   'shell.sync.label.setting': 'الإعداد: {keys}',
+  'shell.sync.label.calEvent': '«{name}»، {date}',
   'shell.sync.reason.lost': 'عُدّلت «{title}» على جهاز آخر بعد تغييرك؛ واحتُفظ بالنسخة الأحدث.',
   'shell.sync.reason.won': 'عُدّلت «{title}» أيضًا على جهاز آخر؛ واحتُفظ بنسختك الأحدث.',
   'shell.sync.reason.gone': 'حُذفت «{title}» على جهاز آخر. لم يُطبَّق تغييرك.',

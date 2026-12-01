@@ -20,7 +20,7 @@ import {
   type SyncOp,
 } from '@shared/sync';
 import type { CalendarEvent, Entry, EntryInput, Habit, HabitInput, HabitLog } from '@shared/types';
-import { getCalendarEvent, listCalendarEvents, updateCalendarEvent, validateCalendarEventInput } from '../src/db/calendar-events-repo';
+import { createCalendarEvent, getCalendarEvent, listCalendarEvents, updateCalendarEvent, validateCalendarEventInput } from '../src/db/calendar-events-repo';
 import { DiaryDb } from '../src/db/database';
 import { countEntries, getEntry, updateEntry } from '../src/db/entries-repo';
 import { getHabit, listHabits } from '../src/db/habits-repo';
@@ -453,7 +453,7 @@ describe('calendar events: applySyncOp', () => {
     const first = run(db, body);
     expect(first.outcome).toBe('applied');
     const ev = first.record as CalendarEvent;
-    expect(ev).toEqual({ id: ev.id, date: '2026-12-03', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', createdAt: T(1), updatedAt: T(1) });
+    expect(ev).toEqual({ id: ev.id, date: '2026-12-03', name: 'Dentist', description: 'Bring the card', startTime: '09:30', endTime: '10:15', reminder: '1d', createdAt: T(1), updatedAt: T(1), clientId });
     expect(getMeta(db, `sync:cid:calEvent:${clientId}`)).toBe(String(ev.id));
     // The ordinary routes' repository sees it.
     expect(getCalendarEvent(db, ev.id)).toEqual(ev);
@@ -461,6 +461,60 @@ describe('calendar events: applySyncOp', () => {
     // Even under a new opId (a coalesced resend keeps the clientId).
     expect(run(db, { ...body, opId: randomUUID() })).toEqual({ outcome: 'unchanged', record: ev });
     expect(countEvents(db)).toBe(1);
+  });
+
+  it('clientId: the event made by calEvent.create carries the op clientId in every answer; updates, conflicts and replays keep it; a REST event has null', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const create = base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() });
+    const created = run(db, create).record as CalendarEvent;
+    expect(created.clientId).toBe(clientId);
+    expect(db.all('SELECT client_id FROM calendar_events WHERE id = ?', [created.id])).toEqual([{ client_id: clientId }]);
+    // The list (what a device reads), the same op again and a NEW op with the same clientId: one event, the same clientId.
+    expect(listCalendarEvents(db, '2026-12-01', '2026-12-31')).toEqual([created]);
+    expect(run(db, create)).toEqual({ outcome: 'unchanged', record: created });
+    expect(run(db, { ...create, opId: randomUUID(), editedAt: T(4), payload: eventPayload({ name: 'Other text' }) })).toEqual({ outcome: 'unchanged', record: created });
+    expect(countEvents(db)).toBe(1);
+    // An update (by clientId and by id) never changes it; the record and the replaced version carry it.
+    const upd = run(db, base(epoch, 'calEvent.update', T(2), { target: { clientId }, base: created.updatedAt, payload: eventPayload({ name: 'Moved' }) }));
+    expect(upd.record).toMatchObject({ name: 'Moved', clientId });
+    const lost = run(db, base(epoch, 'calEvent.update', T(1), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'Old' }) }));
+    expect(lost).toMatchObject({ outcome: 'conflict-lost', record: { name: 'Moved', clientId } });
+    const won = run(db, base(epoch, 'calEvent.update', T(3), { target: { id: created.id }, base: created.updatedAt, payload: eventPayload({ name: 'Won' }) }));
+    expect(won).toMatchObject({ outcome: 'conflict-won', record: { name: 'Won', clientId }, replaced: { name: 'Moved', clientId } });
+    expect(getCalendarEvent(db, created.id).clientId).toBe(clientId);
+    // A payload that carries a clientId field does not set it (the validator drops unknown fields).
+    const other = randomUUID();
+    const sneaky = run(db, base(epoch, 'calEvent.update', T(5), { target: { id: created.id }, base: (won.record as CalendarEvent).updatedAt, payload: { ...eventPayload({ name: 'Sneaky' }), clientId: other } }));
+    expect(sneaky.record).toMatchObject({ name: 'Sneaky', clientId });
+    // A delete that loses returns the kept event with its clientId.
+    const delLost = run(db, base(epoch, 'calEvent.delete', T(0), { target: { clientId }, base: created.updatedAt }));
+    expect(delLost).toMatchObject({ outcome: 'conflict-lost', record: { name: 'Sneaky', clientId } });
+    // Another create: its own clientId; an event made by the REST path (no clientId): null.
+    const second = run(db, base(epoch, 'calEvent.create', T(6), { clientId: other, payload: eventPayload() })).record as CalendarEvent;
+    expect(second.clientId).toBe(other);
+    expect(second.id).not.toBe(created.id);
+    updateCalendarEvent(db, second.id, validateCalendarEventInput(eventPayload({ name: 'Edited by REST' })));
+    expect(getCalendarEvent(db, second.id).clientId).toBe(other);
+    const rest = createCalendarEvent(db, validateCalendarEventInput(eventPayload({ name: 'By REST' })));
+    expect(rest.clientId).toBeNull();
+    expect(listCalendarEvents(db, '2026-12-01', '2026-12-31').map((e) => [e.id, e.clientId])).toEqual([
+      [created.id, clientId],
+      [second.id, other],
+      [rest.id, null],
+    ]);
+  });
+
+  it('two events never share a clientId: the unique index refuses a second row, the sync answers the first event', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const first = run(db, base(epoch, 'calEvent.create', T(1), { clientId, payload: eventPayload() })).record as CalendarEvent;
+    expect(() =>
+      db.run("INSERT INTO calendar_events (date, name, start_time, created_at, updated_at, client_id) VALUES ('2026-12-04', 'Twin', '10:00', 'x', 'x', ?)", [clientId]),
+    ).toThrow(/UNIQUE/);
+    // The same clientId in upper case is the same create for the sync (the validator lowers it).
+    expect(run(db, base(epoch, 'calEvent.create', T(2), { clientId: clientId.toUpperCase(), payload: eventPayload({ name: 'Twin' }) }))).toEqual({ outcome: 'unchanged', record: first });
+    expect(db.all('SELECT client_id FROM calendar_events')).toEqual([{ client_id: clientId }]);
   });
 
   it('a device clock in the future is clamped to the server time', async () => {

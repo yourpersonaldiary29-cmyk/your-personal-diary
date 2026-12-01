@@ -250,6 +250,7 @@ const messages: Record<string, string> = {
   'shell.sync.label.log': 'Привычка {name}, {date}',
   'shell.sync.label.logValue': 'Привычка {name}, {date}: {value}',
   'shell.sync.label.setting': 'Настройка: {keys}',
+  'shell.sync.label.calEvent': '«{name}», {date}',
   'shell.sync.reason.lost': 'Запись «{title}» была изменена на другом устройстве после вашего изменения; сохранена более новая версия.',
   'shell.sync.reason.won': 'Запись «{title}» была изменена и на другом устройстве; сохранена ваша, более новая версия.',
   'shell.sync.reason.gone': 'Запись «{title}» была удалена на другом устройстве. Ваше изменение не применено.',

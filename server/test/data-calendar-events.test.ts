@@ -90,6 +90,7 @@ describe('calendar events: the repository', () => {
       reminder: '1d',
       createdAt: '2026-11-20T08:00:00.000Z',
       updatedAt: '2026-11-20T08:00:00.000Z',
+      clientId: null,
     } satisfies CalendarEvent);
     expect(getCalendarEvent(db, a.id)).toEqual(a);
     const b = createCalendarEvent(db, validateCalendarEventInput(eventInput({ name: 'b', endTime: null, reminder: 'none', description: undefined })));
@@ -104,6 +105,32 @@ describe('calendar events: the repository', () => {
     expect(catchApi(() => deleteCalendarEvent(db, a.id)).status).toBe(404);
     expect(catchApi(() => updateCalendarEvent(db, a.id, validateCalendarEventInput(eventInput()))).status).toBe(404);
     expect(listCalendarEvents(db, '2026-01-01', '2026-12-31').map((e) => e.id)).toEqual([b.id]);
+  });
+
+  it('clientId: stored by a create that passes one, null without; an update keeps it; two events never share one', () => {
+    const clientId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const synced = createCalendarEvent(db, validateCalendarEventInput(eventInput()), { at: '2026-11-20T08:00:00.000Z', clientId });
+    const plain = createCalendarEvent(db, validateCalendarEventInput(eventInput({ name: 'plain' })));
+    expect([synced.clientId, plain.clientId]).toEqual([clientId, null]);
+    expect(db.all('SELECT id, client_id FROM calendar_events ORDER BY id')).toEqual([
+      { id: synced.id, client_id: clientId },
+      { id: plain.id, client_id: null },
+    ]);
+    // Every read carries it: one event, the list.
+    expect(getCalendarEvent(db, synced.id).clientId).toBe(clientId);
+    expect(listCalendarEvents(db, '2026-12-03', '2026-12-03').map((e) => e.clientId)).toEqual([clientId, null]);
+    // An update replaces the content, never the clientId (also not from a body that carries one).
+    const edited = updateCalendarEvent(db, synced.id, validateCalendarEventInput({ ...eventInput({ name: 'edited' }), clientId: 'f'.repeat(36) }));
+    expect(edited).toMatchObject({ name: 'edited', clientId });
+    expect(updateCalendarEvent(db, plain.id, validateCalendarEventInput({ ...eventInput(), clientId })).clientId).toBeNull();
+    // The unique index: a second row with the same clientId is refused by the database; many rows without one are fine.
+    expect(() => createCalendarEvent(db, validateCalendarEventInput(eventInput({ name: 'twin' })), { clientId })).toThrow(/UNIQUE/);
+    createCalendarEvent(db, validateCalendarEventInput(eventInput({ name: 'plain 2' })));
+    expect(listCalendarEvents(db, '2026-12-03', '2026-12-03').map((e) => [e.name, e.clientId])).toEqual([
+      ['edited', clientId],
+      ['רופא שיניים', null],
+      ['plain 2', null],
+    ]);
   });
 
   it('an update of a missing event answers 404 and writes nothing', () => {
@@ -147,6 +174,20 @@ describe('calendar events: the routes', () => {
     // A bad id is refused like the other data routes.
     expect((await app.del(`${EVENTS}/abc`)).body).toMatchObject({ code: 'VALIDATION', field: 'id' });
     expect((await app.put(`${EVENTS}/0`, eventInput())).status).toBe(400);
+  });
+
+  it('clientId is null for an event made by POST, in every answer; no body can set it (POST or PUT)', async () => {
+    const forged = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const created = await app.post(EVENTS, { ...eventInput(), clientId: forged });
+    expect(created.status).toBe(201);
+    expect(created.body).toHaveProperty('clientId', null);
+    const ev = created.body as CalendarEvent;
+    const listed = (await app.get(`${EVENTS}?from=2026-12-03&to=2026-12-03`)).body as CalendarEvent[];
+    expect(listed).toEqual([{ ...ev, clientId: null }]);
+    const put = await app.put(`${EVENTS}/${ev.id}`, { ...eventInput({ name: 'renamed' }), clientId: forged });
+    expect(put.status).toBe(200);
+    expect(put.body).toMatchObject({ id: ev.id, name: 'renamed', clientId: null });
+    expect(app.db.all('SELECT client_id FROM calendar_events')).toEqual([{ client_id: null }]);
   });
 
   it('a lone surrogate is stored as one U+FFFD, the same as through the sync, so the stored name can be saved again', async () => {

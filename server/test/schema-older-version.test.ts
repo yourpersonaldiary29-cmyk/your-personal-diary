@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { restoreBackup } from '../src/backup/backup';
+import { createCalendarEvent, listCalendarEvents, validateCalendarEventInput } from '../src/db/calendar-events-repo';
 import { DiaryDb, getSqlJs } from '../src/db/database';
 import { applySchema, currentVersion, SCHEMA_VERSION } from '../src/db/schema';
 import { encryptContainer } from '../src/security/container';
@@ -136,7 +137,7 @@ describe('the calendar_events table is ensured on every opening (no version step
     expect(SCHEMA_VERSION).toBe(1);
     expect(currentVersion(db)).toBe(1);
     expect(db.all('SELECT version FROM schema_version').map((r) => Number(r.version))).toEqual([1]);
-    expect(tableNames(db)).toEqual(expect.arrayContaining(['calendar_events', 'idx_calendar_events_date']));
+    expect(tableNames(db)).toEqual(expect.arrayContaining(['calendar_events', 'idx_calendar_events_client_id', 'idx_calendar_events_date']));
     expect(db.isDirty()).toBe(false);
     expect(db.writeSequence).toBe(0);
     expect(Number(db.scalar<number>('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
@@ -165,6 +166,61 @@ describe('the calendar_events table is ensured on every opening (no version step
     applySchema(db);
     expect(tableNames(db)).toEqual(before);
     expect(db.writeSequence).toBe(0);
+    db.close();
+  });
+
+  it("a diary of the first calendar-events build (table without client_id) gets the column and the unique index at its opening; its rows read clientId null", async () => {
+    // The table exactly as the first calendar-events build ensured it, with one event in it.
+    const first = await DiaryDb.create();
+    first.exec('DROP TABLE calendar_events;');
+    first.exec(`
+      CREATE TABLE calendar_events (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        date        TEXT    NOT NULL,
+        name        TEXT    NOT NULL,
+        description TEXT    NOT NULL DEFAULT '',
+        start_time  TEXT    NOT NULL,
+        end_time    TEXT,
+        reminder    TEXT    NOT NULL DEFAULT 'none',
+        created_at  TEXT    NOT NULL,
+        updated_at  TEXT    NOT NULL
+      );
+      CREATE INDEX idx_calendar_events_date ON calendar_events(date, start_time);
+    `);
+    first.run("INSERT INTO calendar_events (date, name, start_time, created_at, updated_at) VALUES ('2026-12-03', 'Dentist', '09:30', 'c', 'u')");
+    const image = first.export();
+    first.close();
+    const raw = new (await getSqlJs()).Database(image);
+    expect(raw.exec("SELECT name FROM pragma_table_info('calendar_events') WHERE name = 'client_id'")).toEqual([]);
+    raw.close();
+
+    const db = await DiaryDb.fromImage(image);
+    expect(currentVersion(db)).toBe(1);
+    expect(db.isDirty()).toBe(false);
+    expect(db.writeSequence).toBe(0);
+    expect(db.all<{ name: string }>("SELECT name FROM pragma_table_info('calendar_events') WHERE name = 'client_id'")).toEqual([{ name: 'client_id' }]);
+    expect(tableNames(db)).toEqual(expect.arrayContaining(['calendar_events', 'idx_calendar_events_client_id', 'idx_calendar_events_date']));
+    const [old] = listCalendarEvents(db, '2026-12-01', '2026-12-31');
+    expect(old).toMatchObject({ name: 'Dentist', clientId: null });
+    // Opening again (and applySchema once more) changes nothing.
+    const before = tableNames(db);
+    expect(() => applySchema(db)).not.toThrow();
+    expect(tableNames(db)).toEqual(before);
+    expect(db.writeSequence).toBe(0);
+    // The column works at once: a synced create stores its clientId, the index refuses a second one.
+    const clientId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const synced = createCalendarEvent(db, validateCalendarEventInput({ date: '2026-12-03', name: 'Synced', startTime: '10:00' }), { clientId });
+    expect(synced.clientId).toBe(clientId);
+    expect(() => createCalendarEvent(db, validateCalendarEventInput({ date: '2026-12-04', name: 'Twin', startTime: '10:00' }), { clientId })).toThrow(/UNIQUE/);
+    expect(listCalendarEvents(db, '2026-12-01', '2026-12-31').map((e) => [e.name, e.clientId])).toEqual([
+      ['Dentist', null],
+      ['Synced', clientId],
+    ]);
+    // Saved and opened again: the same rows, the same schema.
+    const again = await DiaryDb.fromImage(db.export());
+    expect(tableNames(again)).toEqual(before);
+    expect(listCalendarEvents(again, '2026-12-01', '2026-12-31').map((e) => e.clientId)).toEqual([null, clientId]);
+    again.close();
     db.close();
   });
 

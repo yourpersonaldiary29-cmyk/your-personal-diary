@@ -214,15 +214,20 @@ describe('desktop -> phone: files written under Node open through the mobile shi
       expect(last?.notes).toBe(manifest.content.lastEntry?.notes);
       // Re-exported by the phone, the image is the one the desktop encrypted (the test above pins the
       // fixture's own digest) plus what every opening ensures since calendar events
-      // (server/src/db/schema.ts ENSURE_SQL): the empty table calendar_events and its index, one page
-      // each - and nothing else. So it is byte for byte what the desktop build (Node, the Node build of
-      // sql.js) exports after it opened the same image.
+      // (server/src/db/schema.ts ENSURE_SQL and ENSURE_CALENDAR_EVENT_CLIENT_ID): the empty table
+      // calendar_events, its date index and its unique clientId index, one page each, and the schema
+      // table sqlite_master, whose first page their longer text no longer fits (page 1 becomes an interior
+      // page: 4 pages in all) - and nothing else. So it is byte for byte what the desktop build (Node, the
+      // Node build of sql.js) exports after it opened the same image.
       const reExported = exportImage(db);
       expect(nodeSha256(pristine)).toBe(manifest.diary.plainSha256);
       const pageSize = (pristine[16] << 8) | pristine[17];
-      expect(reExported.length).toBe(manifest.diary.plainLength + 2 * pageSize);
+      expect(pristine[100]).toBe(0x0d); // page 1 of the fixture: a leaf of sqlite_master
+      expect(reExported[100]).toBe(0x05); // after the opening: an interior page of sqlite_master
+      expect(reExported.length).toBe(manifest.diary.plainLength + 4 * pageSize);
       expect(db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE tbl_name = 'calendar_events' ORDER BY name")).toEqual([
         { name: 'calendar_events' },
+        { name: 'idx_calendar_events_client_id' },
         { name: 'idx_calendar_events_date' },
       ]);
       expect(Number(db.scalar<number>('SELECT COUNT(*) FROM calendar_events'))).toBe(0);
