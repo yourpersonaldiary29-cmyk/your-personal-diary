@@ -54,6 +54,8 @@ const KNOWN: Record<string, string> = {
     'Capture phase, on purpose; it only RECORDS the typing - setTypedOnPage(true) notifies nobody (the fault of 1.1.0 when it did).',
   "/src/offline/index.ts: window.addEventListener(UNAUTHORIZED_EVENT)": "The app's own event for a refused session, never inside a typing event.",
   "/src/offline/index.ts: window.addEventListener(LOCKED_EVENT)": "The app's own event for a locked session, never inside a typing event.",
+  "/src/pages/calendar/CalendarDayDialog.tsx: dlg.addEventListener('keydown')":
+    "The window of a day keeps the app's global shortcuts (Alt+digit, Alt+←, Ctrl/⌘+N, Ctrl/⌘+K, '?' outside a field) from acting behind it: stopPropagation, and preventDefault only where the shortcut handler would call it too; it sets no React state and inserts or removes no text (a key macOS types with in a text field keeps its default).",
   "/src/pages/entries/EntryForm.tsx: window.addEventListener('keydown')":
     'Bubble phase, after React; Ctrl/Cmd+S only, with preventDefault (no text is inserted).',
   "/src/pages/habits/PhoneRemindersNotice.tsx: document.addEventListener('visibilitychange')": 'Not a typing event, never dispatched inside one.',

@@ -429,6 +429,11 @@
   width: 100%;
 }
 
+/* The event form's "Delete event" (entries.css pushes it to the start of a row) is one more full-width button here. */
+.platform-mobile .dialog__footer > .calendar-event__delete {
+  margin-inline-end: 0;
+}
+
 /* The menu: a panel from the top ------------------------------------------------------------------ */
 /* Owner's decision of 2026-11-25: the menu drops down from the top edge, under the status bar, not
    from the bottom like every other dialog of the phone. These rules undo the bottom-sheet rules
@@ -564,9 +569,11 @@
     font-size: 0.9rem;
   }
 
+  /* The event mark shows "◆ 2" here (entries.css hides its words at 412 px and below). */
   .platform-mobile .calendar__metrics,
   .platform-mobile .calendar__habits,
-  .platform-mobile .calendar__entry {
+  .platform-mobile .calendar__entry,
+  .platform-mobile .calendar__events {
     max-width: 100%;
     font-size: 0.62rem;
     line-height: 1.15;

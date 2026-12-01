@@ -281,7 +281,9 @@ export function createApiMock(actual: ApiModule): ApiModule {
   entries.people.mockResolvedValue([]);
   entries.locations.mockResolvedValue([]);
 
-  const calendar = fnGroup(['month', 'range'] as const);
+  const calendar = fnGroup(['month', 'range', 'events', 'createEvent', 'updateEvent', 'removeEvent'] as const);
+  // A diary without calendar events (a page reads them only while the server info says calendarEvents: 1).
+  calendar.events.mockResolvedValue([]);
   const insights = fnGroup(['report', 'home'] as const);
   const stats = fnGroup(['overview'] as const);
   const search = fnGroup(['run', 'parse'] as const);

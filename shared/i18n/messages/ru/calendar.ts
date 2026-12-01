@@ -43,12 +43,14 @@ const messages: Record<string, string> = {
   'calendar.cell.ariaToday': 'Сегодня, {date}: {details}',
   'calendar.cell.hasEntry':
     '{count, plural, =1 {есть запись} one {# запись} few {# записи} many {# записей} other {# записи}}',
+  'calendar.cell.eventMarker': '◆ {count, plural, one {# событие} few {# события} many {# событий} other {# события}}',
+  'calendar.cell.hasEvent': '{count, plural, =1 {одно событие} one {# событие} few {# события} many {# событий} other {# события}}',
   'calendar.cell.habitsDone': 'выполнено привычек: {done} из {total}',
   'calendar.cell.noData': 'нет данных',
   'calendar.legend':
-    'Обозначения: Н - среднее настроение, Э - средняя энергия, Привычки - выполнено из всех привычек. ● отмечает день с записью.',
+    'Обозначения: Н - среднее настроение, Э - средняя энергия, Привычки - выполнено из всех привычек. ● отмечает день с записью, ◆ - день с событиями.',
   'calendar.keyboardHint':
-    'Управление с клавиатуры: стрелки - переход между днями, Home/End - к началу и концу недели, PageUp/PageDown - между месяцами, Enter открывает итоги дня.',
+    'Управление с клавиатуры: стрелки - переход между днями, Home/End - к началу и концу недели, PageUp/PageDown - между месяцами, Enter открывает день с его записями и событиями.',
 
   // Holidays and the selected calendar's date (src/pages/entries/CalendarExtras.tsx, DayPage.tsx, EntryPage.tsx)
   // Day page subtitle: {value} = the full date in that calendar
@@ -76,5 +78,45 @@ const messages: Record<string, string> = {
   'calendar.event.reminder.1d': 'За день',
   'calendar.event.reminder.1h': 'За час',
   'calendar.event.reminder.none': 'Без напоминания',
+
+  'calendar.day.viewEntries': '{count, plural, =1 {Посмотреть запись за этот день} one {Посмотреть # запись за этот день} few {Посмотреть # записи за этот день} many {Посмотреть # записей за этот день} other {Посмотреть # записи за этот день}}',
+  'calendar.day.eventsHeading': 'События этого дня',
+  'calendar.day.noEvents': 'В этот день пока нет событий.',
+  'calendar.day.addEvent': 'Добавить событие',
+  'calendar.day.eventsUnavailable': 'События станут доступны после обновления сервера дневника.',
+  'calendar.day.eventsLoadFailed': 'Не удалось загрузить события этого дня.',
+  'calendar.event.timeRange': 'С {start} до {end}',
+  'calendar.event.timeStart': 'В {start}',
+  'calendar.event.reminderLine': 'Напоминание: {when}',
+
+  'calendar.event.addTitle': 'Добавить событие',
+  'calendar.event.editTitle': 'Изменение события: {name}',
+  'calendar.event.forDate': 'На {date}',
+  'calendar.event.field.name': 'Название события',
+  'calendar.event.field.description': 'Описание события',
+  'calendar.event.field.start': 'Время начала',
+  'calendar.event.field.end': 'Время окончания',
+  'calendar.event.hint.end': 'Можно оставить пустым, если времени окончания нет.',
+  'calendar.event.field.reminder': 'Напоминание о событии',
+  'calendar.event.hint.reminder': 'Когда получить напоминание перед началом события.',
+  'calendar.event.reminderPassed': 'Время этого напоминания уже прошло, поэтому напоминание не будет отправлено.',
+  'calendar.event.reminderOff': 'Напоминания выключены в разделе «Настройки - Напоминания», поэтому напоминание не будет показано.',
+  'calendar.event.reminderWhileOpen': 'На компьютере и в браузере напоминание появляется, только пока дневник открыт.',
+  'calendar.event.submitAdd': 'Добавить событие',
+  'calendar.event.delete': 'Удалить событие',
+  'calendar.event.deleteConfirm.title': 'Удалить событие «{name}»?',
+  'calendar.event.deleteConfirm.message': 'Удалённое событие нельзя восстановить. Его напоминание тоже отменяется.',
+  'calendar.event.discard.title': 'Отменить изменения?',
+  'calendar.event.discard.message': 'Введённое в этом событии не будет сохранено.',
+  'calendar.event.discard.keep': 'Продолжить редактирование',
+  'calendar.event.discard.confirm': 'Не сохранять',
+  'calendar.event.error.name': 'Введите название события',
+  'calendar.event.error.nameTooLong': 'Название может содержать не более {max} символов',
+  'calendar.event.error.descriptionTooLong': 'Описание может содержать не более {max} символов',
+  'calendar.event.error.start': 'Выберите время начала',
+  'calendar.event.error.endAfterStart': 'Время окончания должно быть позже времени начала',
+  'calendar.event.added': 'Событие «{name}» добавлено.',
+  'calendar.event.saved': 'Событие «{name}» сохранено.',
+  'calendar.event.deleted': 'Событие «{name}» удалено.',
 };
 export default messages;

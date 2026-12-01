@@ -12,12 +12,16 @@
  *  - a 401 keeps the outbox and the login page says how many changes wait;
  *  - the sign-out question: Stay signed in / Review / Delete them and sign out;
  *  - another account on the device: its changes are never sent, a neutral line offers [Delete];
- *  - the review: a note with its actions, "Save as a new entry" queues an ordinary new entry, Discard asks.
+ *  - the review: a note with its actions, "Save as a new entry" queues an ordinary new entry, Discard asks;
+ *  - calendar events: after a start without a connection the window of a day lists them (the capability
+ *    comes from the session snapshot), an event written offline shows "Not uploaded yet" until it is uploaded;
+ *    the form adds, edits and deletes an event without a connection, and the focus follows the row's new id.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { EntryInput } from '@shared/types';
 import * as api from '@/api';
+import { withQuery } from '@/api/client';
 import { T } from '@/constants/texts';
 import { trWith } from '@/i18n/runtime';
 import { BINDING_KEY, getSyncStatus, isPendingRecord, offline } from '@/offline';
@@ -26,6 +30,7 @@ import { FakeSyncServer, fakeUser } from '@/offline/test-utils/fake-sync-server'
 import { ET } from '@/pages/entries';
 import { LogoutButton, renderOfflineApp, resetOfflineApp } from '@/test/offline-app';
 import { currentPath, renderWithProviders } from '@/test/render';
+import { daysInMonth, todayIso } from '@/utils/dates';
 import { entryInputOf } from './labels';
 import { PendingChangesDialog } from './PendingChangesDialog';
 
@@ -537,4 +542,133 @@ describe('the review and its notes (section 4.9)', () => {
     await waitFor(() => expect(offline.notes.list()).toHaveLength(0));
     await waitFor(() => expect(screen.queryByTestId('sync-note')).not.toBeInTheDocument());
   }, 40000);
+});
+
+describe('calendar events in the window of a day (package 3)', () => {
+  it('after a start without a connection the capability comes from the session snapshot: the mark, the list and "Add event" are there; an event written offline shows "Not uploaded yet"', async () => {
+    const today = todayIso();
+    const [year, month] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
+    const first = `${today.slice(0, 7)}-01`;
+    const last = `${today.slice(0, 7)}-${String(daysInMonth(year, month)).padStart(2, '0')}`;
+    server.seedCalEvent(DANA, { name: 'Dentist', date: today, startTime: '10:00', endTime: '10:30' });
+    const keyVault = fakeKeyVault('dpapi');
+    const mirror = fakeMirror();
+    const booted = await bootDevice({ server, rememberMe: true, app: true, keyVault, mirror });
+    // The warm-up cached the current month's events (the window the grid reads) and the home.
+    await waitForAsync(
+      async () => (await booted.engine.cache.get(withQuery('/api/calendar/events', { from: first, to: last }))) !== null && (await booted.engine.cache.get('/api/home')) !== null,
+      10000,
+    );
+    // The app is closed and opened again without a connection; nothing remembers the server info but the snapshot.
+    await offline.__resetForTests();
+    wireDevice({ server, rememberMe: true, app: true, keyVault, mirror, idb: booted.idb, token: booted.account.token });
+    act(() => api.setServerInfo(null));
+    server.mode = 'down';
+
+    const { user } = renderOfflineApp(`/calendar?year=${year}&month=${month}`);
+    const cellOf = () => document.querySelector<HTMLElement>(`button[data-date="${today}"]`);
+    await waitFor(() => expect(cellOf()).not.toBeNull(), { timeout: 15000 });
+    expect(api.getServerInfo()?.calendarEvents).toBe(1);
+    await waitFor(() => expect(cellOf()!.querySelector('.calendar__events-word')).toHaveTextContent('◆ 1 event'));
+    expect(cellOf()!.getAttribute('aria-label')).toMatch(/one event$/);
+
+    // An event written without a connection (the form is the next part of this package; the api call is the same).
+    await act(async () => {
+      await api.calendar.createEvent({ date: today, name: 'Picnic', startTime: '12:00' });
+    });
+    await waitFor(() => expect(cellOf()!.querySelector('.calendar__events-word')).toHaveTextContent('◆ 2 events'));
+
+    await user.click(cellOf()!);
+    const dialog = await screen.findByRole('dialog');
+    const rows = within(await within(dialog).findByRole('list')).getAllByRole('button');
+    expect(rows.map((r) => r.id)).toEqual(['calendar-event-1', 'calendar-event--1']);
+    expect(rows[0]).toHaveAccessibleName('Dentist From 10:00 to 10:30');
+    expect(rows[1]).toHaveAccessibleName(`Picnic At 12:00 ${en('shell.sync.badgeWaiting')}`);
+    expect(within(dialog).getByRole('button', { name: en('calendar.day.addEvent') })).toBeInTheDocument();
+    expect(within(dialog).queryByText(en('calendar.day.eventsUnavailable'))).toBeNull();
+
+    // The connection returns: the event is uploaded, the badge goes, the row keeps its place under the server's id.
+    server.mode = 'online';
+    await act(async () => {
+      await offline.tryNow();
+      await offline.drain();
+    });
+    expect(server.diary(DANA).calEvents.size).toBe(2);
+    await waitFor(() => expect(within(dialog).queryByText(en('shell.sync.badgeWaiting'))).not.toBeInTheDocument());
+    const after = within(within(dialog).getByRole('list')).getAllByRole('button');
+    expect(after.map((r) => r.id)).toEqual(['calendar-event-1', 'calendar-event-2']);
+    expect(after[1]).toHaveAccessibleName('Picnic At 12:00');
+  }, 40000);
+
+  it('the form without a connection: add, edit and delete an event; "Not uploaded yet"; after the upload the row keeps its place and the focus follows its new id; nothing doubled', async () => {
+    const today = todayIso();
+    const [year, month] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
+    server.seedCalEvent(DANA, { name: 'Dentist', date: today, startTime: '10:00', endTime: '10:30' });
+    wireDevice({ server });
+    const { user } = renderOfflineApp(`/calendar?year=${year}&month=${month}`);
+    await waitFor(() => expect(offline.isActive()).toBe(true));
+    const cellOf = () => document.querySelector<HTMLElement>(`button[data-date="${today}"]`);
+    const marks = () => cellOf()!.querySelector('.calendar__events-word');
+    await waitFor(() => expect(marks()).toHaveTextContent('◆ 1 event'), { timeout: 15000 });
+    // The month's events are in the device's cache before the connection goes. Without them a read made
+    // without a connection is put together from what the device holds - only the event written here -
+    // and the mark below would say "◆ 1 event" (seen under load, when the cache was not written yet).
+    const first = `${today.slice(0, 7)}-01`;
+    const last = `${today.slice(0, 7)}-${String(daysInMonth(year, month)).padStart(2, '0')}`;
+    const monthEventsUrl = withQuery('/api/calendar/events', { from: first, to: last });
+    await waitForAsync(async () => (await offline.__engineForTests()!.cache.get(monthEventsUrl)) !== null, 10000);
+    goDown();
+
+    // Add, without a connection: the form saves on the device; the window shows the row at once, focused.
+    await user.click(cellOf()!);
+    const dialog = await screen.findByRole('dialog');
+    await user.click(await within(dialog).findByRole('button', { name: en('calendar.day.addEvent') }));
+    await user.type(document.getElementById('calendar-event-name')!, 'Picnic');
+    fireEvent.change(document.getElementById('calendar-event-start')!, { target: { value: '12:00' } });
+    await user.click(within(dialog).getByRole('button', { name: en('calendar.event.submitAdd') }));
+    await waitFor(() => expect(document.getElementById('calendar-event--1')).toHaveFocus(), { timeout: 10000 });
+    const polite = () => [...dialog.querySelectorAll('[data-testid="live-region-polite"]')].pop();
+    expect(polite()).toHaveTextContent(`${en('calendar.event.added', { name: 'Picnic' })} ${en('shell.sync.savedOnDevice')}`);
+    expect(document.getElementById('calendar-event--1')).toHaveAccessibleName(`Picnic At 12:00 ${en('shell.sync.badgeWaiting')}`);
+    expect(marks()).toHaveTextContent('◆ 2 events');
+    expect(server.diary(DANA).calEvents.size).toBe(1);
+
+    // Edit it, still without a connection (its id is the local negative one).
+    await user.click(document.getElementById('calendar-event--1')!);
+    await waitFor(() => expect(document.getElementById('calendar-event-name')).toHaveValue('Picnic'));
+    fireEvent.change(document.getElementById('calendar-event-end')!, { target: { value: '13:00' } });
+    await user.click(within(dialog).getByRole('button', { name: en('shell.save') }));
+    await waitFor(() => expect(document.getElementById('calendar-event--1')).toHaveFocus(), { timeout: 10000 });
+    expect(document.getElementById('calendar-event--1')).toHaveAccessibleName(`Picnic From 12:00 to 13:00 ${en('shell.sync.badgeWaiting')}`);
+
+    // The connection returns: one upload, the badge goes, the row keeps its place under the server's id and keeps the focus.
+    server.mode = 'online';
+    await act(async () => {
+      await offline.tryNow();
+      await offline.drain();
+    });
+    expect(server.diary(DANA).calEvents.size).toBe(2);
+    await waitFor(() => expect(document.getElementById('calendar-event-2')).toHaveFocus());
+    expect(document.getElementById('calendar-event-2')).toHaveAccessibleName('Picnic From 12:00 to 13:00');
+    expect(within(within(dialog).getByRole('list')).getAllByRole('button').map((r) => r.id)).toEqual(['calendar-event-1', 'calendar-event-2']);
+    expect([...server.diary(DANA).calEvents.values()].find((e) => e.name === 'Picnic')?.endTime).toBe('13:00');
+
+    // Delete, without a connection again: asked once, gone at once, uploaded later.
+    goDown();
+    await user.click(document.getElementById('calendar-event-2')!);
+    await user.click(await within(dialog).findByRole('button', { name: en('calendar.event.delete') }));
+    await user.click(await within(dialog).findByRole('button', { name: en('shell.delete') }));
+    await waitFor(() => expect(document.getElementById('calendar-day-add-event')).toHaveFocus(), { timeout: 10000 });
+    expect(document.getElementById('calendar-event-2')).toBeNull();
+    expect(polite()).toHaveTextContent(`${en('calendar.event.deleted', { name: 'Picnic' })} ${en('shell.sync.savedOnDevice')}`);
+    expect(marks()).toHaveTextContent('◆ 1 event');
+    expect(server.diary(DANA).calEvents.size).toBe(2);
+    server.mode = 'online';
+    await act(async () => {
+      await offline.tryNow();
+      await offline.drain();
+    });
+    expect([...server.diary(DANA).calEvents.values()].map((e) => e.name)).toEqual(['Dentist']);
+    expect(document.querySelectorAll('dialog[open]')).toHaveLength(1);
+  }, 60000);
 });

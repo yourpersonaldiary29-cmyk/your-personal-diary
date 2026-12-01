@@ -352,6 +352,29 @@
   font-weight: 600;
 }
 
+/* A day with calendar events: "◆ 2 events" - a symbol and words, never a colour alone. The short
+   form "◆ 2" takes the place of the words at 412 px and below (below). Read through the button's
+   accessible name, so the whole line is aria-hidden. */
+.calendar__events {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.calendar__events-short {
+  display: none;
+}
+
+@media (max-width: 412px) {
+  .calendar__events-word {
+    display: none;
+  }
+
+  .calendar__events-short {
+    display: inline;
+  }
+}
+
 .calendar__legend,
 .calendar__hint {
   font-size: 0.9rem;
@@ -376,7 +399,8 @@
 
   .calendar__metrics,
   .calendar__habits,
-  .calendar__entry {
+  .calendar__entry,
+  .calendar__events {
     font-size: 0.7rem;
   }
 }
@@ -400,10 +424,103 @@
     box-shadow: none;
   }
 
+  /* The event mark keeps the cell's own text colour (the cell opts out of forced-color adjustment). */
+  .calendar__events {
+    color: ButtonText;
+  }
+
   .tile,
   .entry-card {
     border: 1px solid CanvasText;
   }
+}
+
+/* The window of a day (src/pages/calendar/CalendarDayDialog.tsx) -----------
+ * The way to the day's entries, the list of the day's calendar events (each row one full-width button
+ * of at least the touch-target height, its lines start-aligned) and "Add event". Logical properties
+ * only, so right-to-left needs nothing of its own; on the phone the Dialog is a bottom sheet already. */
+.calendar-day__view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.calendar-day__entries,
+.calendar-day__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The title can carry an event's name (up to 100 letters, maybe without a space): it wraps instead of
+ * pushing the ✕ out of the window. */
+.calendar-day .dialog__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.calendar-day__heading {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.calendar-day__note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.calendar-day__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.calendar-day__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.calendar-day__event.btn {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: var(--touch-target);
+  text-align: start;
+  border-color: var(--color-border);
+}
+
+.calendar-day__event-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.calendar-day__event-line {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+/* The event form, the discard step and the delete confirmation: views of the same window
+ * (src/pages/calendar/CalendarEventForm.tsx). The line with the day under the title; the live hints
+ * under the reminder choice; "Delete event" at the start of the footer (on the phone the footer is a
+ * column, mobile.css, and the button simply comes last). */
+.calendar-event__date {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.calendar-event__hint {
+  margin-block-start: var(--space-1);
+}
+
+.dialog__footer > .calendar-event__delete {
+  margin-inline-end: auto;
 }
 
 /* Holidays and the other calendars ------------------------------------------
@@ -602,23 +719,42 @@
  * So that a holiday does not make its week taller than the others (rows of 93, 112, 134 and 142 px
  * in one month before), every cell of the month gets the height of the fullest kind of cell the
  * month contains. A cell is a column of: day number, holidays (two lines at most), mood / energy,
- * habits, entry marker. The default 5.75rem holds the number with either the holidays or the three
- * data lines; a month in which some day has holidays AND data lines gets the height for the number,
- * two holiday lines and that many data lines (one, two or three - each selector below is more
- * specific than the one before it). Nothing is clipped: should a line wrap unexpectedly, the row
- * still grows.
+ * habits, entry marker, event marker. The default 5.75rem holds the number with either the holidays
+ * or three data lines; a month in which some day has all four data lines (and no holiday) gets 7rem;
+ * a month in which some day has holidays AND data lines gets the height for the number, two holiday
+ * lines and that many data lines (one, two, three or four - each selector below is more specific
+ * than the one before it, the 7rem rule sits between the first two). Nothing is clipped: should a
+ * line wrap unexpectedly, the row still grows.
  */
 @media (min-width: 720.01px) {
-  .calendar__table:has(.calendar__holidays ~ :is(.calendar__metrics, .calendar__habits, .calendar__entry)) {
+  .calendar__table:has(.calendar__holidays ~ :is(.calendar__metrics, .calendar__habits, .calendar__entry, .calendar__events)) {
     --calendar-cell-height: 6.75rem;
   }
 
-  .calendar__table:has(.calendar__holidays ~ .calendar__metrics ~ :is(.calendar__habits, .calendar__entry), .calendar__holidays ~ .calendar__habits ~ .calendar__entry) {
+  /* Four data lines without a holiday: as specific as the rule above (later, so it wins over it), less
+     specific than the ones below (two or more data lines under two holiday lines are taller). */
+  .calendar__table:has(.calendar__metrics ~ .calendar__habits ~ :where(.calendar__entry ~ .calendar__events)) {
+    --calendar-cell-height: 7rem;
+  }
+
+  .calendar__table:has(
+      .calendar__holidays ~ .calendar__metrics ~ :is(.calendar__habits, .calendar__entry, .calendar__events),
+      .calendar__holidays ~ .calendar__habits ~ :is(.calendar__entry, .calendar__events),
+      .calendar__holidays ~ .calendar__entry ~ .calendar__events
+    ) {
     --calendar-cell-height: 8rem;
   }
 
-  .calendar__table:has(.calendar__holidays ~ .calendar__metrics ~ .calendar__habits ~ .calendar__entry) {
+  .calendar__table:has(
+      .calendar__holidays ~ .calendar__metrics ~ .calendar__habits ~ :is(.calendar__entry, .calendar__events),
+      .calendar__holidays ~ .calendar__metrics ~ .calendar__entry ~ .calendar__events,
+      .calendar__holidays ~ .calendar__habits ~ .calendar__entry ~ .calendar__events
+    ) {
     --calendar-cell-height: 9.25rem;
+  }
+
+  .calendar__table:has(.calendar__holidays ~ .calendar__metrics ~ .calendar__habits ~ .calendar__entry ~ .calendar__events) {
+    --calendar-cell-height: 10.5rem;
   }
 
   .calendar__holidays {

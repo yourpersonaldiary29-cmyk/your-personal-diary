@@ -42,11 +42,15 @@ const messages: Record<string, string> = {
   'calendar.cell.aria': '{date}: {details}',
   'calendar.cell.ariaToday': 'Today, {date}: {details}',
   'calendar.cell.hasEntry': '{count, plural, one {has an entry} other {# entries}}',
+  // Visible mark of a day with calendar events ("◆ 2 events"; at 412 px and below the cell shows only "◆ 2"); aria-hidden
+  'calendar.cell.eventMarker': '◆ {count, plural, one {# event} other {# events}}',
+  // Part of the accessible name of a cell, read after the entries
+  'calendar.cell.hasEvent': '{count, plural, one {one event} other {# events}}',
   'calendar.cell.habitsDone': '{done} of {total} habits completed',
   'calendar.cell.noData': 'no data',
-  'calendar.legend': 'Legend: Md = mean mood, En = mean energy, Habits = completed out of all habits. ● marks a day with an entry.',
+  'calendar.legend': 'Legend: Md = mean mood, En = mean energy, Habits = completed out of all habits. ● marks a day with an entry, ◆ a day with events.',
   'calendar.keyboardHint':
-    'Keyboard navigation: arrow keys move between days, Home/End to the start and end of the week, PageUp/PageDown between months, Enter opens the day summary.',
+    'Keyboard navigation: arrow keys move between days, Home/End to the start and end of the week, PageUp/PageDown between months, Enter opens the day with its entries and events.',
 
   // Holidays and the selected calendar's date (src/pages/entries/CalendarExtras.tsx, DayPage.tsx, EntryPage.tsx)
   // Day page subtitle: {value} = the full date in that calendar
@@ -73,5 +77,61 @@ const messages: Record<string, string> = {
   'calendar.event.reminder.1d': 'A day before',
   'calendar.event.reminder.1h': 'An hour before',
   'calendar.event.reminder.none': 'No reminder',
+
+  // The window of a day (src/pages/calendar/CalendarDayDialog.tsx), opened by a press on a day of the grid.
+  // The button to the day summary on a day with entries
+  'calendar.day.viewEntries': '{count, plural, one {View the entry written on this day} other {View the # entries written on this day}}',
+  'calendar.day.eventsHeading': 'Events on this day',
+  'calendar.day.noEvents': 'No events on this day yet.',
+  'calendar.day.addEvent': 'Add event',
+  // Instead of the list and "Add event" when the diary's server does not know calendar events yet
+  'calendar.day.eventsUnavailable': "Events will be available after the diary's server is updated.",
+  // The events of the month could not be read (with the existing "Try again")
+  'calendar.day.eventsLoadFailed': 'The events of this day could not be loaded.',
+  // An event's row in the window: the times in words, so that right-to-left text cannot reverse a range;
+  // {start} / {end} = times in the language's own clock ("10:00", "10:00 AM")
+  'calendar.event.timeRange': 'From {start} to {end}',
+  'calendar.event.timeStart': 'At {start}',
+  // {when} = one of the calendar.event.reminder.* choices
+  'calendar.event.reminderLine': 'Reminder: {when}',
+
+  // The event form inside the window of a day (src/pages/calendar/CalendarEventForm.tsx): its title when adding / editing
+  'calendar.event.addTitle': 'Add event',
+  'calendar.event.editTitle': 'Edit event: {name}',
+  // The line under the form title: {date} = the civil date without the weekday ("7 September 2026")
+  'calendar.event.forDate': 'For {date}',
+  // The fields, in the owner's order: name (required), description, start time (required), end time (optional), the reminder choice
+  'calendar.event.field.name': 'Event name',
+  'calendar.event.field.description': 'Event description',
+  'calendar.event.field.start': 'Start time',
+  'calendar.event.field.end': 'End time',
+  'calendar.event.hint.end': 'You can leave it empty if there is no end time.',
+  'calendar.event.field.reminder': 'Reminder about the event',
+  'calendar.event.hint.reminder': 'When to get a reminder before the event starts.',
+  // Live hints under the reminder choice: the chosen moment is already past; the reminders switch of Settings is off; (computer and browser only) a reminder needs the diary open
+  'calendar.event.reminderPassed': 'This reminder time has already passed, so no reminder will be sent.',
+  'calendar.event.reminderOff': 'Reminders are turned off in Settings - Reminders, so no reminder will be shown.',
+  'calendar.event.reminderWhileOpen': 'On a computer or in a browser, a reminder appears only while the diary is open.',
+  // The footer: the submit button when adding (editing uses shell.save; Cancel is shell.cancel) and, when editing, the delete button at the start
+  'calendar.event.submitAdd': 'Add event',
+  'calendar.event.delete': 'Delete event',
+  // The delete step inside the same window (buttons shell.cancel and shell.delete)
+  'calendar.event.deleteConfirm.title': 'Delete the event "{name}"?',
+  'calendar.event.deleteConfirm.message': 'A deleted event cannot be restored. Its reminder is cancelled too.',
+  // The step before a form with unsaved changes is dropped (Escape, Cancel, the close button, the phone's Back)
+  'calendar.event.discard.title': 'Discard the changes?',
+  'calendar.event.discard.message': 'What you typed in this event will not be saved.',
+  'calendar.event.discard.keep': 'Keep editing',
+  'calendar.event.discard.confirm': "Don't save",
+  // The form's own validation messages ({max} = the limit in characters); a badly written time reuses entries.validation.timeInvalid
+  'calendar.event.error.name': 'Enter an event name',
+  'calendar.event.error.nameTooLong': 'The name can be at most {max} characters',
+  'calendar.event.error.descriptionTooLong': 'The description can be at most {max} characters',
+  'calendar.event.error.start': 'Choose a start time',
+  'calendar.event.error.endAfterStart': 'The end time must be after the start time',
+  // Heard in the window after a save or a delete
+  'calendar.event.added': 'The event "{name}" was added.',
+  'calendar.event.saved': 'The event "{name}" was saved.',
+  'calendar.event.deleted': 'The event "{name}" was deleted.',
 };
 export default messages;

@@ -191,10 +191,13 @@ export const ET = {
   energyCell: (value: string) => tr('calendar.cell.energy', { value }),
   habitsCell: (done: number, total: number) => tr('calendar.cell.habits', { done, total }),
   entryMarker: (count: number) => tr('calendar.cell.entryMarker', { count }),
+  /** Visible mark of a day with calendar events ("◆ 2 events"; at 412 px and below the cell shows only "◆ 2"). */
+  eventMarker: (count: number) => tr('calendar.cell.eventMarker', { count }),
   /** Accessible-name pieces of a cell: "{weekday} {date}", then "{date}: {details}" (with a "Today" prefix on today). */
   cellDate: (weekday: string, date: string) => tr('calendar.cell.date', { weekday, date }),
   cellAria: (date: string, details: string, isToday: boolean) => tr(isToday ? 'calendar.cell.ariaToday' : 'calendar.cell.aria', { date, details }),
   hasEntry: (count: number) => tr('calendar.cell.hasEntry', { count }),
+  hasEvent: (count: number) => tr('calendar.cell.hasEvent', { count }),
   habitsDone: (done: number, total: number) => tr('calendar.cell.habitsDone', { done, total }),
   get noData() { return tr('calendar.cell.noData'); },
   get legend() { return tr('calendar.legend'); },

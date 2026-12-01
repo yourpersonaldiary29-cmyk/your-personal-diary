@@ -3,20 +3,24 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { traditionLabel } from '@shared/calendars';
 import { monthViewContaining, monthViewFor } from '@shared/calendars/month-view';
-import type { AppSettings, CalendarDay, CalendarMonth } from '@shared/types';
+import type { AppSettings, CalendarDay, CalendarEvent, CalendarMonth } from '@shared/types';
 import * as api from '@/api';
+import { __resetConnectionForTests, setServerInfo } from '@/api';
+import { T } from '@/constants/texts';
 import { setCurrentLocale, tr } from '@/i18n/runtime';
 import { pinLocaleForTests } from '@/i18n/test-utils';
 import { bootDevice, DANA, installWebCrypto, resetOfflineTestEnv, waitForAsync } from '@/offline/test-utils/env';
-import { FakeSyncServer } from '@/offline/test-utils/fake-sync-server';
+import { FakeSyncServer, fakeServerInfo } from '@/offline/test-utils/fake-sync-server';
+import { CALENDAR_EVENT_TEXTS as CET } from '@/pages/calendar/texts';
 import { CX, ET } from '@/pages/entries';
 import { LocationDisplay, currentPath, politeRegion, renderWithProviders } from '@/test/render';
-import { daysInMonth, todayIso } from '@/utils/dates';
+import { daysInMonth, formatFullDate, todayIso } from '@/utils/dates';
 import CalendarPage, {
   buildWeeks,
   CALENDAR_SYSTEM_KEY,
   civilDayMonthLabel,
   dayAriaLabel,
+  emptyCalendarDay,
   mergeViewDays,
   moodLevel,
   resolveView,
@@ -318,8 +322,19 @@ describe('CalendarPage', () => {
     await user.keyboard('{Home}');
     expect(screen.getByRole('button', { name: /^יום ראשון 13 בספטמבר/ })).toHaveFocus();
     await user.keyboard('{End}');
-    expect(screen.getByRole('button', { name: /^יום שבת 19 בספטמבר/ })).toHaveFocus();
+    const day19 = screen.getByRole('button', { name: /^יום שבת 19 בספטמבר/ });
+    expect(day19).toHaveFocus();
 
+    // Enter opens the window of the day (changed on purpose: it used to leave for the day summary); the
+    // grid's tab stop stays on the pressed day. 19 September has no entry: "New entry for this day" has the
+    // focus, "To the day summary" leads to the day summary.
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', { name: 'יום שבת, 19 בספטמבר 2026' });
+    expect(within(dialog).getByRole('button', { name: ET.newEntryForDay })).toHaveFocus();
+    expect(screen.queryByTestId('location')).toBeNull(); // still on the calendar
+    expect(day19).toHaveAttribute('tabindex', '0');
+    await user.tab();
+    expect(within(dialog).getByRole('button', { name: ET.toDay })).toHaveFocus();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(currentPath()).toBe('/day/2026-09-19'));
   });
@@ -574,7 +589,13 @@ describe('CalendarPage calendar systems', () => {
     const tishrei29 = await screen.findByRole('button', { name: /^יום שבת כ״ט בתשרי תשפ״ז/ });
     await waitFor(() => expect(tishrei29).toHaveFocus());
 
+    // Enter opens the window of the day (changed on purpose), titled with the Hebrew date as well; its
+    // "To the day summary" leads to the day summary of that civil day.
     await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveAccessibleName(`${formatFullDate('2026-10-10')} · ${CX.hebrewDateValue('כ״ט בתשרי תשפ״ז')}`);
+    expect(screen.queryByTestId('location')).toBeNull(); // still on the calendar
+    await user.click(within(dialog).getByRole('button', { name: ET.toDay }));
     await waitFor(() => expect(currentPath()).toBe('/day/2026-10-10'));
   });
 
@@ -633,6 +654,172 @@ describe('CalendarPage calendar systems', () => {
     expect(within(screen.getByRole('combobox', { name: 'Month' })).getAllByRole('option')[0]).toHaveTextContent('Tishri');
     expect(within(screen.getByRole('combobox', { name: 'Year' })).getByRole('option', { name: '5787' })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Holiday legend' })).getByText('Jewish holidays and observances')).toBeInTheDocument();
+  });
+});
+
+/** A calendar event as the server lists it (fictional). */
+function calEvent(id: number, date: string, startTime: string, name: string, extra: Partial<CalendarEvent> = {}): CalendarEvent {
+  return {
+    id,
+    date,
+    name,
+    description: '',
+    startTime,
+    endTime: null,
+    reminder: 'none',
+    createdAt: '2026-09-01T08:00:00.000Z',
+    updatedAt: '2026-09-01T08:00:00.000Z',
+    ...extra,
+  };
+}
+
+/** The events of the test diary: two on 7 September (a day with data), one on 20 September (no other data), one on 3 October. */
+const EVENTS: CalendarEvent[] = [
+  calEvent(1, '2026-09-07', '10:00', 'רופא שיניים'),
+  calEvent(2, '2026-09-07', '18:30', 'חזרה של המקהלה'),
+  calEvent(3, '2026-09-20', '09:00', 'ארוחת בוקר משפחתית'),
+  calEvent(4, '2026-10-03', '12:00', 'פיקניק'),
+];
+
+describe('CalendarPage calendar events: the mark, the accessible name, the legend and the capability', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(api.calendar.month).mockImplementation(async (year: number, month: number) => monthData(year, month, DATA));
+    vi.mocked(api.calendar.range).mockImplementation(async (from: string, to: string) => rangeData(from, to));
+    vi.mocked(api.calendar.events).mockImplementation(async (from: string, to: string) => EVENTS.filter((e) => e.date >= from && e.date <= to));
+  });
+
+  afterEach(() => {
+    __resetConnectionForTests();
+  });
+
+  /** The server says it knows calendar events (GET /api/server/info: calendarEvents 1). */
+  function offerEvents(): void {
+    act(() => setServerInfo(fakeServerInfo({ calendarEvents: 1 })));
+  }
+
+  it('marks a day with events with ◆ and the number, and says it after the entry part of the accessible name', async () => {
+    offerEvents();
+    renderPage('/calendar?year=2026&month=9');
+    await screen.findByText('ספטמבר 2026', { selector: 'caption' });
+    expect(api.calendar.events).toHaveBeenCalledWith('2026-09-01', '2026-09-30');
+
+    const day7 = await screen.findByRole('button', { name: 'יום שני 7 בספטמבר: מצב רוח 7, אנרגיה 6, 3 מתוך 5 הרגלים הושלמו, יש רשומה, שני אירועים' });
+    const mark = day7.querySelector('.calendar__events') as HTMLElement;
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect(mark.querySelector('.calendar__events-word')).toHaveTextContent(/^◆ 2 אירועים$/);
+    // The short form the cell shows at 412 px and below: the symbol and the number.
+    expect(mark.querySelector('.calendar__events-short')).toHaveTextContent(/^◆ 2$/);
+    // The mark comes after the entry mark.
+    expect(day7.querySelector('.calendar__entry')!.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    // A day with an event and nothing else no longer says "no data".
+    const day20 = screen.getByRole('button', { name: 'יום ראשון 20 בספטמבר: אירוע אחד' });
+    expect(day20.querySelector('.calendar__events-word')).toHaveTextContent(/^◆ אירוע$/);
+
+    // Days without events keep exactly their names, and carry no mark.
+    const day8 = screen.getByRole('button', { name: 'יום שלישי 8 בספטמבר: מצב רוח 2, 2 רשומות' });
+    expect(day8.querySelector('.calendar__events')).toBeNull();
+    expect(screen.getByRole('button', { name: 'יום שלישי 1 בספטמבר: אין נתונים' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'יום שבת 12 בספטמבר: מצב רוח 7, יש רשומה' })).toBeInTheDocument();
+    expect(grid().querySelectorAll('.calendar__events')).toHaveLength(2);
+  });
+
+  it('the accessible name with events, in Hebrew (two) and in English', () => {
+    const day: CalendarDay = { ...monthData(2026, 9, DATA).days[6] };
+    expect(dayAriaLabel(day, '2026-09-23', '', null, 2)).toBe('יום שני 7 בספטמבר: מצב רוח 7, אנרגיה 6, 3 מתוך 5 הרגלים הושלמו, יש רשומה, שני אירועים');
+    expect(dayAriaLabel(day, '2026-09-23', '', null, 3)).toBe('יום שני 7 בספטמבר: מצב רוח 7, אנרגיה 6, 3 מתוך 5 הרגלים הושלמו, יש רשומה, 3 אירועים');
+    expect(dayAriaLabel(day, '2026-09-23', '', null, 0)).toBe(dayAriaLabel(day, '2026-09-23'));
+    const empty = emptyCalendarDay('2026-09-20');
+    expect(dayAriaLabel(empty, '2026-09-20', 'ראש השנה', null, 1)).toBe('היום, יום ראשון 20 בספטמבר: ראש השנה, אירוע אחד');
+    setCurrentLocale('en');
+    expect(dayAriaLabel(day, '2026-09-23', '', null, 1)).toBe('Monday 7 September: Mood 7, Energy 6, 3 of 5 habits completed, has an entry, one event');
+    expect(dayAriaLabel(empty, '2026-09-23', '', null, 4)).toBe('Sunday 20 September: 4 events');
+    expect(ET.eventMarker(1)).toBe('◆ 1 event');
+    expect(ET.eventMarker(2)).toBe('◆ 2 events');
+  });
+
+  it('a Hebrew month reads the events of its own window (two Gregorian months) and marks October days too', async () => {
+    offerEvents();
+    renderPage('/calendar?system=hebrew&year=5787&month=1');
+    const caption = await screen.findByText('תשרי תשפ״ז', { selector: 'caption' });
+    expect(api.calendar.events).toHaveBeenCalledWith('2026-09-12', '2026-10-11');
+    const table = caption.closest('table') as HTMLElement;
+    await waitFor(() => expect(table.querySelectorAll('.calendar__events')).toHaveLength(2));
+    expect(table.querySelector('button[data-date="2026-09-20"] .calendar__events')).not.toBeNull();
+    expect(table.querySelector('button[data-date="2026-10-03"]')).toHaveAccessibleName(/^יום שבת כ״ב בתשרי תשפ״ז: .*אירוע אחד$/);
+  });
+
+  it('the legend names ◆ and the keyboard hint says that Enter opens the day, in Hebrew and in English', async () => {
+    const first = renderPage('/calendar?year=2026&month=9');
+    await screen.findByText('ספטמבר 2026', { selector: 'caption' });
+    expect(screen.getByText(ET.legend)).toHaveTextContent(/● מסמן יום עם רשומה, ◆ יום עם אירועים\.$/);
+    expect(screen.getByText(ET.keyboardHint)).toHaveTextContent(/Enter לפתיחת היום, עם הרשומות והאירועים שלו\.$/);
+    expect(screen.queryByText(/סיכום היום/, { selector: '.calendar__hint' })).toBeNull();
+    first.unmount();
+
+    setCurrentLocale('en');
+    renderPage('/calendar?year=2026&month=9');
+    await screen.findByText('September 2026', { selector: 'caption' });
+    expect(screen.getByText(ET.legend)).toHaveTextContent(/● marks a day with an entry, ◆ a day with events\.$/);
+    expect(screen.getByText(ET.keyboardHint)).toHaveTextContent(/Enter opens the day with its entries and events\.$/);
+  });
+
+  it('a server without the capability: no events request at all, no mark; the window says why and has no "Add event"', async () => {
+    // An older server (or a rollback): its info has no calendarEvents.
+    act(() => setServerInfo(fakeServerInfo({ calendarEvents: undefined })));
+    const { user } = renderPage('/calendar?year=2026&month=9');
+    await screen.findByText('ספטמבר 2026', { selector: 'caption' });
+    expect(grid().querySelector('.calendar__events')).toBeNull();
+    // The names stay the names of a diary without events.
+    const day7 = screen.getByRole('button', { name: 'יום שני 7 בספטמבר: מצב רוח 7, אנרגיה 6, 3 מתוך 5 הרגלים הושלמו, יש רשומה' });
+
+    await user.click(day7);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(CET.eventsUnavailable)).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: CET.addEvent })).toBeNull();
+    expect(within(dialog).queryByRole('list')).toBeNull();
+    // The entry part works as always.
+    expect(within(dialog).getByRole('button', { name: CET.viewEntries(1) })).toHaveFocus();
+    expect(api.calendar.events).not.toHaveBeenCalled();
+  });
+
+  it('the capability is read where it is current: info that arrives after the page was drawn starts the events read', async () => {
+    renderPage('/calendar?year=2026&month=9');
+    await screen.findByText('ספטמבר 2026', { selector: 'caption' });
+    // No server info yet (still unknown): nothing is asked.
+    expect(api.calendar.events).not.toHaveBeenCalled();
+    offerEvents();
+    await waitFor(() => expect(api.calendar.events).toHaveBeenCalledWith('2026-09-01', '2026-09-30'));
+    expect(await screen.findByRole('button', { name: 'יום ראשון 20 בספטמבר: אירוע אחד' })).toBeInTheDocument();
+    // The server is rolled back: the mark goes, and nothing more is asked.
+    vi.mocked(api.calendar.events).mockClear();
+    act(() => setServerInfo(fakeServerInfo({ calendarEvents: undefined })));
+    await waitFor(() => expect(grid().querySelector('.calendar__events')).toBeNull());
+    expect(screen.getByRole('button', { name: 'יום ראשון 20 בספטמבר: אין נתונים' })).toBeInTheDocument();
+    expect(api.calendar.events).not.toHaveBeenCalled();
+  });
+
+  it('a failed events read leaves the grid as it is; the window says so and "Try again" reads again', async () => {
+    offerEvents();
+    vi.mocked(api.calendar.events).mockRejectedValueOnce(new Error('boom'));
+    const { user } = renderPage('/calendar?year=2026&month=9');
+    await screen.findByText('ספטמבר 2026', { selector: 'caption' });
+    await waitFor(() => expect(api.calendar.events).toHaveBeenCalledTimes(1));
+    // The grid shows, without marks and without an error box of its own.
+    const day7 = screen.getByRole('button', { name: /^יום שני 7 בספטמבר/ });
+    expect(grid().querySelector('.calendar__events')).toBeNull();
+
+    await user.click(day7);
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText(CET.eventsLoadFailed)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: CET.addEvent })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: T.retry }));
+    expect(await within(dialog).findByRole('button', { name: /רופא שיניים/ })).toBeInTheDocument();
+    expect(within(dialog).queryByText(CET.eventsLoadFailed)).toBeNull();
+    // The focus waited on the heading of the list while "Try again" disappeared - never on the page behind.
+    expect(within(dialog).getByRole('heading', { level: 3, name: CET.eventsHeading })).toHaveFocus();
+    expect(api.calendar.events).toHaveBeenCalledTimes(2);
   });
 });
 
