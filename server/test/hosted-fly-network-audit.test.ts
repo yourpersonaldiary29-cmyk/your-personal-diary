@@ -5,7 +5,7 @@
  * fetch - and no other scanned file may name that host in code. The script runs against small throw-away
  * trees (`--root=<dir>`), never against files planted in the project, and once against the project itself.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -29,9 +29,25 @@ function tree(files: Record<string, string>): string {
   return root;
 }
 
-function audit(root?: string): { status: number | null; output: string } {
-  const result = spawnSync(process.execPath, root ? [SCRIPT, `--root=${root}`] : [SCRIPT], { encoding: 'utf8' });
-  return { status: result.status, output: `${result.stdout}\n${result.stderr}` };
+/**
+ * Runs the audit in a child process. Asynchronous on purpose: nine tests that each waited in spawnSync kept the
+ * worker's event loop from its I/O phase for over a minute, and vitest's own worker message then timed out
+ * ("Timeout calling onTaskUpdate") although every test passed. The result has the shape spawnSync gave:
+ * `status` is the close code (null when a signal ended the child), `output` is stdout, a newline, stderr.
+ */
+function audit(root?: string): Promise<{ status: number | null; output: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, root ? [SCRIPT, `--root=${root}`] : [SCRIPT]);
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => { stdout += chunk; });
+    child.stderr.on('data', (chunk: string) => { stderr += chunk; });
+    child.on('error', reject);
+    // 'close', not 'exit': both streams are complete by then.
+    child.on('close', (code) => resolve({ status: code, output: `${stdout}\n${stderr}` }));
+  });
 }
 
 afterEach(() => {
@@ -47,20 +63,20 @@ const GOOD = [
 ].join('\n');
 
 describe('check-no-network.mjs: the Fly API module of the disk button', () => {
-  it('the project passes and the audit names the module and its one host', () => {
-    const result = audit();
+  it('the project passes and the audit names the module and its one host', async () => {
+    const result = await audit();
     expect(result.output).toContain('Network audit passed');
     expect(result.output).toContain(`${FLY} only https://api.machines.dev`);
     expect(result.status).toBe(0);
   });
 
-  it('the module may import node:https, call https.request and name https://api.machines.dev', () => {
-    const result = audit(tree({ [FLY]: GOOD }));
+  it('the module may import node:https, call https.request and name https://api.machines.dev', async () => {
+    const result = await audit(tree({ [FLY]: GOOD }));
     expect(result.output).toContain('Network audit passed');
     expect(result.status).toBe(0);
   });
 
-  it('the module may name no other URL: no other host, no plain http, no look-alike, not the private endpoint', () => {
+  it('the module may name no other URL: no other host, no plain http, no look-alike, not the private endpoint', async () => {
     for (const bad of [
       "export const X = 'https://example.com/v1';",
       "export const X = 'http://api.machines.dev/v1';",
@@ -68,13 +84,13 @@ describe('check-no-network.mjs: the Fly API module of the disk button', () => {
       "export const X = 'https://evil.example/?u=https://api.machines.dev';",
       "export const X = 'http://_api.internal:4280/v1';",
     ]) {
-      const result = audit(tree({ [FLY]: `${GOOD}${bad}\n` }));
+      const result = await audit(tree({ [FLY]: `${GOOD}${bad}\n` }));
       expect({ bad, status: result.status }).toEqual({ bad, status: 1 });
       expect(result.output).toContain(`${FLY}:4`);
     }
   }, 120_000);
 
-  it('the module may use no other network module and make no other outbound call', () => {
+  it('the module may use no other network module and make no other outbound call', async () => {
     for (const bad of [
       "import http from 'node:http';",
       "import http2 from 'node:http2';",
@@ -88,12 +104,12 @@ describe('check-no-network.mjs: the Fly API module of the disk button', () => {
       'export const n = () => net.connect(443);',
       "export const w = () => new WebSocket('wss://x');",
     ]) {
-      const result = audit(tree({ [FLY]: `${GOOD}${bad}\n` }));
+      const result = await audit(tree({ [FLY]: `${GOOD}${bad}\n` }));
       expect({ bad, status: result.status }).toEqual({ bad, status: 1 });
     }
   }, 120_000);
 
-  it('its one https.request takes the checked URL only: no other host in options, no second call, no https.get or Agent, no URL from pieces, node:https never handed on', () => {
+  it('its one https.request takes the checked URL only: no other host in options, no second call, no https.get or Agent, no URL from pieces, node:https never handed on', async () => {
     const cases: Array<[string, string]> = [
       ['a host in options', "export const a = () => https.request({ hostname: 'evil.example', path: '/' });"],
       ['a host next to the URL', "export const b = (url: string) => https.request(new URL(url), { host: 'evil.example' });"],
@@ -111,24 +127,24 @@ describe('check-no-network.mjs: the Fly API module of the disk button', () => {
       ['import() of node:tls', "export const k = () => import('node:tls');"],
     ];
     for (const [label, bad] of cases) {
-      const result = audit(tree({ [FLY]: `${GOOD}${bad}\n` }));
+      const result = await audit(tree({ [FLY]: `${GOOD}${bad}\n` }));
       expect({ label, status: result.status }).toEqual({ label, status: 1 });
       expect(result.output, label).toContain(`${FLY}:4`);
     }
     // A second call of the right form is one call site too many.
-    const twice = audit(tree({ [FLY]: `${GOOD}export const again = (url: string) => https.request(new URL(url), { method: 'GET' });\n` }));
+    const twice = await audit(tree({ [FLY]: `${GOOD}export const again = (url: string) => https.request(new URL(url), { method: 'GET' });\n` }));
     expect(twice.status).toBe(1);
     expect(twice.output).toContain('in one place only (found 2)');
     // Another file cannot load node:https through import() either; a type of it is no import.
-    const dynamic = audit(tree({ [FLY]: GOOD, 'server/src/hosted/disk.ts': "export const t = () => import('node:https');\n" }));
+    const dynamic = await audit(tree({ [FLY]: GOOD, 'server/src/hosted/disk.ts': "export const t = () => import('node:https');\n" }));
     expect(dynamic.status).toBe(1);
     expect(dynamic.output).toContain('server/src/hosted/disk.ts:1');
-    const typeOnly = audit(tree({ [FLY]: GOOD, 'server/src/hosted/disk.ts': "export type Https = typeof import('node:https');\n" }));
+    const typeOnly = await audit(tree({ [FLY]: GOOD, 'server/src/hosted/disk.ts': "export type Https = typeof import('node:https');\n" }));
     expect(typeOnly.output).toContain('Network audit passed');
     expect(typeOnly.status).toBe(0);
   }, 180_000);
 
-  it('no other file may name the host or open the connection - not another hosted module, a route, remote/, shared/ or the frontend', () => {
+  it('no other file may name the host or open the connection - not another hosted module, a route, remote/, shared/ or the frontend', async () => {
     const cases: Array<[string, string]> = [
       ['server/src/hosted/disk.ts', "export const BASE = 'https://api.machines.dev/v1';"],
       ['server/src/hosted/disk.ts', "export const HOST = 'api.machines.dev';"],
@@ -141,13 +157,13 @@ describe('check-no-network.mjs: the Fly API module of the disk button', () => {
       ['mobile/core/fly.ts', "export const HOST = 'api.machines.dev';"],
     ];
     for (const [file, text] of cases) {
-      const result = audit(tree({ [FLY]: GOOD, [file]: `${text}\n` }));
+      const result = await audit(tree({ [FLY]: GOOD, [file]: `${text}\n` }));
       expect({ file, text, status: result.status }).toEqual({ file, text, status: 1 });
       expect(result.output).toContain(file);
     }
   }, 120_000);
 
-  it('the other spellings of a load, a host or a connection are seen too: getBuiltinModule, createRequire, backticks, split lines, .mts / .cts, a code line starting with *, host pieces and escapes, named imports, new Socket', () => {
+  it('the other spellings of a load, a host or a connection are seen too: getBuiltinModule, createRequire, backticks, split lines, .mts / .cts, a code line starting with *, host pieces and escapes, named imports, new Socket', async () => {
     const DISK = 'server/src/hosted/disk.ts';
     const cases: Array<[string, string, string]> = [
       ['process.getBuiltinModule', DISK, "export const a = () => process.getBuiltinModule('node:https');"],
@@ -188,26 +204,26 @@ describe('check-no-network.mjs: the Fly API module of the disk button', () => {
     ];
     for (const [label, file, text] of cases) {
       const files = file === FLY ? { [FLY]: `${GOOD}${text}\n` } : { [FLY]: GOOD, [file]: `${text}\n` };
-      const result = audit(tree(files));
+      const result = await audit(tree(files));
       expect({ label, status: result.status }).toEqual({ label, status: 1 });
       expect(result.output, label).toContain(file);
     }
   }, 240_000);
 
-  it('a comment may mention the host (documentation is never fetched), like every other host', () => {
-    const result = audit(tree({ [FLY]: GOOD, 'server/src/hosted/disk.ts': '// the Fly Machines API at api.machines.dev\n/**\n * https://api.machines.dev/v1\n */\nexport const x = 1;\n' }));
+  it('a comment may mention the host (documentation is never fetched), like every other host', async () => {
+    const result = await audit(tree({ [FLY]: GOOD, 'server/src/hosted/disk.ts': '// the Fly Machines API at api.machines.dev\n/**\n * https://api.machines.dev/v1\n */\nexport const x = 1;\n' }));
     expect(result.output).toContain('Network audit passed');
     expect(result.status).toBe(0);
   });
 
-  it("a '//' inside a string before a real comment does not hide that comment; the allowed imports of node:net / node:http stay allowed", () => {
+  it("a '//' inside a string before a real comment does not hide that comment; the allowed imports of node:net / node:http stay allowed", async () => {
     const files = {
       [FLY]: GOOD,
       'server/src/hosted/doc.ts': "export const s = 'a//b'; /* start\n * https://example.com/doc\n */\nexport const y = 2;\n",
       'server/src/hosted/listen.ts': "import http from 'node:http';\nimport net from 'node:net';\nimport type { Server } from 'node:http';\nexport const make = (): Server => http.createServer();\nexport const isIp = (h: string) => net.isIP(h);\n",
       'server/src/hosted/paths.ts': "import { createRequire } from 'node:module';\nexport const load = (id: string) => createRequire(import.meta.url)(id);\n",
     };
-    const result = audit(tree(files));
+    const result = await audit(tree(files));
     expect(result.output).toContain('Network audit passed');
     expect(result.status).toBe(0);
   });
