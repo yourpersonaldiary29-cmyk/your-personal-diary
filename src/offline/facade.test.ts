@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monthViewContaining, monthViewFor } from '@shared/calendars/month-view';
 import type { SyncOp } from '@shared/sync';
-import type { CalendarDay, CalendarEvent, CalendarEventInput, DaySummary, EntryInput, EntryPage } from '@shared/types';
+import type { CalendarDay, CalendarEvent, CalendarEventInput, DaySummary, EntryInput, EntryPage, HabitInput } from '@shared/types';
 import * as api from '@/api';
 import { __setApiBaseForTests, ApiClientError, isConnectionError, request, setApiTransport, withQuery, type ApiTransport } from '@/api/client';
 import { __resetConnectionForTests } from '@/api/connection';
@@ -1458,6 +1458,136 @@ describe('calendar events in every window, with and without a connection (sectio
     const notes = offline.notes.list();
     expect(notes.map((n) => n.reason)).toEqual(['won']);
     expect(JSON.stringify(notes[0])).toContain('Dentist (moved by Noa)');
+  });
+
+  // The same rule for ENTRIES (hygiene 1, E5): a change queued behind an entry create whose answer was lost is
+  // made on the create's OWN version (`createdAt`; a create writes createdAt = updatedAt, in the fake server as
+  // in the real one), so another device's edit since meets the server's conflict rule and both sides get a true
+  // note. Habits keep the older rule (the record as answered): the last test pins it.
+
+  /** An entry created online whose upload the server applies while the answer is lost; offline right after it. */
+  async function loseEntryCreate(input: EntryInput) {
+    loseNextOpAnswer();
+    const made = await api.entries.create(input);
+    expect(made.id).toBeLessThan(0);
+    expect(server.mode).toBe('down');
+    expect([...server.diary(DANA).entries.values()].map((e) => e.title)).toEqual([input.title]);
+    return made;
+  }
+  const entriesOnServer = () => [...server.diary(DANA).entries.values()].map((e) => `${e.id} ${e.title}`);
+
+  it('E5 an entry changed behind a create whose answer was lost, another device edited it AFTER that change: the server keeps the other edit, ONE "lost" note holds his own version', async () => {
+    await device();
+    const made = await loseEntryCreate(entryInput('On the bus'));
+    const [created] = server.diary(DANA).entries.values();
+    expect(created.updatedAt).toBe(created.createdAt);
+    await api.entries.update(made.id, entryInput('On the bus', { body: 'On the bus body, and one more paragraph' }));
+    expect(offline.pending().map((p) => p.label.kind)).toEqual(['entry.create', 'entry.update']);
+    // The evening's edit on the computer, a minute after his change (a fixed gap: the device's estimate of the
+    // server's clock may be a few ms ahead, which must not decide the test).
+    server.editEntry(DANA, created.id, { title: 'In the evening', body: 'The evening edit' }, new Date(Date.now() + 60_000).toISOString());
+    await upload();
+    expect(offline.pending()).toEqual([]);
+    expect(entriesOnServer()).toEqual([`${created.id} In the evening`]);
+    expect(server.diary(DANA).entries.get(created.id)?.body).toBe('The evening edit');
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged', 'conflict-lost']);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => [n.label.kind, n.reason])).toEqual([['entry.update', 'lost']]);
+    expect(notes[0].mine).toMatchObject({ title: 'On the bus', body: 'On the bus body, and one more paragraph' });
+    // The base sent was the create's own version.
+    const update = server.calls('/api/sync/op').map((r) => r.body as { kind: string; base?: unknown }).filter((b) => b.kind === 'entry.update');
+    expect(update.map((b) => b.base)).toEqual([created.createdAt]);
+  });
+
+  it('E5 the same with the other device\'s edit BEFORE his change: his change wins, ONE "won" note holds the other version', async () => {
+    await device();
+    const made = await loseEntryCreate(entryInput('On the bus'));
+    const [created] = server.diary(DANA).entries.values();
+    // The other device's edit: right after the create, before his change below.
+    server.editEntry(DANA, created.id, { title: 'In the evening', body: 'The evening edit' }, new Date(Date.parse(created.createdAt) + 1).toISOString());
+    await tick();
+    await tick();
+    await api.entries.update(made.id, entryInput('On the bus, mine', { body: 'One more paragraph' }));
+    await upload();
+    expect(offline.pending()).toEqual([]);
+    expect(entriesOnServer()).toEqual([`${created.id} On the bus, mine`]);
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged', 'conflict-won']);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => [n.label.kind, n.reason])).toEqual([['entry.update', 'won']]);
+    expect(notes[0].other).toMatchObject({ title: 'In the evening', body: 'The evening edit' });
+  });
+
+  it('E5 no other device: the change behind the lost answer is applied, no note (the ordinary lost answer stays silent)', async () => {
+    await device();
+    const made = await loseEntryCreate(entryInput('On the bus'));
+    const [created] = server.diary(DANA).entries.values();
+    await api.entries.update(made.id, entryInput('On the bus, mine'));
+    await api.entries.update(made.id, entryInput('On the bus, mine again'));
+    await upload();
+    expect(offline.pending()).toEqual([]);
+    expect(entriesOnServer()).toEqual([`${created.id} On the bus, mine again`]);
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged', 'applied']);
+    expect(offline.notes.list()).toEqual([]);
+  });
+
+  it('E5 the entry was deleted on another device meanwhile: the change is not applied and he gets the "gone" note, as before', async () => {
+    await device();
+    const made = await loseEntryCreate(entryInput('On the bus'));
+    const [created] = server.diary(DANA).entries.values();
+    await api.entries.update(made.id, entryInput('On the bus, mine'));
+    server.deleteEntry(DANA, created.id);
+    await upload();
+    expect(offline.pending()).toEqual([]);
+    expect(entriesOnServer()).toEqual([]);
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged', 'gone']);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => [n.label.kind, n.reason])).toEqual([['entry.update', 'gone']]);
+    expect(notes[0].mine).toMatchObject({ title: 'On the bus, mine' });
+    const update = server.calls('/api/sync/op').map((r) => r.body as { kind: string; base?: unknown }).filter((b) => b.kind === 'entry.update');
+    expect(update).toHaveLength(1);
+    expect('base' in update[0]).toBe(false);
+  });
+
+  it('E5 HABITS keep the older rule: a habit changed behind a create whose answer was lost takes the habit as answered for its base', async () => {
+    await device();
+    const water: HabitInput = { name: 'Water', description: '', target: 8, unit: 'glasses', frequency: 'daily', reminderTime: null, reminderEnabled: false };
+    loseNextOpAnswer();
+    const made = await api.habits.create(water);
+    expect(made.id).toBeLessThan(0);
+    expect(server.mode).toBe('down');
+    const [created] = server.diary(DANA).habits.values();
+    await api.habits.update(made.id, { ...water, target: 10 });
+    // No other device: applied, no note.
+    await upload();
+    expect(offline.pending()).toEqual([]);
+    expect(server.diary(DANA).habits.get(created.id)).toMatchObject({ name: 'Water', target: 10 });
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged', 'applied']);
+    expect(offline.notes.list()).toEqual([]);
+    // The base sent is the habit's content as the retried create's answer held it - never a version.
+    const update = server.calls('/api/sync/op').map((r) => r.body as { kind: string; base?: unknown }).filter((b) => b.kind === 'habit.update');
+    expect(update.map((b) => b.base)).toEqual([{ name: 'Water', description: '', target: 8, unit: 'glasses', frequency: 'daily', reminderTime: null, reminderEnabled: false }]);
+  });
+
+  it('E5 HABITS, the KNOWN hole the older rule leaves (LATER): another device renames the habit after his change, and his change is applied over the rename WITHOUT a note', async () => {
+    // This test pins today's silent result on purpose, so that it is visible. Whoever builds the habit half of
+    // E5 (a normaliser the app shares with the server, or a version for habits) changes it on purpose: the
+    // rename must then end in a true note instead.
+    await device();
+    const water: HabitInput = { name: 'Water', description: '', target: 8, unit: 'glasses', frequency: 'daily', reminderTime: null, reminderEnabled: false };
+    loseNextOpAnswer();
+    const made = await api.habits.create(water);
+    expect(made.id).toBeLessThan(0);
+    const [created] = server.diary(DANA).habits.values();
+    await api.habits.update(made.id, { ...water, target: 10 });
+    server.editHabit(DANA, created.id, { name: 'Water (evening)' }, new Date(Date.now() + 60_000).toISOString());
+    await upload();
+    expect(offline.pending()).toEqual([]);
+    expect(server.diary(DANA).habits.get(created.id)).toMatchObject({ name: 'Water', target: 10 });
+    expect(offline.__engineForTests()!.journal.all().map((j) => j.result.outcome)).toEqual(['unchanged', 'applied']);
+    expect(offline.notes.list()).toEqual([]);
+    // The base sent was the habit as the retried create's answer held it: already the other device's name.
+    const update = server.calls('/api/sync/op').map((r) => r.body as { kind: string; base?: { name?: string } }).filter((b) => b.kind === 'habit.update');
+    expect(update.map((b) => b.base?.name)).toEqual(['Water (evening)']);
   });
 
   it('R10 one record, one chain: a change made on the server-id line has the record key c:<clientId> and waits behind the create, also while a 500 holds the create back', async () => {

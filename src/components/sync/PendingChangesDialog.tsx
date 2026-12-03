@@ -7,7 +7,8 @@
  *    rejected change (the entry form, prefilled);
  *  - calendar events: their own lines (shell.sync.reason.calEvent*), [Copy text] wherever a version
  *    exists (name, date, times, description, reminder), [OK] or [Discard];
- *  - habits, logs and settings: one line and [OK].
+ *  - habits, logs and settings: one line and [OK], or [Discard] instead for a change the server refused, one
+ *    too large, or a blocked one.
  * Nothing here deletes a note without the user's action; nothing adds to the diary by itself.
  */
 import { useId, useState } from 'react';

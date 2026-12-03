@@ -406,12 +406,14 @@ export class Replayer {
     }
     const outcome = prev.result.outcome;
     const produced = outcome === 'applied' || outcome === 'conflict-won' || outcome === 'unchanged';
-    // A calendar-event create answered `unchanged` (its first answer was lost) carries the event as it is NOW:
-    // another device may have renamed or moved it since. The change queued behind the create was made on the
-    // create's OWN version, the event's `createdAt` (a create writes createdAt = updatedAt): that is its base,
+    // An entry or calendar-event create answered `unchanged` (its first answer was lost) carries the record as it
+    // is NOW: another device may have edited it since. The change queued behind the create was made on the
+    // create's OWN version, the record's `createdAt` (a create writes createdAt = updatedAt): that is its base,
     // so a change made elsewhere since meets the server's conflict rule (a true "won" / "lost" note) instead of
-    // being overwritten silently. (Entries and habits keep the older rule: the record as answered.)
-    const ownVersion = prev.sent.kind === 'calEvent.create' && outcome === 'unchanged';
+    // being overwritten silently. Habits keep the older rule (the record as answered): their base is content,
+    // not a version, and the server trims a habit's text where the app does not, so a base built from what the
+    // app sent would give false notes.
+    const ownVersion = (prev.sent.kind === 'entry.create' || prev.sent.kind === 'calEvent.create') && outcome === 'unchanged';
     const base = produced ? (ownVersion ? createdVersionOf(op, prev.result.record) : baseFromRecord(op, prev.result.record)) : (prev.sent as { base?: unknown }).base;
     if (base === undefined) delete op.base;
     else op.base = base;
@@ -716,12 +718,23 @@ function baseFromRecord(op: SyncOp, record: SyncOpResult['record']): unknown {
 }
 
 /**
- * The base of a calendar-event change queued behind a create whose answer was `unchanged`: the version the
- * create itself made (`createdAt`; see `resolveBase`). Undefined when the server no longer holds the event.
+ * The base of an entry or calendar-event change queued behind a create whose answer was `unchanged`: the
+ * version the create itself made (`createdAt`; see `resolveBase`). Undefined when the server no longer holds
+ * the record, and for every other kind: habits keep the older rule (see `resolveBase`), so a habit operation
+ * never takes this branch. (Exported for its own test: `ownVersion` in `resolveBase` already keeps habits out,
+ * so only a direct test shows that this kind check holds as well.)
  */
-function createdVersionOf(op: SyncOp, record: SyncOpResult['record']): string | undefined {
-  if (op.kind !== 'calEvent.update' && op.kind !== 'calEvent.delete') return undefined;
-  return record && 'startTime' in record ? (record as CalendarEvent).createdAt : undefined;
+export function createdVersionOf(op: SyncOp, record: SyncOpResult['record']): string | undefined {
+  switch (op.kind) {
+    case 'entry.update':
+    case 'entry.delete':
+      return record && 'body' in record ? (record as Entry).createdAt : undefined;
+    case 'calEvent.update':
+    case 'calEvent.delete':
+      return record && 'startTime' in record ? (record as CalendarEvent).createdAt : undefined;
+    default:
+      return undefined;
+  }
 }
 
 /** The id the pages see for a queued operation's record: the id map under the operation's own kind (`idKindOf`), then the hints. */

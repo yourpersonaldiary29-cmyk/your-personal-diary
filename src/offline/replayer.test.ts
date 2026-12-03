@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CalendarEvent, CalendarEventInput, Entry, EntryInput, HabitInput } from '@shared/types';
+import type { CalendarEvent, CalendarEventInput, Entry, EntryInput, Habit, HabitInput } from '@shared/types';
 import * as api from '@/api';
 import { request } from '@/api/client';
 import { labelText, noteActions, noteCopyText, noteRecordId, noteRecordKind, noteText } from '@/components/sync/labels';
@@ -12,7 +12,7 @@ import type { QueuedOp } from './types';
 import { offline } from './index';
 import { aokBytes, armKeys, fetchSyncKey, META } from './keys';
 import { isPendingRecord } from './optimistic';
-import { CLAIMED_ANSWER_MS, __setOpTimeoutForTests, displayIdOf } from './replayer';
+import { CLAIMED_ANSWER_MS, __setOpTimeoutForTests, createdVersionOf, displayIdOf } from './replayer';
 import { ONLINE_CONFIRM_MS } from './facade';
 import { BINDING_KEY, tokenTagOf } from './session';
 import { getSyncStatus } from './status';
@@ -1057,6 +1057,53 @@ describe('calendar events: written without a connection, uploaded later', () => 
     expect(server.diary(DANA).calEvents.get(7)?.name).toBe('Event seven, other');
   }, 30000);
 
+  it('habit 7 and entry 7 are different records for the pending marks: a waiting habit change (or log) never marks entry 7, and a waiting entry change never marks habit 7', async () => {
+    const old = '2026-10-20T08:00:00.000Z';
+    for (let i = 0; i < 7; i++) {
+      server.seedEntry(DANA, { title: `Entry ${i + 1}` }, old);
+      server.seedHabit(DANA, { name: `Habit ${i + 1}` }, old);
+    }
+    await bootDevice({ server, rememberMe: true, app: true });
+    await api.entries.get(7);
+    expect((await api.habits.list()).map((h) => h.id)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    server.mode = 'down';
+    // A habit log alone: the habit waits, entry 7 does not.
+    await api.habits.log({ habitId: 7, date: '2026-10-23', value: 3 });
+    expect(offline.hasPending('habit', 7)).toBe(true);
+    expect(offline.hasPending('entry', 7)).toBe(false);
+    // A change of habit 7 itself: the same.
+    await api.habits.update(7, { ...HABIT, name: 'Habit seven, mine' });
+    expect(offline.pending().map((p) => p.label.kind)).toEqual(['log.set', 'habit.update']);
+    expect(offline.hasPending('habit', 7)).toBe(true);
+    expect(offline.hasPending('entry', 7)).toBe(false);
+    expect(offline.hasPending('calEvent', 7)).toBe(false);
+    // A change of entry 7: now the entry waits too.
+    await api.entries.update(7, entryInput('Entry seven, mine'));
+    expect(offline.hasPending('entry', 7)).toBe(true);
+    expect(offline.hasPending('habit', 7)).toBe(true);
+    server.mode = 'online';
+    await offline.drain();
+    expect(offline.hasPending('entry', 7)).toBe(false);
+    expect(offline.hasPending('habit', 7)).toBe(false);
+  }, 30000);
+
+  it('an entry change alone leaves habit 7 unmarked', async () => {
+    const old = '2026-10-20T08:00:00.000Z';
+    for (let i = 0; i < 7; i++) {
+      server.seedEntry(DANA, { title: `Entry ${i + 1}` }, old);
+      server.seedHabit(DANA, { name: `Habit ${i + 1}` }, old);
+    }
+    await bootDevice({ server, rememberMe: true, app: true });
+    await api.entries.get(7);
+    await api.habits.list();
+    server.mode = 'down';
+    await api.entries.update(7, entryInput('Entry seven, mine'));
+    expect(offline.pending().map((p) => p.label.kind)).toEqual(['entry.update']);
+    expect(offline.hasPending('entry', 7)).toBe(true);
+    expect(offline.hasPending('habit', 7)).toBe(false);
+    expect(offline.hasPending('calEvent', 7)).toBe(false);
+  }, 30000);
+
   it('every outcome of an event upload leaves the entry kinds\' note, and each keeps the person\'s text reachable through "Copy text"', async () => {
     const old = '2026-10-20T08:00:00.000Z';
     const names = ['Lost', 'Won', 'Gone', 'DeleteLost', 'DeleteWon', 'Stale'];
@@ -1353,5 +1400,31 @@ describe('displayIdOf: an explicit kind per operation (the old kinds get exactly
     expect(displayIdOf(idmap, ev(`c:${cV}`))).toBe(7);
     expect(displayIdOf(idmap, ev(`c:${cE}`))).toBe(-3); // an entry's client id is not an event's: the hint
     expect(displayIdOf(idmap, ev('i:7'))).toBe(7);
+  });
+});
+
+describe('createdVersionOf: the create\'s own version, for entries and calendar events only (hygiene 1, E5)', () => {
+  it('an entry or event change gets the record\'s createdAt; a habit, log or settings operation never does, even when its record carries a createdAt', () => {
+    const base = { v: 1 as const, account: DANA, opId: 'x', editedAt: '2026-10-23T08:00:00.000Z', epoch: 'e' };
+    const created = '2026-10-20T08:00:00.000Z';
+    const later = '2026-10-21T08:00:00.000Z';
+    const entry = { id: 7, ...entryInput('e'), createdAt: created, updatedAt: later } as Entry;
+    const event = { id: 7, ...eventInput('v'), createdAt: created, updatedAt: later, clientId: null } as CalendarEvent;
+    // A real habit record carries a createdAt too (shared/types.ts): the kind check alone must keep it out.
+    const habit: Habit = { id: 7, ...HABIT, isArchived: false, sortOrder: 0, createdAt: created };
+    expect(createdVersionOf({ ...base, kind: 'entry.update', target: { id: 7 }, payload: entryInput('e') }, entry)).toBe(created);
+    expect(createdVersionOf({ ...base, kind: 'entry.delete', target: { id: 7 } }, entry)).toBe(created);
+    expect(createdVersionOf({ ...base, kind: 'calEvent.update', target: { id: 7 }, payload: eventInput('v') }, event)).toBe(created);
+    expect(createdVersionOf({ ...base, kind: 'calEvent.delete', target: { id: 7 } }, event)).toBe(created);
+    // The server no longer holds the record, or the record is of another kind: no base from here.
+    expect(createdVersionOf({ ...base, kind: 'entry.update', target: { id: 7 }, payload: entryInput('e') }, null)).toBeUndefined();
+    expect(createdVersionOf({ ...base, kind: 'entry.update', target: { id: 7 }, payload: entryInput('e') }, event)).toBeUndefined();
+    expect(createdVersionOf({ ...base, kind: 'calEvent.update', target: { id: 7 }, payload: eventInput('v') }, entry)).toBeUndefined();
+    // Every other kind: undefined, whatever the record holds.
+    expect(createdVersionOf({ ...base, kind: 'habit.update', target: { id: 7 }, payload: HABIT }, habit)).toBeUndefined();
+    expect(createdVersionOf({ ...base, kind: 'habit.update', target: { id: 7 }, payload: HABIT }, entry)).toBeUndefined();
+    expect(createdVersionOf({ ...base, kind: 'habit.archive', target: { id: 7 }, payload: { archived: true } }, entry)).toBeUndefined();
+    expect(createdVersionOf({ ...base, kind: 'log.set', habit: { id: 7 }, date: '2026-10-23', payload: { value: 1, note: '' } }, entry)).toBeUndefined();
+    expect(createdVersionOf({ ...base, kind: 'settings.patch', payload: { theme: 'dark' } }, entry)).toBeUndefined();
   });
 });

@@ -203,6 +203,21 @@ describe('entries', () => {
     expect(countEntries(db)).toBe(1);
   });
 
+  it('entry.create retried after an update by another device: unchanged with the CURRENT row, whose createdAt is still the create\'s own version (the app\'s base for a change queued behind a lost create)', async () => {
+    const { db, epoch } = await freshDb();
+    const clientId = randomUUID();
+    const create = base(epoch, 'entry.create', T(1), { clientId, payload: entryPayload() });
+    const created = run(db, create).record as Entry;
+    expect(created).toMatchObject({ createdAt: T(1), updatedAt: T(1) });
+    const other = run(db, base(epoch, 'entry.update', T(5), { target: { id: created.id }, base: created.updatedAt, payload: entryPayload({ title: 'In the evening' }) }));
+    expect(other.outcome).toBe('applied');
+    const again = run(db, create);
+    expect(again.outcome).toBe('unchanged');
+    expect(again.record).toMatchObject({ id: created.id, title: 'In the evening', createdAt: T(1), updatedAt: T(5) });
+    // A change made on the create's own version therefore meets the conflict rule, never a matching base.
+    expect((again.record as Entry).updatedAt).not.toBe(created.updatedAt);
+  });
+
   it('a device clock in the future is clamped to the server time', async () => {
     const { db, epoch } = await freshDb();
     const r = run(db, base(epoch, 'entry.create', '2030-01-01T00:00:00.000Z', { clientId: randomUUID(), payload: entryPayload() }));

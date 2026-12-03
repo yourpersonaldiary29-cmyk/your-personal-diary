@@ -28,7 +28,7 @@
  *    rest only with "Remember me" on an app). `offline.unlockWithPassword` checks a password on the
  *    device while the server is out of reach; `offline.canUnlockWithPassword` says whether a wrap exists.
  */
-import type { SyncKeyResponse, SyncOpKind } from '@shared/sync';
+import type { SyncKeyResponse } from '@shared/sync';
 import type { ServerInfo, UserProfile } from '@shared/types';
 import { LOCKED_EVENT, UNAUTHORIZED_EVENT, getToken, isConnectionError, isApiClientError } from '@/api/client';
 import { getServerInfo, setServerInfo } from '@/api/connection';
@@ -642,17 +642,17 @@ export const offline = {
   },
 
   /**
-   * True when a pending operation exists for the record the page shows. Entry 7 and calendar event 7
-   * share the record key `i:7`: an event's operations count only for an event, and only they do. (The
-   * entry and habit sides are as they were.)
+   * True when a pending operation exists for the record the page shows. Entry 7, habit 7 and calendar
+   * event 7 share the record key `i:7`, so a row counts only when it is an operation of THAT kind of record
+   * (`idKindOf`) with that key; for a habit also a log of it (its chain starts with `log:<key>:`).
+   * `idKindOf` gives logs and settings 'entry', but their record keys (`l:...`, `settings`) never equal an
+   * entry's key (`i:<id>` or `c:<clientId>`), so they never mark an entry.
    */
   hasPending(kind: IdKind, id: number): boolean {
     if (!engine) return false;
     const key = engine.idmap.recordKey(kind, id);
     if (!key) return false;
-    const isEvent = (l: { q: { op: { kind: SyncOpKind } } }) => idKindOf(l.q.op.kind) === 'calEvent';
-    if (kind === 'calEvent') return engine.outbox.rows.some((l) => isEvent(l) && l.q.record === key);
-    return engine.outbox.rows.some((l) => !isEvent(l) && (l.q.record === key || (kind === 'habit' && l.q.chain.startsWith(`log:${key}:`))));
+    return engine.outbox.rows.some((l) => (idKindOf(l.q.op.kind) === kind && l.q.record === key) || (kind === 'habit' && l.q.chain.startsWith(`log:${key}:`)));
   },
 
   /**

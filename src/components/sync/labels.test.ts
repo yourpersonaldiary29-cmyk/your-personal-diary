@@ -222,11 +222,31 @@ describe('the note line of a calendar event is about the event, never the entry\
     expect(noteText(note(habitUpdate, 'gone', { label: { kind: 'habit.update', habitName: 'Water' } }))).toBe(tr('shell.sync.reason.otherLost', { label: labelText({ kind: 'habit.update', habitName: 'Water' }) }));
   });
 
-  it('an event without a name (a delete the engine had not seen) keeps the event\'s line with an empty name, as its label does - never "Untitled entry"', () => {
+  it('an event without a name in its label (a delete the engine had not seen) takes the name from the note\'s other version, the server\'s event', () => {
+    const other = { other: { ...EVENT, id: 7, name: ' Dentist ' } };
     for (const title of [undefined, '   ']) {
-      const line = noteText(note(eventDelete, 'deleteWon', { label: { kind: 'calEvent.delete', title } }));
-      expect(line).toBe(tr('shell.sync.reason.calEventDeleteWon', { name: '' }));
-      expect(line).not.toContain(tr('entries.untitled'));
+      for (const [reason, key] of [['deleteWon', 'shell.sync.reason.calEventDeleteWon'], ['deleteLost', 'shell.sync.reason.calEventDeleteLost']] as const) {
+        const line = noteText(note(eventDelete, reason, { label: { kind: 'calEvent.delete', title }, ...other }));
+        expect(line).toBe(tr(key, { name: 'Dentist' }));
+        expect(line).not.toContain(tr('entries.untitled'));
+      }
     }
+  });
+
+  it('an event without a name and without an other version keeps the event\'s line with an empty name - never "Untitled entry"', () => {
+    for (const title of [undefined, '   ']) {
+      for (const [reason, key] of [['deleteWon', 'shell.sync.reason.calEventDeleteWon'], ['deleteLost', 'shell.sync.reason.calEventDeleteLost']] as const) {
+        const line = noteText(note(eventDelete, reason, { label: { kind: 'calEvent.delete', title } }));
+        expect(line).toBe(tr(key, { name: '' }));
+        expect(line).not.toContain(tr('entries.untitled'));
+      }
+    }
+  });
+
+  it('an event whose label has its own name keeps it, never the other device\'s (perhaps renamed) name', () => {
+    const other = { other: { ...EVENT, id: 7, name: 'Dentist (renamed elsewhere)' } };
+    expect(noteText(note(eventDelete, 'deleteWon', { label: { kind: 'calEvent.delete', title: 'Dentist' }, ...other }))).toBe(tr('shell.sync.reason.calEventDeleteWon', { name: 'Dentist' }));
+    expect(noteText(note(eventDelete, 'deleteLost', { label: { kind: 'calEvent.delete', title: ' Dentist ' }, ...other }))).toBe(tr('shell.sync.reason.calEventDeleteLost', { name: 'Dentist' }));
+    expect(noteText(note(eventUpdate, 'lost', { label: { kind: 'calEvent.update', title: 'Dentist', date: '2026-10-23' }, mineCalEvent: EVENT, ...other }))).toBe(tr('shell.sync.reason.calEventLost', { name: 'Dentist' }));
   });
 });

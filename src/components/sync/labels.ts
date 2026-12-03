@@ -99,10 +99,14 @@ const CAL_EVENT_REASON_KEYS: Partial<Record<SyncNote['reason'], string>> = {
   deleteWon: 'shell.sync.reason.calEventDeleteWon',
 };
 
-/** The note's one line (section 4.9 table). */
+/**
+ * The note's one line (section 4.9 table). A calendar event's name is its label's; only when the label has
+ * none (a delete of an event this device's engine had not shown) the name of the note's other version, the
+ * server's event, which such a note always holds.
+ */
 export function noteText(note: SyncNote): string {
   const calEventKey = isCalEventNote(note) ? CAL_EVENT_REASON_KEYS[note.reason] : undefined;
-  if (calEventKey) return tr(calEventKey, { name: (note.label.title ?? '').trim() });
+  if (calEventKey) return tr(calEventKey, { name: (note.label.title ?? '').trim() || (calEventOtherOf(note)?.name ?? '').trim() });
   const title = titleOf(note.label.title);
   const entry = isEntryNote(note);
   switch (note.reason) {
