@@ -90,11 +90,21 @@ export function noteRecordKind(note: SyncNote): IdKind {
   return 'habit';
 }
 
+/** A calendar event's own lines for the five reasons that name the record (its label's `title` is the event's name). */
+const CAL_EVENT_REASON_KEYS: Partial<Record<SyncNote['reason'], string>> = {
+  lost: 'shell.sync.reason.calEventLost',
+  won: 'shell.sync.reason.calEventWon',
+  gone: 'shell.sync.reason.calEventGone',
+  deleteLost: 'shell.sync.reason.calEventDeleteLost',
+  deleteWon: 'shell.sync.reason.calEventDeleteWon',
+};
+
 /** The note's one line (section 4.9 table). */
 export function noteText(note: SyncNote): string {
+  const calEventKey = isCalEventNote(note) ? CAL_EVENT_REASON_KEYS[note.reason] : undefined;
+  if (calEventKey) return tr(calEventKey, { name: (note.label.title ?? '').trim() });
   const title = titleOf(note.label.title);
-  // A calendar event gets the entry lines (its label's `title` is the event's name).
-  const entry = isEntryNote(note) || isCalEventNote(note);
+  const entry = isEntryNote(note);
   switch (note.reason) {
     case 'lost':
       return tr('shell.sync.reason.lost', { title });

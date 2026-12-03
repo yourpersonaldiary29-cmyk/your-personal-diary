@@ -245,6 +245,12 @@ const messages: Record<string, string> = {
   'shell.sync.reason.gone': '\'{title}\' was deleted on another device. Your change was not applied.',
   'shell.sync.reason.deleteLost': '\'{title}\' was changed on another device after you deleted it, so it was not deleted.',
   'shell.sync.reason.deleteWon': '\'{title}\' was deleted, but it had been changed on another device.',
+  // A calendar event's note, for the same five reasons ({name} = the event's name)
+  'shell.sync.reason.calEventLost': 'The calendar event \'{name}\' was changed on another device after your change; the newer version was kept.',
+  'shell.sync.reason.calEventWon': 'The calendar event \'{name}\' was also changed on another device; your newer version was kept.',
+  'shell.sync.reason.calEventGone': 'The calendar event \'{name}\' was deleted on another device. Your change was not applied.',
+  'shell.sync.reason.calEventDeleteLost': 'The calendar event \'{name}\' was changed on another device after you deleted it, so it was not deleted.',
+  'shell.sync.reason.calEventDeleteWon': 'The calendar event \'{name}\' was deleted, but it had been changed on another device.',
   'shell.sync.reason.stale': 'Your diary was restored from a backup after this change; it was not applied.',
   'shell.sync.reason.otherLost': '{label}: the value from the other device was kept.',
   'shell.sync.reason.otherWon': '{label}: your newer value was kept; it had been changed on another device too.',

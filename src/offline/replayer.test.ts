@@ -1113,7 +1113,8 @@ describe('calendar events: written without a connection, uploaded later', () => 
     expect(noteCopyText(byReason.get('stale')!, 'mine')).toContain('Stale, mine');
     expect(noteCopyText(byReason.get('deleteWon')!, 'other')).toContain('DeleteWon, other');
     expect(byReason.get('deleteLost')!.other).toMatchObject({ name: 'DeleteLost, other' });
-    expect(noteText(byReason.get('gone')!)).toBe(tr('shell.sync.reason.gone', { title: 'Gone, mine' }));
+    expect(noteText(byReason.get('gone')!)).toBe(tr('shell.sync.reason.calEventGone', { name: 'Gone, mine' }));
+    expect(noteText(byReason.get('lost')!)).toBe(tr('shell.sync.reason.calEventLost', { name: 'Lost, mine' }));
     expect(labelText(byReason.get('deleteWon')!.label)).toBe(tr('shell.sync.label.calEvent', { name: 'DeleteWon (as seen)', date: formatShortDate('2026-10-20') }));
   }, 30000);
 

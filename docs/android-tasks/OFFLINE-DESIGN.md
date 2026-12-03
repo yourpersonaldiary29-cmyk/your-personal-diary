@@ -812,6 +812,8 @@ These show `NeedsConnection` ("This needs a connection to the diary server." [Tr
 - deleteAccount.pending, deleteAccount.otherDevices
 - recovered, storageWarning, uninstallHint
 
+UPDATE 2026-12-01: a calendar event's note has its own five lines for `lost`, `won`, `gone`, `deleteLost` and `deleteWon` - `shell.sync.reason.calEventLost`, `calEventWon`, `calEventGone`, `calEventDeleteLost`, `calEventDeleteWon` (`{name}` = the event's name); the five `reason.*` lines above stay the entry's.
+
 That is about 55 keys. English wording as in §4.8, §4.9 and §6.1.
 
 ---

@@ -5,8 +5,8 @@
  *  - entries: [Show my version] / [Show the other version], [Save as a new entry] (an ordinary new entry
  *    with a new client id), [Copy text], [OK] or [Discard] (always confirmed), [Open and fix] for a
  *    rejected change (the entry form, prefilled);
- *  - calendar events: the entry lines, [Copy text] wherever a version exists (name, date, times,
- *    description, reminder), [OK] or [Discard];
+ *  - calendar events: their own lines (shell.sync.reason.calEvent*), [Copy text] wherever a version
+ *    exists (name, date, times, description, reminder), [OK] or [Discard];
  *  - habits, logs and settings: one line and [OK].
  * Nothing here deletes a note without the user's action; nothing adds to the diary by itself.
  */

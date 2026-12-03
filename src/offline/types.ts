@@ -99,7 +99,7 @@ export type NoteReason =
 /** A short label of a change: "Entry 'Morning walk', 23 Oct"; "Habit Water, 3 glasses"; "Setting: theme"; '"Dentist", 23 Oct'. */
 export interface OpLabel {
   kind: SyncOpKind;
-  /** An entry's title, or a calendar event's name (the note lines use it as `{title}`). */
+  /** An entry's title, or a calendar event's name (an entry's note lines use it as `{title}`, a calendar event's as `{name}`). */
   title?: string;
   date?: string;
   habitName?: string;

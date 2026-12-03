@@ -3,11 +3,11 @@
  * notes keep exactly the actions they had, and a calendar event note keeps the person's text reachable
  * through "Copy text" (calendar events, the engine package).
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { CalendarEvent, Entry } from '@shared/types';
 import type { SyncOp } from '@shared/sync';
 import type { NoteReason, SyncNote } from '@/offline';
-import { tr } from '@/i18n/runtime';
+import { __resetLocaleForTests, setCurrentLocale, tr, trWith } from '@/i18n/runtime';
 import { formatClock, formatLongDate, formatShortDate } from '@/utils/dates';
 import { copyTextOf, labelText, mineOf, noteActions, noteCopyText, noteRecordId, noteRecordKind, noteText, otherOf } from './labels';
 
@@ -168,7 +168,65 @@ describe('calendar event notes', () => {
     expect(labelText({ kind: 'calEvent.delete', title: 'Dentist', date: '2026-10-23' })).toContain('Dentist');
     expect(tr('shell.sync.label.calEvent', { name: 'Dentist', date: 'D' })).toBe('"Dentist", D');
     const n = note(eventUpdate, 'gone', { mineCalEvent: EVENT, label: { kind: 'calEvent.update', title: 'Dentist', date: '2026-10-23' } });
-    expect(noteText(n)).toBe(tr('shell.sync.reason.gone', { title: 'Dentist' }));
-    expect(noteText({ ...n, reason: 'lost' })).toBe(tr('shell.sync.reason.lost', { title: 'Dentist' }));
+    expect(noteText(n)).toBe(tr('shell.sync.reason.calEventGone', { name: 'Dentist' }));
+    expect(noteText({ ...n, reason: 'lost' })).toBe(tr('shell.sync.reason.calEventLost', { name: 'Dentist' }));
+  });
+});
+
+describe('the note line of a calendar event is about the event, never the entry\'s line', () => {
+  const EVENT_LINES = [
+    ['lost', 'shell.sync.reason.calEventLost', 'shell.sync.reason.lost', eventUpdate],
+    ['won', 'shell.sync.reason.calEventWon', 'shell.sync.reason.won', eventUpdate],
+    ['gone', 'shell.sync.reason.calEventGone', 'shell.sync.reason.gone', eventUpdate],
+    ['deleteLost', 'shell.sync.reason.calEventDeleteLost', 'shell.sync.reason.deleteLost', eventDelete],
+    ['deleteWon', 'shell.sync.reason.calEventDeleteWon', 'shell.sync.reason.deleteWon', eventDelete],
+  ] as const;
+  const eventNote = (op: SyncOp, reason: NoteReason) => note(op, reason, { label: { kind: op.kind, title: ' Dentist ', date: '2026-10-23' } });
+
+  afterEach(() => __resetLocaleForTests());
+
+  it.each(EVENT_LINES)('%s: its own line with the event\'s name (also for a create)', (reason, key, entryKey, op) => {
+    const line = noteText(eventNote(op, reason));
+    expect(line).toBe(tr(key, { name: 'Dentist' }));
+    expect(line).toContain('Dentist');
+    expect(line).not.toBe(tr(entryKey, { title: 'Dentist' }));
+    expect(noteText(eventNote(eventCreate, reason))).toBe(line);
+  });
+
+  it.each(EVENT_LINES)('%s in Hebrew and in Russian: the event\'s line, not the entry\'s (they differ in more than the noun)', (reason, key, entryKey, op) => {
+    for (const locale of ['he', 'ru'] as const) {
+      setCurrentLocale(locale);
+      const line = noteText(eventNote(op, reason));
+      expect(line).toBe(trWith(locale)(key, { name: 'Dentist' }));
+      expect(line).not.toContain(trWith(locale)(entryKey, { title: 'Dentist' }));
+      expect(line).toContain('Dentist');
+    }
+    setCurrentLocale('he');
+    expect(noteText(eventNote(op, reason)).startsWith('האירוע "Dentist" ')).toBe(true);
+    setCurrentLocale('ru');
+    expect(noteText(eventNote(op, reason)).startsWith('Событие календаря «Dentist» ')).toBe(true);
+  });
+
+  it('an entry note keeps the entry\'s lines; the other reasons of an event are as before', () => {
+    const entryNote = (reason: NoteReason) => note(entryUpdate, reason, { label: { kind: 'entry.update', title: 'Morning walk', date: '2026-10-23' } });
+    for (const [reason, , entryKey] of EVENT_LINES) expect(noteText(entryNote(reason))).toBe(tr(entryKey, { title: 'Morning walk' }));
+    const n = (reason: NoteReason) => note(eventUpdate, reason, { label: { kind: 'calEvent.update', title: 'Dentist', date: '2026-10-23' }, message: 'Bad time' });
+    const label = labelText({ kind: 'calEvent.update', title: 'Dentist', date: '2026-10-23' });
+    expect(noteText(n('stale'))).toBe(tr('shell.sync.reason.stale'));
+    expect(noteText(n('otherLost'))).toBe(tr('shell.sync.reason.otherLost', { label }));
+    expect(noteText(n('otherWon'))).toBe(tr('shell.sync.reason.otherWon', { label }));
+    expect(noteText(n('rejected'))).toBe(tr('shell.sync.reason.rejected', { message: 'Bad time' }));
+    expect(noteText(n('tooLarge'))).toBe(tr('shell.sync.reason.tooLarge'));
+    expect(noteText(n('blocked'))).toBe(tr('shell.sync.reason.blocked'));
+    // A habit's "gone" stays the habit side's line.
+    expect(noteText(note(habitUpdate, 'gone', { label: { kind: 'habit.update', habitName: 'Water' } }))).toBe(tr('shell.sync.reason.otherLost', { label: labelText({ kind: 'habit.update', habitName: 'Water' }) }));
+  });
+
+  it('an event without a name (a delete the engine had not seen) keeps the event\'s line with an empty name, as its label does - never "Untitled entry"', () => {
+    for (const title of [undefined, '   ']) {
+      const line = noteText(note(eventDelete, 'deleteWon', { label: { kind: 'calEvent.delete', title } }));
+      expect(line).toBe(tr('shell.sync.reason.calEventDeleteWon', { name: '' }));
+      expect(line).not.toContain(tr('entries.untitled'));
+    }
   });
 });
