@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import type { Entry } from '@shared/types';
 import * as api from '@/api';
@@ -135,7 +135,8 @@ describe('NewEntryPage', () => {
   });
 
   it('edit mode: saves through update and calls remove after confirming deletion', async () => {
-    vi.mocked(api.entries.get).mockResolvedValue(sampleEntry({ id: 7 }));
+    const loaded = sampleEntry({ id: 7 });
+    vi.mocked(api.entries.get).mockResolvedValue(loaded);
     vi.mocked(api.entries.update).mockResolvedValue(sampleEntry({ id: 7, title: 'ערוך' }));
     const { user } = renderPage('/entry/7/edit');
     const title = await screen.findByRole('textbox', { name: ET.title });
@@ -145,8 +146,26 @@ describe('NewEntryPage', () => {
     await user.type(title, 'ערוך');
     await user.click(screen.getByRole('button', { name: ET.save }));
     await waitFor(() => expect(api.entries.update).toHaveBeenCalledTimes(1));
-    expect(api.entries.update).toHaveBeenCalledWith(7, expect.objectContaining({ title: 'ערוך', tags: ['עבודה'], mood: 7 }));
+    // The base of the save is the entry the form loaded (package BASE): the very object, never a copy.
+    expect(api.entries.update).toHaveBeenCalledWith(7, expect.objectContaining({ title: 'ערוך', tags: ['עבודה'], mood: 7 }), loaded);
+    expect(vi.mocked(api.entries.update).mock.calls[0][2]).toBe(loaded);
     await waitFor(() => expect(currentPath()).toBe('/entry/7'));
+  });
+
+  it('edit mode: the delete, after confirming, passes the entry the form loaded (package BASE)', async () => {
+    const loaded = sampleEntry({ id: 7 });
+    vi.mocked(api.entries.get).mockResolvedValue(loaded);
+    vi.mocked(api.entries.remove).mockResolvedValue(undefined);
+    const { user } = renderPage('/entry/7/edit');
+    const title = await screen.findByRole('textbox', { name: ET.title });
+    await waitFor(() => expect(title).toHaveValue('בוקר טוב'));
+
+    await user.click(screen.getByRole('button', { name: ET.delete }));
+    const dialog = screen.getByRole('dialog', { name: ET.deleteTitle });
+    await user.click(within(dialog).getByRole('button', { name: ET.delete }));
+    await waitFor(() => expect(api.entries.remove).toHaveBeenCalledTimes(1));
+    expect(api.entries.remove).toHaveBeenCalledWith(7, loaded);
+    expect(vi.mocked(api.entries.remove).mock.calls[0][1]).toBe(loaded);
   });
 
   it('maps a server VALIDATION error to its field and focuses it', async () => {

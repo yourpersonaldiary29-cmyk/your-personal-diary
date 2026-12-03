@@ -84,11 +84,15 @@ export function HabitQuickLog({ item, date, onChanged, withNote = false, idPrefi
     setNote(item.today?.note ?? '');
   }, [item.today?.value, item.today?.note]);
 
+  // The log the row shows: the base of the save (package BASE). item.today itself, never a copy, so a quick
+  // second tap chains to the first; a log of another date (the day turned at midnight) is not passed.
+  const shownToday = item.today && item.today.date !== date ? undefined : item.today;
+
   const save = async (value: number, noteText: string) => {
     if (busy) return;
     setBusy(true);
     try {
-      const logged = await api.habits.log({ habitId: habit.id, date, value, note: noteText });
+      const logged = await api.habits.log({ habitId: habit.id, date, value, note: noteText }, shownToday);
       const met = habit.frequency === 'weekly' ? item.weekTotal - todayValue(item) + value >= habit.target : value >= habit.target;
       announce(QUICK_LOG_TEXTS.saved(habit.name, value, habit.unit, met), 'polite');
       if (savedOnDevice(logged, { kind: 'habit', id: habit.id })) showSavedOnDevice((message) => toast.info(message));
@@ -104,7 +108,7 @@ export function HabitQuickLog({ item, date, onChanged, withNote = false, idPrefi
     if (busy) return;
     setBusy(true);
     try {
-      await api.habits.removeLog(habit.id, date);
+      await api.habits.removeLog(habit.id, date, shownToday);
       announce(QUICK_LOG_TEXTS.removed(habit.name), 'polite');
       if (savedOnDevice(undefined, { kind: 'habit', id: habit.id })) showSavedOnDevice((message) => toast.info(message));
       await onChanged();

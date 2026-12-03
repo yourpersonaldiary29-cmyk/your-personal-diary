@@ -152,7 +152,9 @@ describe('HomePage', () => {
     await user.click(plus);
 
     await waitFor(() => expect(api.habits.log).toHaveBeenCalledTimes(1));
-    expect(api.habits.log).toHaveBeenCalledWith(expect.objectContaining({ habitId: 1, date: '2026-09-23', value: 6 }));
+    // The base of the tap is the log the row showed (package BASE): the very object of the summary.
+    expect(api.habits.log).toHaveBeenCalledWith(expect.objectContaining({ habitId: 1, date: '2026-09-23', value: 6 }), water.today);
+    expect(vi.mocked(api.habits.log).mock.calls[0][1]).toBe(water.today);
     await waitFor(() => expect(api.insights.home).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(politeRegion()).toHaveTextContent('שתיית מים: 6 כוסות'));
   });
@@ -162,7 +164,7 @@ describe('HomePage', () => {
     await screen.findByText('רצף כתיבה: 5 ימים');
     const done = screen.getByRole('button', { name: 'סמן כהושלם שינה בזמן' });
     await user.click(done);
-    await waitFor(() => expect(api.habits.log).toHaveBeenCalledWith(expect.objectContaining({ habitId: 2, date: '2026-09-23', value: 1 })));
+    await waitFor(() => expect(api.habits.log).toHaveBeenCalledWith(expect.objectContaining({ habitId: 2, date: '2026-09-23', value: 1 }), null));
   });
 
   it('setting a value through the number box saves it', async () => {
@@ -179,7 +181,8 @@ describe('HomePage', () => {
     await user.clear(box);
     await user.type(box, '7');
     await user.click(screen.getByRole('button', { name: 'עדכן שתיית מים' }));
-    await waitFor(() => expect(api.habits.log).toHaveBeenCalledWith(expect.objectContaining({ habitId: 1, value: 7 })));
+    await waitFor(() => expect(api.habits.log).toHaveBeenCalledWith(expect.objectContaining({ habitId: 1, value: 7 }), water.today));
+    expect(vi.mocked(api.habits.log).mock.calls[0][1]).toBe(water.today);
   });
 
   it('renders the same page in English when the UI language is English', async () => {

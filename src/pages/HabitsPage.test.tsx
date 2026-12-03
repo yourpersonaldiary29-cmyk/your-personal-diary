@@ -147,7 +147,9 @@ describe('HabitsPage', () => {
     await user.type(name, 'מים{Enter}');
 
     await waitFor(() => expect(api.habits.update).toHaveBeenCalledTimes(1));
-    expect(api.habits.update).toHaveBeenCalledWith(1, expect.objectContaining({ name: 'מים', target: 8, unit: 'כוסות', reminderTime: '09:00', reminderEnabled: true }));
+    // The base of the save is the habit the form opened with (package BASE): the very object the page showed.
+    expect(api.habits.update).toHaveBeenCalledWith(1, expect.objectContaining({ name: 'מים', target: 8, unit: 'כוסות', reminderTime: '09:00', reminderEnabled: true }), waterHabit);
+    expect(vi.mocked(api.habits.update).mock.calls[0][2]).toBe(waterHabit);
     expect(await screen.findByText(HABITS_TEXTS.updated('מים'))).toBeInTheDocument();
   });
 

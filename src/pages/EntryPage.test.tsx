@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import type { Entry } from '@shared/types';
 import * as api from '@/api';
@@ -8,6 +8,7 @@ import { setCurrentLocale } from '@/i18n/runtime';
 import { pinLocaleForTests } from '@/i18n/test-utils';
 import { ET } from '@/pages/entries';
 import { LocationDisplay, currentPath, politeRegion, renderWithProviders } from '@/test/render';
+import { bumpDataVersion } from '@/offline/status';
 import { CALENDAR_SYSTEM_KEY } from '@/utils/calendar-extras';
 import EntryPage from './EntryPage';
 
@@ -149,7 +150,8 @@ describe('EntryPage', () => {
   });
 
   it('delete flow: confirmation dialog -> api.entries.remove -> toast + navigate to /diary', async () => {
-    vi.mocked(api.entries.get).mockResolvedValue(sampleEntry());
+    const loaded = sampleEntry();
+    vi.mocked(api.entries.get).mockResolvedValue(loaded);
     vi.mocked(api.entries.remove).mockResolvedValue(undefined);
     const { user } = renderPage('/entry/42');
     await screen.findByRole('heading', { level: 1, name: 'בוקר טוב' });
@@ -160,9 +162,30 @@ describe('EntryPage', () => {
     expect(api.entries.remove).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole('button', { name: ET.delete }));
-    await waitFor(() => expect(api.entries.remove).toHaveBeenCalledWith(42));
+    // The base of the delete is the entry the page showed (package BASE): the very object it loaded.
+    await waitFor(() => expect(api.entries.remove).toHaveBeenCalledWith(42, loaded));
+    expect(vi.mocked(api.entries.remove).mock.calls[0][1]).toBe(loaded);
     await waitFor(() => expect(currentPath()).toBe('/diary'));
     await waitFor(() => expect(politeRegion()).toHaveTextContent(ET.deleted));
+  });
+
+  it('a quiet re-read that draws a newer version behind the open confirmation: the delete still passes the entry shown when she opened it (package BASE)', async () => {
+    const loaded = sampleEntry();
+    const newer = sampleEntry({ title: 'מהטלפון', updatedAt: '2026-09-07T09:00:00.000Z' });
+    vi.mocked(api.entries.get).mockResolvedValue(loaded);
+    vi.mocked(api.entries.remove).mockResolvedValue(undefined);
+    const { user } = renderPage('/entry/42');
+    await screen.findByRole('heading', { level: 1, name: 'בוקר טוב' });
+
+    await user.click(screen.getByRole('button', { name: ET.delete }));
+    const dialog = screen.getByRole('dialog', { name: ET.deleteTitle });
+    vi.mocked(api.entries.get).mockResolvedValue(newer);
+    act(() => bumpDataVersion());
+    await screen.findByRole('heading', { level: 1, name: 'מהטלפון' });
+
+    await user.click(within(dialog).getByRole('button', { name: ET.delete }));
+    await waitFor(() => expect(api.entries.remove).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.entries.remove).mock.calls[0][1]).toBe(loaded);
   });
 
   it('cancelling the dialog keeps the entry', async () => {

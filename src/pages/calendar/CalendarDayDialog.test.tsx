@@ -13,7 +13,7 @@
  * same dialog (one dialog at a time, the exact history, the focus never on <body>); the three hints; the
  * phone frame; Arabic. Fictional data only.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
 import type { CalendarDay, CalendarEvent, CalendarMonth } from '@shared/types';
@@ -29,6 +29,7 @@ import { emulateModalLayer, watchOpenDialogs } from '@/test/dialog-watch';
 import { renderWithProviders, type ProviderOptions } from '@/test/render';
 import { handleBack } from '@/utils/back-handler';
 import { daysInMonth, formatFullDate } from '@/utils/dates';
+import { offline } from '@/offline';
 import { markPending } from '@/offline/optimistic';
 import { markPartial } from '@/offline/engine';
 import { bumpDataVersion } from '@/offline/status';
@@ -679,6 +680,7 @@ describe('the form: saving', () => {
       stored[i] = { ...stored[i], ...input, description: input.description ?? '', endTime: input.endTime ?? null, reminder: input.reminder ?? 'none' };
       return stored[i];
     });
+    const opened = stored.find((e) => e.id === 5)!;
     const { user } = renderPage();
     await grid();
     await user.click(cell('2026-09-07'));
@@ -698,7 +700,9 @@ describe('the form: saving', () => {
     await user.type(name, 'Choir concert');
     await user.click(within(dialog).getByRole('button', { name: 'שמירה' }));
     await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
-    expect(api.calendar.updateEvent).toHaveBeenCalledWith(5, { date: '2026-09-07', name: 'Choir concert', description: '', startTime: '18:30', endTime: '20:00', reminder: '1d' });
+    // The base of the save is the event the form opened (package BASE): the very object the list gave it.
+    expect(api.calendar.updateEvent).toHaveBeenCalledWith(5, { date: '2026-09-07', name: 'Choir concert', description: '', startTime: '18:30', endTime: '20:00', reminder: '1d' }, opened);
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(opened);
     const row = document.getElementById(calendarEventRowId(5));
     expect(row).toHaveFocus();
     expect(row).toHaveAccessibleName('Choir concert מ-18:30 עד 20:00 תזכורת: יום לפני');
@@ -885,6 +889,7 @@ describe('the discard step and the delete confirmation: views of the same dialog
     vi.mocked(api.calendar.removeEvent).mockImplementation(async (id) => {
       stored = stored.filter((e) => e.id !== id);
     });
+    const opened = stored.find((e) => e.id === 5)!;
     const { user } = renderPage();
     await grid();
     const day = cell('2026-09-07');
@@ -919,7 +924,9 @@ describe('the discard step and the delete confirmation: views of the same dialog
     await waitFor(() => expect(dialog).toHaveAccessibleName(confirm));
     await user.click(within(dialog).getByRole('button', { name: 'מחיקה' }));
     await waitFor(() => expect(dialog).toHaveAccessibleName(title));
-    expect(api.calendar.removeEvent).toHaveBeenCalledWith(5);
+    // The base of the delete is the event the form opened (package BASE).
+    expect(api.calendar.removeEvent).toHaveBeenCalledWith(5, opened);
+    expect(vi.mocked(api.calendar.removeEvent).mock.calls[0][1]).toBe(opened);
     expect(api.calendar.removeEvent).toHaveBeenCalledTimes(1);
     expect(control(CALENDAR_DAY_ADD_EVENT_ID)).toHaveFocus();
     expect(document.getElementById(calendarEventRowId(5))).toBeNull();
@@ -1358,5 +1365,118 @@ describe('after the reviews: the focus and the content follow the list', () => {
     await user.click(within(dialog).getByRole('button', { name: T.save }));
     await waitFor(() => expect(api.calendar.updateEvent).toHaveBeenCalledTimes(1));
     expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][1]).toMatchObject({ name: 'Choir CONCERT', startTime: '19:00' });
+    // No field she changed was changed there: the base follows the newer version she now sees in the form.
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(stored.find((e) => e.id === 5));
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toMatchObject({ id: 5, updatedAt: '2026-09-02T08:00:00.000Z' });
+  });
+});
+
+describe('the base of a save is the version the window showed (package BASE, E2)', () => {
+  /** Opens the edit form of event 5 ("Choir rehearsal") of 7 September; the event object it opened. */
+  async function openChoir(user: ReturnType<typeof renderPage>['user']) {
+    const opened = stored.find((e) => e.id === 5)!;
+    await grid();
+    await user.click(cell('2026-09-07'));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(await within(dialog).findByRole('button', { name: /^Choir rehearsal/ }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Choir rehearsal'));
+    return { dialog, opened };
+  }
+  const echoUpdate = () =>
+    vi.mocked(api.calendar.updateEvent).mockImplementation(async (id, input) => ({ ...stored.find((e) => e.id === id)!, ...input, description: input.description ?? '', endTime: input.endTime ?? null, reminder: input.reminder ?? 'none' }));
+  /** Another device changes event 5; the list is read again. */
+  async function otherDevice(change: Partial<CalendarEvent>, updatedAt: string) {
+    stored = stored.map((e) => (e.id === 5 ? { ...e, ...change, updatedAt } : e));
+    act(() => bumpDataVersion());
+  }
+
+  it('(1) she changed the name and the other device changed the name to something else: the save keeps the opened version as its base', async () => {
+    const { user } = renderPage();
+    const { dialog, opened } = await openChoir(user);
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    await user.clear(name);
+    await user.type(name, 'Choir (mine)');
+    await otherDevice({ name: 'Choir (phone)' }, '2026-09-02T08:00:00.000Z');
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Choir (phone)'));
+    expect(name).toHaveValue('Choir (mine)');
+    echoUpdate();
+    await user.click(within(dialog).getByRole('button', { name: T.save }));
+    await waitFor(() => expect(api.calendar.updateEvent).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][1]).toMatchObject({ name: 'Choir (mine)' });
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(opened);
+  });
+
+  it('(2) two newer versions, the first clashes and the second does not: the base stays the opened one (sticky)', async () => {
+    const { user } = renderPage();
+    const { dialog, opened } = await openChoir(user);
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    await user.clear(name);
+    await user.type(name, 'Choir (mine)');
+    await otherDevice({ name: 'Choir (phone)' }, '2026-09-02T08:00:00.000Z');
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Choir (phone)'));
+    await otherDevice({ description: 'Bring the scores' }, '2026-09-03T08:00:00.000Z');
+    await waitFor(() => expect(control(CALENDAR_EVENT_FIELD_IDS.description)).toHaveValue('Bring the scores'));
+    echoUpdate();
+    await user.click(within(dialog).getByRole('button', { name: T.save }));
+    await waitFor(() => expect(api.calendar.updateEvent).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(opened);
+  });
+
+  it('(3) a newer version arrives while the delete confirmation is open: the delete\'s base is the opened version', async () => {
+    vi.mocked(api.calendar.removeEvent).mockImplementation(async (id) => {
+      stored = stored.filter((e) => e.id !== id);
+    });
+    const { user } = renderPage();
+    const { dialog, opened } = await openChoir(user);
+    await user.click(control(CALENDAR_EVENT_DELETE_BUTTON_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('למחוק את האירוע "Choir rehearsal"?'));
+    await otherDevice({ description: 'Moved to the big hall' }, '2026-09-02T08:00:00.000Z');
+    await waitFor(() => expect(api.calendar.events).toHaveBeenCalledTimes(2));
+    await user.click(within(dialog).getByRole('button', { name: 'מחיקה' }));
+    await waitFor(() => expect(api.calendar.removeEvent).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.calendar.removeEvent).mock.calls[0][0]).toBe(5);
+    expect(vi.mocked(api.calendar.removeEvent).mock.calls[0][1]).toBe(opened);
+  });
+
+  it('(3\') a newer version (an untouched field) arrives during the discard step; she keeps editing and saves: the base is the opened version', async () => {
+    const { user } = renderPage();
+    const { dialog, opened } = await openChoir(user);
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    await user.clear(name);
+    await user.type(name, 'Choir (mine)');
+    pressEscape();
+    await waitFor(() => expect(dialog).toHaveAccessibleName('לבטל את השינויים?'));
+    await otherDevice({ description: 'Moved to the big hall' }, '2026-09-02T08:00:00.000Z');
+    await waitFor(() => expect(api.calendar.events).toHaveBeenCalledTimes(2));
+    await user.click(control(CALENDAR_EVENT_DISCARD_KEEP_ID));
+    await waitFor(() => expect(control(CALENDAR_EVENT_FIELD_IDS.name)).toHaveValue('Choir (mine)'));
+    echoUpdate();
+    await user.click(within(dialog).getByRole('button', { name: T.save }));
+    await waitFor(() => expect(api.calendar.updateEvent).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][1]).toMatchObject({ name: 'Choir (mine)' });
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(opened);
+  });
+
+  it('(4) only the id changed (a local id became the server\'s): the base follows to the listed event', async () => {
+    const local = calEvent(-3, '2026-09-07', '07:00', 'Run');
+    stored = [...stored, local];
+    const spy = vi.spyOn(offline, 'serverIdOf').mockImplementation((id: number) => (id === -3 ? 33 : null));
+    onTestFinished(() => spy.mockRestore());
+    const { user } = renderPage();
+    await grid();
+    await user.click(cell('2026-09-07'));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(await within(dialog).findByRole('button', { name: /^Run/ }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Run'));
+    const uploaded = { ...local, id: 33, updatedAt: '2026-09-02T08:00:00.000Z' };
+    stored = stored.map((e) => (e.id === -3 ? uploaded : e));
+    act(() => bumpDataVersion());
+    await waitFor(() => expect(api.calendar.events).toHaveBeenCalledTimes(2));
+    setTime(CALENDAR_EVENT_FIELD_IDS.startTime, '07:30');
+    echoUpdate();
+    await user.click(within(dialog).getByRole('button', { name: T.save }));
+    await waitFor(() => expect(api.calendar.updateEvent).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][0]).toBe(33);
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(uploaded);
   });
 });

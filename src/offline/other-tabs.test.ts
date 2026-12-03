@@ -5,13 +5,17 @@ import { addDaysIso } from '@shared/calendars/civil';
 import { calendarEventReminderMoment } from '@shared/calendar-events';
 import * as api from '@/api';
 import { __resetCalEventFiredMemoryForTests, calEventAlreadyFired, calEventFiredKeys, dueCalendarEventReminders, readCalEventFired, rememberCalEventFired } from '@/hooks/calendar-event-reminders';
+import { setApiTransport } from '@/api/client';
+import { todayIso } from '@/utils/dates';
 import { OfflineEngine } from './engine';
+import { warmUp } from './facade';
+import { pendingOpIdOf } from './optimistic';
 import { offline } from './index';
 import { aokBytes, armKeys, fetchSyncKey } from './keys';
 import { tokenTagOf } from './session';
 import { getSyncStatus, subscribeSyncStatus } from './status';
 import type { OfflineStore, StoreName } from './store/types';
-import { bootDevice, DANA, installWebCrypto, resetOfflineTestEnv, waitFor, wireDevice } from './test-utils/env';
+import { bootDevice, DANA, installWebCrypto, resetOfflineTestEnv, waitFor, waitForAsync, wireDevice } from './test-utils/env';
 import { FakeSyncServer } from './test-utils/fake-sync-server';
 
 // ---------------------------------------------------------------------------------------------------
@@ -660,5 +664,97 @@ describe('the id map of a tab follows the other tabs (round 2 of the reminders, 
     await waitFor(() => b.idmap.serverIdOf(localId) === stored.id);
     expect(b.idmap.byServerId('entry', stored.id)?.localId).toBe(localId);
     expect(b.idmap.byServerId('calEvent', stored.id)).toBeUndefined();
+  }, 20000);
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The package BASE (E2): the base of a save is the version the page showed. Tab A is the armed engine (the
+// facade's); tab B is a second engine on the same account database.
+// ---------------------------------------------------------------------------------------------------
+
+describe('two tabs: the base of a save is the version the page showed (package BASE, E2)', () => {
+  let server: FakeSyncServer;
+
+  beforeEach(() => {
+    server = new FakeSyncServer();
+  });
+
+  afterEach(async () => {
+    for (const e of opened.splice(0)) e.stop();
+    await resetOfflineTestEnv();
+  });
+
+  const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+
+  /** Queues an entry update the way the facade does, in `e`'s tab, on the version `base`. */
+  async function queueEntryUpdate(e: OfflineEngine, id: number, title: string, base: string): Promise<string> {
+    const opId = uuid();
+    const key = e.idmap.recordKey('entry', id) as string;
+    const op = { v: 1, account: DANA, opId, editedAt: new Date().toISOString(), epoch: e.epoch, kind: 'entry.update', target: { id }, base, payload: { ...ENTRY, title, date: todayIso() } } as SyncOp;
+    await e.enqueue({ q: { op, chain: `entry:${key}`, record: key, hint: { displayId: id }, queuedAt: Date.now() }, deps: [], idmap: [] });
+    return opId;
+  }
+
+  /** Tab A (the app's armed engine, its start-up warm-up done) and tab B (a second engine on its database). */
+  async function tabs(entryId: number) {
+    const { engine: a } = await bootDevice({ server, rememberMe: true, app: true });
+    await waitForAsync(async () => (await a.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    await waitForAsync(async () => (await a.cache.get(`/api/entries/${entryId}`)) !== null, 6000);
+    const b = await OfflineEngine.open({ userId: DANA, keys: a.keys, persistentCache: false, tokenTag: a.tokenTag, probe: async () => true });
+    opened.push(b);
+    return { a, b };
+  }
+
+  it('(h1) tab A shows the entry, tab B changes it and the change is acknowledged, A\'s warm-up takes it in: A\'s save gets a "won" note that keeps B\'s text', async () => {
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: todayIso() }, minutesAgo(10));
+    const { a, b } = await tabs(seeded.id);
+    const shown = await api.entries.get(seeded.id);
+    await queueEntryUpdate(b, seeded.id, 'Written in tab B', shown.updatedAt);
+    await waitFor(() => server.diary(DANA).entries.get(seeded.id)?.title === 'Written in tab B', 6000);
+    await waitForAsync(async () => (await a.outbox.load()).length === 0, 6000);
+    await warmUp(a);
+    const seen = a.seenEntry(seeded.id);
+    expect(seen?.kind === 'entry' ? seen.entry.title : null).toBe('Written in tab B');
+    await api.entries.update(seeded.id, { ...ENTRY, title: 'Written in tab A', date: todayIso() }, shown);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('Written in tab A');
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['won']);
+    expect(notes[0].other).toMatchObject({ title: 'Written in tab B' });
+  }, 20000);
+
+  it('(h2) tab B\'s change Z is in flight and tab A re-reads the entry marked with Z: A\'s save on its earlier unmarked copy has base = that copy\'s version, never Z (rule 1 takes only this tab\'s own writes)', async () => {
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: todayIso() }, minutesAgo(10));
+    const { a, b } = await tabs(seeded.id);
+    const shown = await api.entries.get(seeded.id);
+    // The first upload is held before it reaches the server; everything else goes through.
+    const inner = server.transport();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let held = false;
+    setApiTransport(async (url, init) => {
+      if (!held && init.method === 'POST' && url.startsWith('/api/sync/op')) {
+        held = true;
+        await gate;
+      }
+      return inner(url, init);
+    });
+    const z = await queueEntryUpdate(b, seeded.id, 'Written in tab B', shown.updatedAt);
+    await waitFor(() => held, 6000);
+    const reread = await api.entries.get(seeded.id);
+    expect(pendingOpIdOf(reread)).toBe(z);
+    expect(a.seenEntry(seeded.id)).toMatchObject({ kind: 'entry', opId: z });
+    const saving = api.entries.update(seeded.id, { ...ENTRY, title: 'Written in tab A', date: todayIso() }, shown);
+    await waitForAsync(async () => (await a.outbox.load()).length === 2, 6000);
+    const mine = (await a.outbox.load())[1].q;
+    expect(mine.op.opId).not.toBe(z);
+    expect(mine.op).toMatchObject({ kind: 'entry.update', base: shown.updatedAt });
+    expect(mine.baseOp).toBeUndefined();
+    release();
+    await saving;
+    await offline.drain();
+    // B's change reached the server first; A's save was made on the version before it: a note, never silent.
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('Written in tab A');
+    expect(offline.notes.list().map((n) => n.reason)).toEqual(['won']);
   }, 20000);
 });

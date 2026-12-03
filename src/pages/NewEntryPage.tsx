@@ -154,7 +154,7 @@ export default function NewEntryPage() {
     setBusy(true);
     try {
       const input = form.toInput();
-      const saved = editMode ? await entriesApi.update(entryId as number, input) : await entriesApi.create(input);
+      const saved = editMode ? await entriesApi.update(entryId as number, input, entryLoad.data ?? undefined) : await entriesApi.create(input);
       form.markClean();
       if (prefill?.fromNote !== undefined) void offline.notes.dismiss(prefill.fromNote).catch(() => undefined);
       if (savedOnDevice(saved, { kind: 'entry', id: saved.id })) {
@@ -189,7 +189,7 @@ export default function NewEntryPage() {
     setDeleting(true);
     setDeleteError(null);
     try {
-      await entriesApi.remove(entryId);
+      await entriesApi.remove(entryId, entryLoad.data ?? undefined);
       form.markClean();
       setDeleteOpen(false);
       if (savedOnDevice(undefined, { kind: 'entry', id: entryId })) {

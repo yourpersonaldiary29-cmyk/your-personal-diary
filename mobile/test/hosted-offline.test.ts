@@ -653,6 +653,45 @@ describe('offline mode end to end: the Android app against the hosted server', {
     await dismissAllNotes();
   });
 
+  it("C9 (package BASE): A's form shows an entry, B changes it, A's warm-up takes B's version in - A's save with what the form showed meets a conflict and keeps B's text in a note; the same save without it is the old silent overwrite", async () => {
+    await freshOnline();
+    const story = async (title: string) => {
+      const created = await B.createEntry(entryInput(title, { time: '12:00' }));
+      // The form shows the entry (the version it will pass with the save).
+      const shown = await entries.get(created.id);
+      const later = await B.op({ kind: 'entry.update', target: { id: created.id }, base: created.updatedAt, payload: { ...inputOf(created), body: 'B wrote this while the form was open.' } });
+      expect(later.outcome).toBe('applied');
+      // A's warm-up reads the day: what A "last read" is now B's version, which the form never showed.
+      await warmUp(A.engine);
+      const seen = A.engine.seenEntry(created.id);
+      expect(seen?.kind === 'entry' ? seen.entry.body : null).toBe('B wrote this while the form was open.');
+      await deviceClockPast((later.record as Entry).updatedAt);
+      return { created, shown };
+    };
+
+    // With what the form showed (as the entry form passes it): the server meets B's change and says so.
+    const one = await story('E9 Lunch with Noa');
+    let from = A.transport.ops.length;
+    await entries.update(one.created.id, { ...inputOf(one.shown), body: 'A wrote this in the open form.' }, one.shown);
+    await offline.drain();
+    expect(A.transport.outcomesSince(from)).toEqual(['entry.update:conflict-won']);
+    const [note] = offline.notes.list();
+    expect(note.reason).toBe('won');
+    expect((note.other as Entry).body).toBe('B wrote this while the form was open.');
+    expect((await B.entry(one.created.id))?.body).toBe('A wrote this in the open form.');
+    await dismissAllNotes();
+
+    // The same story without it (a caller that passes nothing: the seen map): the real server applies it, no note -
+    // B's text is gone. This is the fault the package repairs, shown once against the real server.
+    const two = await story('E9b Dinner with Noa');
+    from = A.transport.ops.length;
+    await entries.update(two.created.id, { ...inputOf(two.shown), body: 'A wrote this in the open form.' });
+    await offline.drain();
+    expect(A.transport.outcomesSince(from)).toEqual(['entry.update:applied']);
+    expect(offline.notes.list()).toEqual([]);
+    expect((await B.entry(two.created.id))?.body).toBe('A wrote this in the open form.');
+  });
+
   // -------------------------------------------------------------------------------------------
   // Step 7: lifecycle (L6 has its own server, below)
   // -------------------------------------------------------------------------------------------

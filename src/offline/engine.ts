@@ -54,6 +54,17 @@ export interface BuiltWrite {
   q: QueuedOp;
   deps: number[];
   idmap: IdMapEntry[];
+  /**
+   * The record the page showed when it asked for this write (the facade's `baseFromShown`), wrapped so that
+   * "not given" and "shown: null" (no log) stay apart. In memory only: the outbox stores `q`, never this.
+   */
+  shown?: { value: object | null };
+}
+
+/** This tab's last own write of a record (`OfflineEngine.ownWriteOf`): its opId and the record its page showed. */
+export interface OwnWrite {
+  opId: string;
+  shown?: { value: object | null };
 }
 
 /** A change could not be kept on the device ("too long to save" / the transaction failed). Never a connection error. */
@@ -126,6 +137,8 @@ export class OfflineEngine {
   readonly replayer: Replayer;
   readonly now: () => number;
   readonly seen = new Map<string, SeenVersion>();
+  /** This tab's own writes, by record key (`ownWriteOf`). In memory only. */
+  private readonly ownLast = new Map<string, OwnWrite>();
   /** The restore epoch the device knows ('' until the first key answer). */
   epoch = '';
   /** True when `meta.keyCheck` did not decrypt: the data was written with another key, the engine never writes. */
@@ -245,13 +258,34 @@ export class OfflineEngine {
       throw new DeviceStorageError('notSaved');
     }
     for (const entry of built.idmap) this.idmap.remember(entry);
-    if (outcome.action !== 'drop-both') this.seenFromOp(outcome.q);
-    else this.seen.delete(seenKeyOfRecord(outcome.q));
+    if (outcome.action !== 'drop-both') {
+      this.seenFromOp(outcome.q);
+      this.ownLast.set(built.q.record, { opId: outcome.q.op.opId, ...(built.shown ? { shown: built.shown } : {}) });
+    } else {
+      this.seen.delete(seenKeyOfRecord(outcome.q));
+      this.ownLast.delete(built.q.record);
+      this.ownLast.delete(outcome.q.record);
+    }
     this.publishCounts();
     bumpDataVersion();
     this.broadcast('enqueued');
     void this.requestPersistence();
     return outcome;
+  }
+
+  /**
+   * THIS tab's last own write of a record (record key `QueuedOp.record`), set by `enqueue` and gone when that
+   * write is refused (the replayer's reject path), dropped with its create, or the device forgets (a purge, a
+   * restore). An acknowledged write keeps its entry. Another tab's writes never come here: rule (1) of the
+   * facade's `baseFromShown` chains only to this tab's own writes.
+   */
+  ownWriteOf(record: string): OwnWrite | undefined {
+    return this.ownLast.get(record);
+  }
+
+  /** Forgets this tab's own write of `record` - only when it is still the operation `opId`. */
+  forgetOwnWrite(record: string, opId: string): void {
+    if (this.ownLast.get(record)?.opId === opId) this.ownLast.delete(record);
   }
 
   /** After an enqueue: the record now shows the pending version (the next base is `{ op }`). */
@@ -751,6 +785,7 @@ export class OfflineEngine {
    * line and a change made on it still find the record; a later answer teaches the id again.
    */
   async forgetAfterRestore(): Promise<void> {
+    this.ownLast.clear();
     await this.cache.clear().catch(this.onError);
     await this.journal.clear().catch(this.onError);
     await this.idmap.dropServerMappings(this.now()).catch(this.onError);
@@ -786,6 +821,7 @@ export class OfflineEngine {
     this.journal.forgetAll();
     this.idmap.forgetAll();
     this.seen.clear();
+    this.ownLast.clear();
   }
 }
 

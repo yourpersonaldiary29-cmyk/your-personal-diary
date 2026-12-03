@@ -74,6 +74,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  /**
+   * True once the server's copy was loaded for this session (`loaded`, without waiting for a render): only
+   * then is what the page shows the base of a save (src/offline/facade.ts `baseFromShown`). The defaults and
+   * cached display preferences shown before it are never passed - a save then falls back to the seen map.
+   */
+  const loadedRef = useRef(false);
 
   // Apply to <html> whenever the effective settings change.
   useEffect(() => {
@@ -83,6 +89,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     try {
       const fresh = await settingsApi.get();
+      settingsRef.current = fresh;
+      loadedRef.current = true;
       setSettings(fresh);
       writeCachedPrefs(fresh);
       setLoaded(true);
@@ -97,6 +105,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       void load();
     } else if (status === 'anonymous') {
       // Keep the cached display prefs, reset everything else to defaults.
+      loadedRef.current = false;
       setSettings({ ...DEFAULT_APP_SETTINGS, ...readCachedPrefs() });
       setLoaded(false);
     }
@@ -105,7 +114,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const update = useCallback(
     async (patch: Partial<AppSettings>) => {
       if (status === 'authenticated') {
-        const saved = await settingsApi.update(patch);
+        // The settings the page showed are the base of the save (package BASE), once they came from the server.
+        const saved = await settingsApi.update(patch, loadedRef.current ? settingsRef.current : undefined);
+        // A second switch before the next render takes this answer as what is shown.
+        settingsRef.current = saved;
         setSettings(saved);
         writeCachedPrefs(saved);
         return saved;

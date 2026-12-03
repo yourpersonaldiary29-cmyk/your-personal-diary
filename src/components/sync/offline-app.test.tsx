@@ -25,6 +25,7 @@ import { withQuery } from '@/api/client';
 import { T } from '@/constants/texts';
 import { trWith } from '@/i18n/runtime';
 import { BINDING_KEY, getSyncStatus, isPendingRecord, offline } from '@/offline';
+import { warmUp } from '@/offline/facade';
 import { bootDevice, DANA, LIOR, fakeKeyVault, fakeMirror, installWebCrypto, waitForAsync, wireDevice } from '@/offline/test-utils/env';
 import { FakeSyncServer, fakeUser } from '@/offline/test-utils/fake-sync-server';
 import { ET } from '@/pages/entries';
@@ -114,6 +115,37 @@ describe('writing without a connection', () => {
     await waitFor(() => expect(screen.queryByText(en('shell.sync.badgeWaiting'))).not.toBeInTheDocument());
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Morning walk');
   }, 30000);
+});
+
+describe('the base of a save is the version the form showed (package BASE, E2)', () => {
+  it('the entry form across a warm-up that took in the phone\'s edit: the save through the UI ends in ONE note, never a silent overwrite', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, new Date(Date.now() - 10 * 60_000).toISOString());
+    wireDevice({ server });
+    const { user } = renderOfflineApp(`/entry/${seeded.id}/edit`);
+    await waitFor(() => expect(offline.isActive()).toBe(true));
+    const title = await screen.findByRole('textbox', { name: ET.title }, { timeout: 15000 });
+    await waitFor(() => expect(title).toHaveValue('desk'));
+    // The phone changes the entry while the form is open; a warm-up of this device takes the change in.
+    server.editEntry(DANA, seeded.id, { title: 'phone', body: 'The phone edit' }, new Date(Date.now() - 60_000).toISOString());
+    await act(async () => {
+      await warmUp(engine());
+    });
+    const seen = engine().seenEntry(seeded.id);
+    expect(seen?.kind === 'entry' ? seen.entry.title : null).toBe('phone');
+    await user.clear(title);
+    await user.type(title, 'computer');
+    await user.click(screen.getByRole('button', { name: ET.save }));
+    await waitFor(() => expect(currentPath()).toBe(`/entry/${seeded.id}`));
+    await act(async () => {
+      await offline.drain();
+    });
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('computer');
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['won']);
+    expect(notes[0].other).toMatchObject({ title: 'phone', body: 'The phone edit' });
+    await waitFor(() => expect(screen.getByTestId('sync-status-bar')).toHaveTextContent(en('shell.sync.attention', { count: 1 })), { timeout: 10000 });
+  }, 40000);
 });
 
 describe('starting without a connection (section 4.7)', () => {

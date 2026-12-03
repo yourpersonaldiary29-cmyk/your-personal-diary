@@ -259,7 +259,7 @@ export function HabitFormDialog({ open, habit, onClose, onSaved, remindersEnable
     setBusy(true);
     try {
       const input = toInput(form);
-      const saved = habit ? await api.habits.update(habit.id, input) : await api.habits.create(input);
+      const saved = habit ? await api.habits.update(habit.id, input, habit) : await api.habits.create(input);
       await onSaved(saved, mode);
     } catch (e) {
       const field = errorField(e) as FieldKey | null;

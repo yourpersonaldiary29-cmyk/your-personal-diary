@@ -10,6 +10,7 @@ import { resolveView } from '@/utils/calendar-years';
 import { addDays, todayIso } from '@/utils/dates';
 import { isPartialView, NotCachedError, type OfflineEngine } from './engine';
 import { offline } from './index';
+import { calEventsReminderWindow, warmUp } from './facade';
 import { isPendingRecord } from './optimistic';
 import { entryToSummary } from './overlay/effects';
 import { getSyncStatus } from './status';
@@ -1904,6 +1905,505 @@ describe('calendar events in every window, with and without a connection (sectio
     const refused = await request('/api/calendar/events', { method: 'POST', body: 'not an object' }).catch((e: unknown) => e);
     expect(refused).toMatchObject({ status: 400 });
     expect((refused as ApiClientError).field).toBeUndefined();
+  });
+});
+
+describe('E2: the base is the version the page showed', () => {
+  let server: FakeSyncServer;
+
+  beforeEach(() => {
+    server = new FakeSyncServer();
+  });
+
+  afterEach(async () => {
+    await resetOfflineTestEnv();
+  });
+
+  const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+
+  /**
+   * A device whose start-up warm-up has run to its end, so a story never races it: the warm-up's last
+   * request is the locations, then (with recent entries) the day view of each recent date and its entries.
+   */
+  async function device(recentEntryIds: number[] = []) {
+    const booted = await bootDevice({ server, rememberMe: true, app: true });
+    await waitForAsync(async () => (await booted.engine.cache.get('/api/entries/meta/locations')) !== null, 6000);
+    for (const id of recentEntryIds) await waitForAsync(async () => (await booted.engine.cache.get(`/api/entries/${id}`)) !== null, 6000);
+    return booted;
+  }
+
+  const reasons = () => offline.notes.list().map((n) => n.reason);
+  const sentOps = (kind: SyncOp['kind']) => server.calls('/api/sync/op').map((r) => r.body as SyncOp & { base?: unknown }).filter((op) => op.kind === kind);
+
+  it('(a) an entry form across a warm-up; the phone\'s edit is earlier than her save: the server holds her text and a "won" note keeps the phone\'s', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    const { engine } = await device([seeded.id]);
+    const shown = await api.entries.get(seeded.id);
+    expect(shown.title).toBe('desk');
+    server.editEntry(DANA, seeded.id, { title: 'phone', body: 'The phone edit' }, minutesAgo(1));
+    await warmUp(engine);
+    // The fault's precondition: the warm-up moved what this device "last read" to the phone's version.
+    const seen = engine.seenEntry(seeded.id);
+    expect(seen?.kind === 'entry' ? seen.entry.title : null).toBe('phone');
+    await api.entries.update(seeded.id, entryInput('computer', { date: today }), shown);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('computer');
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['won']);
+    expect(notes[0].other).toMatchObject({ title: 'phone', body: 'The phone edit' });
+  });
+
+  it('(f) a retry after a refused save in the same form gives no note', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    await device([seeded.id]);
+    const shown = await api.entries.get(seeded.id);
+    const err = await api.entries.update(seeded.id, entryInput('x'.repeat(300), { date: today }), shown).catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 400 });
+    await api.entries.update(seeded.id, entryInput('computer', { date: today }), shown);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('computer');
+    expect(offline.notes.list().map((n) => n.reason)).toEqual([]);
+  });
+
+  describe('part A: the engine\'s record of this tab\'s own writes', () => {
+    it('an own update sets ownWriteOf(record) to its opId, and the acknowledgement keeps it', async () => {
+      const seeded = server.seedEntry(DANA, { title: 'desk' });
+      const { engine } = await device();
+      const key = engine.idmap.recordKey('entry', seeded.id) as string;
+      expect(engine.ownWriteOf(key)).toBeUndefined();
+      await api.entries.update(seeded.id, entryInput('mine'));
+      const sent = server.calls('/api/sync/op').map((r) => r.body as SyncOp).filter((op) => op.kind === 'entry.update');
+      expect(sent).toHaveLength(1);
+      expect(engine.ownWriteOf(key)?.opId).toBe(sent[0].opId);
+      expect(offline.pending()).toEqual([]);
+    });
+
+    it('a coalesced second update replaces it with the merged opId; a create followed by its delete removes it', async () => {
+      const seeded = server.seedEntry(DANA, { title: 'desk' });
+      const { engine } = await device();
+      server.mode = 'down';
+      await engine.connectivity.probeNow('test', true);
+      const key = engine.idmap.recordKey('entry', seeded.id) as string;
+      await api.entries.update(seeded.id, entryInput('first'));
+      const first = engine.ownWriteOf(key)?.opId;
+      await api.entries.update(seeded.id, entryInput('second'));
+      const rows = await engine.outbox.load();
+      expect(rows).toHaveLength(1);
+      expect(rows[0].q.op.opId).not.toBe(first);
+      expect(engine.ownWriteOf(key)?.opId).toBe(rows[0].q.op.opId);
+      const made = await api.entries.create(entryInput('new'));
+      const madeKey = engine.idmap.recordKey('entry', made.id) as string;
+      expect(engine.ownWriteOf(madeKey)?.opId).toBeDefined();
+      await api.entries.remove(made.id);
+      expect(engine.ownWriteOf(madeKey)).toBeUndefined();
+      expect((await engine.outbox.load()).map((l) => l.q.op.kind)).toEqual(['entry.update']);
+    });
+
+    it('a 400 refusal removes it before the awaiting page\'s promise rejects', async () => {
+      const seeded = server.seedEntry(DANA, { title: 'desk' });
+      const { engine } = await device();
+      const key = engine.idmap.recordKey('entry', seeded.id) as string;
+      let inside: unknown = 'not reached';
+      let queued: string | undefined;
+      const enqueue = engine.enqueue.bind(engine);
+      engine.enqueue = async (built) => {
+        const outcome = await enqueue(built);
+        queued = engine.ownWriteOf(key)?.opId;
+        return outcome;
+      };
+      const err = await api.entries.update(seeded.id, entryInput('x'.repeat(300))).catch((e: unknown) => {
+        inside = engine.ownWriteOf(key);
+        return e;
+      });
+      expect(err).toMatchObject({ status: 400 });
+      expect(queued).toBeDefined();
+      expect(inside).toBeUndefined();
+    });
+
+    it('purgeSensitive and forgetAfterRestore empty it', async () => {
+      const a = server.seedEntry(DANA, { title: 'a' });
+      const { engine } = await device();
+      const key = engine.idmap.recordKey('entry', a.id) as string;
+      await api.entries.update(a.id, entryInput('a2'));
+      expect(engine.ownWriteOf(key)).toBeDefined();
+      await engine.forgetAfterRestore();
+      expect(engine.ownWriteOf(key)).toBeUndefined();
+      await api.entries.update(a.id, entryInput('a3'));
+      expect(engine.ownWriteOf(key)).toBeDefined();
+      await engine.purgeSensitive();
+      expect(engine.ownWriteOf(key)).toBeUndefined();
+    });
+  });
+
+  it('(c-log) a quick log "+1" on a shown 3 after the warm-up moved seen to the phone\'s 5: a note, never a silent 4 over 5', async () => {
+    const today = todayIso();
+    const habit = server.seedHabit(DANA, { name: 'Water', target: 8 });
+    server.seedLog(DANA, habit.id, today, 3);
+    const { engine } = await device();
+    const [item] = await api.habits.progress(today);
+    expect(item.today?.value).toBe(3);
+    server.logAt(DANA, habit.id, today, 5, minutesAgo(1));
+    await warmUp(engine);
+    expect(engine.seenLog(habit.id, today)?.log?.value).toBe(5);
+    await api.habits.log({ habitId: habit.id, date: today, value: 4 }, item.today);
+    await offline.drain();
+    const got = reasons();
+    expect(got.length).toBe(1);
+    expect(['otherWon', 'otherLost']).toContain(got[0]);
+    expect(sentOps('log.set').map((op) => op.base)).toEqual([{ value: 3, note: '' }]);
+  });
+
+  it('(a\') the same with the phone\'s edit LATER than her save (a slow clock): the server keeps the phone\'s text, a "lost" note keeps hers', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    const { engine } = await device([seeded.id]);
+    const shown = await api.entries.get(seeded.id);
+    server.editEntry(DANA, seeded.id, { title: 'phone' }, new Date(Date.now() + 60_000).toISOString());
+    await warmUp(engine);
+    await api.entries.update(seeded.id, entryInput('computer', { date: today }), shown);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('phone');
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['lost']);
+    expect(notes[0].mine).toMatchObject({ title: 'computer' });
+  });
+
+  it('(a\'\') an entry delete after the phone\'s edit that the warm-up took in: "deleteWon", the note keeps the phone\'s text', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    const { engine } = await device([seeded.id]);
+    const shown = await api.entries.get(seeded.id);
+    server.editEntry(DANA, seeded.id, { title: 'phone' }, minutesAgo(1));
+    await warmUp(engine);
+    await api.entries.remove(seeded.id, shown);
+    await offline.drain();
+    expect(server.diary(DANA).entries.has(seeded.id)).toBe(false);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['deleteWon']);
+    expect(notes[0].other).toMatchObject({ title: 'phone' });
+    expect(sentOps('entry.delete').map((op) => op.base)).toEqual([shown.updatedAt]);
+  });
+
+  it('(b) a calendar event across the reminders\' read and a warm-up: the edit gives "won", the delete "deleteWon"', async () => {
+    const today = todayIso();
+    const one = server.seedCalEvent(DANA, { name: 'Dentist', date: today }, minutesAgo(10));
+    const two = server.seedCalEvent(DANA, { name: 'Yoga', date: today, startTime: '18:00' }, minutesAgo(10));
+    const { engine } = await device();
+    const shownList = await api.calendar.events(today, today);
+    const shownOne = shownList.find((ev) => ev.id === one.id) as CalendarEvent;
+    const shownTwo = shownList.find((ev) => ev.id === two.id) as CalendarEvent;
+    server.editCalEvent(DANA, one.id, { name: 'Dentist (phone)' }, minutesAgo(1));
+    server.editCalEvent(DANA, two.id, { name: 'Yoga (phone)' }, minutesAgo(1));
+    const window = calEventsReminderWindow(today);
+    await api.calendar.events(window.from, window.to);
+    await warmUp(engine);
+    expect(engine.seenCalEvent(one.id)?.event.name).toBe('Dentist (phone)');
+    await api.calendar.updateEvent(one.id, { date: today, name: 'Dentist (computer)', description: '', startTime: '09:00', endTime: null, reminder: 'none' }, shownOne);
+    await api.calendar.removeEvent(two.id, shownTwo);
+    await offline.drain();
+    expect(server.diary(DANA).calEvents.get(one.id)?.name).toBe('Dentist (computer)');
+    expect(server.diary(DANA).calEvents.has(two.id)).toBe(false);
+    const notes = offline.notes.list();
+    expect(notes.map((n) => n.reason)).toEqual(['won', 'deleteWon']);
+    expect(JSON.stringify(notes[0])).toContain('Dentist (phone)');
+    expect(JSON.stringify(notes[1])).toContain('Yoga (phone)');
+  });
+
+  it('(c) the habit form across a re-read of the page: the base is the habit the form showed, "otherWon", never silent', async () => {
+    const today = todayIso();
+    const water = server.seedHabit(DANA, { name: 'Water', target: 8 });
+    await device();
+    const [p] = await api.habits.progress(today);
+    server.editHabit(DANA, water.id, { name: 'Water (phone)' }, minutesAgo(1));
+    const [again] = await api.habits.progress(today); // the page re-reads under the open form
+    expect(again.habit.name).toBe('Water (phone)');
+    await api.habits.update(water.id, { name: 'Water', description: '', target: 10, unit: 'glasses', frequency: 'daily', reminderTime: null, reminderEnabled: false }, p.habit);
+    await offline.drain();
+    expect(reasons()).toEqual(['otherWon']);
+    expect(sentOps('habit.update').map((op) => (op.base as { name: string }).name)).toEqual(['Water']);
+  });
+
+  it('(settings) another device changed the theme and the warm-up took it in: one "otherWon" line for the theme', async () => {
+    const { engine } = await device();
+    const shown = await api.settings.get();
+    expect(shown.theme).toBe('system');
+    server.setSetting(DANA, 'theme', 'dark', minutesAgo(1));
+    await warmUp(engine);
+    expect(engine.seenSettings()?.settings.theme).toBe('dark');
+    await api.settings.update({ theme: 'light' }, shown);
+    await offline.drain();
+    const notes = offline.notes.list();
+    expect(notes.map((n) => [n.reason, n.label.settingKeys])).toEqual([['otherWon', ['theme']]]);
+    expect(server.diary(DANA).settings.theme).toBe('light');
+  });
+
+  it('(e) offline, a form opened on a record with this device\'s waiting change: one coalesced row, no note', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    const { engine } = await device([seeded.id]);
+    server.mode = 'down';
+    await engine.connectivity.probeNow('test', true);
+    await api.entries.update(seeded.id, entryInput('first', { date: today }));
+    const shown = await api.entries.get(seeded.id); // offline: the cached entry with the waiting change laid over it
+    expect(isPendingRecord(shown)).toBe(true);
+    await api.entries.update(seeded.id, entryInput('second', { date: today }), shown);
+    const rows = await engine.outbox.load();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].q.op).toMatchObject({ base: seeded.updatedAt });
+    server.mode = 'online';
+    await offline.tryNow();
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('second');
+    expect(reasons()).toEqual([]);
+  });
+
+  it('(e\') online, X sealed and unanswered while a raw warm-up drops its opId from seen: the next save chains to X (rule 2), no note', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    const { engine } = await device([seeded.id]);
+    // The first upload is held before it reaches the server; everything else goes through.
+    const inner = server.transport();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let held = false;
+    setApiTransport(async (url, init) => {
+      if (!held && init.method === 'POST' && url.startsWith('/api/sync/op')) {
+        held = true;
+        await gate;
+      }
+      return inner(url, init);
+    });
+    const x = api.entries.update(seeded.id, entryInput('X', { date: today }));
+    await waitFor(() => held);
+    const shown = await api.entries.get(seeded.id);
+    expect(isPendingRecord(shown)).toBe(true);
+    await warmUp(engine);
+    expect(engine.seenEntry(seeded.id)).toMatchObject({ kind: 'entry', opId: undefined });
+    const b = api.entries.update(seeded.id, entryInput('B', { date: today }), shown);
+    await waitForAsync(async () => (await engine.outbox.load()).length === 2);
+    release();
+    await Promise.all([x, b]);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('B');
+    expect(reasons()).toEqual([]);
+  });
+
+  it('(tap) two quick taps on the same row: tap 2 passes the SAME object as tap 1 and chains to it even after a raw warm-up (rule 1), no note', async () => {
+    const today = todayIso();
+    const habit = server.seedHabit(DANA, { name: 'Water', target: 8 });
+    server.seedLog(DANA, habit.id, today, 3);
+    const { engine } = await device();
+    const [item] = await api.habits.progress(today);
+    await api.habits.log({ habitId: habit.id, date: today, value: 4 }, item.today);
+    await warmUp(engine);
+    expect(engine.seenLog(habit.id, today)).toMatchObject({ opId: undefined, log: { value: 4 } });
+    await api.habits.log({ habitId: habit.id, date: today, value: 5 }, item.today);
+    await offline.drain();
+    expect(reasons()).toEqual([]);
+    expect(server.diary(DANA).logs.get(`${habit.id}:${today}`)?.value).toBe(5);
+  });
+
+  it('(l) the ordinary case: read, edit, save - applied, no note, the base is the shown version', async () => {
+    const seeded = server.seedEntry(DANA, { title: 'desk' }, minutesAgo(10));
+    await device();
+    const shown = await api.entries.get(seeded.id);
+    await api.entries.update(seeded.id, entryInput('mine'), shown);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(seeded.id)?.title).toBe('mine');
+    expect(reasons()).toEqual([]);
+    expect(sentOps('entry.update').map((op) => op.base)).toEqual([shown.updatedAt]);
+  });
+
+  it('(g) everything offline, uploaded later, the other device edited in between: a note', async () => {
+    const seeded = server.seedEntry(DANA, { title: 'desk' }, minutesAgo(10));
+    const { engine } = await device();
+    const shown = await api.entries.get(seeded.id);
+    server.mode = 'down';
+    await engine.connectivity.probeNow('test', true);
+    await api.entries.update(seeded.id, entryInput('computer'), shown);
+    server.editEntry(DANA, seeded.id, { title: 'phone' }, minutesAgo(1));
+    server.mode = 'online';
+    await offline.tryNow();
+    await offline.drain();
+    expect(['won', 'lost']).toContain(reasons()[0]);
+    expect(reasons()).toHaveLength(1);
+  });
+
+  it('(j) the record was deleted on another device: an update gives "gone", a delete gives no note', async () => {
+    const a = server.seedEntry(DANA, { title: 'a' }, minutesAgo(10));
+    const b = server.seedEntry(DANA, { title: 'b' }, minutesAgo(10));
+    await device();
+    const shownA = await api.entries.get(a.id);
+    const shownB = await api.entries.get(b.id);
+    server.deleteEntry(DANA, a.id);
+    server.deleteEntry(DANA, b.id);
+    await api.entries.update(a.id, entryInput('a2'), shownA);
+    await api.entries.remove(b.id, shownB);
+    await offline.drain();
+    expect(reasons()).toEqual(['gone']);
+  });
+
+  it('(k) a restore on the server before the device learns it: "stale"; after it learned the epoch, the shown pre-restore version meets a note', async () => {
+    const a = server.seedEntry(DANA, { title: 'a' }, minutesAgo(10));
+    const { engine } = await device();
+    const shownA = await api.entries.get(a.id);
+    server.restore(DANA, { entries: [{ ...a, title: 'a (backup)', updatedAt: minutesAgo(20) }] });
+    await api.entries.update(a.id, entryInput('a2'), shownA);
+    await offline.drain();
+    expect(reasons()).toEqual(['stale']);
+    // The device knows the restore now; its form still shows the version from before it.
+    await engine.setEpoch(server.epochOf(DANA));
+    await api.entries.update(a.id, entryInput('a3'), shownA);
+    await offline.drain();
+    expect(reasons()).toEqual(['stale', 'won']);
+    expect(server.diary(DANA).entries.get(a.id)?.title).toBe('a3');
+  });
+
+  it('(guard) a shown entry of ANOTHER record gives no base: a note, never a silent "applied"', async () => {
+    const a = server.seedEntry(DANA, { title: 'a' }, minutesAgo(10));
+    const b = server.seedEntry(DANA, { title: 'b' }, minutesAgo(10));
+    await device();
+    await api.entries.get(a.id);
+    const shownB = await api.entries.get(b.id);
+    await api.entries.update(a.id, entryInput('a2'), shownB);
+    await offline.drain();
+    expect(sentOps('entry.update').map((op) => 'base' in op)).toEqual([false]);
+    expect(reasons()).toEqual(['won']);
+  });
+
+  it('the record keys match across an id change: a copy shown under the local id, saved under the server id, chains to the create (no note)', async () => {
+    const { engine } = await device();
+    server.mode = 'down';
+    await engine.connectivity.probeNow('test', true);
+    const made = await api.entries.create(entryInput('made offline'));
+    expect(made.id).toBe(-1);
+    const shownLocal = await api.entries.get(-1);
+    expect(isPendingRecord(shownLocal)).toBe(true);
+    server.mode = 'online';
+    await offline.tryNow();
+    await offline.drain();
+    const serverId = offline.serverIdOf(-1) as number;
+    expect(serverId).toBeGreaterThan(0);
+    expect(engine.idmap.recordKey('entry', serverId)).toBe(engine.idmap.recordKey('entry', -1));
+    await api.entries.update(serverId, entryInput('made offline, edited'), shownLocal);
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(serverId)?.title).toBe('made offline, edited');
+    expect(reasons()).toEqual([]);
+  });
+
+  it('a garbled argument never makes a save fail: a number or a string gives no base, a save still goes', async () => {
+    const a = server.seedEntry(DANA, { title: 'a' }, minutesAgo(10));
+    await device();
+    await api.entries.get(a.id);
+    await (api.entries.update as (id: number, input: EntryInput, shown?: unknown) => Promise<unknown>)(a.id, entryInput('a2'), 42);
+    await (api.entries.update as (id: number, input: EntryInput, shown?: unknown) => Promise<unknown>)(a.id, entryInput('a3'), 'garbled');
+    await offline.drain();
+    expect(server.diary(DANA).entries.get(a.id)?.title).toBe('a3');
+  });
+
+  it('(rule 1, the seen half) one device, two reads A and B, a save with B answered, then a delete passing the OLDER read A with nothing read since: chains to her save, no note', async () => {
+    const today = todayIso();
+    const seeded = server.seedEntry(DANA, { title: 'desk', date: today }, minutesAgo(10));
+    const { engine } = await device([seeded.id]);
+    const shownA = await api.entries.get(seeded.id);
+    const shownB = await api.entries.get(seeded.id);
+    expect(shownA).not.toBe(shownB);
+    await api.entries.update(seeded.id, entryInput('mine', { date: today }), shownB);
+    expect(offline.pending()).toEqual([]);
+    const key = engine.idmap.recordKey('entry', seeded.id) as string;
+    // Nothing was read since her save: the seen map still holds her own operation.
+    expect(engine.seenEntry(seeded.id)).toMatchObject({ kind: 'entry', opId: engine.ownWriteOf(key)?.opId });
+    await api.entries.remove(seeded.id, shownA);
+    await offline.drain();
+    expect(server.diary(DANA).entries.has(seeded.id)).toBe(false);
+    expect(reasons()).toEqual([]);
+  });
+
+  it('(rule 1, a log shown as "no log") after a re-read that showed "no log" again, the +1 sends the base she saw (null), not her earlier tap', async () => {
+    const today = todayIso();
+    const habit = server.seedHabit(DANA, { name: 'Water', target: 8 });
+    await device();
+    const [first] = await api.habits.progress(today);
+    expect(first.today).toBeNull();
+    await api.habits.log({ habitId: habit.id, date: today, value: 1 }, first.today);
+    expect(offline.pending()).toEqual([]);
+    // Another device deletes the log; the page re-reads and shows "no log" again.
+    server.diary(DANA).logs.delete(`${habit.id}:${today}`);
+    const [again] = await api.habits.progress(today);
+    expect(again.today).toBeNull();
+    await api.habits.log({ habitId: habit.id, date: today, value: 1 }, again.today);
+    await offline.drain();
+    expect(sentOps('log.set').map((op) => op.base)).toEqual([null, null]);
+    expect(reasons()).toEqual([]);
+    expect(server.diary(DANA).logs.get(`${habit.id}:${today}`)?.value).toBe(1);
+  });
+
+  it('(rule 1, a log shown as "no log") two quick taps from "no log" with nothing read between: tap 2 chains to tap 1, no note', async () => {
+    const today = todayIso();
+    const habit = server.seedHabit(DANA, { name: 'Water', target: 8 });
+    await device();
+    const [item] = await api.habits.progress(today);
+    expect(item.today).toBeNull();
+    await api.habits.log({ habitId: habit.id, date: today, value: 1 }, item.today);
+    await api.habits.log({ habitId: habit.id, date: today, value: 2 }, item.today);
+    await offline.drain();
+    expect(reasons()).toEqual([]);
+    expect(server.diary(DANA).logs.get(`${habit.id}:${today}`)?.value).toBe(2);
+    expect(sentOps('log.set').map((op) => op.base)).toEqual([null, { value: 1, note: '' }]);
+  });
+});
+
+describe('E2 (i): without an engine the saves that take `shown` send the plain requests, byte for byte', () => {
+  let transport: ReturnType<typeof vi.fn<ApiTransport>>;
+
+  beforeEach(() => {
+    __resetConnectionForTests();
+    __setApiBaseForTests('');
+    transport = vi.fn<ApiTransport>(async (_url, init) => (init.method === 'DELETE' ? okJson(undefined, 204) : okJson({ id: 4 })));
+    setApiTransport(transport);
+  });
+
+  afterEach(() => {
+    setApiTransport(null);
+    __setApiBaseForTests(null);
+  });
+
+  it('every changed method called with a shown record sends the same method, URL and body as without it', async () => {
+    expect(offline.isActive()).toBe(false);
+    const entry = { id: 5, updatedAt: '2026-10-01T00:00:00.000Z' } as unknown as Parameters<typeof api.entries.update>[2];
+    const habit = { id: 3, name: 'Water' } as unknown as Parameters<typeof api.habits.update>[2];
+    const log = { habitId: 3, date: '2026-10-23', value: 1, note: '' } as unknown as Parameters<typeof api.habits.log>[1];
+    const ev = { id: 4, updatedAt: '2026-10-01T00:00:00.000Z' } as unknown as Parameters<typeof api.calendar.updateEvent>[2];
+    const settings = { theme: 'system' } as unknown as Parameters<typeof api.settings.update>[1];
+    const habitInput: HabitInput = { name: 'Water', description: '', target: 8, unit: 'glasses', frequency: 'daily', reminderTime: null, reminderEnabled: false };
+    const evIn: CalendarEventInput = { date: '2026-10-05', name: 'Plain', startTime: '09:00' };
+    const run = async (withShown: boolean) => {
+      transport.mockClear();
+      await api.entries.update(5, entryInput('Plain'), withShown ? entry : undefined);
+      await api.entries.remove(5, withShown ? entry : undefined);
+      await api.habits.update(3, habitInput, withShown ? habit : undefined);
+      await api.habits.log({ habitId: 3, date: '2026-10-23', value: 2 }, withShown ? log : undefined);
+      await api.habits.removeLog(3, '2026-10-23', withShown ? log : undefined);
+      await api.calendar.updateEvent(4, evIn, withShown ? ev : undefined);
+      await api.calendar.removeEvent(4, withShown ? ev : undefined);
+      await api.settings.update({ theme: 'dark' }, withShown ? settings : undefined);
+      return transport.mock.calls.map(([url, init]) => ({ url, method: init.method, body: init.body, keys: Object.keys(init).sort().join(',') }));
+    };
+    const plain = await run(false);
+    const shown = await run(true);
+    expect(shown).toEqual(plain);
+    expect(plain.map((c) => `${c.method} ${c.url}`)).toEqual([
+      'PUT /api/entries/5',
+      'DELETE /api/entries/5',
+      'PUT /api/habits/3',
+      'PUT /api/habits/logs',
+      'DELETE /api/habits/3/logs/2026-10-23',
+      'PUT /api/calendar/events/4',
+      'DELETE /api/calendar/events/4',
+      'PUT /api/settings',
+    ]);
   });
 });
 

@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import type { Entry } from '@shared/types';
 import { entries as entriesApi } from '@/api';
 import { PendingBadge } from '@/components/sync/PendingBadge';
 import { useSyncStatus } from '@/components/sync/hooks';
@@ -46,6 +47,9 @@ export default function EntryPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // The entry drawn when she opened the delete confirmation: the base of the delete (package BASE). A quiet
+  // re-read while the confirmation is open may draw a newer version behind it that she did not look at.
+  const [shownAtDelete, setShownAtDelete] = useState<Entry | null>(null);
   const locale = useLocale();
   const system = useCalendarSystem();
 
@@ -70,7 +74,7 @@ export default function EntryPage() {
     setDeleting(true);
     setDeleteError(null);
     try {
-      await entriesApi.remove(entryId);
+      await entriesApi.remove(entryId, shownAtDelete ?? entry ?? undefined);
       setDeleteOpen(false);
       if (savedOnDevice(undefined, { kind: 'entry', id: entryId })) {
         showSavedOnDevice((message) => toast.info(message));
@@ -121,7 +125,13 @@ export default function EntryPage() {
               <LinkButton to={PATHS.editEntry(entry.id)} variant="secondary">
                 {ET.edit}
               </LinkButton>
-              <Button variant="danger" onClick={() => setDeleteOpen(true)}>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  setShownAtDelete(entry);
+                  setDeleteOpen(true);
+                }}
+              >
                 {ET.delete}
               </Button>
               <LinkButton to={PATHS.day(entry.date)} variant="ghost">

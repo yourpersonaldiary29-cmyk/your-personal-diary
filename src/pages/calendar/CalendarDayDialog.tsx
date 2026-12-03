@@ -201,6 +201,15 @@ interface WindowState {
   view: CalendarDayView;
   /** The event being edited (null: adding, or the day view). Looked up again by id before it is written. */
   event: CalendarEvent | null;
+  /**
+   * The version of the event the person was shown, passed with the save and the delete as their base
+   * (src/offline/facade.ts `baseFromShown`): the event as the form opened it. It follows a newer listed version
+   * only in the form view, only while it has followed so far (`opened === event`; a clash ends that for good),
+   * and only when no field she changed was changed to another value there (the merge effect below). So a
+   * newer version she did not see in the form - in the confirmation, the discard step, or with a clashing
+   * field - ends in a note on the save, never in a silent overwrite or a silent delete.
+   */
+  opened: CalendarEvent | null;
   /** What to focus after this switch of view (null: leave the focus where the Dialog put it). */
   focus: FocusRequest | null;
   /** Counts the requests, so that asking for the same target twice moves the focus again. */
@@ -227,6 +236,7 @@ function freshState(date: string | null): WindowState {
     date,
     view: 'day',
     event: null,
+    opened: null,
     focus: null,
     focusSeq: 0,
     message: '',
@@ -349,6 +359,7 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
     update((base) => ({
       view,
       event: changes.event === undefined ? base.event : changes.event,
+      opened: changes.event === undefined ? base.opened : changes.event,
       focus: changes.focus === undefined ? null : changes.focus,
       focusSeq: base.focusSeq + 1,
       message: changes.message ?? '',
@@ -562,8 +573,12 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
       if (!base.event) return {};
       const keep = <K extends CalendarEventFormField>(k: K): CalendarEventDraft[K] => (base.draft[k] === base.baseline[k] ? fresh[k] : base.draft[k]);
       const draft: CalendarEventDraft = { name: keep('name'), description: keep('description'), startTime: keep('startTime'), endTime: keep('endTime'), reminder: keep('reminder') };
+      // The base of the save (`opened`) follows the newer version only when she sees it in the form and nothing
+      // she changed is overwritten by it: the form view, followed so far, the same day, no clashing field.
+      const clash = CALENDAR_EVENT_FIELD_ORDER.some((k) => base.draft[k] !== base.baseline[k] && fresh[k] !== base.baseline[k] && fresh[k] !== base.draft[k]);
+      const follows = base.view === 'form' && base.opened === base.event && listed.date === base.event.date && !clash;
       // focus null: the request of this view was served already; the person's place in the form stays.
-      return { event: listed, baseline: fresh, draft, focus: null };
+      return { event: listed, opened: follows ? listed : base.opened, baseline: fresh, draft, focus: null };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, state.view, state.event, events]);
@@ -598,7 +613,7 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
     update(() => ({ errors: {}, serverError: null, alert: '', busy: true }));
     try {
       const listed = editing ? (listedIdOf(editing.id) ?? editing.id) : null;
-      const saved = listed !== null ? await calendarApi.updateEvent(listed, check.input) : await calendarApi.createEvent(check.input);
+      const saved = listed !== null ? await calendarApi.updateEvent(listed, check.input, state.opened ?? undefined) : await calendarApi.createEvent(check.input);
       const waiting = savedOnDevice(saved, { kind: 'calEvent', id: saved.id });
       if (waiting) markSavedOnDeviceShown();
       const said = editing ? CET.saved(saved.name) : CET.added(saved.name);
@@ -628,7 +643,7 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
     update(() => ({ busy: true, deleteError: null }));
     try {
       const id = listedIdOf(ev.id) ?? ev.id;
-      await calendarApi.removeEvent(id);
+      await calendarApi.removeEvent(id, state.opened ?? undefined);
       const waiting = savedOnDevice(undefined, { kind: 'calEvent', id });
       if (waiting) markSavedOnDeviceShown();
       const said = CET.deleted(ev.name);

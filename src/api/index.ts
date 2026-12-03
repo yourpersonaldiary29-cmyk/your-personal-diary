@@ -274,12 +274,14 @@ export const auth = {
 };
 
 // Entries --------------------------------------------------------------------
+// `_shown` (here and in the habit, calendar event and settings saves): the record the page showed, the base of
+// the queued save (src/offline/facade.ts `baseFromShown`). The plain request ignores it.
 export const entries = offlineAware('entries', {
   list: (filter: EntryFilter = {}) => request<EntryPage>('/api/entries', { query: { ...filter } }),
   get: (id: number) => request<Entry>(`/api/entries/${id}`),
   create: (input: EntryInput) => request<Entry>('/api/entries', { method: 'POST', body: input }),
-  update: (id: number, input: EntryInput) => request<Entry>(`/api/entries/${id}`, { method: 'PUT', body: input }),
-  remove: (id: number) => request<void>(`/api/entries/${id}`, { method: 'DELETE' }),
+  update: (id: number, input: EntryInput, _shown?: Entry) => request<Entry>(`/api/entries/${id}`, { method: 'PUT', body: input }),
+  remove: (id: number, _shown?: Entry) => request<void>(`/api/entries/${id}`, { method: 'DELETE' }),
   day: (date: string) => request<DaySummary>(`/api/entries/day/${date}`),
   tags: () => request<TagCount[]>('/api/entries/meta/tags'),
   people: () => request<TagCount[]>('/api/entries/meta/people'),
@@ -292,15 +294,15 @@ export const habits = offlineAware('habits', {
   progress: (date: string) => request<HabitWithProgress[]>('/api/habits/progress', { query: { date } }),
   templates: () => request<HabitTemplate[]>('/api/habits/templates'),
   create: (input: HabitInput) => request<Habit>('/api/habits', { method: 'POST', body: input }),
-  update: (id: number, input: HabitInput) => request<Habit>(`/api/habits/${id}`, { method: 'PUT', body: input }),
+  update: (id: number, input: HabitInput, _shown?: Habit) => request<Habit>(`/api/habits/${id}`, { method: 'PUT', body: input }),
   archive: (id: number, archived: boolean) =>
     request<Habit>(`/api/habits/${id}/archive`, { method: 'PATCH', body: { archived } }),
   reorder: (ids: number[]) => request<Habit[]>('/api/habits/reorder', { method: 'PUT', body: { ids } }),
   remove: (id: number) => request<void>(`/api/habits/${id}`, { method: 'DELETE' }),
   logs: (id: number, from?: string, to?: string) =>
     request<HabitLog[]>(`/api/habits/${id}/logs`, { query: { from, to } }),
-  log: (input: HabitLogInput) => request<HabitLog>('/api/habits/logs', { method: 'PUT', body: input }),
-  removeLog: (id: number, date: string) => request<void>(`/api/habits/${id}/logs/${date}`, { method: 'DELETE' }),
+  log: (input: HabitLogInput, _shown?: HabitLog | null) => request<HabitLog>('/api/habits/logs', { method: 'PUT', body: input }),
+  removeLog: (id: number, date: string, _shown?: HabitLog | null) => request<void>(`/api/habits/${id}/logs/${date}`, { method: 'DELETE' }),
   status: (from: string, to: string) => request<HabitDayStatus[]>('/api/habits/status', { query: { from, to } }),
   dueReminders: (now: string) => request<DueReminder[]>('/api/habits/reminders/due', { query: { now } }),
 });
@@ -314,8 +316,8 @@ export const calendar = offlineAware('calendar', {
   /** The events of the civil days [from, to] (at most 400 days), ordered by date, start time, id. */
   events: (from: string, to: string) => request<CalendarEvent[]>('/api/calendar/events', { query: { from, to } }),
   createEvent: (input: CalendarEventInput) => request<CalendarEvent>('/api/calendar/events', { method: 'POST', body: input }),
-  updateEvent: (id: number, input: CalendarEventInput) => request<CalendarEvent>(`/api/calendar/events/${id}`, { method: 'PUT', body: input }),
-  removeEvent: (id: number) => request<void>(`/api/calendar/events/${id}`, { method: 'DELETE' }),
+  updateEvent: (id: number, input: CalendarEventInput, _shown?: CalendarEvent) => request<CalendarEvent>(`/api/calendar/events/${id}`, { method: 'PUT', body: input }),
+  removeEvent: (id: number, _shown?: CalendarEvent) => request<void>(`/api/calendar/events/${id}`, { method: 'DELETE' }),
 });
 
 // Insights / home / stats ----------------------------------------------------
@@ -337,7 +339,7 @@ export const search = {
 // Settings -------------------------------------------------------------------
 export const settings = offlineAware('settings', {
   get: () => request<AppSettings>('/api/settings'),
-  update: (patch: Partial<AppSettings>) => request<AppSettings>('/api/settings', { method: 'PUT', body: patch }),
+  update: (patch: Partial<AppSettings>, _shown?: AppSettings) => request<AppSettings>('/api/settings', { method: 'PUT', body: patch }),
   dataDir: () => request<DataDirInfo>('/api/settings/data-dir'),
   seedDemo: (body: SeedDemoRequest = {}) =>
     request<SeedDemoResult>('/api/settings/seed-demo', { method: 'POST', body }),

@@ -601,6 +601,9 @@ export class Replayer {
       answerAll({ kind: 'timeout' });
       throw failure;
     }
+    // Before any page hears "rejected" (also through the bound below): a refused write is no longer this tab's
+    // own write, so a retry of the same form never chains to it (the facade's rule (1)).
+    for (const r of removed) e.forgetOwnWrite(r.q.record, r.q.op.opId);
     // Committed: the pages hear "rejected" even when the engine was stopped or its store closed in
     // between - after the steps below, or when they are not through within CLAIMED_ANSWER_MS, right then.
     await withinBound([...held.values()].flat(), { kind: 'rejected', error: err }, async () => {

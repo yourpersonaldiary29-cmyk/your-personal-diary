@@ -5,8 +5,8 @@
  *
  * Writes in scope (entries create / update / remove; habits create / update / archive / log /
  * removeLog; settings update; calendar createEvent / updateEvent / removeEvent): build the
- * operation (its `base` is what the device last showed for
- * the record), store it in the outbox in one strict transaction, kick the replayer, then resolve
+ * operation (its `base` is the version the page showed, passed as the optional last argument -
+ * `baseFromShown`), store it in the outbox in one strict transaction, kick the replayer, then resolve
  * (a) with the server record when the answer arrives within 2 s, (b) by rejecting with the server's
  * 400 inside that window, or (c) with an optimistic record (negative id for a create).
  *
@@ -29,7 +29,7 @@ import { parseUrl, type CachedValue } from './cache';
 import { randomUuid } from './crypto';
 import { NotCachedError, markPartial, type BuiltWrite, type OfflineEngine, type ViewKind } from './engine';
 import { JOURNAL_KEEP_MS } from './journal';
-import { calEventOfOp, isPendingRecord, markPending, optimisticCalEvent, optimisticEntry, optimisticHabit, optimisticLog, optimisticNewHabit, optimisticSettings } from './optimistic';
+import { calEventOfOp, isPendingRecord, markPending, pendingOpIdOf, optimisticCalEvent, optimisticEntry, optimisticHabit, optimisticLog, optimisticNewHabit, optimisticSettings } from './optimistic';
 import { overlayDays, overlayMonth } from './overlay/calendar';
 import { compareCalEvents, isHeldCreate, listedClientId, overlayCalEvents } from './overlay/calendar-events';
 import { overlayDay } from './overlay/days';
@@ -613,22 +613,101 @@ function prevOf(entry: Pick<Entry, 'date' | 'title' | 'tags' | 'people' | 'locat
   return { date: entry.date, title: entry.title, tags: entry.tags, people: entry.people, location: entry.location };
 }
 
-/** The base of an entry operation and the display facts, from what the device showed (section 4.3 step 1). */
-function entryBase(e: OfflineEngine, id: number): { base?: string; baseOp?: string; hint: NonNullable<QueuedOp['hint']> } {
+/**
+ * THE BASE OF A SAVE IS THE VERSION THE PAGE SHOWED (OFFLINE-DESIGN 4.3 step 1, package "BASE", 2026-12-03).
+ *
+ * Every queued update or delete carries a base: the version of the record the person had in front of her,
+ * which the server compares with what it holds to notice that another device changed the record meanwhile
+ * (then a note keeps the other version). The page passes the record it SHOWED as the optional last argument
+ * of the save (`shown`: `entries.update(id, input, entry)`, `calendar.removeEvent(id, event)`,
+ * `habits.log(input, item.today)`, `settings.update(patch, settings)` ...), and this helper decides the base
+ * from it, in this order:
+ *  (0) `shown` not given (undefined): the seen map, as before - what this device LAST READ of the record.
+ *      Background reads (the warm-up, the reminders' read, a page's re-read) move that map, so a caller that
+ *      passes nothing can still send another device's newer version as its base and overwrite it silently.
+ *  (1) THIS tab queued its own write W of the record after the shown copy was read (`OfflineEngine.ownWriteOf`:
+ *      W's page passed this very object (an object: a log's null "no log" never counts as the same), or the
+ *      seen map still holds W's opId - nothing newer was read since),
+ *      and the shown copy does not carry W's own mark: the base is W (`baseOp`, resolved at the seal). A
+ *      refused W is forgotten before its page hears the refusal, so a retry of the same form never chains to it.
+ *  (2) Otherwise, `shown` carries the mark of a waiting change of this device: the base is that change (`baseOp`).
+ *  (3) Otherwise `shown`'s own version (`versionOf`: updatedAt for an entry or an event, the content fields
+ *      for a habit, {value, note} or null for a log, the shown value of each patched key for settings). A
+ *      `shown` of ANOTHER record (`keyOk` fails), or one without a usable version, gives NO base: the server's
+ *      time rule decides, with a note - a wrong or garbled argument never makes a save fail or throw.
+ * Every way this can be wrong leaves the base OLDER than the server's row: a note, never a silent overwrite.
+ *
+ * A NEW FORM, OR A NEW KIND OF RECORD, MUST PASS THE RECORD IT SHOWED - the very object it rendered, never a
+ * copy (a spread drops the pending mark and breaks rule (1)'s identity test) - and its write builder must
+ * call this helper. A form that forgets falls back to rule (0), the seen map, and with it to the silent
+ * overwrite this rule exists to prevent. Habit archive / restore pass nothing on purpose (only `isArchived`
+ * is compared, and the payload is the opposite of what the button showed: a race answers "unchanged").
+ */
+type ShownBase = { use: 'seen' } | { use: 'shown'; baseOp?: string; base?: unknown } | { use: 'none' };
+
+function baseFromShown(e: OfflineEngine, record: string, seenOpId: string | undefined, shown: unknown, keyOk: (s: object) => boolean, versionOf: (s: object | null) => unknown): ShownBase {
+  if (shown === undefined) return { use: 'seen' };
+  if (shown !== null && typeof shown !== 'object') return { use: 'none' };
+  try {
+    if (shown !== null && !keyOk(shown)) return { use: 'none' };
+    const mark = shown === null ? null : pendingOpIdOf(shown);
+    const own = e.ownWriteOf(record);
+    // Identity counts only for an object: a log's "no log" is null, and `null === null` would also match a
+    // later re-read that showed "no log" again (then only the seen half chains to W).
+    const sameObject = own?.shown !== undefined && own.shown.value !== null && own.shown.value === shown;
+    if (own && mark !== own.opId && (sameObject || seenOpId === own.opId)) return { use: 'shown', baseOp: own.opId };
+    if (mark) return { use: 'shown', baseOp: mark };
+    const base = versionOf(shown);
+    return base === undefined ? { use: 'none' } : { use: 'shown', base };
+  } catch {
+    return { use: 'none' };
+  }
+}
+
+/** The `shown` an in-memory BuiltWrite carries (`OfflineEngine.ownWriteOf`), when the page passed one. */
+function shownOf(shown: unknown): BuiltWrite['shown'] {
+  return shown === undefined || (shown !== null && typeof shown !== 'object') ? undefined : { value: shown as object | null };
+}
+
+const isRecord = (s: unknown): s is Record<string, unknown> => !!s && typeof s === 'object';
+
+/** The version of a shown entry or event: its `updatedAt`. */
+const updatedAtOf = (s: object | null): string | undefined => (isRecord(s) && typeof s.updatedAt === 'string' ? s.updatedAt : undefined);
+
+/** True when a shown entry, event or habit is the record `key` names (the record-key guard). */
+const sameRecord = (e: OfflineEngine, kind: 'entry' | 'calEvent' | 'habit', key: string) => (s: object) => isRecord(s) && typeof s.id === 'number' && e.idmap.recordKey(kind, s.id) === key;
+
+/** Applies a `ShownBase` to what the seen map gave (rule (0) keeps it). */
+function chosenBase<B>(chosen: ShownBase, fromSeen: { base?: B; baseOp?: string }): { base?: B; baseOp?: string } {
+  if (chosen.use === 'seen') return fromSeen;
+  if (chosen.use === 'none') return {};
+  return chosen.baseOp ? { baseOp: chosen.baseOp } : { base: chosen.base as B };
+}
+
+/**
+ * The base of an entry operation and the display facts (section 4.3 step 1): the display facts from what the
+ * device showed (the seen map; the shown entry when the map holds nothing), the base by `baseFromShown`.
+ */
+function entryBase(e: OfflineEngine, id: number, key: string, shown?: unknown): { base?: string; baseOp?: string; hint: NonNullable<QueuedOp['hint']> } {
   const seen = e.seenEntry(id);
   const hint: NonNullable<QueuedOp['hint']> = { displayId: id };
-  if (!seen) return { hint };
-  if (seen.kind === 'summary') {
+  let fromSeen: { base?: string; baseOp?: string } = {};
+  const chosen = baseFromShown(e, key, seen?.kind === 'entry' ? seen.opId : undefined, shown, sameRecord(e, 'entry', key), updatedAtOf);
+  if (seen?.kind === 'summary') {
     hint.title = seen.summary.title;
     hint.date = seen.summary.date;
     hint.prev = { date: seen.summary.date, title: seen.summary.title, tags: seen.summary.tags, people: [], location: '' };
-    return { hint };
+  } else {
+    const facts = seen?.entry ?? (chosen.use === 'shown' && isRecord(shown) && typeof shown.date === 'string' ? (shown as unknown as Entry) : null);
+    if (facts) {
+      hint.createdAt = facts.createdAt;
+      hint.title = facts.title;
+      hint.date = facts.date;
+      hint.prev = prevOf(facts);
+    }
+    if (seen) fromSeen = seen.opId ? { baseOp: seen.opId } : { base: seen.entry.updatedAt };
   }
-  hint.createdAt = seen.entry.createdAt;
-  hint.title = seen.entry.title;
-  hint.date = seen.entry.date;
-  hint.prev = prevOf(seen.entry);
-  return seen.opId ? { baseOp: seen.opId, hint } : { base: seen.entry.updatedAt, hint };
+  return { ...chosenBase(chosen, fromSeen), hint };
 }
 
 function entryRef(e: OfflineEngine, id: number) {
@@ -660,15 +739,15 @@ const writeEntryCreate = (original: AnyFn, input: EntryInput) =>
     () => original(input),
   );
 
-const writeEntryUpdate = (original: AnyFn, id: number, input: EntryInput) =>
+const writeEntryUpdate = (original: AnyFn, id: number, input: EntryInput, shown?: unknown) =>
   queuedWrite<Entry>(
     {
       build: async (e) => {
         const { ref, key } = entryRef(e, id);
-        const { base, baseOp, hint } = entryBase(e, id);
+        const { base, baseOp, hint } = entryBase(e, id, key, shown);
         const op: SyncOp = { ...common(e), kind: 'entry.update', target: ref, ...(base !== undefined ? { base } : {}), payload: input };
         const q: QueuedOp = { op, chain: `entry:${key}`, record: key, hint, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
-        return { q, deps: [], idmap: [] };
+        return { q, deps: [], idmap: [], shown: shownOf(shown) };
       },
       optimistic: (q) => optimisticEntry(q, id) as Entry,
       fromResult: entryResult,
@@ -676,15 +755,15 @@ const writeEntryUpdate = (original: AnyFn, id: number, input: EntryInput) =>
     () => original(id, input),
   );
 
-const writeEntryRemove = (original: AnyFn, id: number) =>
+const writeEntryRemove = (original: AnyFn, id: number, shown?: unknown) =>
   queuedWrite<void>(
     {
       build: async (e) => {
         const { ref, key } = entryRef(e, id);
-        const { base, baseOp, hint } = entryBase(e, id);
+        const { base, baseOp, hint } = entryBase(e, id, key, shown);
         const op: SyncOp = { ...common(e), kind: 'entry.delete', target: ref, ...(base !== undefined ? { base } : {}) };
         const q: QueuedOp = { op, chain: `entry:${key}`, record: key, hint, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
-        return { q, deps: [], idmap: [] };
+        return { q, deps: [], idmap: [], shown: shownOf(shown) };
       },
       optimistic: () => undefined,
       fromResult: () => undefined,
@@ -700,15 +779,21 @@ const writeEntryRemove = (original: AnyFn, id: number) =>
  * operation's opId, resolved at seal time), its createdAt, its name and date (the label of a delete) and
  * the "shown before" the overlay moves the event away from.
  */
-function calEventBase(e: OfflineEngine, id: number): { base?: string; baseOp?: string; hint: NonNullable<QueuedOp['hint']> } {
+function calEventBase(e: OfflineEngine, id: number, key: string, shown?: unknown): { base?: string; baseOp?: string; hint: NonNullable<QueuedOp['hint']> } {
   const seen = e.seenCalEvent(id);
   const hint: NonNullable<QueuedOp['hint']> = { displayId: id };
-  if (!seen) return { hint };
-  hint.createdAt = seen.event.createdAt;
-  hint.title = seen.event.name;
-  hint.date = seen.event.date;
-  hint.prevCalEvent = { date: seen.event.date, name: seen.event.name };
-  return seen.opId ? { baseOp: seen.opId, hint } : { base: seen.event.updatedAt, hint };
+  // The base by `baseFromShown` (the version the window showed); the display facts from the seen map, or from
+  // the shown event when the map holds nothing.
+  const chosen = baseFromShown(e, key, seen?.opId, shown, sameRecord(e, 'calEvent', key), updatedAtOf);
+  const facts = seen?.event ?? (chosen.use === 'shown' && isRecord(shown) && typeof shown.date === 'string' && typeof shown.name === 'string' ? (shown as unknown as CalendarEvent) : null);
+  if (facts) {
+    hint.createdAt = facts.createdAt;
+    hint.title = facts.name;
+    hint.date = facts.date;
+    hint.prevCalEvent = { date: facts.date, name: facts.name };
+  }
+  const fromSeen = seen ? (seen.opId ? { baseOp: seen.opId } : { base: seen.event.updatedAt }) : {};
+  return { ...chosenBase(chosen, fromSeen), hint };
 }
 
 function calEventRef(e: OfflineEngine, id: number) {
@@ -740,15 +825,15 @@ const writeCalEventCreate = (original: AnyFn, input: CalendarEventInput) =>
     () => original(input),
   );
 
-const writeCalEventUpdate = (original: AnyFn, id: number, input: CalendarEventInput) =>
+const writeCalEventUpdate = (original: AnyFn, id: number, input: CalendarEventInput, shown?: unknown) =>
   queuedWrite<CalendarEvent>(
     {
       build: async (e) => {
         const { ref, key } = calEventRef(e, id);
-        const { base, baseOp, hint } = calEventBase(e, id);
+        const { base, baseOp, hint } = calEventBase(e, id, key, shown);
         const op: SyncOp = { ...common(e), kind: 'calEvent.update', target: ref, ...(base !== undefined ? { base } : {}), payload: input };
         const q: QueuedOp = { op, chain: `calEvent:${key}`, record: key, hint, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
-        return { q, deps: [], idmap: [] };
+        return { q, deps: [], idmap: [], shown: shownOf(shown) };
       },
       optimistic: (q) => optimisticCalEvent(q, id) as CalendarEvent,
       fromResult: calEventResult,
@@ -757,15 +842,15 @@ const writeCalEventUpdate = (original: AnyFn, id: number, input: CalendarEventIn
   );
 
 /** A delete is queued like any write: without a connection it is kept and uploaded later, never refused. */
-const writeCalEventRemove = (original: AnyFn, id: number) =>
+const writeCalEventRemove = (original: AnyFn, id: number, shown?: unknown) =>
   queuedWrite<void>(
     {
       build: async (e) => {
         const { ref, key } = calEventRef(e, id);
-        const { base, baseOp, hint } = calEventBase(e, id);
+        const { base, baseOp, hint } = calEventBase(e, id, key, shown);
         const op: SyncOp = { ...common(e), kind: 'calEvent.delete', target: ref, ...(base !== undefined ? { base } : {}) };
         const q: QueuedOp = { op, chain: `calEvent:${key}`, record: key, hint, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
-        return { q, deps: [], idmap: [] };
+        return { q, deps: [], idmap: [], shown: shownOf(shown) };
       },
       optimistic: () => undefined,
       fromResult: () => undefined,
@@ -982,17 +1067,25 @@ function shownHabit(e: OfflineEngine, id: number): Habit {
   return e.seenHabit(id)?.habit ?? { id, name: '', description: '', target: 1, unit: '', frequency: 'daily', reminderTime: null, reminderEnabled: false, isArchived: false, sortOrder: 0, createdAt: new Date(e.now()).toISOString() };
 }
 
-const writeHabitUpdate = (original: AnyFn, id: number, input: HabitInput) =>
+/** The version of a shown habit: its seven content fields (what the server compares), or undefined. */
+const habitVersionOf = (s: object | null) => {
+  if (!isRecord(s) || typeof s.name !== 'string') return undefined;
+  const h = s as unknown as Habit;
+  return { name: h.name, description: h.description, target: h.target, unit: h.unit, frequency: h.frequency, reminderTime: h.reminderTime ?? null, reminderEnabled: h.reminderEnabled };
+};
+
+const writeHabitUpdate = (original: AnyFn, id: number, input: HabitInput, shown?: unknown) =>
   queuedWrite<Habit>(
     {
       build: async (e) => {
         const { ref, key } = habitRef(e, id);
         const seen = e.seenHabit(id);
         const h = shownHabit(e, id);
-        const base = seen && !seen.opId ? { name: h.name, description: h.description, target: h.target, unit: h.unit, frequency: h.frequency, reminderTime: h.reminderTime ?? null, reminderEnabled: h.reminderEnabled } : undefined;
+        const fromSeen = seen && !seen.opId ? { base: habitVersionOf(h) } : seen?.opId ? { baseOp: seen.opId } : {};
+        const { base, baseOp } = chosenBase(baseFromShown(e, key, seen?.opId, shown, sameRecord(e, 'habit', key), habitVersionOf), fromSeen);
         const op: SyncOp = { ...common(e), kind: 'habit.update', target: ref, ...(base ? { base } : {}), payload: input };
-        const q: QueuedOp = { op, chain: 'habits', record: key, hint: { displayId: id, createdAt: h.createdAt, sortOrder: h.sortOrder, isArchived: h.isArchived, habit: { name: h.name, unit: h.unit, target: h.target, frequency: h.frequency } }, queuedAt: e.now(), ...(seen?.opId ? { baseOp: seen.opId } : {}) };
-        return { q, deps: [], idmap: [] };
+        const q: QueuedOp = { op, chain: 'habits', record: key, hint: { displayId: id, createdAt: h.createdAt, sortOrder: h.sortOrder, isArchived: h.isArchived, habit: { name: h.name, unit: h.unit, target: h.target, frequency: h.frequency } }, queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
+        return { q, deps: [], idmap: [], shown: shownOf(shown) };
       },
       optimistic: (q) => {
         const e = engine();
@@ -1023,7 +1116,19 @@ const writeHabitArchive = (original: AnyFn, id: number, archived: boolean) =>
     () => original(id, archived),
   );
 
-const writeHabitLog = (original: AnyFn, input: HabitLogInput) =>
+/** The version of a shown log: {value, note}, or null when no log was shown. */
+const logVersionOf = (s: object | null) => (s === null ? null : isRecord(s) && typeof s.value === 'number' ? { value: s.value, note: typeof s.note === 'string' ? s.note : '' } : undefined);
+
+/** The record-key guard of a shown log: a log of this habit (by record key) and this date. */
+const sameLog = (e: OfflineEngine, key: string, date: string) => (s: object) => isRecord(s) && typeof s.habitId === 'number' && e.idmap.recordKey('habit', s.habitId) === key && s.date === date;
+
+/** The base of a log operation: by `baseFromShown` from the shown log, else the seen map. */
+function logBase(e: OfflineEngine, key: string, date: string, seenLog: ReturnType<OfflineEngine['seenLog']>, shown: unknown): { base?: { value: number; note: string } | null; baseOp?: string } {
+  const fromSeen = seenLog && !seenLog.opId ? { base: seenLog.log ? { value: seenLog.log.value, note: seenLog.log.note } : null } : seenLog?.opId ? { baseOp: seenLog.opId } : {};
+  return chosenBase(baseFromShown(e, `l:${key}:${date}`, seenLog?.opId, shown, sameLog(e, key, date), logVersionOf), fromSeen) as { base?: { value: number; note: string } | null; baseOp?: string };
+}
+
+const writeHabitLog = (original: AnyFn, input: HabitLogInput, shown?: unknown) =>
   queuedWrite<HabitLog>(
     {
       build: async (e) => {
@@ -1032,7 +1137,7 @@ const writeHabitLog = (original: AnyFn, input: HabitLogInput) =>
         const seenLog = e.seenLog(input.habitId, input.date);
         const localId = await e.idmap.allocate();
         const payload = { value: input.value, note: input.note ?? '' };
-        const base = seenLog && !seenLog.opId ? (seenLog.log ? { value: seenLog.log.value, note: seenLog.log.note } : null) : undefined;
+        const { base, baseOp } = logBase(e, key, input.date, seenLog, shown);
         const op: SyncOp = { ...common(e), kind: 'log.set', habit: ref, date: input.date, ...(base !== undefined ? { base } : {}), payload };
         const q: QueuedOp = {
           op,
@@ -1041,9 +1146,9 @@ const writeHabitLog = (original: AnyFn, input: HabitLogInput) =>
           localId,
           hint: { displayId: input.habitId, prevValue: seenLog ? (seenLog.log?.value ?? null) : undefined, habit: { name: h.name, unit: h.unit, target: h.target, frequency: h.frequency } },
           queuedAt: e.now(),
-          ...(seenLog?.opId ? { baseOp: seenLog.opId } : {}),
+          ...(baseOp ? { baseOp } : {}),
         };
-        return { q, deps: habitCreateSeq(e, key), idmap: [] };
+        return { q, deps: habitCreateSeq(e, key), idmap: [], shown: shownOf(shown) };
       },
       optimistic: (q) => optimisticLog(q, input.habitId, q.localId ?? -1) as HabitLog,
       fromResult: (result, q) => (result.record && 'habitId' in result.record ? (result.record as HabitLog) : (optimisticLog(q, input.habitId, q.localId ?? -1) as HabitLog)),
@@ -1051,14 +1156,14 @@ const writeHabitLog = (original: AnyFn, input: HabitLogInput) =>
     () => original(input),
   );
 
-const writeHabitRemoveLog = (original: AnyFn, habitId: number, date: string) =>
+const writeHabitRemoveLog = (original: AnyFn, habitId: number, date: string, shown?: unknown) =>
   queuedWrite<void>(
     {
       build: async (e) => {
         const { ref, key } = habitRef(e, habitId);
         const h = shownHabit(e, habitId);
         const seenLog = e.seenLog(habitId, date);
-        const base = seenLog && !seenLog.opId ? (seenLog.log ? { value: seenLog.log.value, note: seenLog.log.note } : null) : undefined;
+        const { base, baseOp } = logBase(e, key, date, seenLog, shown);
         const op: SyncOp = { ...common(e), kind: 'log.delete', habit: ref, date, ...(base !== undefined ? { base } : {}) };
         const q: QueuedOp = {
           op,
@@ -1066,9 +1171,9 @@ const writeHabitRemoveLog = (original: AnyFn, habitId: number, date: string) =>
           record: `l:${key}:${date}`,
           hint: { displayId: habitId, prevValue: seenLog ? (seenLog.log?.value ?? null) : undefined, habit: { name: h.name, unit: h.unit, target: h.target, frequency: h.frequency } },
           queuedAt: e.now(),
-          ...(seenLog?.opId ? { baseOp: seenLog.opId } : {}),
+          ...(baseOp ? { baseOp } : {}),
         };
-        return { q, deps: habitCreateSeq(e, key), idmap: [] };
+        return { q, deps: habitCreateSeq(e, key), idmap: [], shown: shownOf(shown) };
       },
       optimistic: () => undefined,
       fromResult: () => undefined,
@@ -1076,19 +1181,23 @@ const writeHabitRemoveLog = (original: AnyFn, habitId: number, date: string) =>
     () => original(habitId, date),
   );
 
-const writeSettings = (original: AnyFn, patch: Partial<AppSettings>) =>
+const writeSettings = (original: AnyFn, patch: Partial<AppSettings>, shown?: unknown) =>
   queuedWrite<AppSettings>(
     {
       build: async (e) => {
         const seen = e.seenSettings();
-        let base: Partial<AppSettings> | undefined;
-        if (seen && !seen.opId) {
-          base = {};
-          for (const k of Object.keys(patch) as (keyof AppSettings)[]) (base as Record<string, unknown>)[k] = seen.settings[k];
-        }
+        /** The shown value of each patched key (settings have no record-key guard: there is one record). */
+        const keysOf = (s: object | null): Partial<AppSettings> | undefined => {
+          if (!isRecord(s)) return undefined;
+          const out: Record<string, unknown> = {};
+          for (const k of Object.keys(patch)) out[k] = s[k];
+          return out as Partial<AppSettings>;
+        };
+        const fromSeen = seen && !seen.opId ? { base: keysOf(seen.settings) } : seen?.opId ? { baseOp: seen.opId } : {};
+        const { base, baseOp } = chosenBase(baseFromShown(e, 'settings', seen?.opId, shown, () => true, keysOf), fromSeen);
         const op: SyncOp = { ...common(e), kind: 'settings.patch', ...(base ? { base } : {}), payload: patch };
-        const q: QueuedOp = { op, chain: 'settings', record: 'settings', queuedAt: e.now(), ...(seen?.opId ? { baseOp: seen.opId } : {}) };
-        return { q, deps: [], idmap: [] };
+        const q: QueuedOp = { op, chain: 'settings', record: 'settings', queuedAt: e.now(), ...(baseOp ? { baseOp } : {}) };
+        return { q, deps: [], idmap: [], shown: shownOf(shown) };
       },
       optimistic: (q) => {
         const e = engine();
@@ -1108,8 +1217,8 @@ const SPECS: Record<GroupName, Record<string, Handler>> = {
     list: (o, filter) => readEntries(o, filter as EntryFilter),
     get: (o, id) => readEntry(o, id as number),
     create: (o, input) => writeEntryCreate(o, input as EntryInput),
-    update: (o, id, input) => writeEntryUpdate(o, id as number, input as EntryInput),
-    remove: (o, id) => writeEntryRemove(o, id as number),
+    update: (o, id, input, shown) => writeEntryUpdate(o, id as number, input as EntryInput, shown),
+    remove: (o, id, shown) => writeEntryRemove(o, id as number, shown),
     day: (o, date) => readDay(o, date as string),
     tags: (o) => readCounts('tags', '/api/entries/meta/tags')(o),
     people: (o) => readCounts('people', '/api/entries/meta/people')(o),
@@ -1121,22 +1230,22 @@ const SPECS: Record<GroupName, Record<string, Handler>> = {
     templates: (o) => readTemplates(o),
     status: (o, from, to) => readStatus(o, from as string, to as string),
     create: (o, input) => writeHabitCreate(o, input as HabitInput),
-    update: (o, id, input) => writeHabitUpdate(o, id as number, input as HabitInput),
+    update: (o, id, input, shown) => writeHabitUpdate(o, id as number, input as HabitInput, shown),
     archive: (o, id, archived) => writeHabitArchive(o, id as number, archived as boolean),
-    log: (o, input) => writeHabitLog(o, input as HabitLogInput),
-    removeLog: (o, id, date) => writeHabitRemoveLog(o, id as number, date as string),
+    log: (o, input, shown) => writeHabitLog(o, input as HabitLogInput, shown),
+    removeLog: (o, id, date, shown) => writeHabitRemoveLog(o, id as number, date as string, shown),
   },
   settings: {
     get: (o) => readSettings(o),
-    update: (o, patch) => writeSettings(o, patch as Partial<AppSettings>),
+    update: (o, patch, shown) => writeSettings(o, patch as Partial<AppSettings>, shown),
   },
   calendar: {
     month: (o, year, month) => readMonth(o, year as number, month as number),
     range: (o, from, to) => readRange(o, from as string, to as string),
     events: (o, from, to) => readCalEvents(o, from as string, to as string),
     createEvent: (o, input) => writeCalEventCreate(o, input as CalendarEventInput),
-    updateEvent: (o, id, input) => writeCalEventUpdate(o, id as number, input as CalendarEventInput),
-    removeEvent: (o, id) => writeCalEventRemove(o, id as number),
+    updateEvent: (o, id, input, shown) => writeCalEventUpdate(o, id as number, input as CalendarEventInput, shown),
+    removeEvent: (o, id, shown) => writeCalEventRemove(o, id as number, shown),
   },
   insights: {
     home: (o) => readHome(o),

@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import type { ServerInfo, ServerSettings, SessionInfo, UserProfile } from '@shared/types';
 import { APP_VERSION, passwordProblem } from '@shared/constants';
 import * as api from '@/api';
 import { ApiClientError, TOKEN_KEY } from '@/api';
+import { DEFAULT_APP_SETTINGS } from '@/constants/settings';
 import { T } from '@/constants/texts';
 import { __resetLocaleForTests, setCurrentLocale } from '@/i18n/runtime';
-import { assertiveRegion, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
+import { AuthContext } from '@/context/AuthContext';
+import { SettingsProvider, useSettings } from '@/context/SettingsContext';
+import { assertiveRegion, fakeAuth, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
 import * as platform from '@/utils/platform';
 import SettingsPage from './SettingsPage';
 import { MT } from './settings/mailTexts';
@@ -467,12 +470,71 @@ describe('SettingsPage', () => {
     it('saves the theme through the settings api and announces it', async () => {
       window.localStorage.setItem(TOKEN_KEY, 'tok-123');
       vi.mocked(api.auth.me).mockResolvedValue({ user: sampleUser, session: { ...sessions[0] } });
+      const loaded = { ...DEFAULT_APP_SETTINGS };
+      vi.mocked(api.settings.get).mockResolvedValue(loaded);
       const { user } = renderWithProviders(<SettingsPage />, { auth: 'real' });
       const dark = await screen.findByRole('radio', { name: ST.themeLabel('dark') });
+      // The server's copy has arrived: from now on it is what the page shows.
+      await waitFor(() => expect(api.settings.get).toHaveBeenCalled());
+      await act(async () => {
+        await vi.mocked(api.settings.get).mock.results[0].value;
+      });
       await user.click(dark);
-      await waitFor(() => expect(api.settings.update).toHaveBeenCalledWith({ theme: 'dark' }));
+      // The base of the save is the settings the page showed (package BASE): the loaded object itself.
+      await waitFor(() => expect(api.settings.update).toHaveBeenCalledWith({ theme: 'dark' }, loaded));
+      expect(vi.mocked(api.settings.update).mock.calls[0][1]).toBe(loaded);
       await waitFor(() => expect(politeRegion()).toHaveTextContent(ST.themeChanged(ST.themeLabel('dark'))));
       await waitFor(() => expect(dark).toBeChecked());
+    });
+
+    it('before the copy of the server has loaded, a switch passes no base (the defaults on screen are never one); after it, the loaded settings', async () => {
+      window.localStorage.setItem(TOKEN_KEY, 'tok-123');
+      vi.mocked(api.auth.me).mockResolvedValue({ user: sampleUser, session: { ...sessions[0] } });
+      let arrive: (s: typeof DEFAULT_APP_SETTINGS) => void = () => undefined;
+      vi.mocked(api.settings.get).mockImplementation(() => new Promise((resolve) => (arrive = resolve)));
+      const { user } = renderWithProviders(<SettingsPage />, { auth: 'real' });
+      const dark = await screen.findByRole('radio', { name: ST.themeLabel('dark') });
+      await waitFor(() => expect(api.settings.get).toHaveBeenCalled());
+      await user.click(dark);
+      await waitFor(() => expect(api.settings.update).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(api.settings.update).mock.calls[0]).toHaveLength(2);
+      expect(vi.mocked(api.settings.update).mock.calls[0][1]).toBeUndefined();
+      const loaded = { ...DEFAULT_APP_SETTINGS, theme: 'dark' as const };
+      await act(async () => arrive(loaded));
+      await user.click(screen.getByRole('radio', { name: ST.themeLabel('light') }));
+      await waitFor(() => expect(api.settings.update).toHaveBeenCalledTimes(2));
+      expect(vi.mocked(api.settings.update).mock.calls[1][1]).toBe(loaded);
+    });
+
+    it('after a sign-out and a new sign-in in the same tab, a switch before the new load passes no base again (package BASE)', async () => {
+      const first = { ...DEFAULT_APP_SETTINGS, theme: 'dark' as const };
+      vi.mocked(api.settings.get).mockResolvedValue(first);
+      vi.mocked(api.settings.update).mockImplementation(async (patch) => ({ ...first, ...patch }));
+      let ctx: ReturnType<typeof useSettings> | null = null;
+      function Probe() {
+        ctx = useSettings();
+        return null;
+      }
+      const tree = (status: 'authenticated' | 'anonymous') => (
+        <AuthContext.Provider value={fakeAuth(status)}>
+          <SettingsProvider>
+            <Probe />
+          </SettingsProvider>
+        </AuthContext.Provider>
+      );
+      const view = render(tree('authenticated'));
+      await waitFor(() => expect(ctx?.loaded).toBe(true));
+      await act(async () => void (await ctx?.update({ theme: 'light' })));
+      expect(vi.mocked(api.settings.update).mock.calls[0][1]).toBe(first);
+      // Sign out, then sign in again: the provider stays mounted; the new load is held.
+      view.rerender(tree('anonymous'));
+      await waitFor(() => expect(ctx?.loaded).toBe(false));
+      vi.mocked(api.settings.get).mockImplementation(() => new Promise(() => undefined));
+      view.rerender(tree('authenticated'));
+      await waitFor(() => expect(api.settings.get).toHaveBeenCalledTimes(2));
+      await act(async () => void (await ctx?.update({ theme: 'dark' })));
+      expect(api.settings.update).toHaveBeenCalledTimes(2);
+      expect(vi.mocked(api.settings.update).mock.calls[1][1]).toBeUndefined();
     });
 
     it('no longer offers the calendar toggles (the calendar-system menu decides what is shown)', () => {

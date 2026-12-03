@@ -63,7 +63,8 @@ describe('HabitQuickLog', () => {
 
     const button = screen.getByRole('button', { name: `${QUICK_LOG_TEXTS.markDone} Sleeping on time` });
     await user.click(button);
-    await waitFor(() => expect(api.habits.log).toHaveBeenCalledWith({ habitId: 7, date: DATE, value: 1, note: '' }));
+    // The base is the log the row showed (package BASE): none yet, so null.
+    await waitFor(() => expect(api.habits.log).toHaveBeenCalledWith({ habitId: 7, date: DATE, value: 1, note: '' }, null));
     const unmark = await screen.findByRole('button', { name: `${QUICK_LOG_TEXTS.undoDone} Sleeping on time` });
     // The same element changed its label, so focus did not fall back to <body>.
     expect(unmark).toBe(button);
@@ -71,8 +72,27 @@ describe('HabitQuickLog', () => {
     expect(screen.getByText(QUICK_LOG_TEXTS.doneToday)).toBeInTheDocument();
 
     await user.click(unmark);
-    await waitFor(() => expect(api.habits.removeLog).toHaveBeenCalledWith(7, DATE));
+    // The base is the log the row showed now: the very object of the reloaded item.
+    await waitFor(() => expect(api.habits.removeLog).toHaveBeenCalledWith(7, DATE, done.today));
+    expect(vi.mocked(api.habits.removeLog).mock.calls[0][2]).toBe(done.today);
     expect(await screen.findByRole('button', { name: `${QUICK_LOG_TEXTS.markDone} Sleeping on time` })).toHaveFocus();
+  });
+
+  it('the base of a tap is the shown log itself; a log of another date (the day turned at midnight) is not passed', async () => {
+    const water: HabitWithProgress = { ...bedtime, habit: { ...bedtime.habit, name: 'Water', target: 8, unit: 'glasses' }, today: { id: 2, habitId: 7, date: DATE, value: 3, completed: false, note: '' } };
+    const { user, unmount } = renderWithProviders(<HabitQuickLog item={water} date={DATE} onChanged={vi.fn()} idPrefix="h7" />, { locale: 'en' });
+    await user.click(screen.getByRole('button', { name: `${QUICK_LOG_TEXTS.plusOne} Water` }));
+    await waitFor(() => expect(api.habits.log).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.habits.log).mock.calls[0][0]).toMatchObject({ value: 4 });
+    expect(vi.mocked(api.habits.log).mock.calls[0][1]).toBe(water.today);
+    unmount();
+    // Yesterday's log still on the row while the page asks for today: no base from it (the seen map decides).
+    const yesterday: HabitWithProgress = { ...water, today: { ...water.today!, date: '2026-09-29' } };
+    const second = renderWithProviders(<HabitQuickLog item={yesterday} date={DATE} onChanged={vi.fn()} idPrefix="h8" />, { locale: 'en' });
+    await second.user.click(screen.getByRole('button', { name: `${QUICK_LOG_TEXTS.plusOne} Water` }));
+    await waitFor(() => expect(api.habits.log).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(api.habits.log).mock.calls[1]).toHaveLength(2);
+    expect(vi.mocked(api.habits.log).mock.calls[1][1]).toBeUndefined();
   });
 
   it.each(['he', 'ar'] as const)('isolates the "+1" of the button left to right in a right-to-left page (%s)', (locale) => {
