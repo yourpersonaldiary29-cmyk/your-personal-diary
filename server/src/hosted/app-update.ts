@@ -290,10 +290,10 @@ export function createAppUpdateController(opts: AppUpdateOptions): AppUpdateCont
     // be updated from the other: the APK of the Downloads page is signed with the owner's upload key, what Google
     // Play installs is signed by Google with its own key (Play App Signing), and Android refuses an update with
     // another signature. Every Android install of 1.0.0 and 1.0.1 (the only unmarked versions) came from the site's
-    // file - Google Play never had them - so only the site's file can update it; sending it to Google Play would
-    // leave it nothing to install but a reinstall that deletes what the app keeps on the device. (Should 1.0.1 ever
-    // reach Google Play, the Downloads page carries the Google Play button as well.) `ServerInfo.appUpdate` still
-    // gives Android its store link: the apps from 1.1.0 on offer both ways.
+    // file - Google Play never had them and never will: the first version uploaded to Google Play is 1.1.0
+    // (versionCode 6) - so only the site's file can update it; sending it to Google Play would leave it nothing to
+    // install but a reinstall that deletes what the app keeps on the device. `ServerInfo.appUpdate` still gives
+    // Android its store link: the apps from 1.1.0 on offer both ways.
     return updateRequired({ url: downloadsPageUrl(opts.publicUrl, locale) });
   };
 

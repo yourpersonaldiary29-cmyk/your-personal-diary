@@ -168,20 +168,39 @@
 }
 
 /* Shell: content ------------------------------------------------------------------------------- */
+/* The end of every page keeps room for a message (toast) of up to three lines while one is shown: the
+   room is the message's own place plus 8.25rem on both kinds of page. A message is about 4.6rem high with
+   one line (the 48 px close button, the box's padding and its border), about 5.4rem with two lines, about
+   7rem with three (111.6 px, measured in headless Edge, 2026-12) and about 8.5rem with four. The longer
+   messages of the app take three lines on a phone in the languages with long words (in Japanese, whose
+   lines break strictly - base.css - a message near that length can take one line more at a few widths).
+   Without the floating button a message stands 1rem above the gesture bar (see the toast rules below), so
+   a message of three lines ends about 8rem above it; while a message is shown the page ends 9.25rem above
+   it, so at the bottom of the scroll the last button of Settings or Backup can be brought out from under
+   the message - also from under the in-app message of an event's reminder, which stays until it is
+   closed. Without a message these pages end 2rem above the gesture bar, as before 2026-12, so a page
+   shorter than the screen does not scroll because of the room; while a message is shown a page whose
+   content ends less than 9.25rem above the gesture bar scrolls by the difference, and when the message
+   closes at the very bottom of the scroll the page moves back by at most 7.25rem. (Until 2026-12 a
+   one-line message covered the last 3.6rem of these pages, a three-line message 5.95rem.) Known limit:
+   two messages at once (an action's message under an open reminder) stack higher than the room. */
 .platform-mobile .main {
   padding: var(--space-4) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
   /* Wide content (tables, charts) scrolls inside its own box, never the page. */
   overflow-x: clip;
 }
 
-/* Room for the floating button where it is shown (it sits above the gesture bar) AND for a message
-   (toast) above it. A message stands 5.25rem above the gesture bar, over the button (see the toast
-   rules below). It is about 4.6rem high with one line (the 48 px close button, the box's padding and its
-   border), about 5.4rem with two lines, about 6.9rem with three and about 8.5rem with four. The longer
-   messages of the app take three lines on a phone in the languages with long words; such a message ends
-   about 12.2rem above the gesture bar. The list ends above that, so its last entry and the "Open" button
-   of that entry are not under a message of up to three lines. (While the bottom navigation stood here
-   the list ended 4rem + 7rem above the edge, and a message of three lines reached over its end.) */
+.platform-mobile body:has(.toast-region > .toast) .app-root:not([data-fab]) .main {
+  padding-block-end: calc(var(--safe-bottom) + 9.25rem);
+}
+
+/* Where the floating button is shown (it sits above the gesture bar) the message stands 5.25rem above the
+   gesture bar, over the button (see the toast rules below): the same room above it, 5.25rem + 8.25rem,
+   kept with or without a message (as before 2026-12).
+   A message of three lines ends about 12.2rem above the gesture bar; the list ends above that, so its last
+   entry and the "Open" button of that entry are not under a message of up to three lines. (While the
+   bottom navigation stood here the list ended 4rem + 7rem above the edge, and a message of three lines
+   reached over its end.) */
 .platform-mobile .app-root[data-fab] .main {
   padding-block-end: calc(var(--safe-bottom) + 13.5rem);
 }

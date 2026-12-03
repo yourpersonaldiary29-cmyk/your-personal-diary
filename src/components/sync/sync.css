@@ -160,9 +160,38 @@
   font-size: var(--font-size-sm, 0.875rem);
 }
 
+/* "Not uploaded yet" / "Needs attention" (PendingBadge): beside a title or a line of text with a gap, and
+   on a line of its own starting where the lines around it start - not 8 px further in. So the badge has
+   no start margin; each place gives the gap where only the line beside it has it:
+   - the card's header (entries.css: a wrapping flex row of time, title and badge, gap 0.75rem): the extra
+     0.5rem of the gap sits at the END of the title, and the header reaches 0.5rem further at its own end,
+     so the title and the badge have exactly the room they had and the gap beside the title stays 1.25rem
+     (a badge on a line of its own that is still too wide for it - cards narrower than any phone - gets
+     0.5rem more than before);
+   - the entry page's date line (running text): a space before the badge (`.pending-badge-gap`, rendered by
+     PendingBadge with `inline`), 0.5rem wide - a line break removes it like any space at a line's end;
+   - the row of an event in the calendar's window of a day (a flex column): the badge is always on a line
+     of its own there and starts with the event's lines. */
 .pending-badge {
-  margin-inline-start: var(--space-2);
   vertical-align: middle;
+}
+
+.entry-card__header:has(> .pending-badge) {
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.entry-card__header:has(> .pending-badge) > .entry-card__title {
+  margin-inline-end: var(--space-2);
+}
+
+.entry-card__header > .pending-badge {
+  margin-inline-end: var(--space-2);
+}
+
+/* No glyph of its own (font size 0): the space is exactly its word spacing. */
+.pending-badge-gap {
+  font-size: 0;
+  word-spacing: var(--space-2);
 }
 
 .sync-hint {

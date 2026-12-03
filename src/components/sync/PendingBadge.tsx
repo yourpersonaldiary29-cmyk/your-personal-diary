@@ -18,6 +18,12 @@ export interface PendingBadgeProps {
   id: number;
   /** The record as the page got it (an optimistic record carries the "pending" marker). */
   record?: unknown;
+  /**
+   * The badge stands in running text (the entry page's date line): a space comes before it, so a line
+   * break before the badge leaves no gap at the start of its line (sync.css `.pending-badge-gap`). Not in
+   * a flex row, where the space would be an item of its own.
+   */
+  inline?: boolean;
 }
 
 /** Which badge a record gets: 'attention' (a note), 'waiting' (a change not uploaded yet) or null. */
@@ -30,21 +36,24 @@ export function usePendingState(kind: IdKind, id: number, record?: unknown): 'at
   return null;
 }
 
-export function PendingBadge({ kind, id, record }: PendingBadgeProps) {
+export function PendingBadge({ kind, id, record, inline = false }: PendingBadgeProps) {
   const state = usePendingState(kind, id, record);
-  if (state === 'attention') {
-    return (
+  if (state === null) return null;
+  const badge =
+    state === 'attention' ? (
       <Badge kind="danger" className="pending-badge">
         {tr('shell.sync.badgeAttention')}
       </Badge>
-    );
-  }
-  if (state === 'waiting') {
-    return (
+    ) : (
       <Badge kind="primary" className="pending-badge">
         {tr('shell.sync.badgeWaiting')}
       </Badge>
     );
-  }
-  return null;
+  if (!inline) return badge;
+  return (
+    <>
+      <span className="pending-badge-gap"> </span>
+      {badge}
+    </>
+  );
 }

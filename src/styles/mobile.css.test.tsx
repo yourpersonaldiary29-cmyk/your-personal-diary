@@ -7,7 +7,9 @@
  *   a pointer are in use (a tablet with a keyboard), the same condition as `shortcutHintsAvailable`.
  * - Owner's decision of 2026-11-25: the menu is at the top. No rule of the old bottom navigation or
  *   its "More" sheet is left; the page keeps room for the gesture bar and, where the floating button is
- *   shown, for the button and a message of up to three lines above it;
+ *   shown, for the button; every page keeps room for a message of up to three lines above the message's
+ *   own place (with or without the button: the same room, since 2026-12 - without the button only while a
+ *   message is shown, so a page shorter than the screen does not scroll because of it);
  *   the "Menu" button of the app bar never cuts its word (the title beside it takes the ellipsis);
  *   the menu dialog is a panel from the top, under the status bar, while every other dialog stays a
  *   bottom sheet; the menu's rules use logical properties only - checked as text and as jsdom's
@@ -18,6 +20,7 @@ import { render, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { MobileShell } from '@/components/layout/MobileShell';
 import { LocationDisplay, renderWithProviders } from '@/test/render';
+import { useToast } from '@/context/ToastContext';
 import { EntryForm } from '@/pages/entries/EntryForm';
 import { ET } from '@/pages/entries/texts';
 import { emptyEntryValues, useEntryForm } from '@/pages/entries/useEntryForm';
@@ -189,6 +192,76 @@ describe('mobile.css: no bottom bar and no "More" sheet any more (owner decision
     expect(room - toast).toBeGreaterThanOrEqual(6.9);
     // Without the floating button the message stands just above the gesture bar.
     expect(rules(mobileCss, '.platform-mobile .toast-region')[0]['inset-block-end']).toBe('calc(var(--space-4) + var(--safe-bottom))');
+  });
+
+  it('one rule for both kinds of page: while a message is shown, a page without the floating button keeps the same room above it', () => {
+    const rem = (value: string | undefined) => Number(/^calc\(var\(--safe-bottom\) \+ (\d+(?:\.\d+)?)rem\)$/.exec(value ?? '')?.[1]);
+    // Without a message the page ends 2rem above the gesture bar, as before 2026-12: a page shorter than the
+    // screen does not start to scroll because of the room (Search with no query, the signed-out Login page).
+    expect(rules(mobileCss, '.platform-mobile .main')[0].padding).toBe('var(--space-4) var(--space-4) calc(var(--space-6) + var(--safe-bottom))');
+    // While a message is shown (the toast region, a child of <body>, holds one), and only without the button.
+    const selector = '.platform-mobile body:has(.toast-region > .toast) .app-root:not([data-fab]) .main';
+    const shown = rules(mobileCss, selector);
+    expect(shown).toHaveLength(1);
+    expect(Object.keys(shown[0])).toEqual(['padding-block-end']);
+    // No other rule sets the bottom padding of .main.
+    const bottomRules = allBlocks().filter(
+      (b) => b.selectors.some((s) => / \.main$/.test(s)) && ['padding', 'padding-block-end', 'padding-bottom', 'padding-block'].some((p) => p in b.decls),
+    );
+    expect(bottomRules.map((b) => b.selectors.join(', '))).toEqual(['.platform-mobile .main', selector, '.platform-mobile .app-root[data-fab] .main']);
+    const roomWithout = rem(shown[0]['padding-block-end']);
+    const roomWith = rem(rules(mobileCss, '.platform-mobile .app-root[data-fab] .main')[0]['padding-block-end']);
+    // Where the message stands: 1rem (var(--space-4)) above the gesture bar without the button, 5.25rem with it.
+    expect(rules(mobileCss, '.platform-mobile .toast-region')[0]['inset-block-end']).toBe('calc(var(--space-4) + var(--safe-bottom))');
+    const toastWithout = 1;
+    const toastWith = rem(rules(mobileCss, '.platform-mobile body:has(.app-root[data-fab]) .toast-region')[0]['inset-block-end']);
+    // The room above the message's own place is the same on both kinds of page, and a message of three
+    // lines (about 7rem; measured 111.6 px in headless Edge) ends below the end of the page. Until 2026-12
+    // the pages without the button ended 2rem above the gesture bar also under a message: a one-line
+    // message covered their last 3.6rem, a three-line message 5.95rem.
+    expect(roomWithout - toastWithout).toBe(roomWith - toastWith);
+    expect(roomWithout - toastWithout).toBeGreaterThanOrEqual(111.6 / 16);
+  });
+
+  it('jsdom, the stylesheet applied to the real markup: the room comes with a message and goes with it', async () => {
+    function ShowMessage() {
+      const toast = useToast();
+      return (
+        <button type="button" onClick={() => toast.info('Saved.', { persistent: true })}>
+          Show
+        </button>
+      );
+    }
+    const { user } = renderWithProviders(
+      <MobileShell>
+        <Routes>
+          <Route path="*" element={<ShowMessage />} />
+        </Routes>
+      </MobileShell>,
+      { auth: 'authenticated', locale: 'en', route: '/settings' },
+    );
+    const uninstall = installStylesheet(mobileCss);
+    try {
+      expect(document.documentElement).toHaveClass('platform-mobile');
+      const appRoot = document.getElementById('app-root')!;
+      expect(appRoot).not.toHaveAttribute('data-fab');
+      const main = appRoot.querySelector<HTMLElement>('main.main')!;
+      // The markup the rule targets: the region is a child of <body>, a message a child of the region.
+      const region = document.querySelector<HTMLElement>('.toast-region')!;
+      expect(region.parentElement).toBe(document.body);
+      const roomOf = () => getComputedStyle(main).getPropertyValue('padding-block-end');
+      expect(roomOf()).toBe('0'); // jsdom's initial value: no rule gives the room
+
+      await user.click(screen.getByRole('button', { name: 'Show' }));
+      expect(region.querySelector(':scope > .toast')).toHaveTextContent('Saved.');
+      expect(roomOf()).toBe('calc(var(--safe-bottom) + 9.25rem)');
+
+      await user.click(screen.getByRole('button', { name: 'Close message' }));
+      expect(region.querySelector('.toast')).toBeNull();
+      expect(roomOf()).toBe('0'); // jsdom's initial value: no rule gives the room
+    } finally {
+      uninstall();
+    }
   });
 });
 

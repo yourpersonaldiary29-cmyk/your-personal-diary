@@ -27,6 +27,18 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Japanese line breaking: no line starts with the long-vowel mark "ー" or a small kana (ぁ ァ っ ッ ゃ ャ ...).
+   Browsers keep that rule only under `strict`; the default let a message wrap "サ|ーバー". The page is
+   marked by <html lang> (the UI language, LanguageContext), and the property is inherited. Japanese only:
+   Chinese and Korean text has no kana to protect, and `strict` also changes their breaks at some
+   punctuation (CSS Text 3: hyphens, iteration marks, "〜"), which nobody checked there. It only ever takes
+   break opportunities away (so a text can take one line more at some widths, never one less), and
+   `overflow-wrap: anywhere` above still breaks a line that has none left, so nothing can run out of its
+   box - except in the tables that scroll sideways (below), which keep `normal` and scroll in their own box. */
+:lang(ja) {
+  line-break: strict;
+}
+
 #root {
   min-height: 100vh;
   display: flex;

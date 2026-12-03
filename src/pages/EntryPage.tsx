@@ -111,7 +111,7 @@ export default function EntryPage() {
             <>
               {formatDateTime(entry.date, entry.time)}
               {systemDate && <span className="entry-alt-date">{` · ${systemDate}`}</span>}
-              <PendingBadge kind="entry" id={entry.id} record={entry} />
+              <PendingBadge kind="entry" id={entry.id} record={entry} inline />
             </>
           ) : undefined
         }
