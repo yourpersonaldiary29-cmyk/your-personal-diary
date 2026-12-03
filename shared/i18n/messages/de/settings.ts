@@ -124,7 +124,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Konto löschen',
   'settings.deleteAccount.warning':
-    'Wenn du dein Konto löschst, wird es zusammen mit seinem Tagebuch, seinen Gewohnheiten und Einstellungen endgültig entfernt und auf allen Geräten abgemeldet. Es kann nicht wiederhergestellt werden. Backup-Dateien, die du an anderer Stelle gespeichert hast, sind nicht betroffen.',
+    'Wenn du dein Konto löschst, wird es zusammen mit seinem Tagebuch, seinen Gewohnheiten, Kalenderterminen und Einstellungen endgültig entfernt und auf allen Geräten abgemeldet. Es kann nicht wiederhergestellt werden. Backup-Dateien, die du an anderer Stelle gespeichert hast, sind nicht betroffen.',
   'settings.deleteAccount.button': 'Konto löschen',
   'settings.deleteAccount.dialogTitle': 'Konto „{username}“ löschen?',
   'settings.deleteAccount.passwordHint': 'Gib zur Bestätigung das Passwort des Kontos ein.',

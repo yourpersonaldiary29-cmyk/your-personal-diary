@@ -76,6 +76,23 @@ describe('settings catalogue (en / he parity)', () => {
     expect(heSettings['settings.deleteAccount.button']).toBe('מחיקת חשבון');
   });
 
+  it('warns that deleting the account also erases its calendar events (LEGAL-EVENTS)', () => {
+    // The approved wording in English and in Hebrew, character for character.
+    expect(enSettings['settings.deleteAccount.warning']).toBe(
+      'Deleting your account permanently erases it together with its diary, habits, calendar events and settings, and signs it out on every device. It cannot be restored. Backup files you saved elsewhere are not affected.',
+    );
+    expect(heSettings['settings.deleteAccount.warning']).toBe(
+      'מחיקת החשבון מוחקת אותו לצמיתות יחד עם היומן, ההרגלים, האירועים בלוח השנה וההגדרות שלו, ומנתקת אותו מכל המכשירים. לא ניתן לשחזר אותו. קובצי גיבוי ששמרת במקום אחר לא יושפעו.',
+    );
+    // Every other language carries its own translation of the warning, never the English sentence.
+    expect(LOCALE_CODES.length).toBe(20);
+    for (const code of LOCALE_CODES) {
+      const warning = getArea(code, 'settings')['settings.deleteAccount.warning'];
+      expect(warning?.trim(), code).toBeTruthy();
+      if (code !== 'en') expect(warning, code).not.toBe(enSettings['settings.deleteAccount.warning']);
+    }
+  });
+
   it('never names the language ("עברית") outside the language picker', () => {
     for (const [key, value] of Object.entries(heSettings)) expect(value, key).not.toContain('עברית');
   });

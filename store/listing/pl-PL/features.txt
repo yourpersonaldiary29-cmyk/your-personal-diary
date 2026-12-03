@@ -2,7 +2,7 @@ Wpisy w dzienniku z nastrojem, emocjami, energią, stresem, snem, aktywnością 
 Codzienne i cotygodniowe nawyki z opcjonalnymi przypomnieniami jako powiadomienia systemu Windows
 Ostrożne spostrzeżenia o możliwych wzorcach w twoich własnych danych, bez twierdzeń o przyczynie i skutku
 „Dlaczego widzę to spostrzeżenie?” pokazuje dokładne liczby stojące za każdym spostrzeżeniem
-Kalendarz miesięczny gregoriański, hebrajski lub muzułmański (hidżry), ze świętami każdego z nich
+Kalendarz miesięczny gregoriański, hebrajski lub muzułmański (hidżry), ze świętami każdego z nich i twoimi własnymi wydarzeniami z przypomnieniami
 Statystyki i wykresy w czasie, każdy z tabelą danych
 Inteligentne wyszukiwanie: zadawaj pytania o swój dziennik we własnym języku
 Jedno konto na wszystkich urządzeniach, przechowywane na serwerze Your Personal Diary

@@ -8,7 +8,7 @@ Zapisuj swój dzień
 
 Nawyki i przypomnienia
 - Codzienne i cotygodniowe nawyki, które odhaczasz w ciągu dnia.
-- Opcjonalne przypomnienia jako powiadomienia w telefonie. Ty decydujesz, czy pokazują nazwę nawyku.
+- Opcjonalne przypomnienia jako powiadomienia w telefonie. Ty decydujesz, czy pokazują nazwę nawyku lub wydarzenia.
 
 Ostrożne spostrzeżenia
 - Aplikacja szuka możliwych zależności w twoich własnych danych, na przykład między snem a nastrojem albo między aktywnością fizyczną a energią.
@@ -18,6 +18,7 @@ Ostrożne spostrzeżenia
 
 Kalendarz, statystyki i wyszukiwanie
 - Kalendarz miesięczny gregoriański, hebrajski lub muzułmański (hidżry), ze świętami wybranego kalendarza.
+- Dodawaj wydarzenia do dowolnego dnia, z godziną rozpoczęcia i opcjonalnym przypomnieniem: tydzień, 3 dni, dzień lub godzinę wcześniej.
 - Wykresy nastroju, energii, stresu, snu i nawyków w czasie, każdy z tabelą danych.
 - Inteligentne wyszukiwanie: zadaj pytanie w swoim języku, na przykład „W które dni sen trwał krócej niż pięć godzin?”, i otrzymaj odpowiedź z dziennika.
 

@@ -16,6 +16,7 @@ Gentle insights
 
 Calendar, statistics and search
 - A month calendar in the Gregorian, Hebrew or Hijri calendar, with the holidays of the calendar you choose.
+- Add events to any day, with a start time and an optional reminder, shown as a Windows notification while the app is running.
 - Charts of your mood, energy, stress, sleep and habits over time, each with a data table.
 - Smart search: ask a question in your own language, such as "On which days did I sleep less than five hours?", and get the answer from your diary.
 

@@ -2,7 +2,7 @@ Tagebucheinträge mit Stimmung, Gefühlen, Energie, Stress, Schlaf, Bewegung, Pe
 Tägliche und wöchentliche Gewohnheiten mit optionalen Erinnerungen als Windows-Benachrichtigungen
 Behutsame Erkenntnisse über mögliche Muster in deinen eigenen Daten, nie Aussagen über Ursache und Wirkung
 „Warum sehe ich diese Erkenntnis?“ zeigt die genauen Zahlen hinter jeder Erkenntnis
-Monatskalender nach gregorianischem, hebräischem oder islamischem Kalender, jeweils mit seinen Feiertagen
+Monatskalender nach gregorianischem, hebräischem oder islamischem Kalender, jeweils mit seinen Feiertagen sowie mit deinen eigenen Terminen samt Erinnerungen
 Statistiken und Diagramme im Zeitverlauf, jedes mit einer Datentabelle
 Intelligente Suche: Stell Fragen zu deinem Tagebuch in deiner eigenen Sprache
 Ein Konto auf allen deinen Geräten, aufbewahrt auf dem Server von Your Personal Diary

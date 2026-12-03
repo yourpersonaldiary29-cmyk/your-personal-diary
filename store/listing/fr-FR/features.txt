@@ -2,7 +2,7 @@ Entrées de journal avec humeur, émotions, énergie, stress, sommeil, activité
 Habitudes quotidiennes et hebdomadaires avec rappels facultatifs sous forme de notifications Windows
 Observations prudentes sur des tendances possibles dans vos propres données, sans jamais affirmer de lien de cause à effet
 « Pourquoi cette observation ? » indique les chiffres exacts derrière chaque observation
-Calendrier mensuel grégorien, hébraïque ou hégirien, avec les fêtes de chacun
+Calendrier mensuel grégorien, hébraïque ou hégirien, avec les fêtes de chacun et vos propres événements avec rappels
 Statistiques et graphiques dans le temps, chacun avec un tableau de données
 Recherche intelligente : posez des questions sur votre journal dans votre propre langue
 Un seul compte sur tous vos appareils, conservé sur le serveur Your Personal Diary

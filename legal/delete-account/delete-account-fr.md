@@ -24,8 +24,8 @@ La suppression nécessite une connexion au serveur. Elle est irréversible.
 
 ## Ce qui est supprimé
 
-- Immédiatement sur le serveur : votre compte (nom, nom d'utilisateur, adresse e-mail), votre journal avec toutes ses entrées, vos habitudes et vos paramètres, votre connexion sur tous les appareils et toute demande de réinitialisation du mot de passe.
-- La copie hors ligne de l'appareil sur lequel vous supprimez le compte. Les modifications encore en attente sur vos autres appareils ne peuvent plus être envoyées et sont perdues ; vous déconnecter sur ces appareils efface leurs copies.
+- Immédiatement sur le serveur : votre compte (nom, nom d'utilisateur, adresse e-mail), votre journal avec toutes ses entrées, vos habitudes, vos événements du calendrier et vos paramètres, votre connexion sur tous les appareils et toute demande de réinitialisation du mot de passe.
+- La copie hors ligne de l'appareil sur lequel vous supprimez le compte. Les modifications encore en attente sur vos autres appareils ne peuvent plus être envoyées et sont perdues ; vous déconnecter sur ces appareils efface leurs copies. Les rappels déjà programmés sur vos autres téléphones y restent jusqu'à ce que l'application soit de nouveau ouverte sur ce téléphone avec une connexion.
 
 ## Ce qui est conservé, et combien de temps
 

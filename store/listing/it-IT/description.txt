@@ -16,6 +16,7 @@ Osservazioni prudenti
 
 Calendario, statistiche e ricerca
 - Un calendario mensile gregoriano, ebraico o islamico (dell’egira), con le festività del calendario che scegli.
+- Aggiungi eventi a qualsiasi giorno, con un’ora di inizio e un promemoria facoltativo, mostrato come notifica di Windows mentre l’app è in esecuzione.
 - Grafici di umore, energia, stress, sonno e abitudini nel tempo, ognuno con una tabella dei dati.
 - Ricerca intelligente: fai una domanda nella tua lingua, per esempio «In quali giorni ho dormito meno di cinque ore?», e ottieni la risposta dal tuo diario.
 

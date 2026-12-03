@@ -51,7 +51,7 @@ Un cont este personal: nu-l împărți cu alții și nu folosi contul altei pers
 - Îți păstrăm și prelucrăm conținutul doar ca să-ți furnizăm serviciul - ca să-l păstrăm, să-l afișăm, să căutăm în el și să-l menținem la fel pe dispozitivele tale. Politica de confidențialitate explică cum.
 - Nu îți citim jurnalul. Secțiunea 4 din politica de confidențialitate explică deschis ce ar putea face tehnic operatorul serverului și ce promitem.
 - Ești responsabil pentru ce scrii. Nu păstra conținut ilegal sau conținut care aparține altcuiva fără permisiunea acelei persoane.
-- Îți poți lua conținutul oricând: pagina **Backup** din meniu creează un backup criptat, iar exportul de pe aceeași pagină scrie înregistrările tale într-un fișier lizibil. Aceste copii sunt ale tale, ca să le păstrezi și să le folosești.
+- Îți poți lua conținutul oricând: pagina **Backup** din meniu creează un backup criptat, iar exportul de pe aceeași pagină scrie înregistrările tale și evenimentele din calendar într-un fișier lizibil. Aceste copii sunt ale tale, ca să le păstrezi și să le folosești.
 
 ## 6. Folosirea acceptabilă
 

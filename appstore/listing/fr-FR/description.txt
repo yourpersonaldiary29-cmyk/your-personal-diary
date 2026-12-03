@@ -1,6 +1,6 @@
-Your Personal Diary est un journal intime, privé et intelligent. Vous racontez votre journée, et l’application vous aide à voir comment sommeil, humeur, énergie et habitudes évoluent ensemble au fil des semaines, mois et années.
+Your Personal Diary est un journal intime, privé et intelligent. Vous racontez votre journée, et l’application montre comment sommeil, humeur, énergie et habitudes évoluent ensemble au fil des semaines, mois et années.
 
-Votre journal est conservé dans votre compte sur le serveur Your Personal Diary : le même sur chaque appareil où vous vous connectez. Une connexion est nécessaire pour créer le compte et pour la première connexion ; ensuite, l’application fonctionne aussi sans. Sans publicité, sans statistiques d’usage, sans pistage.
+Votre journal est dans votre compte sur le serveur Your Personal Diary : le même sur chaque appareil où vous vous connectez. Une connexion est nécessaire pour créer le compte et pour la première connexion ; ensuite, l’application fonctionne aussi sans. Sans publicité, sans statistiques d’usage, sans pistage.
 
 Écrire sa journée
 - Entrées avec vos propres mots : humeur, émotions, énergie, stress, sommeil, activité physique, événements, personnes, lieu, notes et étiquettes.
@@ -11,13 +11,13 @@ Habitudes et rappels
 - Rappels facultatifs par notification, à l’heure choisie pour chaque habitude.
 
 Observations prudentes
-- L’application cherche des liens possibles dans vos données : entre sommeil et humeur, par exemple, ou entre activité physique et énergie.
+- L’application cherche des liens possibles dans vos données, par exemple entre sommeil et humeur ou activité physique et énergie.
 - Formulées avec soin, elles n’affirment jamais qu’une chose en cause une autre.
 - « Pourquoi cette observation ? » indique le nombre de jours examinés et les chiffres derrière chaque observation.
 - Quand les données manquent, l’application le dit au lieu de deviner.
 
 Calendrier, statistiques et recherche
-- Calendrier mensuel grégorien, hébraïque ou hégirien, avec ses fêtes.
+- Calendrier mensuel grégorien, hébraïque ou hégirien, avec ses fêtes et vos propres événements, chacun avec un rappel facultatif.
 - Graphiques d’humeur, d’énergie, de stress, de sommeil et d’habitudes dans le temps, avec tableau de données.
 - Recherche intelligente : demandez dans votre langue « Quels jours ai-je dormi moins de cinq heures ? » et obtenez la réponse du journal.
 
@@ -41,7 +41,7 @@ Anglais, hébreu, arabe, chinois (simplifié), japonais, hindi, thaï, espagnol,
 
 Accessibilité
 - Compatible avec les lecteurs d’écran : titres clairs, champs étiquetés et messages d’état annoncés.
-- Thèmes clair, sombre et contraste élevé, taille du texte réglable, option pour réduire les animations.
+- Thèmes clair, sombre et contraste élevé, taille du texte réglable, réduction des animations.
 
 À noter
 Your Personal Diary est un outil de journal personnel pour les 16 ans et plus. Ce n’est pas un outil médical ni de diagnostic ; ses observations ne sont pas un avis médical ou psychologique. Si votre santé vous inquiète, parlez-en à un professionnel qualifié.

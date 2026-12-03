@@ -123,7 +123,7 @@ const messages: Record<string, string> = {
 
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'アカウントの削除',
-  'settings.deleteAccount.warning': 'アカウントを削除すると、そのアカウントと日記・習慣・設定が完全に削除され、すべてのデバイスでログアウトされます。元に戻すことはできません。ほかの場所に保存したバックアップファイルには影響しません。',
+  'settings.deleteAccount.warning': 'アカウントを削除すると、そのアカウントと日記・習慣・カレンダーの予定・設定が完全に削除され、すべてのデバイスでログアウトされます。元に戻すことはできません。ほかの場所に保存したバックアップファイルには影響しません。',
   'settings.deleteAccount.button': 'アカウントを削除',
   'settings.deleteAccount.dialogTitle': 'アカウント「{username}」を削除しますか？',
   'settings.deleteAccount.passwordHint': '確認のため、アカウントのパスワードを入力してください。',

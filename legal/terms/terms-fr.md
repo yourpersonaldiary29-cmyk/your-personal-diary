@@ -51,7 +51,7 @@ Un compte est personnel : ne le partagez pas avec d'autres personnes et n'utilis
 - Nous conservons et traitons votre contenu uniquement pour vous fournir le service - pour le conserver, l'afficher, y effectuer des recherches et le garder identique sur vos appareils. La Politique de confidentialité explique comment.
 - Nous ne lisons pas votre journal. La section 4 de la Politique de confidentialité explique clairement ce que l'exploitant du serveur pourrait techniquement faire, et ce à quoi nous nous engageons.
 - Vous êtes responsable de ce que vous écrivez. Ne conservez pas de contenu illégal, ni de contenu appartenant à quelqu'un d'autre sans son autorisation.
-- Vous pouvez emporter votre contenu à tout moment : la page **Sauvegarde** du menu crée une sauvegarde chiffrée, et l'export, sur la même page, écrit vos entrées dans un fichier lisible. Ces copies vous appartiennent ; vous pouvez les conserver et les utiliser.
+- Vous pouvez emporter votre contenu à tout moment : la page **Sauvegarde** du menu crée une sauvegarde chiffrée, et l'export, sur la même page, écrit vos entrées et vos événements du calendrier dans un fichier lisible. Ces copies vous appartiennent ; vous pouvez les conserver et les utiliser.
 
 ## 6. Usage acceptable
 

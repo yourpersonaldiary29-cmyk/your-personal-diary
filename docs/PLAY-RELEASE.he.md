@@ -208,7 +208,7 @@ Google לא עוזר: בלי המפתח אי אפשר להוציא קובץ שמ
    אחרי שאלה (הקובץ כתוב באותו סדר): האפליקציה אוספת נתונים – כן; מוצפנים בדרך – כן; אפשר לבקש
    מחיקה – כן, וכתובת המחיקה היא `https://yourpersonaldiary.fly.dev/delete-account`; סוגי הנתונים
    (כתובת מייל, מזהה משתמש, התוכן שהמשתמש כותב) – נאספים, **לא** משותפים, לצורך App functionality
-   ו-Account management. בסוף – **Submit**. אחר כך בודקים בתצוגה המקדימה שמה שיופיע בחנות הגיוני.
+   ו-Account management; ומההגשה הבאה (החלטה שלך מ-3.12.2026) גם **Calendar events** – האירועים בלוח השנה של היומן: נאסף – **Yes**, משותף – **No**, Processed ephemerally – **No**, **Optional**, ומטרה **App functionality** בלבד. בסוף – **Submit**. אחר כך בודקים בתצוגה המקדימה שמה שיופיע בחנות הגיוני.
 9. **Government apps** (אפליקציה ממשלתית): **No**.
 10. **Financial features** (שירותים פיננסיים): **My app doesn't provide any financial features**.
 11. **Health** (בריאות): **My app does not have any health features** (מעקב ההרגלים אינו שירות רפואי).

@@ -49,7 +49,7 @@ An account is personal: do not share it with others, and do not use another pers
 - We store and process your content only to provide the service to you - to keep it, show it, search it and make it the same on your devices. The Privacy Policy explains how.
 - We do not read your diary. Section 4 of the Privacy Policy explains plainly what the operator of the server could technically do, and what we promise.
 - You are responsible for what you write. Do not store content that is illegal, or content that belongs to someone else without their permission.
-- You can take your content with you at any time: the **Backup** page in the menu creates an encrypted backup, and the export on the same page writes your entries as a readable file. These copies are yours to keep and use.
+- You can take your content with you at any time: the **Backup** page in the menu creates an encrypted backup, and the export on the same page writes your entries and calendar events as a readable file. These copies are yours to keep and use.
 
 ## 6. Acceptable use
 

@@ -51,7 +51,7 @@ Konto jest osobiste: nie udostępniaj go innym i nie korzystaj z konta innej oso
 - Przechowujemy i przetwarzamy Twoje treści wyłącznie po to, aby świadczyć Ci usługę - aby je przechowywać, wyświetlać, przeszukiwać i utrzymywać w tej samej postaci na Twoich urządzeniach. Polityka prywatności wyjaśnia, jak to robimy.
 - Nie czytamy Twojego dziennika. Sekcja 4 Polityki prywatności wyjaśnia wprost, co operator serwera mógłby technicznie zrobić i do czego się zobowiązujemy.
 - Odpowiadasz za to, co piszesz. Nie przechowuj treści niezgodnych z prawem ani treści należących do kogoś innego bez jego zgody.
-- W każdej chwili możesz zabrać swoje treści ze sobą: strona **Kopia zapasowa** w menu tworzy zaszyfrowaną kopię zapasową, a eksport na tej samej stronie zapisuje Twoje wpisy jako czytelny plik. Te kopie należą do Ciebie - możesz je przechowywać i z nich korzystać.
+- W każdej chwili możesz zabrać swoje treści ze sobą: strona **Kopia zapasowa** w menu tworzy zaszyfrowaną kopię zapasową, a eksport na tej samej stronie zapisuje Twoje wpisy i wydarzenia w kalendarzu jako czytelny plik. Te kopie należą do Ciebie - możesz je przechowywać i z nich korzystać.
 
 ## 6. Dozwolone korzystanie
 

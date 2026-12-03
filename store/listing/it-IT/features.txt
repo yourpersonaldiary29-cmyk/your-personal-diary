@@ -2,7 +2,7 @@ Voci di diario con umore, emozioni, energia, stress, sonno, attività fisica, pe
 Abitudini giornaliere e settimanali con promemoria facoltativi come notifiche di Windows
 Osservazioni prudenti su possibili tendenze nei tuoi dati, mai affermazioni di causa ed effetto
 «Perché vedo questa osservazione?» mostra i numeri esatti dietro ogni osservazione
-Calendario mensile gregoriano, ebraico o islamico, ognuno con le sue festività
+Calendario mensile gregoriano, ebraico o islamico, ognuno con le sue festività, e i tuoi eventi con promemoria
 Statistiche e grafici nel tempo, ognuno con una tabella dei dati
 Ricerca intelligente: fai domande sul tuo diario nella tua lingua
 Un solo account su tutti i tuoi dispositivi, conservato sul server di Your Personal Diary

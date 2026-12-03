@@ -25,7 +25,7 @@ Kullanıcı adını veya e-posta adresini ve parolayı kontrol edin (klavye dili
 
 ### Uygulama bağlantı olmadığını söylüyor
 
-Uygulamanın oturum açmak, arama yapmak, istatistikler ve içgörüler, yedeklemeler ve dışa aktarmalar ile hesabınızdaki değişiklikler için sunucuya ihtiyacı vardır. Bağlantı olmadan da yazabilirsiniz: yazdıklarınız cihazınızda şifreli olarak saklanır ve arada uygulama kapatılmış olsa bile bağlantı geri geldiğinde yüklenir. **Beni hatırla** seçeneğini seçtiyseniz Windows, Mac, Android ve iPhone uygulamaları son kayıtlarınızı, alışkanlıklarınızı ve bugünün verilerini cihazdaki şifreli kopyadan da açar; bunların kilidini parolanızla veya cihazın ekran kilidiyle (Windows Hello, Touch ID, Face ID veya telefonun ekran kilidi) açarsınız. Cihazın internet bağlantısını kontrol edin, ardından uygulamada **Tekrar dene** veya **Şimdi dene** seçeneğini seçin.
+Uygulamanın oturum açmak, arama yapmak, istatistikler ve içgörüler, yedeklemeler ve dışa aktarmalar ile hesabınızdaki değişiklikler için sunucuya ihtiyacı vardır. Bağlantı olmadan da yazabilirsiniz: yazdıklarınız cihazınızda şifreli olarak saklanır ve arada uygulama kapatılmış olsa bile bağlantı geri geldiğinde yüklenir. **Beni hatırla** seçeneğini seçtiyseniz Windows, Mac, Android ve iPhone uygulamaları son kayıtlarınızı, alışkanlıklarınızı, bugünün verilerini ve etkinlikleriyle birlikte takvimi cihazdaki şifreli kopyadan da açar; bunların kilidini parolanızla veya cihazın ekran kilidiyle (Windows Hello, Touch ID, Face ID veya telefonun ekran kilidi) açarsınız. Cihazın internet bağlantısını kontrol edin, ardından uygulamada **Tekrar dene** veya **Şimdi dene** seçeneğini seçin.
 
 ### Dili nasıl değiştiririm?
 
@@ -33,11 +33,11 @@ Uygulamanın oturum açmak, arama yapmak, istatistikler ve içgörüler, yedekle
 
 ### Verilerimi nasıl dışarı alırım?
 
-Menüdeki **Yedekleme** sayfasında bir **yedek** oluşturabilirsiniz: tüm günlüğün (kayıtlar, alışkanlıklar ve ayarlar) uygulamanın kendi biçiminde, parolayla korunan ve daha sonra uygulamada geri yükleyebileceğiniz şifreli bir kopyası. Aynı sayfadaki **dışa aktarma**, kayıtlarınızı okunabilir bir dosya olarak yazar - TXT, CSV, JSON veya PDF - okumak, yazdırmak ya da başka bir programda kullanmak için. Dışa aktarma dosyası şifrelenmez: dosyaya sahip olan herkes onu okuyabilir, bu yüzden onu günlüğün kendisi kadar özenle saklayın.
+Menüdeki **Yedekleme** sayfasında bir **yedek** oluşturabilirsiniz: tüm günlüğün (kayıtlar, alışkanlıklar, takvim etkinlikleri ve ayarlar) uygulamanın kendi biçiminde, parolayla korunan ve daha sonra uygulamada geri yükleyebileceğiniz şifreli bir kopyası. Aynı sayfadaki **dışa aktarma**, kayıtlarınızı - TXT, JSON ve PDF biçimlerinde takvim etkinliklerinizi de - okunabilir bir dosya olarak yazar - TXT, CSV, JSON veya PDF - okumak, yazdırmak ya da başka bir programda kullanmak için. Dışa aktarma dosyası şifrelenmez: dosyaya sahip olan herkes onu okuyabilir, bu yüzden onu günlüğün kendisi kadar özenle saklayın.
 
 ### Hesabımı nasıl silerim?
 
-Oturum açın, **Ayarlar** sayfasını açın ve son kart olan **Hesabı sil** kartına gidin: parolanızı girin ve onaylayın. Bu, hesabınızı, günlüğünüzü, alışkanlıklarınızı ve ayarlarınızı sunucudan hemen siler ve tüm cihazlarda oturumunuzu kapatır; geri alınamaz ve kendi kaydettiğiniz yedek dosyalarına dokunulmaz. Oturum açamıyorsanız hesap silme sayfasındaki adımları izleyin: [{{DELETE_URL}}]({{DELETE_URL}}).
+Oturum açın, **Ayarlar** sayfasını açın ve son kart olan **Hesabı sil** kartına gidin: parolanızı girin ve onaylayın. Bu, hesabınızı, günlüğünüzü, alışkanlıklarınızı, takvim etkinliklerinizi ve ayarlarınızı sunucudan hemen siler ve tüm cihazlarda oturumunuzu kapatır; geri alınamaz ve kendi kaydettiğiniz yedek dosyalarına dokunulmaz. Oturum açamıyorsanız hesap silme sayfasındaki adımları izleyin: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### Günlüğü hangi cihazlarda kullanabilirim?
 
@@ -45,7 +45,7 @@ Oturum açın, **Ayarlar** sayfasını açın ve son kart olan **Hesabı sil** k
 
 ### Hatırlatıcılar nasıl çalışır?
 
-Hatırlatıcılar alışkanlıklara aittir: her alışkanlığın saatini alışkanlıklar sayfasında belirler, hatırlatıcıları da **Ayarlar - Hatırlatıcılar** bölümünde açarsınız. Telefonda uygulama bildirim gösterme izni ister; reddettiyseniz telefonun ayarlarında Your Personal Diary için bildirimlere izin verin, aksi halde hatırlatıcılar yalnızca uygulama açıkken görünür. Bilgisayarda ve tarayıcıda hatırlatıcı, günlük açıkken görünür. Hatırlatıcılar cihazın kendisinde oluşturulur; dışarıya hiçbir şey gönderilmez.
+Alışkanlıkların ve takvim etkinliklerinin hatırlatıcıları olabilir: her alışkanlığın saatini alışkanlıklar sayfasında belirlersiniz, bir etkinliğin hatırlatıcısını (başlamadan bir hafta, 3 gün, bir gün veya bir saat önce) ise etkinliği takvime eklerken seçersiniz. Hatırlatıcıları **Ayarlar - Hatırlatıcılar** bölümünde açarsınız. Telefonda uygulama bildirim gösterme izni ister; reddettiyseniz telefonun ayarlarında Your Personal Diary için bildirimlere izin verin, aksi halde hatırlatıcılar yalnızca uygulama açıkken görünür. Telefon, başka bir cihazda yazılmış bir etkinliği ancak uygulama o telefonda bağlantı varken açıldıktan sonra hatırlatır. Bilgisayarda ve tarayıcıda hatırlatıcı, günlük açıkken görünür; bir etkinlik hatırlatıcısının zamanı günlük kapalıyken geldiyse, bu hatırlatıcı, etkinlik henüz başlamadıysa günlüğü bir sonraki açışınızda görünür. Android'de bir hatırlatıcı birkaç dakika gecikebilir. Hatırlatıcılar cihazın kendisinde oluşturulur; dışarıya hiçbir şey gönderilmez.
 
 ### Uygulama tıbbi tavsiye mi?
 

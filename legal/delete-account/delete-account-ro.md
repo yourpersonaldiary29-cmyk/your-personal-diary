@@ -24,8 +24,8 @@ Scrie la [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **de pe adresa de e-mail 
 
 ## Ce se șterge
 
-- Imediat de pe server: contul tău (nume, nume de utilizator, adresă de e-mail), jurnalul cu toate înregistrările, obiceiurile și setările, conectarea ta pe toate dispozitivele și orice cereri de resetare a parolei.
-- Copia offline de pe dispozitivul de pe care ștergi contul. Modificările care încă așteaptă pe celelalte dispozitive nu mai pot fi încărcate și se pierd; deconectarea de pe acele dispozitive le șterge copiile.
+- Imediat de pe server: contul tău (nume, nume de utilizator, adresă de e-mail), jurnalul cu toate înregistrările, obiceiurile, evenimentele din calendar și setările, conectarea ta pe toate dispozitivele și orice cereri de resetare a parolei.
+- Copia offline de pe dispozitivul de pe care ștergi contul. Modificările care încă așteaptă pe celelalte dispozitive nu mai pot fi încărcate și se pierd; deconectarea de pe acele dispozitive le șterge copiile. Mementourile deja planificate pe celelalte telefoane ale tale rămân acolo până când aplicația este deschisă din nou pe acel telefon cu o conexiune.
 
 ## Ce se păstrează și cât timp
 

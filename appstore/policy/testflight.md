@@ -16,7 +16,7 @@ The field names below are the usual ones of the TestFlight Test Information page
 
 | Field | Value |
 | --- | --- |
-| Beta App Description | `A private diary: entries, moods, habits with reminders, a calendar and insights about your own entries, in 20 languages. Requires an account on the Your Personal Diary server.` |
+| Beta App Description | `A private diary: entries, moods, habits with reminders, a calendar with events, and insights about your own entries, in 20 languages. Requires an account on the Your Personal Diary server.` |
 | Feedback Email | `yourpersonaldiary29@gmail.com` |
 | Marketing URL | blank |
 | Privacy Policy URL | `https://yourpersonaldiary.fly.dev/privacy/` |
@@ -39,6 +39,7 @@ Please test the diary with and without a connection:
 6. Close the app completely and open it again, still offline: it opens, the entry, the habit tick and the theme are there.
 7. Leave the app and come back: the lock screen accepts your password offline and offers to unlock with Face ID / Touch ID / the passcode.
 8. Turn Airplane Mode off: the bar uploads the 3 changes and disappears; on another device the entry appears exactly once.
+9. Still online: turn on Settings > Reminders > "Show reminders". In Calendar open today, choose "Add event", give it a start time a little more than an hour from now and the reminder "An hour before", and save: the event shows on today, and its reminder arrives as a notification an hour before it starts.
 Report anything unexpected to yourpersonaldiary29@gmail.com.
 ```
 

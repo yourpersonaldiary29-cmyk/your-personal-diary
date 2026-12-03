@@ -125,7 +125,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'حذف الحساب',
   'settings.deleteAccount.warning':
-    'يؤدي حذف حسابك إلى مسحه نهائيًا مع يومياته وعاداته وإعداداته، وتسجيل خروجه من جميع الأجهزة. لا يمكن استعادته. ملفات النسخ الاحتياطية التي حفظتها في مكان آخر لا تتأثر.',
+    'يؤدي حذف حسابك إلى مسحه نهائيًا مع يومياته وعاداته وأحداث التقويم فيه وإعداداته، وتسجيل خروجه من جميع الأجهزة. لا يمكن استعادته. ملفات النسخ الاحتياطية التي حفظتها في مكان آخر لا تتأثر.',
   'settings.deleteAccount.button': 'حذف الحساب',
   'settings.deleteAccount.dialogTitle': 'حذف الحساب «{username}»؟',
   'settings.deleteAccount.passwordHint': 'للتأكيد، يُرجى إدخال كلمة مرور الحساب.',

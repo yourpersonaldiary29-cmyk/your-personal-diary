@@ -51,7 +51,7 @@ Vytvořením účtu nebo používáním služby souhlasíš s těmito podmínkam
 - Tvůj obsah ukládáme a zpracováváme jen proto, abychom ti poskytovali službu - abychom ho uchovávali, zobrazovali, vyhledávali v něm a udržovali ho stejný na všech tvých zařízeních. Zásady ochrany osobních údajů vysvětlují jak.
 - Tvůj deník nečteme. Oddíl 4 Zásad ochrany osobních údajů srozumitelně vysvětluje, co by provozovatel serveru technicky mohl udělat a k čemu se zavazujeme.
 - Za to, co píšeš, odpovídáš ty. Neukládej obsah, který je nezákonný, ani obsah, který patří někomu jinému, bez jeho svolení.
-- Svůj obsah si můžeš kdykoli odnést: stránka **Záloha** v nabídce vytvoří zašifrovanou zálohu a export na stejné stránce zapíše tvé záznamy jako čitelný soubor. Tyto kopie jsou tvoje - můžeš si je ponechat a používat.
+- Svůj obsah si můžeš kdykoli odnést: stránka **Záloha** v nabídce vytvoří zašifrovanou zálohu a export na stejné stránce zapíše tvé záznamy a události v kalendáři jako čitelný soubor. Tyto kopie jsou tvoje - můžeš si je ponechat a používat.
 
 ## 6. Přijatelné používání
 

@@ -25,7 +25,7 @@ Controlla il nome utente o l'indirizzo e-mail e la password (attenzione alla lin
 
 ### L'app dice che non c'è connessione
 
-L'app ha bisogno del server per l'accesso, la ricerca, le statistiche e gli approfondimenti, i backup e le esportazioni, e per le modifiche al tuo account. Senza connessione puoi comunque scrivere: ciò che scrivi viene salvato sul dispositivo, cifrato, e caricato quando la connessione torna, anche se nel frattempo l'app è stata chiusa. Se hai scelto **Ricordami**, le app Windows, Mac, Android e iPhone aprono anche le voci recenti, le abitudini e i dati di oggi dalla copia cifrata sul dispositivo; le sblocchi con la tua password o con il blocco schermo del dispositivo (Windows Hello, Touch ID, Face ID o il blocco schermo del telefono). Controlla la connessione a Internet del dispositivo, poi scegli **Riprova** o **Riprova ora** nell'app.
+L'app ha bisogno del server per l'accesso, la ricerca, le statistiche e gli approfondimenti, i backup e le esportazioni, e per le modifiche al tuo account. Senza connessione puoi comunque scrivere: ciò che scrivi viene salvato sul dispositivo, cifrato, e caricato quando la connessione torna, anche se nel frattempo l'app è stata chiusa. Se hai scelto **Ricordami**, le app Windows, Mac, Android e iPhone aprono anche le voci recenti, le abitudini, i dati di oggi e il calendario con i suoi eventi dalla copia cifrata sul dispositivo; le sblocchi con la tua password o con il blocco schermo del dispositivo (Windows Hello, Touch ID, Face ID o il blocco schermo del telefono). Controlla la connessione a Internet del dispositivo, poi scegli **Riprova** o **Riprova ora** nell'app.
 
 ### Come cambio la lingua?
 
@@ -33,11 +33,11 @@ Apri **Impostazioni** e, nella scheda **Lingua**, scegli dall'elenco la lingua d
 
 ### Come porto fuori i miei dati?
 
-Nella pagina **Backup** del menu puoi creare un **backup**: una copia cifrata dell'intero diario (voci, abitudini e impostazioni) nel formato proprio dell'app, protetta da una password, che puoi ripristinare in seguito nell'app. L'**esportazione** nella stessa pagina scrive le tue voci in un file leggibile - TXT, CSV, JSON o PDF - per leggerle, stamparle o usarle in un altro programma. Un file esportato non è cifrato: chiunque abbia il file può leggerlo, quindi conservalo con la stessa cura del diario.
+Nella pagina **Backup** del menu puoi creare un **backup**: una copia cifrata dell'intero diario (voci, abitudini, eventi del calendario e impostazioni) nel formato proprio dell'app, protetta da una password, che puoi ripristinare in seguito nell'app. L'**esportazione** nella stessa pagina scrive le tue voci - e, in TXT, JSON e PDF, anche i tuoi eventi del calendario - in un file leggibile - TXT, CSV, JSON o PDF - per leggerle, stamparle o usarle in un altro programma. Un file esportato non è cifrato: chiunque abbia il file può leggerlo, quindi conservalo con la stessa cura del diario.
 
 ### Come elimino il mio account?
 
-Accedi, apri **Impostazioni** e vai all'ultima scheda, **Eliminazione dell'account**: inserisci la password e conferma. In questo modo il tuo account, il diario, le abitudini e le impostazioni vengono eliminati subito dal server ed esci da tutti i dispositivi; l'operazione non si può annullare, e i file di backup che hai salvato tu non vengono toccati. Se non riesci ad accedere, segui i passaggi della pagina di eliminazione dell'account: [{{DELETE_URL}}]({{DELETE_URL}}).
+Accedi, apri **Impostazioni** e vai all'ultima scheda, **Eliminazione dell'account**: inserisci la password e conferma. In questo modo il tuo account, il diario, le abitudini, gli eventi del calendario e le impostazioni vengono eliminati subito dal server ed esci da tutti i dispositivi; l'operazione non si può annullare, e i file di backup che hai salvato tu non vengono toccati. Se non riesci ad accedere, segui i passaggi della pagina di eliminazione dell'account: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### Su quali dispositivi posso usare il diario?
 
@@ -45,7 +45,7 @@ Nelle app per **Windows**, **Mac**, **Android** e **iPhone** e sul sito web [{{S
 
 ### Come funzionano i promemoria?
 
-I promemoria appartengono alle abitudini: imposti l'orario di ogni abitudine nella pagina delle abitudini e attivi i promemoria in **Impostazioni - Promemoria**. Sul telefono, l'app chiede il permesso di mostrare notifiche; se l'hai negato, consenti le notifiche per Your Personal Diary nelle impostazioni del telefono, altrimenti i promemoria compaiono solo mentre l'app è aperta. Sul computer e nel browser, un promemoria compare mentre il diario è aperto. I promemoria vengono creati sul dispositivo stesso; nulla viene inviato all'esterno.
+Le abitudini e gli eventi del calendario possono avere promemoria: imposti l'orario di ogni abitudine nella pagina delle abitudini, e scegli il promemoria di un evento (una settimana, 3 giorni, un giorno o un'ora prima che inizi) quando aggiungi l'evento nel calendario. Attivi i promemoria in **Impostazioni - Promemoria**. Sul telefono, l'app chiede il permesso di mostrare notifiche; se l'hai negato, consenti le notifiche per Your Personal Diary nelle impostazioni del telefono, altrimenti i promemoria compaiono solo mentre l'app è aperta. Un telefono ti ricorda un evento scritto su un altro dispositivo solo dopo che l'app è stata aperta su quel telefono con una connessione. Sul computer e nel browser, un promemoria compare mentre il diario è aperto; se il promemoria di un evento arriva mentre il diario è chiuso, compare quando lo apri la volta successiva, purché l'evento non sia ancora iniziato. Su Android, un promemoria può arrivare con qualche minuto di ritardo. I promemoria vengono creati sul dispositivo stesso; nulla viene inviato all'esterno.
 
 ### L'app è un consiglio medico?
 

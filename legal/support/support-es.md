@@ -25,7 +25,7 @@ Comprueba el nombre de usuario o la dirección de correo y la contraseña (fíja
 
 ### La aplicación dice que no hay conexión
 
-La aplicación necesita el servidor para iniciar sesión, para buscar, para las estadísticas y las conclusiones, para las copias de seguridad y las exportaciones, y para los cambios en tu cuenta. Sin conexión puedes seguir escribiendo: lo que escribes se guarda en tu dispositivo, cifrado, y se sube cuando vuelve la conexión, aunque la aplicación se haya cerrado entretanto. Si elegiste **Recordarme**, las aplicaciones para Windows, Mac, Android y iPhone también abren tus entradas recientes, tus hábitos y los datos de hoy desde la copia cifrada del dispositivo; los desbloqueas con tu contraseña o con el bloqueo de pantalla del dispositivo (Windows Hello, Touch ID, Face ID o el bloqueo de pantalla del teléfono). Comprueba la conexión a internet del dispositivo y luego elige **Reintentar** o **Intentar ahora** en la aplicación.
+La aplicación necesita el servidor para iniciar sesión, para buscar, para las estadísticas y las conclusiones, para las copias de seguridad y las exportaciones, y para los cambios en tu cuenta. Sin conexión puedes seguir escribiendo: lo que escribes se guarda en tu dispositivo, cifrado, y se sube cuando vuelve la conexión, aunque la aplicación se haya cerrado entretanto. Si elegiste **Recordarme**, las aplicaciones para Windows, Mac, Android y iPhone también abren tus entradas recientes, tus hábitos, los datos de hoy y el calendario con sus eventos desde la copia cifrada del dispositivo; los desbloqueas con tu contraseña o con el bloqueo de pantalla del dispositivo (Windows Hello, Touch ID, Face ID o el bloqueo de pantalla del teléfono). Comprueba la conexión a internet del dispositivo y luego elige **Reintentar** o **Intentar ahora** en la aplicación.
 
 ### ¿Cómo cambio el idioma?
 
@@ -33,11 +33,11 @@ Abre **Ajustes** y, en la tarjeta **Idioma**, elige el idioma de la interfaz en 
 
 ### ¿Cómo saco mis datos?
 
-En la página **Copia de seguridad** del menú puedes crear una **copia de seguridad**: una copia cifrada de todo el diario (entradas, hábitos y ajustes) en el formato propio de la aplicación, protegida con una contraseña, que más adelante puedes restaurar en la aplicación. La **exportación**, en la misma página, escribe tus entradas como un archivo legible (TXT, CSV, JSON o PDF) para leerlas, imprimirlas o usarlas en otro programa. Un archivo exportado no está cifrado: cualquiera que tenga el archivo puede leerlo, así que guárdalo con el mismo cuidado que el propio diario.
+En la página **Copia de seguridad** del menú puedes crear una **copia de seguridad**: una copia cifrada de todo el diario (entradas, hábitos, eventos del calendario y ajustes) en el formato propio de la aplicación, protegida con una contraseña, que más adelante puedes restaurar en la aplicación. La **exportación**, en la misma página, escribe tus entradas y, en TXT, JSON y PDF, también tus eventos del calendario, como un archivo legible (TXT, CSV, JSON o PDF) para leerlas, imprimirlas o usarlas en otro programa. Un archivo exportado no está cifrado: cualquiera que tenga el archivo puede leerlo, así que guárdalo con el mismo cuidado que el propio diario.
 
 ### ¿Cómo elimino mi cuenta?
 
-Inicia sesión, abre **Ajustes** y ve a la última tarjeta, **Eliminar la cuenta**: introduce tu contraseña y confirma. Esto elimina al instante del servidor tu cuenta, tu diario, tus hábitos y tus ajustes, y cierra tu sesión en todos los dispositivos; no se puede deshacer, y las copias de seguridad que guardaste tú no se tocan. Si no puedes iniciar sesión, sigue los pasos de la página de eliminación de la cuenta: [{{DELETE_URL}}]({{DELETE_URL}}).
+Inicia sesión, abre **Ajustes** y ve a la última tarjeta, **Eliminar la cuenta**: introduce tu contraseña y confirma. Esto elimina al instante del servidor tu cuenta, tu diario, tus hábitos, tus eventos del calendario y tus ajustes, y cierra tu sesión en todos los dispositivos; no se puede deshacer, y las copias de seguridad que guardaste tú no se tocan. Si no puedes iniciar sesión, sigue los pasos de la página de eliminación de la cuenta: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### ¿En qué dispositivos puedo usar el diario?
 
@@ -45,7 +45,7 @@ En las aplicaciones para **Windows**, **Mac**, **Android** y **iPhone**, y en el
 
 ### ¿Cómo funcionan los recordatorios?
 
-Los recordatorios van ligados a los hábitos: fijas la hora de cada hábito en la página de hábitos y activas los recordatorios en **Ajustes - Recordatorios**. En un teléfono, la aplicación pide permiso para mostrar notificaciones; si lo rechazaste, permite las notificaciones de Your Personal Diary en los ajustes del teléfono; si no, los recordatorios solo aparecen mientras la aplicación está abierta. En el ordenador y en el navegador, el recordatorio aparece mientras el diario está abierto. Los recordatorios se crean en el propio dispositivo; no se envía nada fuera.
+Los hábitos y los eventos del calendario pueden tener recordatorios: fijas la hora de cada hábito en la página de hábitos, y eliges el recordatorio de un evento (una semana, 3 días, un día o una hora antes de que empiece) cuando añades el evento en el calendario. Activas los recordatorios en **Ajustes - Recordatorios**. En un teléfono, la aplicación pide permiso para mostrar notificaciones; si lo rechazaste, permite las notificaciones de Your Personal Diary en los ajustes del teléfono; si no, los recordatorios solo aparecen mientras la aplicación está abierta. Un teléfono te recuerda un evento escrito en otro dispositivo solo después de que la aplicación se haya abierto en ese teléfono con conexión. En el ordenador y en el navegador, el recordatorio aparece mientras el diario está abierto; si la hora del recordatorio de un evento llegó mientras el diario estaba cerrado, ese recordatorio aparece la próxima vez que abras el diario, siempre que el evento no haya empezado. En Android, un recordatorio puede llegar con unos minutos de retraso. Los recordatorios se crean en el propio dispositivo; no se envía nada fuera.
 
 ### ¿La aplicación es consejo médico?
 

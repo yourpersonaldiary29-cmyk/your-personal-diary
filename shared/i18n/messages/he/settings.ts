@@ -123,7 +123,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'מחיקת חשבון',
   'settings.deleteAccount.warning':
-    'מחיקת החשבון מוחקת אותו לצמיתות יחד עם היומן, ההרגלים וההגדרות שלו, ומנתקת אותו מכל המכשירים. לא ניתן לשחזר אותו. קובצי גיבוי ששמרת במקום אחר לא יושפעו.',
+    'מחיקת החשבון מוחקת אותו לצמיתות יחד עם היומן, ההרגלים, האירועים בלוח השנה וההגדרות שלו, ומנתקת אותו מכל המכשירים. לא ניתן לשחזר אותו. קובצי גיבוי ששמרת במקום אחר לא יושפעו.',
   'settings.deleteAccount.button': 'מחיקת חשבון',
   'settings.deleteAccount.dialogTitle': 'למחוק את החשבון "{username}"?',
   'settings.deleteAccount.passwordHint': 'כדי לאשר, יש להזין את סיסמת החשבון.',

@@ -33,6 +33,21 @@ Rules:
   `scripts/site/build-site.test.mjs` for the pages of the site). The planned move of the key itself
   (`src-tauri/src/platform/macos.rs`) is unchanged: a build that keeps the key in the other keychain changes what
   the app does with data, so by the rule above this item changes with it.
+- **The calendar events** (the owner's decision of 2026-12-03, his words: "תשני מה שצריך. הכל תשני את כל הקבוצות" -
+  "Change what is needed. Everything - change all the groups."). The list of 2026-12-01 of every sentence that the
+  events in the calendar and their reminders made untrue or incomplete was made as proposed, in all 20 languages (two corrections the code required: the
+  account-deletion page says that reminders already planned on other phones stay until the app is opened there again
+  "with a connection", and the OneDrive reason in `store/policy/partner-center-privacy.md` also names the last user
+  name and the language),
+  with `effectiveDate` and `termsEffectiveDate` 2026-12-03: the policy (what the diary holds; what a device keeps,
+  now with the list of event reminders already shown; the offline copy; changes made on two devices; how reminders
+  are made and what they show; removing and erasing text; the rights; what account deletion removes), the support
+  page (reminders; backup and export; the offline copy; account deletion), the account-deletion page (what is
+  deleted; reminders already planned on other phones) and the Terms of Use (the export). The store forms changed
+  with them: `play/policy/data-safety.md` (Google Play's "Calendar events" is now declared collected, optional,
+  App functionality), `store/policy/partner-center-privacy.md`, `appstore/policy/app-privacy.md`, the age-rating
+  explanations, the review and certification notes, and the store descriptions. The two dates are set again to the
+  day the pages really go online with the next server deploy.
 
 בעברית, לבעלים: שם המפרסם וכתובת הדואר לפניות כבר ממולאים ב-`legal/settings.json` (מ-2026-10-27). כדי לשנות אותם -
 פותחים את הקובץ, מחליפים את הערך (בין מירכאות), ומבקשים מ-Claude להריץ את סקריפט הבנייה ולפרוס. זה המקום היחיד שבו הם נכתבים.

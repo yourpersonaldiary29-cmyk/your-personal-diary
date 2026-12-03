@@ -8,7 +8,7 @@ Deinen Tag festhalten
 
 Gewohnheiten und Erinnerungen
 - Tägliche und wöchentliche Gewohnheiten, die du im Laufe des Tages abhakst.
-- Optionale Erinnerungen als Benachrichtigungen auf deinem Handy. Du entscheidest, ob sie den Namen der Gewohnheit zeigen.
+- Optionale Erinnerungen als Benachrichtigungen auf deinem Handy. Du entscheidest, ob sie den Namen der Gewohnheit oder des Termins zeigen.
 
 Behutsame Erkenntnisse
 - Die App sucht in deinen eigenen Daten nach möglichen Zusammenhängen, zum Beispiel zwischen Schlaf und Stimmung oder zwischen Bewegung und Energie.
@@ -18,6 +18,7 @@ Behutsame Erkenntnisse
 
 Kalender, Statistiken und Suche
 - Ein Monatskalender nach gregorianischem, hebräischem oder islamischem Kalender (Hidschra), mit den Feiertagen des gewählten Kalenders.
+- Füge jedem beliebigen Tag Termine hinzu, mit Startzeit und optionaler Erinnerung: eine Woche, 3 Tage, einen Tag oder eine Stunde vorher.
 - Diagramme zu Stimmung, Energie, Stress, Schlaf und Gewohnheiten im Zeitverlauf, jedes auch mit einer Datentabelle.
 - Intelligente Suche: Stell eine Frage in deiner Sprache, etwa „An welchen Tagen habe ich weniger als fünf Stunden geschlafen?“, und erhalte die Antwort aus deinem Tagebuch.
 

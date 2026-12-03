@@ -24,8 +24,8 @@ Scrivi a [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **dall'indirizzo e-mail r
 
 ## Che cosa viene eliminato
 
-- Subito dal server: il tuo account (nome, nome utente, indirizzo e-mail), il diario con tutte le voci, le abitudini e le impostazioni, il tuo accesso su tutti i dispositivi ed eventuali richieste di reimpostazione della password.
-- La copia offline sul dispositivo da cui elimini l'account. Le modifiche ancora in attesa sugli altri tuoi dispositivi non possono più essere caricate e vanno perse; uscire da quei dispositivi cancella le loro copie.
+- Subito dal server: il tuo account (nome, nome utente, indirizzo e-mail), il diario con tutte le voci, le abitudini, gli eventi del calendario e le impostazioni, il tuo accesso su tutti i dispositivi ed eventuali richieste di reimpostazione della password.
+- La copia offline sul dispositivo da cui elimini l'account. Le modifiche ancora in attesa sugli altri tuoi dispositivi non possono più essere caricate e vanno perse; uscire da quei dispositivi cancella le loro copie. I promemoria già pianificati sugli altri tuoi telefoni restano lì finché l'app non viene aperta di nuovo su quel telefono con una connessione.
 
 ## Che cosa resta e per quanto tempo
 

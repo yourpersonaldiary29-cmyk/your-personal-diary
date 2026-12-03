@@ -51,7 +51,7 @@ Un account è personale: non condividerlo con altri e non usare l'account di un'
 - Conserviamo e trattiamo i tuoi contenuti solo per fornirti il servizio - per conservarli, mostrarli, cercarli e mantenerli uguali sui tuoi dispositivi. L'informativa sulla privacy spiega come.
 - Non leggiamo il tuo diario. La sezione 4 dell'informativa sulla privacy spiega chiaramente cosa potrebbe fare tecnicamente chi gestisce il server e cosa promettiamo.
 - Sei responsabile di ciò che scrivi. Non conservare contenuti illeciti, né contenuti che appartengono a qualcun altro senza il suo permesso.
-- Puoi portare con te i tuoi contenuti in qualsiasi momento: la pagina **Backup** del menu crea un backup cifrato, e l'esportazione nella stessa pagina scrive le tue voci in un file leggibile. Queste copie sono tue, da conservare e usare.
+- Puoi portare con te i tuoi contenuti in qualsiasi momento: la pagina **Backup** del menu crea un backup cifrato, e l'esportazione nella stessa pagina scrive le tue voci e i tuoi eventi del calendario in un file leggibile. Queste copie sono tue, da conservare e usare.
 
 ## 6. Uso consentito
 

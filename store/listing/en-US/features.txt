@@ -2,7 +2,7 @@ Diary entries with mood, emotions, energy, stress, sleep, physical activity, peo
 Daily and weekly habits with optional reminders as Windows notifications
 Gentle insights about possible patterns in your own data, never cause-and-effect claims
 "Why did I get this insight?" shows the exact numbers behind every insight
-Month calendar in the Gregorian, Hebrew or Hijri calendar, with the holidays of each
+Month calendar in the Gregorian, Hebrew or Hijri calendar, with the holidays of each and your own events with reminders
 Statistics and charts over time, each with a data table
 Smart search: ask questions about your diary in your own language
 One account on all your devices, kept on the Your Personal Diary server

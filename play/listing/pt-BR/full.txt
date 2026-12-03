@@ -8,7 +8,7 @@ Escreva o seu dia
 
 Hábitos e lembretes
 - Hábitos diários e semanais que você marca ao longo do dia.
-- Lembretes opcionais como notificações no celular. Você decide se eles mostram o nome do hábito.
+- Lembretes opcionais como notificações no celular. Você decide se eles mostram o nome do hábito ou do evento.
 
 Observações cuidadosas
 - O app procura relações possíveis nos seus próprios dados, por exemplo entre o sono e o humor, ou entre a atividade física e a energia.
@@ -18,6 +18,7 @@ Observações cuidadosas
 
 Calendário, estatísticas e pesquisa
 - Um calendário mensal gregoriano, hebraico ou islâmico (hégira), com as datas festivas do calendário que você escolher.
+- Adicione eventos a qualquer dia, com um horário de início e um lembrete opcional: uma semana, 3 dias, um dia ou uma hora antes.
 - Gráficos do seu humor, energia, estresse, sono e hábitos ao longo do tempo, cada um com uma tabela de dados.
 - Pesquisa inteligente: faça uma pergunta no seu idioma, como "Em que dias dormi menos de cinco horas?", e receba a resposta a partir do seu diário.
 

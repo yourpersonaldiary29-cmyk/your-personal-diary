@@ -16,6 +16,7 @@ Observações cuidadosas
 
 Calendário, estatísticas e pesquisa
 - Um calendário mensal gregoriano, hebraico ou islâmico (Hégira), com os feriados e as festas do calendário que escolher.
+- Adicione eventos a qualquer dia, com uma hora de início e um lembrete opcional, apresentado como notificação do Windows enquanto a aplicação está em execução.
 - Gráficos do seu humor, energia, stress, sono e hábitos ao longo do tempo, cada um com uma tabela de dados.
 - Pesquisa inteligente: faça uma pergunta no seu idioma, como "Em que dias dormi menos de cinco horas?", e obtenha a resposta a partir do seu diário.
 

@@ -24,8 +24,8 @@ Schreibe an [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **von der E-Mail-Adres
 
 ## Was gelöscht wird
 
-- Sofort vom Server: dein Konto (Name, Benutzername, E-Mail-Adresse), dein Tagebuch mit allen Einträgen, deine Gewohnheiten und Einstellungen, deine Anmeldung auf allen Geräten und alle Anfragen zum Zurücksetzen des Passworts.
-- Die Offline-Kopie auf dem Gerät, auf dem du das Konto löschst. Änderungen, die auf deinen anderen Geräten noch warten, können nicht mehr hochgeladen werden und gehen verloren; beim Abmelden auf diesen Geräten werden ihre Kopien gelöscht.
+- Sofort vom Server: dein Konto (Name, Benutzername, E-Mail-Adresse), dein Tagebuch mit allen Einträgen, deine Gewohnheiten, Kalendertermine und Einstellungen, deine Anmeldung auf allen Geräten und alle Anfragen zum Zurücksetzen des Passworts.
+- Die Offline-Kopie auf dem Gerät, auf dem du das Konto löschst. Änderungen, die auf deinen anderen Geräten noch warten, können nicht mehr hochgeladen werden und gehen verloren; beim Abmelden auf diesen Geräten werden ihre Kopien gelöscht. Erinnerungen, die auf deinen anderen Smartphones bereits geplant sind, bleiben dort, bis die App auf dem jeweiligen Smartphone wieder mit einer Verbindung geöffnet wird.
 
 ## Was bleibt und wie lange
 

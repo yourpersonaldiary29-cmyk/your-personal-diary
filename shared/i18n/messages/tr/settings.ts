@@ -128,7 +128,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Hesabı sil',
   'settings.deleteAccount.warning':
-    'Hesabınızı silmek, onu günlüğü, alışkanlıkları ve ayarlarıyla birlikte kalıcı olarak siler ve tüm cihazlarda oturumunu kapatır. Hesap geri yüklenemez. Başka bir yere kaydettiğiniz yedek dosyaları bundan etkilenmez.',
+    'Hesabınızı silmek, onu günlüğü, alışkanlıkları, takvim etkinlikleri ve ayarlarıyla birlikte kalıcı olarak siler ve tüm cihazlarda oturumunu kapatır. Hesap geri yüklenemez. Başka bir yere kaydettiğiniz yedek dosyaları bundan etkilenmez.',
   'settings.deleteAccount.button': 'Hesabı sil',
   'settings.deleteAccount.dialogTitle': '"{username}" hesabı silinsin mi?',
   'settings.deleteAccount.passwordHint': 'Onaylamak için hesap parolanızı girin.',

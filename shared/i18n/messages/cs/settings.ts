@@ -129,7 +129,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Smazání účtu',
   'settings.deleteAccount.warning':
-    'Smazáním účtu ho trvale odstraníš i s deníkem, návyky a nastavením a odhlásíš ho na všech zařízeních. Obnovit ho nepůjde. Záložních souborů, které máš uložené jinde, se to netýká.',
+    'Smazáním účtu ho trvale odstraníš i s deníkem, návyky, událostmi v kalendáři a nastavením a odhlásíš ho na všech zařízeních. Obnovit ho nepůjde. Záložních souborů, které máš uložené jinde, se to netýká.',
   'settings.deleteAccount.button': 'Smazat účet',
   'settings.deleteAccount.dialogTitle': 'Smazat účet „{username}“?',
   'settings.deleteAccount.passwordHint': 'Pro potvrzení zadej heslo k účtu.',

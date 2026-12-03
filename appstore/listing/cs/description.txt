@@ -17,7 +17,7 @@ Opatrné postřehy
 - Když dat není dost, aplikace to řekne, místo aby hádala.
 
 Kalendář, statistiky a hledání
-- Měsíční kalendář gregoriánský, židovský nebo islámský (hidžra), s jeho svátky.
+- Měsíční kalendář gregoriánský, židovský nebo islámský (hidžra), s jeho svátky a tvými vlastními událostmi, každá s volitelnou připomínkou.
 - Grafy nálady, energie, stresu, spánku a návyků v čase, každý i s tabulkou dat.
 - Chytré hledání: zeptej se svým jazykem, například „Ve kterých dnech trval můj spánek méně než pět hodin?“, a dostaneš odpověď ze svého deníku.
 

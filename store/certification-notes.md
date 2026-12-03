@@ -21,11 +21,11 @@ Thank you for testing Your Personal Diary.
 
 4. Language. The app opens in English. Settings > Language offers 20 languages (Hebrew and Arabic are right to left); the choice is saved with the account.
 
-5. Without a connection. After the first sign-in the app keeps working offline: disconnect the network and a bar says "No connection – what you write will be saved to the server when the connection returns." New and edited entries, habit ticks and settings are kept encrypted on the PC and uploaded automatically, in order and only once, when the connection returns - also after the app was closed. With "Remember me" ticked at sign-in, the app also opens without a connection and shows what was viewed recently. Insights, search, statistics, backup, export and the account settings say "This needs a connection to the diary server." while offline.
+5. Without a connection. After the first sign-in the app keeps working offline: disconnect the network and a bar says "No connection – what you write will be saved to the server when the connection returns." New and edited entries, calendar events, habit ticks and settings are kept encrypted on the PC and uploaded automatically, in order and only once, when the connection returns - also after the app was closed. With "Remember me" ticked at sign-in, the app also opens without a connection and shows what was viewed recently. Insights, search, statistics, backup, export and the account settings say "This needs a connection to the diary server." while offline.
 
 6. Network use. The app connects only to https://yourpersonaldiary.fly.dev, over HTTPS; the privacy-policy link opens in the default browser. There are no ads, no analytics and no third-party SDKs. Signing out deletes the encrypted local copy.
 
-7. Other places: lock with Ctrl+L; the Backup page has the encrypted backup, restore and export (TXT, CSV, JSON, PDF); habit reminders appear as Windows notifications while the app is running; Settings > "Delete account" (the last card) deletes the account and its diary from the server. Please do not delete the demo account.
+7. Other places: lock with Ctrl+L; the Backup page has the encrypted backup, restore and export (TXT, CSV, JSON, PDF); habit and calendar-event reminders appear as Windows notifications while the app is running (an event's reminder that came while the app was closed appears when it is opened again, before the event starts); Settings > "Delete account" (the last card) deletes the account and its diary from the server. Please do not delete the demo account.
 
 8. The app is a personal journaling tool, not a medical or diagnostic tool. Its insights only describe possible relationships in the user's own entries.
 
@@ -41,7 +41,7 @@ How the capability is used:
 - The executable (your-personal-diary.exe) creates the app window with the Evergreen WebView2 runtime and shows the app's own interface, which is inside the package. It bundles no helper processes (only the WebView2 runtime starts its usual browser processes).
 - The window talks only to the Your Personal Diary server (https://yourpersonaldiary.fly.dev) over HTTPS; its Content-Security-Policy allows no other address.
 - The app reads and writes only its own data folder (the WebView2 profile and an encrypted copy for offline use, whose key is protected with DPAPI for the current Windows user) and the files the user picks in the standard save and open dialogs (backup, restore and export).
-- It shows habit reminders as Windows toast notifications.
+- It shows habit and calendar-event reminders as Windows toast notifications.
 
 The app does not install drivers or services, does not run at startup, does not change system settings and does not download or execute code.
 -----

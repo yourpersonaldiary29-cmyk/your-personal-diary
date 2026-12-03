@@ -8,7 +8,7 @@ Envie de jeter un œil d’abord ? Touchez « Passer - juste jeter un œil »
 
 Habitudes et rappels
 - Des habitudes quotidiennes et hebdomadaires à cocher au fil de la journée.
-- Des rappels facultatifs sous forme de notifications sur votre téléphone. Vous choisissez s’ils affichent le nom de l’habitude.
+- Des rappels facultatifs sous forme de notifications sur votre téléphone. Vous choisissez s’ils affichent le nom de l’habitude ou de l’événement.
 
 Des observations prudentes
 - L’application cherche des liens possibles dans vos propres données, par exemple entre le sommeil et l’humeur, ou entre l’activité physique et l’énergie.
@@ -18,6 +18,7 @@ Des observations prudentes
 
 Calendrier, statistiques et recherche
 - Un calendrier mensuel grégorien, hébraïque ou hégirien, avec les fêtes du calendrier choisi.
+- Ajoutez des événements à n’importe quel jour, avec une heure de début et un rappel facultatif : une semaine, 3 jours, un jour ou une heure avant.
 - Des graphiques de l’humeur, de l’énergie, du stress, du sommeil et des habitudes dans le temps, chacun avec un tableau de données.
 - Recherche intelligente : posez une question dans votre langue, par exemple « Quels jours ai-je dormi moins de cinq heures ? », et obtenez la réponse tirée de votre journal.
 

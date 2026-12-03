@@ -1,6 +1,6 @@
 Your Personal Diary é um diário privado e inteligente. Escreve sobre o seu dia e a aplicação ajuda-o a reparar em como o sono, o humor, a energia e os hábitos se movem em conjunto ao longo de semanas, meses e anos.
 
-O seu diário fica na sua conta no servidor do Your Personal Diary e é o mesmo em cada dispositivo em que inicia sessão. Precisa de ligação para criar a conta e para iniciar sessão pela primeira vez; depois, a aplicação continua a funcionar sem ela. Sem anúncios, sem análises de utilização, sem rastreio.
+O seu diário fica na sua conta no servidor do Your Personal Diary e é o mesmo em cada dispositivo em que inicia sessão. Precisa de ligação para criar a conta e para o primeiro início de sessão; depois, a aplicação funciona sem ela. Sem anúncios, sem análises de utilização, sem rastreio.
 
 Escreva o seu dia
 - Entradas com as suas próprias palavras: humor, emoções, energia, stress, sono, atividade física, acontecimentos, pessoas, local, notas e etiquetas.
@@ -17,7 +17,7 @@ Observações cuidadosas
 - Quando não há dados suficientes, a aplicação di-lo em vez de adivinhar.
 
 Calendário, estatísticas e pesquisa
-- Um calendário mensal gregoriano, hebraico ou islâmico (Hégira), com as suas festas.
+- Um calendário mensal gregoriano, hebraico ou islâmico (Hégira), com as festas e os seus eventos, cada um com um lembrete opcional.
 - Gráficos do humor, da energia, do stress, do sono e dos hábitos ao longo do tempo, cada um com tabela de dados.
 - Pesquisa inteligente: faça uma pergunta no seu idioma, como «Em que dias dormi menos de cinco horas?», e obtenha a resposta do diário.
 

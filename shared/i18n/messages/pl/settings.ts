@@ -129,7 +129,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Usuwanie konta',
   'settings.deleteAccount.warning':
-    'Usunięcie konta trwale kasuje je razem z dziennikiem, nawykami i ustawieniami oraz wylogowuje je na wszystkich urządzeniach. Nie da się go przywrócić. Nie dotyczy to plików kopii zapasowych zapisanych w innym miejscu.',
+    'Usunięcie konta trwale kasuje je razem z dziennikiem, nawykami, wydarzeniami w kalendarzu i ustawieniami oraz wylogowuje je na wszystkich urządzeniach. Nie da się go przywrócić. Nie dotyczy to plików kopii zapasowych zapisanych w innym miejscu.',
   'settings.deleteAccount.button': 'Usuń konto',
   'settings.deleteAccount.dialogTitle': 'Usunąć konto „{username}”?',
   'settings.deleteAccount.passwordHint': 'Aby potwierdzić, wpisz hasło do konta.',

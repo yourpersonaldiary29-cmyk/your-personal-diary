@@ -51,7 +51,7 @@ Ein Konto ist persönlich: Teile es nicht mit anderen, und nutze nicht das Konto
 - Wir speichern und verarbeiten deine Inhalte nur, um dir den Dienst bereitzustellen - um sie aufzubewahren, anzuzeigen, zu durchsuchen und auf deinen Geräten gleich zu halten. Die Datenschutzerklärung erklärt, wie.
 - Wir lesen dein Tagebuch nicht. Abschnitt 4 der Datenschutzerklärung erklärt offen, was der Betreiber des Servers technisch tun könnte und was wir versprechen.
 - Du bist für das verantwortlich, was du schreibst. Speichere keine rechtswidrigen Inhalte und keine Inhalte, die jemand anderem gehören, ohne dessen Erlaubnis.
-- Du kannst deine Inhalte jederzeit mitnehmen: Die Seite **Backup** im Menü erstellt ein verschlüsseltes Backup, und der Export auf derselben Seite schreibt deine Einträge als lesbare Datei. Diese Kopien gehören dir - du kannst sie behalten und nutzen.
+- Du kannst deine Inhalte jederzeit mitnehmen: Die Seite **Backup** im Menü erstellt ein verschlüsseltes Backup, und der Export auf derselben Seite schreibt deine Einträge und Kalendertermine als lesbare Datei. Diese Kopien gehören dir - du kannst sie behalten und nutzen.
 
 ## 6. Zulässige Nutzung
 

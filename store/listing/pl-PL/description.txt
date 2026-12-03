@@ -16,6 +16,7 @@ Ostrożne spostrzeżenia
 
 Kalendarz, statystyki i wyszukiwanie
 - Kalendarz miesięczny gregoriański, hebrajski lub muzułmański (hidżry), ze świętami wybranego kalendarza.
+- Dodawaj wydarzenia do dowolnego dnia, z godziną rozpoczęcia i opcjonalnym przypomnieniem wyświetlanym jako powiadomienie systemu Windows, gdy aplikacja jest uruchomiona.
 - Wykresy nastroju, energii, stresu, snu i nawyków w czasie, każdy z tabelą danych.
 - Inteligentne wyszukiwanie: zadaj pytanie w swoim języku, na przykład „W które dni sen trwał krócej niż pięć godzin?”, i otrzymaj odpowiedź z dziennika.
 

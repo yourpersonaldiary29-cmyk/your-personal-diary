@@ -124,7 +124,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'खाता हटाएँ',
   'settings.deleteAccount.warning':
-    'खाता हटाने पर वह अपनी डायरी, आदतों और सेटिंग्स सहित हमेशा के लिए मिट जाता है और हर डिवाइस से लॉग आउट हो जाता है। उसे वापस नहीं लाया जा सकता। कहीं और सहेजी गई आपकी बैकअप फ़ाइलों पर इसका कोई असर नहीं पड़ता।',
+    'खाता हटाने पर वह अपनी डायरी, आदतों, कैलेंडर के कार्यक्रमों और सेटिंग्स सहित हमेशा के लिए मिट जाता है और हर डिवाइस से लॉग आउट हो जाता है। उसे वापस नहीं लाया जा सकता। कहीं और सहेजी गई आपकी बैकअप फ़ाइलों पर इसका कोई असर नहीं पड़ता।',
   'settings.deleteAccount.button': 'खाता हटाएँ',
   'settings.deleteAccount.dialogTitle': 'खाता "{username}" हटाएँ?',
   'settings.deleteAccount.passwordHint': 'पुष्टि करने के लिए खाते का पासवर्ड दर्ज करें।',

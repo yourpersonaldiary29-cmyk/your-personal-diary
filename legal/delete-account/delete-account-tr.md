@@ -24,8 +24,8 @@ Silme işlemi için sunucuya bağlantı gerekir. İşlem geri alınamaz.
 
 ## Neler silinir
 
-- Sunucudan hemen: hesabınız (ad, kullanıcı adı, e-posta adresi), tüm kayıtlarıyla günlüğünüz, alışkanlıklarınız ve ayarlarınız, tüm cihazlardaki oturumunuz ve tüm parola sıfırlama istekleri.
-- Hesabı sildiğiniz cihazdaki çevrimdışı kopya. Diğer cihazlarınızda hâlâ bekleyen değişiklikler artık yüklenemez ve kaybolur; o cihazlarda oturumu kapatmak oradaki kopyaları siler.
+- Sunucudan hemen: hesabınız (ad, kullanıcı adı, e-posta adresi), tüm kayıtlarıyla günlüğünüz, alışkanlıklarınız, takvim etkinlikleriniz ve ayarlarınız, tüm cihazlardaki oturumunuz ve tüm parola sıfırlama istekleri.
+- Hesabı sildiğiniz cihazdaki çevrimdışı kopya. Diğer cihazlarınızda hâlâ bekleyen değişiklikler artık yüklenemez ve kaybolur; o cihazlarda oturumu kapatmak oradaki kopyaları siler. Diğer telefonlarınızda önceden planlanmış hatırlatıcılar, uygulama o telefonda bağlantı varken yeniden açılana kadar orada kalır.
 
 ## Neler saklanır ve ne kadar süre
 

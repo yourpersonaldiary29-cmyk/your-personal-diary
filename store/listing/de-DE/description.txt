@@ -16,6 +16,7 @@ Behutsame Erkenntnisse
 
 Kalender, Statistiken und Suche
 - Ein Monatskalender nach gregorianischem, hebräischem oder islamischem Kalender (Hidschra), mit den Feiertagen des gewählten Kalenders.
+- Füge jedem beliebigen Tag Termine hinzu, mit Startzeit und optionaler Erinnerung, die als Windows-Benachrichtigung erscheint, solange die App läuft.
 - Diagramme zu Stimmung, Energie, Stress, Schlaf und Gewohnheiten im Zeitverlauf, jedes mit einer Datentabelle.
 - Intelligente Suche: Stell eine Frage in deiner Sprache, etwa „An welchen Tagen habe ich weniger als fünf Stunden geschlafen?“, und erhalte die Antwort aus deinem Tagebuch.
 

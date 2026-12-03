@@ -24,8 +24,8 @@ Escreva para [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **a partir do endere�
 
 ## O que é eliminado
 
-- Imediatamente do servidor: a sua conta (nome, nome de utilizador, endereço de e-mail), o seu diário com todas as entradas, os hábitos e as definições, a sua sessão em todos os dispositivos e quaisquer pedidos de reposição da palavra-passe.
-- A cópia offline do dispositivo em que elimina a conta. As alterações que ainda aguardam nos seus outros dispositivos deixam de poder ser enviadas e perdem-se; terminar a sessão nesses dispositivos apaga as respetivas cópias.
+- Imediatamente do servidor: a sua conta (nome, nome de utilizador, endereço de e-mail), o seu diário com todas as entradas, os hábitos, os eventos do calendário e as definições, a sua sessão em todos os dispositivos e quaisquer pedidos de reposição da palavra-passe.
+- A cópia offline do dispositivo em que elimina a conta. As alterações que ainda aguardam nos seus outros dispositivos deixam de poder ser enviadas e perdem-se; terminar a sessão nesses dispositivos apaga as respetivas cópias. Os lembretes já planeados nos seus outros telemóveis ficam lá até a aplicação voltar a ser aberta nesse telemóvel com ligação.
 
 ## O que é mantido e durante quanto tempo
 

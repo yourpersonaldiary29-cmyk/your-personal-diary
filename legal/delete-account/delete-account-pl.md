@@ -24,8 +24,8 @@ Napisz na adres [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **z adresu e-mail 
 
 ## Co zostaje usunięte
 
-- Natychmiast z serwera: Twoje konto (imię i nazwisko, nazwa użytkownika, adres e-mail), dziennik ze wszystkimi wpisami, nawyki i ustawienia, Twoje zalogowania na wszystkich urządzeniach i wszelkie prośby o reset hasła.
-- Kopia offline na urządzeniu, na którym usuwasz konto. Zmiany wciąż czekające na innych Twoich urządzeniach nie mogą już zostać wysłane i przepadają; wylogowanie na tych urządzeniach usuwa ich kopie.
+- Natychmiast z serwera: Twoje konto (imię i nazwisko, nazwa użytkownika, adres e-mail), dziennik ze wszystkimi wpisami, nawyki, wydarzenia w kalendarzu i ustawienia, Twoje zalogowania na wszystkich urządzeniach i wszelkie prośby o reset hasła.
+- Kopia offline na urządzeniu, na którym usuwasz konto. Zmiany wciąż czekające na innych Twoich urządzeniach nie mogą już zostać wysłane i przepadają; wylogowanie na tych urządzeniach usuwa ich kopie. Przypomnienia już zaplanowane na Twoich innych telefonach pozostają na nich, dopóki aplikacja nie zostanie ponownie otwarta na danym telefonie przy dostępnym połączeniu.
 
 ## Co zostaje zachowane i jak długo
 

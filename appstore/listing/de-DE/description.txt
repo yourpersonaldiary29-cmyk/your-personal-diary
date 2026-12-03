@@ -16,13 +16,13 @@ Behutsame Erkenntnisse
 - „Warum sehe ich diese Erkenntnis?“ zeigt, wie viele Tage geprüft wurden und welche Zahlen dahinterstehen.
 
 Kalender, Statistiken und Suche
-- Ein Monatskalender, gregorianisch, hebräisch oder islamisch (Hidschri), mit seinen Feiertagen.
+- Ein Monatskalender, gregorianisch, hebräisch oder islamisch (Hidschri), mit seinen Feiertagen und deinen eigenen Terminen, jeder mit optionaler Erinnerung.
 - Diagramme zu Stimmung, Energie, Stress, Schlaf und Gewohnheiten im Zeitverlauf, mit Datentabellen.
 - Intelligente Suche: Frag in deiner Sprache, etwa „An welchen Tagen habe ich unter fünf Stunden geschlafen?“ - die Antwort kommt aus deinem Tagebuch.
 
 Auch ohne Verbindung
-- Lies und schreib einfach weiter: Änderungen bleiben verschlüsselt auf dem Gerät und werden hochgeladen, sobald die Verbindung zurück ist, auch wenn die App geschlossen war.
-- Mit „Angemeldet bleiben“ behält die App zudem eine verschlüsselte Kopie des zuletzt Angesehenen und zeigt es auch offline. Ist das Tagebuch gesperrt und keine Verbindung da, entsperrst du es mit Face ID, Touch ID oder dem Code oder Passwort des Geräts.
+- Lies und schreib weiter: Änderungen bleiben verschlüsselt auf dem Gerät und werden hochgeladen, sobald die Verbindung zurück ist, auch wenn die App geschlossen war.
+- Mit „Angemeldet bleiben“ behält die App zudem eine verschlüsselte Kopie des zuletzt Angesehenen und zeigt es auch offline. Tagebuch gesperrt und offline? Entsperre es mit Face ID, Touch ID oder dem Code oder Passwort des Geräts.
 - Erkenntnisse, Suche, Statistiken, Backup, Export und Kontoeinstellungen brauchen eine Verbindung.
 
 Datenschutz und Sicherheit

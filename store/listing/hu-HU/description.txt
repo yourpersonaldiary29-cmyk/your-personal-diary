@@ -16,6 +16,7 @@ Szokások és emlékeztetők
 
 Naptár, statisztika és keresés
 - Havi naptár a Gergely-naptár, a zsidó naptár vagy a hidzsra (iszlám naptár) szerint, a választott naptár ünnepeivel.
+- Adj hozzá eseményeket bármelyik naphoz, kezdési időponttal és választható emlékeztetővel, amely Windows-értesítésként jelenik meg, amíg az alkalmazás fut.
 - Grafikonok a hangulatodról, energiádról, stresszedről, alvásodról és szokásaidról az idő múlásával, mindegyik adattáblázattal.
 - Okos keresés: tegyél fel kérdést a saját nyelveden, például „Mely napokon aludtam kevesebb, mint öt órát?”, és a választ a naplódból kapod meg.
 

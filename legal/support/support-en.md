@@ -25,7 +25,7 @@ Check the user name or e-mail address and the password (mind the keyboard langua
 
 ### The app says there is no connection
 
-The app needs the server to sign in, to search, for statistics and insights, for backups and exports, and for changes to your account. Without a connection you can still write: what you write is saved on your device, encrypted, and uploaded when the connection returns, even if the app was closed in between. If you chose **Remember me**, the Windows, Mac, Android and iPhone apps also open your recent entries, habits and today's data from the encrypted copy on the device; you unlock them with your password or with the device's screen lock (Windows Hello, Touch ID, Face ID or the phone's screen lock). Check the device's internet connection, then choose **Try again** or **Try now** in the app.
+The app needs the server to sign in, to search, for statistics and insights, for backups and exports, and for changes to your account. Without a connection you can still write: what you write is saved on your device, encrypted, and uploaded when the connection returns, even if the app was closed in between. If you chose **Remember me**, the Windows, Mac, Android and iPhone apps also open your recent entries, habits, today's data and the calendar with its events from the encrypted copy on the device; you unlock them with your password or with the device's screen lock (Windows Hello, Touch ID, Face ID or the phone's screen lock). Check the device's internet connection, then choose **Try again** or **Try now** in the app.
 
 ### How do I change the language?
 
@@ -33,11 +33,11 @@ Open **Settings** and, in the **Language** card, choose the interface language f
 
 ### How do I get my data out?
 
-On the **Backup** page in the menu you can create a **backup**: an encrypted copy of the whole diary (entries, habits and settings) in the app's own format, protected by a password, which you can restore later in the app. The **export** on the same page writes your entries as a readable file - TXT, CSV, JSON or PDF - for reading, printing or another program. An export file is not encrypted: anyone who has the file can read it, so keep it as carefully as the diary itself.
+On the **Backup** page in the menu you can create a **backup**: an encrypted copy of the whole diary (entries, habits, calendar events and settings) in the app's own format, protected by a password, which you can restore later in the app. The **export** on the same page writes your entries - and, in TXT, JSON and PDF, also your calendar events - as a readable file - TXT, CSV, JSON or PDF - for reading, printing or another program. An export file is not encrypted: anyone who has the file can read it, so keep it as carefully as the diary itself.
 
 ### How do I delete my account?
 
-Sign in, open **Settings** and go to the last card, **Delete account**: enter your password and confirm. This deletes your account, your diary, habits and settings from the server at once and signs you out on every device; it cannot be undone, and backup files you saved yourself are not touched. If you cannot sign in, follow the steps on the account-deletion page: [{{DELETE_URL}}]({{DELETE_URL}}).
+Sign in, open **Settings** and go to the last card, **Delete account**: enter your password and confirm. This deletes your account, your diary, habits, calendar events and settings from the server at once and signs you out on every device; it cannot be undone, and backup files you saved yourself are not touched. If you cannot sign in, follow the steps on the account-deletion page: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### On which devices can I use the diary?
 
@@ -45,7 +45,7 @@ In the apps for **Windows**, **Mac**, **Android** and **iPhone**, and on the web
 
 ### How do reminders work?
 
-Reminders belong to habits: you set the time for each habit on the habits page and turn reminders on in **Settings - Reminders**. On a phone, the app asks for permission to show notifications; if you declined, allow notifications for Your Personal Diary in the phone's settings, otherwise reminders appear only while the app is open. On the computer and in the browser, a reminder appears while the diary is open. Reminders are created on the device itself; nothing is sent out.
+Habits and calendar events can have reminders: you set the time for each habit on the habits page, and you choose an event's reminder (a week, 3 days, a day or an hour before it starts) when you add the event in the calendar. You turn reminders on in **Settings - Reminders**. On a phone, the app asks for permission to show notifications; if you declined, allow notifications for Your Personal Diary in the phone's settings, otherwise reminders appear only while the app is open. A phone reminds you of an event written on another device only after the app has been opened on that phone with a connection. On the computer and in the browser, a reminder appears while the diary is open; an event's reminder that came while the diary was closed appears when you next open it, as long as the event has not started. On Android, a reminder may arrive a few minutes late. Reminders are created on the device itself; nothing is sent out.
 
 ### Is the app medical advice?
 

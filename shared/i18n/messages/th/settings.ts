@@ -124,7 +124,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'ลบบัญชี',
   'settings.deleteAccount.warning':
-    'การลบบัญชีจะลบบัญชีนี้อย่างถาวรพร้อมไดอารี่ นิสัย และการตั้งค่าทั้งหมด และออกจากระบบในทุกอุปกรณ์ ไม่สามารถกู้คืนได้ ไฟล์สำรองข้อมูลที่คุณบันทึกไว้ที่อื่นจะไม่ได้รับผลกระทบ',
+    'การลบบัญชีจะลบบัญชีนี้อย่างถาวรพร้อมไดอารี่ นิสัย กิจกรรมในปฏิทิน และการตั้งค่าทั้งหมด และออกจากระบบในทุกอุปกรณ์ ไม่สามารถกู้คืนได้ ไฟล์สำรองข้อมูลที่คุณบันทึกไว้ที่อื่นจะไม่ได้รับผลกระทบ',
   'settings.deleteAccount.button': 'ลบบัญชี',
   'settings.deleteAccount.dialogTitle': 'ลบบัญชี "{username}" หรือไม่?',
   'settings.deleteAccount.passwordHint': 'ใส่รหัสผ่านของบัญชีเพื่อยืนยัน',

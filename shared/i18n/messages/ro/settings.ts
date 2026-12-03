@@ -125,7 +125,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Ștergerea contului',
   'settings.deleteAccount.warning':
-    'Ștergerea contului îl elimină definitiv, împreună cu jurnalul, obiceiurile și setările sale, și îl deconectează de pe toate dispozitivele. Contul nu poate fi restaurat. Fișierele de backup pe care le-ai salvat în altă parte nu sunt afectate.',
+    'Ștergerea contului îl elimină definitiv, împreună cu jurnalul, obiceiurile, evenimentele din calendar și setările sale, și îl deconectează de pe toate dispozitivele. Contul nu poate fi restaurat. Fișierele de backup pe care le-ai salvat în altă parte nu sunt afectate.',
   'settings.deleteAccount.button': 'Șterge contul',
   'settings.deleteAccount.dialogTitle': 'Ștergi contul „{username}”?',
   'settings.deleteAccount.passwordHint': 'Pentru confirmare, introdu parola contului.',

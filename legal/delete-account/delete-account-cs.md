@@ -24,8 +24,8 @@ Napiš na [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **z e-mailové adresy za
 
 ## Co se smaže
 
-- Okamžitě ze serveru: tvůj účet (jméno, uživatelské jméno, e-mailová adresa), deník se všemi záznamy, návyky a nastavení, tvé přihlášení na všech zařízeních a všechny žádosti o obnovení hesla.
-- Offline kopie na zařízení, na kterém účet mažeš. Změny, které ještě čekají na tvých dalších zařízeních, už nelze nahrát a ztratí se; odhlášení na těchto zařízeních smaže jejich kopie.
+- Okamžitě ze serveru: tvůj účet (jméno, uživatelské jméno, e-mailová adresa), deník se všemi záznamy, návyky, události v kalendáři a nastavení, tvé přihlášení na všech zařízeních a všechny žádosti o obnovení hesla.
+- Offline kopie na zařízení, na kterém účet mažeš. Změny, které ještě čekají na tvých dalších zařízeních, už nelze nahrát a ztratí se; odhlášení na těchto zařízeních smaže jejich kopie. Připomínky už naplánované na tvých dalších telefonech na nich zůstanou, dokud se aplikace na daném telefonu znovu neotevře s připojením.
 
 ## Co se uchová a jak dlouho
 

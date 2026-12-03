@@ -17,7 +17,7 @@ Alışkanlıklar ve hatırlatıcılar
 - Yeterli veri olmadığında uygulama tahmin yürütmek yerine bunu söyler.
 
 Takvim, istatistikler ve arama
-- Miladi, İbrani ya da Hicri takvime göre aylık takvim, o takvimin bayramlarıyla.
+- Miladi, İbrani ya da Hicri takvime göre aylık takvim, o takvimin bayramları ve kendi etkinliklerinizle; her etkinlik için isteğe bağlı bir hatırlatıcı.
 - Ruh hali, enerji, stres, uyku ve alışkanlıklarınızın zaman içindeki grafikleri; her biri bir veri tablosuyla.
 - Akıllı arama: kendi dilinizde bir soru sorun, örneğin "Hangi günlerde beş saatten az uyudum?", cevabı günlüğünüzden alın.
 

@@ -24,8 +24,8 @@ Write to [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **from the e-mail address
 
 ## What is deleted
 
-- Immediately from the server: your account (name, user name, e-mail address), your diary with all entries, habits and settings, your sign-in on every device and any password reset requests.
-- The offline copy on the device where you delete the account. Changes still waiting on your other devices can no longer be uploaded and are lost; signing out on those devices deletes their copies.
+- Immediately from the server: your account (name, user name, e-mail address), your diary with all entries, habits, calendar events and settings, your sign-in on every device and any password reset requests.
+- The offline copy on the device where you delete the account. Changes still waiting on your other devices can no longer be uploaded and are lost; signing out on those devices deletes their copies. Reminders already planned on your other phones stay there until the app is opened on that phone again with a connection.
 
 ## What is kept, and for how long
 

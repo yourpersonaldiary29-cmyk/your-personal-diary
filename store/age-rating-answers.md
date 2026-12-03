@@ -55,7 +55,7 @@ published.
 | Does the app contain unrestricted internet access / a web browser? | **No** | The app talks only to its own server (its Content-Security-Policy allows no other address). The privacy-policy link opens that server's page in the user's own browser. |
 | Does the app contain or link to user-generated content from others, or to social networks? | **No** | None. |
 | Is the app's primary purpose to deliver news, education or streaming media? | **No** | It is a personal diary. |
-| Controversial topics presented in a way unsuitable for young audiences | **No** | None. The calendar names religious and national holidays only. |
+| Controversial topics presented in a way unsuitable for young audiences | **No** | None. Besides the events a person writes for himself (private, never shared), the calendar names religious and national holidays only. |
 | Medical / health advice | **No** | The app says it is not a medical or diagnostic tool; insights describe possible relationships in the person's own entries. |
 
 ## Expected result

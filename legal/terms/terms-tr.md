@@ -51,7 +51,7 @@ Hesap kişiseldir: onu başkalarıyla paylaşmayın ve başka birinin hesabını
 - İçeriğinizi yalnızca size hizmeti sunmak için saklar ve işleriz - onu korumak, göstermek, içinde arama yapmak ve tüm cihazlarınızda aynı tutmak için. Gizlilik Politikası bunun nasıl yapıldığını açıklar.
 - Günlüğünüzü okumayız. Gizlilik Politikası'nın 4. bölümü, sunucunun işletmecisinin teknik olarak neler yapabileceğini ve neyi taahhüt ettiğimizi açıkça anlatır.
 - Yazdıklarınızdan siz sorumlusunuz. Yasa dışı içerik veya başkasına ait içeriği izni olmadan saklamayın.
-- İçeriğinizi istediğiniz zaman yanınızda götürebilirsiniz: menüdeki **Yedekleme** sayfası şifreli bir yedek oluşturur, aynı sayfadaki dışa aktarma ise kayıtlarınızı okunabilir bir dosya olarak yazar. Bu kopyalar sizindir; saklayabilir ve kullanabilirsiniz.
+- İçeriğinizi istediğiniz zaman yanınızda götürebilirsiniz: menüdeki **Yedekleme** sayfası şifreli bir yedek oluşturur, aynı sayfadaki dışa aktarma ise kayıtlarınızı ve takvim etkinliklerinizi okunabilir bir dosya olarak yazar. Bu kopyalar sizindir; saklayabilir ve kullanabilirsiniz.
 
 ## 6. Kabul edilebilir kullanım
 

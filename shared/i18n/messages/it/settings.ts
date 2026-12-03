@@ -124,7 +124,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Eliminazione dell’account',
   'settings.deleteAccount.warning':
-    'Eliminando il tuo account lo cancelli per sempre insieme al suo diario, alle abitudini e alle impostazioni, e lo disconnetti da tutti i dispositivi. Non può essere ripristinato. I file di backup che hai salvato altrove non vengono toccati.',
+    'Eliminando il tuo account lo cancelli per sempre insieme al suo diario, alle abitudini, agli eventi del calendario e alle impostazioni, e lo disconnetti da tutti i dispositivi. Non può essere ripristinato. I file di backup che hai salvato altrove non vengono toccati.',
   'settings.deleteAccount.button': 'Elimina account',
   'settings.deleteAccount.dialogTitle': 'Eliminare l’account “{username}”?',
   'settings.deleteAccount.passwordHint': 'Per confermare, inserisci la password dell’account.',

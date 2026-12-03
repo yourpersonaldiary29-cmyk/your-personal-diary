@@ -24,8 +24,8 @@ Escribe a [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **desde la dirección de
 
 ## Qué se elimina
 
-- De inmediato del servidor: tu cuenta (nombre, nombre de usuario, dirección de correo), tu diario con todas sus entradas, tus hábitos y ajustes, tu sesión en todos los dispositivos y cualquier solicitud de restablecimiento de contraseña.
-- La copia sin conexión del dispositivo en el que eliminas la cuenta. Los cambios que aún esperan en tus otros dispositivos ya no se pueden subir y se pierden; cerrar la sesión en esos dispositivos borra sus copias.
+- De inmediato del servidor: tu cuenta (nombre, nombre de usuario, dirección de correo), tu diario con todas sus entradas, tus hábitos, eventos del calendario y ajustes, tu sesión en todos los dispositivos y cualquier solicitud de restablecimiento de contraseña.
+- La copia sin conexión del dispositivo en el que eliminas la cuenta. Los cambios que aún esperan en tus otros dispositivos ya no se pueden subir y se pierden; cerrar la sesión en esos dispositivos borra sus copias. Los recordatorios ya programados en tus otros teléfonos se quedan en ellos hasta que la aplicación se vuelva a abrir en ese teléfono con conexión.
 
 ## Qué se conserva y durante cuánto tiempo
 

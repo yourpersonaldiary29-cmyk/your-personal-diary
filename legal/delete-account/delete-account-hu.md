@@ -24,8 +24,8 @@ A törléshez kapcsolat kell a szerverrel. Nem vonható vissza.
 
 ## Mi törlődik
 
-- Azonnal a szerverről: a fiókod (név, felhasználónév, e-mail-cím), a naplód minden bejegyzéssel, a szokásaid és beállításaid, a bejelentkezésed minden eszközön és minden jelszó-visszaállítási kérés.
-- Az offline másolat azon az eszközön, ahol a fiókot törlöd. A többi eszközödön még várakozó módosításokat már nem lehet feltölteni, és elvesznek; az ezeken az eszközökön történő kijelentkezés törli a rajtuk lévő másolatokat.
+- Azonnal a szerverről: a fiókod (név, felhasználónév, e-mail-cím), a naplód minden bejegyzéssel, a szokásaid, naptáreseményeid és beállításaid, a bejelentkezésed minden eszközön és minden jelszó-visszaállítási kérés.
+- Az offline másolat azon az eszközön, ahol a fiókot törlöd. A többi eszközödön még várakozó módosításokat már nem lehet feltölteni, és elvesznek; az ezeken az eszközökön történő kijelentkezés törli a rajtuk lévő másolatokat. A többi telefonodon már ütemezett emlékeztetők ott maradnak, amíg az alkalmazást az adott telefonon internetkapcsolat mellett újra meg nem nyitják.
 
 ## Mi marad meg, és meddig
 

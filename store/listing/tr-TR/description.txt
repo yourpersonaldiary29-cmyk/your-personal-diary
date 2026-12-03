@@ -16,6 +16,7 @@ Alışkanlıklar ve hatırlatıcılar
 
 Takvim, istatistikler ve arama
 - Miladi, İbrani ya da Hicri takvime göre aylık takvim; seçtiğiniz takvimin bayramları ve özel günleriyle.
+- Herhangi bir güne başlangıç saati ve isteğe bağlı bir hatırlatıcıyla etkinlik ekleyin; hatırlatıcı, uygulama çalışırken Windows bildirimi olarak gösterilir.
 - Ruh hali, enerji, stres, uyku ve alışkanlıklarınızın zaman içindeki grafikleri; her biri bir veri tablosuyla.
 - Akıllı arama: kendi dilinizde bir soru sorun, örneğin "Hangi günlerde beş saatten az uyudum?", cevabı günlüğünüzden alın.
 

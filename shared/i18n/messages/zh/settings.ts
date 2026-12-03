@@ -123,7 +123,7 @@ const messages: Record<string, string> = {
 
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': '删除账户',
-  'settings.deleteAccount.warning': '删除账户后，该账户及其日记、习惯和设置将被永久删除，所有设备上的登录也会退出。账户无法恢复。您保存在其他位置的备份文件不受影响。',
+  'settings.deleteAccount.warning': '删除账户后，该账户及其日记、习惯、日历日程和设置将被永久删除，所有设备上的登录也会退出。账户无法恢复。您保存在其他位置的备份文件不受影响。',
   'settings.deleteAccount.button': '删除账户',
   'settings.deleteAccount.dialogTitle': '要删除账户“{username}”吗？',
   'settings.deleteAccount.passwordHint': '请输入账户密码以确认。',

@@ -2,7 +2,7 @@
 Obiceiuri zilnice și săptămânale cu mementouri opționale ca notificări Windows
 Observații prudente despre tipare posibile în propriile tale date, fără afirmații de tip cauză-efect
 „De ce văd această observație?” arată cifrele exacte din spatele fiecărei observații
-Calendar lunar gregorian, ebraic sau hegirian, fiecare cu sărbătorile sale
+Calendar lunar gregorian, ebraic sau hegirian, fiecare cu sărbătorile sale, și evenimentele tale cu mementouri
 Statistici și grafice în timp, fiecare cu un tabel de date
 Căutare inteligentă: pune întrebări despre jurnalul tău în limba ta
 Un singur cont pe toate dispozitivele tale, păstrat pe serverul Your Personal Diary

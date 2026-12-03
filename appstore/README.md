@@ -145,7 +145,8 @@ Hungarian sentence uses `<N> éves kortól használható` ("usable from age N"),
 * **Truthful about today's product** (App Review Guideline 2.3): one account on a server (Frankfurt); the first sign-in
   needs a connection, afterwards the app keeps working without one and uploads when the connection returns; "Remember
   me" keeps an encrypted copy on the device; unlock without a connection with Face ID / Touch ID / the device passcode
-  (iPhone) or Touch ID / the Mac password (Mac); 20 languages; Gregorian, Hebrew and Hijri calendars with holidays;
+  (iPhone) or Touch ID / the Mac password (Mac); 20 languages; Gregorian, Hebrew and Hijri calendars with holidays and the user's own
+  calendar events with reminders;
   mood, energy, stress, sleep and activity fields; habits with reminders; insights worded carefully (no medical claims;
   the app "does not prove cause and effect"); smart search in your own language; encrypted backups; exports to TXT,
   CSV, JSON and PDF; account deletion in Settings; no ads, no analytics, no tracking; free (but the texts never say

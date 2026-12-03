@@ -51,7 +51,7 @@ A fiók személyes: ne oszd meg másokkal, és ne használd más személy fiókj
 - A tartalmadat csak azért tároljuk és kezeljük, hogy nyújtsuk neked a szolgáltatást - hogy megőrizzük, megjelenítsük, kereshetővé tegyük, és minden eszközödön ugyanaz legyen. Az adatvédelmi irányelvek elmagyarázzák, hogyan.
 - Nem olvassuk a naplódat. Az adatvédelmi irányelvek 4. pontja érthetően elmagyarázza, mit tehetne technikailag a szerver üzemeltetője, és mit ígérünk.
 - Te felelsz azért, amit írsz. Ne tárolj jogellenes tartalmat, sem olyan tartalmat, amely másé, az engedélye nélkül.
-- A tartalmadat bármikor magaddal viheted: a menü **Biztonsági mentés** oldala titkosított biztonsági mentést készít, az ugyanezen az oldalon található exportálás pedig olvasható fájlba írja a bejegyzéseidet. Ezek a másolatok a tieid: megtarthatod és használhatod őket.
+- A tartalmadat bármikor magaddal viheted: a menü **Biztonsági mentés** oldala titkosított biztonsági mentést készít, az ugyanezen az oldalon található exportálás pedig olvasható fájlba írja a bejegyzéseidet és a naptáreseményeidet. Ezek a másolatok a tieid: megtarthatod és használhatod őket.
 
 ## 6. Elfogadható használat
 

@@ -25,7 +25,7 @@ Ellenőrizd a felhasználónevet vagy az e-mail-címet és a jelszót (figyelj a
 
 ### Az alkalmazás azt jelzi, hogy nincs kapcsolat
 
-Az alkalmazásnak a szerverre van szüksége a bejelentkezéshez, a kereséshez, a statisztikákhoz és a megállapításokhoz, a biztonsági mentésekhez és az exportáláshoz, valamint a fiókod módosításaihoz. Kapcsolat nélkül is írhatsz: amit írsz, titkosítva az eszközödre kerül, és a kapcsolat visszatérésekor feltöltődik, akkor is, ha közben bezártad az alkalmazást. Ha az **Emlékezz rám** lehetőséget választottad, a Windows-, a Mac-, az Android- és az iPhone-alkalmazás a legutóbbi bejegyzéseidet, a szokásaidat és a mai adatokat is megnyitja az eszközön lévő titkosított másolatból; ezeket a jelszavaddal vagy az eszköz képernyőzárával oldhatod fel (Windows Hello, Touch ID, Face ID vagy a telefon képernyőzára). Ellenőrizd az eszköz internetkapcsolatát, majd válaszd az alkalmazásban az **Újrapróbálás** vagy a **Próbáld most** lehetőséget.
+Az alkalmazásnak a szerverre van szüksége a bejelentkezéshez, a kereséshez, a statisztikákhoz és a megállapításokhoz, a biztonsági mentésekhez és az exportáláshoz, valamint a fiókod módosításaihoz. Kapcsolat nélkül is írhatsz: amit írsz, titkosítva az eszközödre kerül, és a kapcsolat visszatérésekor feltöltődik, akkor is, ha közben bezártad az alkalmazást. Ha az **Emlékezz rám** lehetőséget választottad, a Windows-, a Mac-, az Android- és az iPhone-alkalmazás a legutóbbi bejegyzéseidet, a szokásaidat, a mai adatokat és a naptárat az eseményeivel is megnyitja az eszközön lévő titkosított másolatból; ezeket a jelszavaddal vagy az eszköz képernyőzárával oldhatod fel (Windows Hello, Touch ID, Face ID vagy a telefon képernyőzára). Ellenőrizd az eszköz internetkapcsolatát, majd válaszd az alkalmazásban az **Újrapróbálás** vagy a **Próbáld most** lehetőséget.
 
 ### Hogyan változtathatom meg a nyelvet?
 
@@ -33,11 +33,11 @@ Nyisd meg a **Beállítások** oldalt, és a **Nyelv** kártyán válaszd ki a l
 
 ### Hogyan vihetem ki az adataimat?
 
-A menü **Biztonsági mentés** oldalán **biztonsági mentést** készíthetsz: a teljes napló (bejegyzések, szokások és beállítások) titkosított másolatát az alkalmazás saját formátumában, jelszóval védve, amelyet később visszaállíthatsz az alkalmazásban. Ugyanezen az oldalon az **exportálás** olvasható fájlba írja a bejegyzéseidet - TXT, CSV, JSON vagy PDF formátumban - olvasáshoz, nyomtatáshoz vagy egy másik programhoz. Az exportált fájl nincs titkosítva: bárki elolvashatja, akinél a fájl van, ezért ugyanolyan gondosan őrizd, mint magát a naplót.
+A menü **Biztonsági mentés** oldalán **biztonsági mentést** készíthetsz: a teljes napló (bejegyzések, szokások, naptáresemények és beállítások) titkosított másolatát az alkalmazás saját formátumában, jelszóval védve, amelyet később visszaállíthatsz az alkalmazásban. Ugyanezen az oldalon az **exportálás** olvasható fájlba írja a bejegyzéseidet (TXT, JSON és PDF formátumban a naptáreseményeidet is) - TXT, CSV, JSON vagy PDF formátumban - olvasáshoz, nyomtatáshoz vagy egy másik programhoz. Az exportált fájl nincs titkosítva: bárki elolvashatja, akinél a fájl van, ezért ugyanolyan gondosan őrizd, mint magát a naplót.
 
 ### Hogyan törölhetem a fiókomat?
 
-Jelentkezz be, nyisd meg a **Beállítások** oldalt, és lépj az utolsó kártyára, a **Fiók törlése** részhez: add meg a jelszavadat, és erősítsd meg. Ez azonnal törli a szerverről a fiókodat, a naplódat, a szokásaidat és a beállításaidat, és minden eszközön kijelentkeztet; nem vonható vissza, és az általad mentett biztonsági mentési fájlokat nem érinti. Ha nem tudsz bejelentkezni, kövesd a fióktörlési oldal lépéseit: [{{DELETE_URL}}]({{DELETE_URL}}).
+Jelentkezz be, nyisd meg a **Beállítások** oldalt, és lépj az utolsó kártyára, a **Fiók törlése** részhez: add meg a jelszavadat, és erősítsd meg. Ez azonnal törli a szerverről a fiókodat, a naplódat, a szokásaidat, a naptáreseményeidet és a beállításaidat, és minden eszközön kijelentkeztet; nem vonható vissza, és az általad mentett biztonsági mentési fájlokat nem érinti. Ha nem tudsz bejelentkezni, kövesd a fióktörlési oldal lépéseit: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### Milyen eszközökön használhatom a naplót?
 
@@ -45,7 +45,7 @@ Az alkalmazásokban: **Windows**, **Mac**, **Android** és **iPhone**, valamint 
 
 ### Hogyan működnek az emlékeztetők?
 
-Az emlékeztetők a szokásokhoz tartoznak: az egyes szokások időpontját a szokások oldalán állítod be, az emlékeztetőket pedig a **Beállítások - Emlékeztetők** részben kapcsolod be. Telefonon az alkalmazás engedélyt kér az értesítések megjelenítésére; ha ezt elutasítottad, engedélyezd a Your Personal Diary értesítéseit a telefon beállításaiban, különben az emlékeztetők csak akkor jelennek meg, amikor az alkalmazás nyitva van. Számítógépen és böngészőben az emlékeztető akkor jelenik meg, amikor a napló nyitva van. Az emlékeztetőket maga az eszköz hozza létre; semmi sem megy ki az eszközről.
+A szokásokhoz és a naptáreseményekhez is tartozhat emlékeztető: az egyes szokások időpontját a szokások oldalán állítod be, egy esemény emlékeztetőjét (egy héttel, 3 nappal, egy nappal vagy egy órával a kezdete előtt) pedig akkor választod ki, amikor hozzáadod az eseményt a naptárban. Az emlékeztetőket a **Beállítások - Emlékeztetők** részben kapcsolod be. Telefonon az alkalmazás engedélyt kér az értesítések megjelenítésére; ha ezt elutasítottad, engedélyezd a Your Personal Diary értesítéseit a telefon beállításaiban, különben az emlékeztetők csak akkor jelennek meg, amikor az alkalmazás nyitva van. A telefon csak azután emlékeztet egy másik eszközön rögzített eseményre, hogy az alkalmazást internetkapcsolat mellett megnyitották ezen a telefonon. Számítógépen és böngészőben az emlékeztető akkor jelenik meg, amikor a napló nyitva van; ha egy esemény emlékeztetőjének az ideje akkor jött el, amikor a napló zárva volt, az emlékeztető a következő megnyitáskor jelenik meg, amennyiben az esemény még nem kezdődött el. Androidon az emlékeztető néhány perc késéssel is megérkezhet. Az emlékeztetőket maga az eszköz hozza létre; semmi sem megy ki az eszközről.
 
 ### Orvosi tanácsnak számít az alkalmazás?
 

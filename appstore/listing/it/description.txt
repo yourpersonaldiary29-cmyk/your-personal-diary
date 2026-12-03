@@ -17,7 +17,7 @@ Osservazioni prudenti
 - Quando i dati non bastano, l’app lo dice invece di indovinare.
 
 Calendario, statistiche e ricerca
-- Un calendario mensile gregoriano, ebraico o islamico (dell’egira), con le sue festività.
+- Un calendario mensile gregoriano, ebraico o islamico (dell’egira), con le sue festività e i tuoi eventi, ognuno con un promemoria facoltativo.
 - Grafici di umore, energia, stress, sonno e abitudini nel tempo, ognuno con tabella dei dati.
 - Ricerca intelligente: chiedi nella tua lingua, per esempio «In quali giorni ho dormito meno di cinque ore?», e ottieni la risposta dal diario.
 

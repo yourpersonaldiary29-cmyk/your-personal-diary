@@ -16,6 +16,7 @@ Observații prudente
 
 Calendar, statistici și căutare
 - Un calendar lunar gregorian, ebraic sau hegirian (islamic), cu sărbătorile calendarului ales.
+- Adaugă evenimente în orice zi, cu o oră de început și un memento opțional, afișat ca notificare Windows cât timp aplicația rulează.
 - Grafice ale dispoziției, energiei, stresului, somnului și obiceiurilor în timp, fiecare cu un tabel de date.
 - Căutare inteligentă: pune o întrebare în limba ta, de exemplu „În ce zile am dormit mai puțin de cinci ore?”, și primește răspunsul din jurnal.
 

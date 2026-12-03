@@ -17,23 +17,23 @@ Szokások és emlékeztetők
 - Ha nincs elég adat, az alkalmazás ezt megmondja, nem találgat.
 
 Naptár, statisztika és keresés
-- Havi naptár Gergely-naptár, zsidó naptár vagy hidzsra (iszlám naptár) szerint, a saját ünnepeivel.
+- Havi naptár Gergely-naptár, zsidó naptár vagy hidzsra (iszlám naptár) szerint, a saját ünnepeivel és a saját eseményeiddel, mindegyik választható emlékeztetővel.
 - Grafikonok a hangulatodról, energiádról, stresszedről, alvásodról és szokásaidról, mindegyik adattáblázattal.
 - Okos keresés: kérdezz a saját nyelveden, például „Mely napokon aludtam kevesebb, mint öt órát?”, és a választ a naplódból kapod.
 
 Kapcsolat nélkül is működik
 - Olvass és írj tovább. A módosításaid titkosítva maradnak az eszközön, és automatikusan feltöltődnek, amint visszatér a kapcsolat, akkor is, ha közben bezártad az alkalmazást.
-- Az „Emlékezz rám” beállítással az alkalmazás a legutóbb megtekintett tartalmak titkosított másolatát is megőrzi, és kapcsolat nélkül is megmutatja őket. Ha a napló zárolva van, és nincs kapcsolat, oldd fel Face ID-val, Touch ID-val vagy az eszközöd jelkódjával vagy jelszavával.
+- Az „Emlékezz rám” beállítással az alkalmazás a legutóbb megtekintett tartalmak titkosított másolatát is megőrzi, és kapcsolat nélkül is megmutatja őket. Zárolt napló kapcsolat nélkül? Oldd fel Face ID-val, Touch ID-val vagy az eszközöd jelkódjával vagy jelszavával.
 - Meglátásokhoz, kereséshez, statisztikához, biztonsági mentéshez, exportáláshoz és fiókbeállításokhoz kapcsolat kell.
 
 Adatvédelem és biztonság
 - A naplódat a szerver titkosítva tárolja, a jelszavadból származtatott kulccsal, minden fiókhoz külön fájlban. Magát a jelszavadat nem tárolja.
-- Amíg be vagy jelentkezve, a szerver megnyitja a naplódat a memóriájában, hogy megmutassa, keressen benne és elemezze neked. Hogy ez mit jelent, azt az adatvédelmi tájékoztató egyszerűen elmagyarázza.
+- Amíg be vagy jelentkezve, a szerver megnyitja a naplódat a memóriájában, hogy megmutassa, keressen benne és elemezze neked. Az adatvédelmi tájékoztató egyszerűen elmagyarázza, mit jelent ez.
 - Az alkalmazás csak a Your Personal Diary szerveréhez kapcsolódik, mindig HTTPS-en.
 - Automatikus zárolás tétlenség után, és „Zárolás most” bármikor.
 - Elfelejtetted a jelszavad? Állítsd vissza az e-mail-címedre küldött linkkel vagy kóddal, és a naplód megmarad.
-- Titkosított biztonsági mentés egy fájlba, amelyet ott tartasz, ahol akarsz, és visszaállítás belőle.
-- A napló exportálása TXT, CSV, JSON vagy PDF formátumba.
+- Titkosított biztonsági mentés egy fájlba, amelyet bárhol tarthatsz, és visszaállítás belőle.
+- A napló exportálása TXT, CSV, JSON vagy PDF fájlba.
 - A fiókod és minden adata bármikor törölhető a Beállításokban.
 
 20 nyelv

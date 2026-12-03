@@ -130,7 +130,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Fiók törlése',
   'settings.deleteAccount.warning':
-    'A fiók törlése véglegesen eltávolítja a fiókot a naplójával, szokásaival és beállításaival együtt, és minden eszközön kijelentkezteti. Nem állítható vissza. A máshová mentett biztonsági mentéseidet ez nem érinti.',
+    'A fiók törlése véglegesen eltávolítja a fiókot a naplójával, szokásaival, naptáreseményeivel és beállításaival együtt, és minden eszközön kijelentkezteti. Nem állítható vissza. A máshová mentett biztonsági mentéseidet ez nem érinti.',
   'settings.deleteAccount.button': 'Fiók törlése',
   'settings.deleteAccount.dialogTitle': 'Törlöd a(z) „{username}” fiókot?',
   'settings.deleteAccount.passwordHint': 'A megerősítéshez add meg a fiók jelszavát.',

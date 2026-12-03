@@ -2,7 +2,7 @@ Entradas del diario con estado de ánimo, emociones, energía, estrés, sueño, 
 Hábitos diarios y semanales con recordatorios opcionales como notificaciones de Windows
 Observaciones prudentes sobre posibles patrones en tus propios datos, sin afirmar nunca causa y efecto
 «¿Por qué recibí esta observación?» muestra las cifras exactas detrás de cada observación
-Calendario mensual gregoriano, hebreo o de la hégira, con las festividades de cada uno
+Calendario mensual gregoriano, hebreo o de la hégira, con las festividades de cada uno y tus propios eventos con recordatorios
 Estadísticas y gráficos a lo largo del tiempo, cada uno con su tabla de datos
 Búsqueda inteligente: haz preguntas sobre tu diario en tu propio idioma
 Una cuenta en todos tus dispositivos, guardada en el servidor de Your Personal Diary

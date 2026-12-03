@@ -51,7 +51,7 @@ Una cuenta es personal: no la compartas con otras personas y no uses la cuenta d
 - Guardamos y tratamos tu contenido solo para prestarte el servicio: para guardarlo, mostrarlo, buscar en él y mantenerlo igual en todos tus dispositivos. La Política de privacidad explica cómo.
 - No leemos tu diario. La sección 4 de la Política de privacidad explica con claridad lo que quien opera el servidor podría hacer técnicamente y a qué nos comprometemos.
 - Eres responsable de lo que escribes. No guardes contenido ilegal ni contenido que pertenezca a otra persona sin su permiso.
-- Puedes llevarte tu contenido en cualquier momento: la página **Copia de seguridad** del menú crea una copia de seguridad cifrada, y la exportación, en la misma página, escribe tus entradas como un archivo legible. Esas copias son tuyas, para guardarlas y usarlas.
+- Puedes llevarte tu contenido en cualquier momento: la página **Copia de seguridad** del menú crea una copia de seguridad cifrada, y la exportación, en la misma página, escribe tus entradas y eventos del calendario como un archivo legible. Esas copias son tuyas, para guardarlas y usarlas.
 
 ## 6. Uso aceptable
 

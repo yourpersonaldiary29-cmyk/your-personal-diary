@@ -17,7 +17,7 @@ Observații prudente
 - Când datele nu ajung, aplicația spune asta în loc să ghicească.
 
 Calendar, statistici și căutare
-- Un calendar lunar gregorian, ebraic sau hijri (islamic), cu sărbătorile lui.
+- Un calendar lunar gregorian, ebraic sau hijri (islamic), cu sărbătorile lui și evenimentele tale, fiecare cu un memento opțional.
 - Grafice ale dispoziției, energiei, stresului, somnului și obiceiurilor în timp, fiecare cu un tabel de date.
 - Căutare inteligentă: întreabă în limba ta, de exemplu „În ce zile am dormit mai puțin de cinci ore?”, și primești răspunsul din jurnal.
 

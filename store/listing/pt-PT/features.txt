@@ -2,7 +2,7 @@ Entradas de diário com humor, emoções, energia, stress, sono, atividade físi
 Hábitos diários e semanais com lembretes opcionais como notificações do Windows
 Observações cuidadosas sobre padrões possíveis nos seus próprios dados, nunca afirmações de causa e efeito
 "Porque recebi esta observação?" mostra os números exatos por trás de cada observação
-Calendário mensal gregoriano, hebraico ou islâmico, com os feriados de cada um
+Calendário mensal gregoriano, hebraico ou islâmico, com os feriados de cada um e os seus próprios eventos com lembretes
 Estatísticas e gráficos ao longo do tempo, cada um com uma tabela de dados
 Pesquisa inteligente: faça perguntas sobre o seu diário no seu idioma
 Uma conta em todos os seus dispositivos, guardada no servidor do Your Personal Diary

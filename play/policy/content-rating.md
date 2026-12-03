@@ -53,7 +53,7 @@ answer is **No**.
 | Does the app share personal information with third parties? | **No** | Only the operator's service providers process data on his behalf (hosting, password-reset mail); see `data-safety.md`. |
 | Does the app provide unrestricted internet access (a web browser, links to arbitrary sites)? | **No** | The app talks only to its own diary server. The one outside link is the privacy policy page of that same server, opened in the system browser. |
 | Is the app's primary purpose news, education or streaming media? | No | A personal diary. |
-| Controversial themes for young audiences | No | The calendar names religious and national holidays only. |
+| Controversial themes for young audiences | No | Besides the events a person writes for himself (private, never shared), the calendar names religious and national holidays only. |
 | Medical or health advice | No | The app says it is not a medical tool; insights describe correlations in the person's own entries. |
 
 ## Expected result

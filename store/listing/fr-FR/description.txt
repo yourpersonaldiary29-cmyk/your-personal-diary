@@ -16,6 +16,7 @@ Des observations prudentes
 
 Calendrier, statistiques et recherche
 - Un calendrier mensuel grégorien, hébraïque ou hégirien, avec les fêtes du calendrier choisi.
+- Ajoutez des événements à n’importe quel jour, avec une heure de début et un rappel facultatif, affiché sous forme de notification Windows pendant que l’application fonctionne.
 - Des graphiques de l’humeur, de l’énergie, du stress, du sommeil et des habitudes dans le temps, chacun avec un tableau de données.
 - Recherche intelligente : posez une question dans votre langue, par exemple « Quels jours ai-je dormi moins de cinq heures ? », et obtenez la réponse tirée du journal.
 

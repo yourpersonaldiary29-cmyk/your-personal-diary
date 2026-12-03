@@ -25,7 +25,7 @@ Sprawdź nazwę użytkownika lub adres e-mail oraz hasło (zwróć uwagę na ję
 
 ### Aplikacja pokazuje, że nie ma połączenia
 
-Aplikacja potrzebuje serwera do logowania, wyszukiwania, statystyk i spostrzeżeń, kopii zapasowych i eksportu oraz do zmian w Twoim koncie. Bez połączenia nadal możesz pisać: to, co piszesz, jest zapisywane na urządzeniu w postaci zaszyfrowanej i wysyłane, gdy połączenie wróci, nawet jeśli w międzyczasie aplikacja została zamknięta. Jeśli wybrałeś **Zapamiętaj mnie**, aplikacje na Windows, Maca, Androida i iPhone'a otwierają też ostatnie wpisy, nawyki i dzisiejsze dane z zaszyfrowanej kopii na urządzeniu; odblokowujesz je hasłem lub blokadą ekranu urządzenia (Windows Hello, Touch ID, Face ID lub blokada ekranu telefonu). Sprawdź połączenie urządzenia z internetem, a następnie wybierz w aplikacji **Spróbuj ponownie** lub **Spróbuj teraz**.
+Aplikacja potrzebuje serwera do logowania, wyszukiwania, statystyk i spostrzeżeń, kopii zapasowych i eksportu oraz do zmian w Twoim koncie. Bez połączenia nadal możesz pisać: to, co piszesz, jest zapisywane na urządzeniu w postaci zaszyfrowanej i wysyłane, gdy połączenie wróci, nawet jeśli w międzyczasie aplikacja została zamknięta. Jeśli wybrałeś **Zapamiętaj mnie**, aplikacje na Windows, Maca, Androida i iPhone'a otwierają też ostatnie wpisy, nawyki, dzisiejsze dane oraz kalendarz z jego wydarzeniami z zaszyfrowanej kopii na urządzeniu; odblokowujesz je hasłem lub blokadą ekranu urządzenia (Windows Hello, Touch ID, Face ID lub blokada ekranu telefonu). Sprawdź połączenie urządzenia z internetem, a następnie wybierz w aplikacji **Spróbuj ponownie** lub **Spróbuj teraz**.
 
 ### Jak zmienić język?
 
@@ -33,11 +33,11 @@ Otwórz **Ustawienia** i na karcie **Język** wybierz z listy język interfejsu;
 
 ### Jak zabrać swoje dane?
 
-Na stronie **Kopia zapasowa** w menu możesz utworzyć **kopię zapasową**: zaszyfrowaną kopię całego dziennika (wpisy, nawyki i ustawienia) we własnym formacie aplikacji, chronioną hasłem, którą możesz później przywrócić w aplikacji. **Eksport** na tej samej stronie zapisuje Twoje wpisy jako czytelny plik (TXT, CSV, JSON lub PDF) do czytania, drukowania lub użycia w innym programie. Plik eksportu nie jest zaszyfrowany: każdy, kto ma ten plik, może go przeczytać, więc przechowuj go równie starannie jak sam dziennik.
+Na stronie **Kopia zapasowa** w menu możesz utworzyć **kopię zapasową**: zaszyfrowaną kopię całego dziennika (wpisy, nawyki, wydarzenia w kalendarzu i ustawienia) we własnym formacie aplikacji, chronioną hasłem, którą możesz później przywrócić w aplikacji. **Eksport** na tej samej stronie zapisuje Twoje wpisy - a w TXT, JSON i PDF także Twoje wydarzenia w kalendarzu - jako czytelny plik (TXT, CSV, JSON lub PDF) do czytania, drukowania lub użycia w innym programie. Plik eksportu nie jest zaszyfrowany: każdy, kto ma ten plik, może go przeczytać, więc przechowuj go równie starannie jak sam dziennik.
 
 ### Jak usunąć konto?
 
-Zaloguj się, otwórz **Ustawienia** i przejdź do ostatniej karty, **Usuwanie konta**: wpisz hasło i potwierdź. Spowoduje to natychmiastowe usunięcie z serwera Twojego konta, dziennika, nawyków i ustawień oraz wylogowanie na wszystkich urządzeniach; tego nie da się cofnąć, a pliki kopii zapasowych zapisane przez Ciebie nie zostaną naruszone. Jeśli nie możesz się zalogować, postępuj zgodnie z instrukcjami na stronie usuwania konta: [{{DELETE_URL}}]({{DELETE_URL}}).
+Zaloguj się, otwórz **Ustawienia** i przejdź do ostatniej karty, **Usuwanie konta**: wpisz hasło i potwierdź. Spowoduje to natychmiastowe usunięcie z serwera Twojego konta, dziennika, nawyków, wydarzeń w kalendarzu i ustawień oraz wylogowanie na wszystkich urządzeniach; tego nie da się cofnąć, a pliki kopii zapasowych zapisane przez Ciebie nie zostaną naruszone. Jeśli nie możesz się zalogować, postępuj zgodnie z instrukcjami na stronie usuwania konta: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### Na jakich urządzeniach mogę korzystać z dziennika?
 
@@ -45,7 +45,7 @@ W aplikacjach na **Windows**, **Maca**, **Androida** i **iPhone'a** oraz na stro
 
 ### Jak działają przypomnienia?
 
-Przypomnienia są związane z nawykami: godzinę dla każdego nawyku ustawiasz na stronie nawyków, a przypomnienia włączasz w **Ustawienia - Przypomnienia**. Na telefonie aplikacja prosi o zgodę na wyświetlanie powiadomień; jeśli jej nie udzieliłeś, zezwól na powiadomienia Your Personal Diary w ustawieniach telefonu, w przeciwnym razie przypomnienia pojawiają się tylko wtedy, gdy aplikacja jest otwarta. Na komputerze i w przeglądarce przypomnienie pojawia się, gdy dziennik jest otwarty. Przypomnienia są tworzone na samym urządzeniu; nic nie jest wysyłane na zewnątrz.
+Nawyki i wydarzenia w kalendarzu mogą mieć przypomnienia: godzinę dla każdego nawyku ustawiasz na stronie nawyków, a przypomnienie o wydarzeniu (tydzień, 3 dni, dzień lub godzinę przed jego rozpoczęciem) wybierasz, gdy dodajesz wydarzenie w kalendarzu. Przypomnienia włączasz w **Ustawienia - Przypomnienia**. Na telefonie aplikacja prosi o zgodę na wyświetlanie powiadomień; jeśli jej nie udzieliłeś, zezwól na powiadomienia Your Personal Diary w ustawieniach telefonu, w przeciwnym razie przypomnienia pojawiają się tylko wtedy, gdy aplikacja jest otwarta. Telefon przypomina o wydarzeniu zapisanym na innym urządzeniu dopiero po tym, jak aplikacja zostanie otwarta na tym telefonie przy dostępnym połączeniu. Na komputerze i w przeglądarce przypomnienie pojawia się, gdy dziennik jest otwarty; jeśli pora przypomnienia o wydarzeniu nadeszła, gdy dziennik był zamknięty, przypomnienie to pojawia się przy następnym otwarciu dziennika, o ile wydarzenie jeszcze się nie rozpoczęło. Na Androidzie przypomnienie może przyjść z kilkuminutowym opóźnieniem. Przypomnienia są tworzone na samym urządzeniu; nic nie jest wysyłane na zewnątrz.
 
 ### Czy aplikacja udziela porad medycznych?
 

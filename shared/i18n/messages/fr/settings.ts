@@ -124,7 +124,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Supprimer le compte',
   'settings.deleteAccount.warning':
-    'La suppression de votre compte l’efface définitivement avec son journal, ses habitudes et ses paramètres, et le déconnecte de tous les appareils. Il ne pourra pas être restauré. Les fichiers de sauvegarde que vous avez enregistrés ailleurs ne sont pas concernés.',
+    'La suppression de votre compte l’efface définitivement avec son journal, ses habitudes, ses événements du calendrier et ses paramètres, et le déconnecte de tous les appareils. Il ne pourra pas être restauré. Les fichiers de sauvegarde que vous avez enregistrés ailleurs ne sont pas concernés.',
   'settings.deleteAccount.button': 'Supprimer le compte',
   'settings.deleteAccount.dialogTitle': 'Supprimer le compte « {username} » ?',
   'settings.deleteAccount.passwordHint': 'Pour confirmer, saisissez le mot de passe du compte.',

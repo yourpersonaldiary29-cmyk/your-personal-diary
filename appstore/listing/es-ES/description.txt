@@ -1,4 +1,4 @@
-Your Personal Diary es un diario privado e inteligente. Escribes sobre tu día y la aplicación te ayuda a ver cómo tu sueño, tu ánimo, tu energía y tus hábitos se mueven juntos a lo largo de semanas, meses y años.
+Your Personal Diary es un diario privado e inteligente. Escribes sobre tu día y la aplicación te ayuda a ver cómo tu sueño, ánimo, energía y hábitos se mueven juntos a lo largo de semanas, meses y años.
 
 Tu diario se guarda en tu cuenta en el servidor de Your Personal Diary y es el mismo en cada dispositivo en el que inicias sesión. Necesitas conexión para crear la cuenta y para iniciar sesión la primera vez; después, la aplicación sigue funcionando sin ella. Sin anuncios, sin analítica de uso, sin rastreo.
 
@@ -11,18 +11,18 @@ Hábitos y recordatorios
 - Recordatorios opcionales como notificaciones, a la hora que elijas para cada hábito.
 
 Observaciones prudentes
-- La aplicación busca posibles relaciones en tus datos, por ejemplo entre el sueño y el ánimo, o entre la actividad física y la energía.
+- La aplicación busca posibles relaciones en tus datos, por ejemplo entre sueño y ánimo, o entre actividad física y energía.
 - Se formulan con cuidado y nunca afirman que una cosa cause otra.
 - «¿Por qué recibí esta observación?» muestra cuántos días se analizaron y las cifras detrás de cada observación.
 - Cuando no hay suficientes datos, la aplicación lo dice en lugar de adivinar.
 
 Calendario, estadísticas y búsqueda
-- Un calendario mensual gregoriano, hebreo o de la hégira, con sus festividades.
+- Un calendario mensual gregoriano, hebreo o de la hégira, con sus festividades y tus propios eventos, cada uno con un recordatorio opcional.
 - Gráficos de tu ánimo, energía, estrés, sueño y hábitos a lo largo del tiempo, cada uno con su tabla de datos.
 - Búsqueda inteligente: haz una pregunta en tu idioma, como «¿Qué días dormí menos de cinco horas?», y obtén la respuesta de tu diario.
 
 Sigue funcionando sin conexión
-- Sigue leyendo y escribiendo. Tus cambios se guardan cifrados en el dispositivo y se suben automáticamente cuando vuelve la conexión, aunque hayas cerrado la aplicación entretanto.
+- Sigue leyendo y escribiendo. Tus cambios se guardan cifrados en el dispositivo y se suben automáticamente cuando vuelve la conexión, aunque hayas cerrado la aplicación.
 - Con «Recordarme», la aplicación también guarda una copia cifrada de lo que has consultado recientemente, para mostrarlo sin conexión. ¿Diario bloqueado y sin conexión? Desbloquéalo con Face ID o Touch ID, o con el código o la contraseña de tu dispositivo.
 - Observaciones, búsqueda, estadísticas, copia de seguridad, exportación y ajustes de la cuenta necesitan conexión.
 

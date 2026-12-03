@@ -130,7 +130,7 @@ const messages: Record<string, string> = {
   // Delete account card - the last card of the page (src/pages/settings/DeleteAccountSection.tsx)
   'settings.deleteAccount.title': 'Удаление аккаунта',
   'settings.deleteAccount.warning':
-    'При удалении аккаунт безвозвратно стирается вместе с дневником, привычками и настройками, а сеансы на всех устройствах завершаются. Восстановить его невозможно. Файлы резервных копий, сохранённые в другом месте, не затрагиваются.',
+    'При удалении аккаунт безвозвратно стирается вместе с дневником, привычками, событиями календаря и настройками, а сеансы на всех устройствах завершаются. Восстановить его невозможно. Файлы резервных копий, сохранённые в другом месте, не затрагиваются.',
   'settings.deleteAccount.button': 'Удалить аккаунт',
   'settings.deleteAccount.dialogTitle': 'Удалить аккаунт «{username}»?',
   'settings.deleteAccount.passwordHint': 'Для подтверждения введите пароль аккаунта.',

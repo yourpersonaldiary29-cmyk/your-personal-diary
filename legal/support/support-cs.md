@@ -25,7 +25,7 @@ Zkontroluj uživatelské jméno nebo e-mailovou adresu a heslo (dej pozor na jaz
 
 ### Aplikace hlásí, že není připojení
 
-Aplikace potřebuje server k přihlášení, k vyhledávání, ke statistikám a postřehům, k zálohám a exportům a ke změnám v tvém účtu. Bez připojení můžeš dál psát: co napíšeš, se uloží na zařízení v zašifrované podobě a nahraje se po obnovení připojení, i když byla aplikace mezitím zavřená. Pokud jsi zvolil **Zapamatovat si mě**, aplikace pro Windows, Mac, Android a iPhone otevřou také tvé nedávné záznamy, návyky a dnešní data ze zašifrované kopie v zařízení; odemkneš je svým heslem nebo zámkem obrazovky zařízení (Windows Hello, Touch ID, Face ID nebo zámek obrazovky telefonu). Zkontroluj připojení zařízení k internetu a pak v aplikaci zvol **Zkusit znovu** nebo **Zkusit teď**.
+Aplikace potřebuje server k přihlášení, k vyhledávání, ke statistikám a postřehům, k zálohám a exportům a ke změnám v tvém účtu. Bez připojení můžeš dál psát: co napíšeš, se uloží na zařízení v zašifrované podobě a nahraje se po obnovení připojení, i když byla aplikace mezitím zavřená. Pokud jsi zvolil **Zapamatovat si mě**, aplikace pro Windows, Mac, Android a iPhone otevřou také tvé nedávné záznamy, návyky, dnešní data a kalendář s jeho událostmi ze zašifrované kopie v zařízení; odemkneš je svým heslem nebo zámkem obrazovky zařízení (Windows Hello, Touch ID, Face ID nebo zámek obrazovky telefonu). Zkontroluj připojení zařízení k internetu a pak v aplikaci zvol **Zkusit znovu** nebo **Zkusit teď**.
 
 ### Jak změním jazyk?
 
@@ -33,11 +33,11 @@ Otevři **Nastavení** a na kartě **Jazyk** vyber ze seznamu jazyk rozhraní; c
 
 ### Jak dostanu svá data ven?
 
-Na stránce **Záloha** v nabídce můžeš vytvořit **zálohu**: zašifrovanou kopii celého deníku (záznamy, návyky a nastavení) ve vlastním formátu aplikace, chráněnou heslem, kterou můžeš později v aplikaci obnovit. **Export** na stejné stránce zapíše tvé záznamy jako čitelný soubor (TXT, CSV, JSON nebo PDF) ke čtení, tisku nebo pro jiný program. Exportovaný soubor není zašifrovaný: kdokoli, kdo ho má, si ho může přečíst, proto ho chraň stejně pečlivě jako samotný deník.
+Na stránce **Záloha** v nabídce můžeš vytvořit **zálohu**: zašifrovanou kopii celého deníku (záznamy, návyky, události v kalendáři a nastavení) ve vlastním formátu aplikace, chráněnou heslem, kterou můžeš později v aplikaci obnovit. **Export** na stejné stránce zapíše tvé záznamy - a v TXT, JSON a PDF také tvé události v kalendáři - jako čitelný soubor (TXT, CSV, JSON nebo PDF) ke čtení, tisku nebo pro jiný program. Exportovaný soubor není zašifrovaný: kdokoli, kdo ho má, si ho může přečíst, proto ho chraň stejně pečlivě jako samotný deník.
 
 ### Jak smažu svůj účet?
 
-Přihlas se, otevři **Nastavení** a přejdi na poslední kartu, **Smazání účtu**: zadej heslo a potvrď. Tím se ze serveru okamžitě smaže tvůj účet, deník, návyky a nastavení a odhlásíš se na všech zařízeních; nelze to vrátit zpět a záložních souborů, které sis uložil sám, se to nedotkne. Pokud se nemůžeš přihlásit, postupuj podle kroků na stránce o smazání účtu: [{{DELETE_URL}}]({{DELETE_URL}}).
+Přihlas se, otevři **Nastavení** a přejdi na poslední kartu, **Smazání účtu**: zadej heslo a potvrď. Tím se ze serveru okamžitě smaže tvůj účet, deník, návyky, události v kalendáři a nastavení a odhlásíš se na všech zařízeních; nelze to vrátit zpět a záložních souborů, které sis uložil sám, se to nedotkne. Pokud se nemůžeš přihlásit, postupuj podle kroků na stránce o smazání účtu: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### Na jakých zařízeních můžu deník používat?
 
@@ -45,7 +45,7 @@ V aplikacích pro **Windows**, **Mac**, **Android** a **iPhone** a na webu [{{SI
 
 ### Jak fungují připomínky?
 
-Připomínky patří k návykům: čas pro každý návyk nastavíš na stránce návyků a připomínky zapneš v **Nastavení - Připomínky**. Na telefonu aplikace požádá o oprávnění zobrazovat oznámení; pokud jsi ho odmítl, povol oznámení pro Your Personal Diary v nastavení telefonu, jinak se připomínky zobrazí jen tehdy, když je aplikace otevřená. Na počítači a v prohlížeči se připomínka zobrazí, když je deník otevřený. Připomínky vznikají přímo v zařízení; nic se neodesílá ven.
+Návyky i události v kalendáři mohou mít připomínky: čas pro každý návyk nastavíš na stránce návyků a připomínku události (týden, 3 dny, den nebo hodinu před jejím začátkem) zvolíš, když událost přidáváš v kalendáři. Připomínky zapneš v **Nastavení - Připomínky**. Na telefonu aplikace požádá o oprávnění zobrazovat oznámení; pokud jsi ho odmítl, povol oznámení pro Your Personal Diary v nastavení telefonu, jinak se připomínky zobrazí jen tehdy, když je aplikace otevřená. Telefon ti připomene událost zapsanou na jiném zařízení až poté, co byla aplikace na tomto telefonu otevřena s připojením. Na počítači a v prohlížeči se připomínka zobrazí, když je deník otevřený; jestliže čas připomínky události nastal, když byl deník zavřený, zobrazí se tato připomínka při dalším otevření deníku, pokud událost ještě nezačala. V Androidu může připomínka přijít o několik minut později. Připomínky vznikají přímo v zařízení; nic se neodesílá ven.
 
 ### Je aplikace lékařskou radou?
 

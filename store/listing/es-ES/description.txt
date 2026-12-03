@@ -16,6 +16,7 @@ Observaciones prudentes
 
 Calendario, estadísticas y búsqueda
 - Un calendario mensual gregoriano, hebreo o de la hégira, con las festividades del calendario que elijas.
+- Añade eventos a cualquier día, con una hora de inicio y un recordatorio opcional, que se muestra como notificación de Windows mientras la aplicación está en marcha.
 - Gráficos de tu estado de ánimo, energía, estrés, sueño y hábitos a lo largo del tiempo, cada uno con su tabla de datos.
 - Búsqueda inteligente: haz una pregunta en tu idioma, como «¿Qué días dormí menos de cinco horas?», y obtén la respuesta de tu diario.
 

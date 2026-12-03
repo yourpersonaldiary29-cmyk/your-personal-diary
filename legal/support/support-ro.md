@@ -25,7 +25,7 @@ Verifică numele de utilizator sau adresa de e-mail și parola (atenție la limb
 
 ### Aplicația spune că nu există conexiune
 
-Aplicația are nevoie de server pentru conectare, căutare, statistici și observații, backupuri și exporturi și pentru modificările contului tău. Fără conexiune poți totuși să scrii: ce scrii este salvat pe dispozitiv, criptat, și încărcat când revine conexiunea, chiar dacă între timp aplicația a fost închisă. Dacă ai ales **Ține-mă minte**, aplicațiile Windows, Mac, Android și iPhone îți deschid și înregistrările recente, obiceiurile și datele de azi din copia criptată de pe dispozitiv; le deblochezi cu parola sau cu blocarea ecranului dispozitivului (Windows Hello, Touch ID, Face ID sau blocarea ecranului telefonului). Verifică conexiunea la internet a dispozitivului, apoi alege **Încearcă din nou** sau **Încearcă acum** în aplicație.
+Aplicația are nevoie de server pentru conectare, căutare, statistici și observații, backupuri și exporturi și pentru modificările contului tău. Fără conexiune poți totuși să scrii: ce scrii este salvat pe dispozitiv, criptat, și încărcat când revine conexiunea, chiar dacă între timp aplicația a fost închisă. Dacă ai ales **Ține-mă minte**, aplicațiile Windows, Mac, Android și iPhone îți deschid și înregistrările recente, obiceiurile, datele de azi și calendarul cu evenimentele lui din copia criptată de pe dispozitiv; le deblochezi cu parola sau cu blocarea ecranului dispozitivului (Windows Hello, Touch ID, Face ID sau blocarea ecranului telefonului). Verifică conexiunea la internet a dispozitivului, apoi alege **Încearcă din nou** sau **Încearcă acum** în aplicație.
 
 ### Cum schimb limba?
 
@@ -33,11 +33,11 @@ Deschide **Setări** și, în cardul **Limbă**, alege din listă limba interfe�
 
 ### Cum îmi scot datele?
 
-Pe pagina **Backup** din meniu poți crea un **backup**: o copie criptată a întregului jurnal (înregistrări, obiceiuri și setări) în formatul propriu al aplicației, protejată cu o parolă, pe care o poți restaura mai târziu în aplicație. **Exportul** de pe aceeași pagină scrie înregistrările tale într-un fișier lizibil - TXT, CSV, JSON sau PDF - pentru citit, tipărit sau pentru alt program. Un fișier de export nu este criptat: oricine are fișierul îl poate citi, așa că păstrează-l la fel de atent ca jurnalul însuși.
+Pe pagina **Backup** din meniu poți crea un **backup**: o copie criptată a întregului jurnal (înregistrări, obiceiuri, evenimente din calendar și setări) în formatul propriu al aplicației, protejată cu o parolă, pe care o poți restaura mai târziu în aplicație. **Exportul** de pe aceeași pagină scrie înregistrările tale - și, în TXT, JSON și PDF, și evenimentele tale din calendar - într-un fișier lizibil - TXT, CSV, JSON sau PDF - pentru citit, tipărit sau pentru alt program. Un fișier de export nu este criptat: oricine are fișierul îl poate citi, așa că păstrează-l la fel de atent ca jurnalul însuși.
 
 ### Cum îmi șterg contul?
 
-Conectează-te, deschide **Setări** și mergi la ultimul card, **Ștergerea contului**: introdu parola și confirmă. Astfel se șterg imediat de pe server contul, jurnalul, obiceiurile și setările tale și ești deconectat de pe toate dispozitivele; acțiunea nu poate fi anulată, iar fișierele de backup pe care le-ai salvat singur nu sunt atinse. Dacă nu te poți conecta, urmează pașii de pe pagina de ștergere a contului: [{{DELETE_URL}}]({{DELETE_URL}}).
+Conectează-te, deschide **Setări** și mergi la ultimul card, **Ștergerea contului**: introdu parola și confirmă. Astfel se șterg imediat de pe server contul, jurnalul, obiceiurile, evenimentele din calendar și setările tale și ești deconectat de pe toate dispozitivele; acțiunea nu poate fi anulată, iar fișierele de backup pe care le-ai salvat singur nu sunt atinse. Dacă nu te poți conecta, urmează pașii de pe pagina de ștergere a contului: [{{DELETE_URL}}]({{DELETE_URL}}).
 
 ### Pe ce dispozitive pot folosi jurnalul?
 
@@ -45,7 +45,7 @@ Conectează-te, deschide **Setări** și mergi la ultimul card, **Ștergerea con
 
 ### Cum funcționează mementourile?
 
-Mementourile țin de obiceiuri: ora pentru fiecare obicei o setezi pe pagina obiceiurilor, iar mementourile le pornești din **Setări - Mementouri**. Pe telefon, aplicația cere permisiunea de a afișa notificări; dacă ai refuzat, permite notificările pentru Your Personal Diary în setările telefonului, altfel mementourile apar doar cât timp aplicația este deschisă. Pe computer și în browser, un memento apare cât timp jurnalul este deschis. Mementourile sunt create pe dispozitivul însuși; nu se trimite nimic în afară.
+Obiceiurile și evenimentele din calendar pot avea mementouri: ora pentru fiecare obicei o setezi pe pagina obiceiurilor, iar mementoul unui eveniment (cu o săptămână, cu 3 zile, cu o zi sau cu o oră înainte să înceapă) îl alegi când adaugi evenimentul în calendar. Mementourile le pornești din **Setări - Mementouri**. Pe telefon, aplicația cere permisiunea de a afișa notificări; dacă ai refuzat, permite notificările pentru Your Personal Diary în setările telefonului, altfel mementourile apar doar cât timp aplicația este deschisă. Un telefon îți amintește de un eveniment scris pe alt dispozitiv doar după ce aplicația a fost deschisă pe acel telefon cu o conexiune. Pe computer și în browser, un memento apare cât timp jurnalul este deschis; dacă mementoul unui eveniment vine cât timp jurnalul este închis, apare când îl deschizi data viitoare, atâta timp cât evenimentul nu a început. Pe Android, un memento poate sosi cu câteva minute de întârziere. Mementourile sunt create pe dispozitivul însuși; nu se trimite nimic în afară.
 
 ### Este aplicația un sfat medical?
 

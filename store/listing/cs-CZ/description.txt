@@ -16,6 +16,7 @@ Opatrné postřehy
 
 Kalendář, statistiky a hledání
 - Měsíční kalendář gregoriánský, židovský nebo islámský (hidžra), se svátky zvoleného kalendáře.
+- Přidávej události ke kterémukoli dni, s časem začátku a volitelnou připomínkou, která se zobrazí jako oznámení Windows, když aplikace běží.
 - Grafy nálady, energie, stresu, spánku a návyků v čase, každý i s tabulkou dat.
 - Chytré hledání: zeptej se svým jazykem, například „Ve kterých dnech trval můj spánek méně než pět hodin?“, a dostaneš odpověď ze svého deníku.
 
