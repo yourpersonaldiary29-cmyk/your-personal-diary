@@ -1480,3 +1480,127 @@ describe('the base of a save is the version the window showed (package BASE, E2)
     expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(uploaded);
   });
 });
+
+// Hygiene 2, W2: on plain /calendar the shown month follows today's date. At midnight on the last day of a
+// month the first re-render of the PAGE (a re-read after a sync, a change of the connection state) used to
+// move to the new month and close the window in the same render, dropping a half-written event without
+// the "Discard the changes?" question. The day that chooses the default month now stays fixed while a
+// window is open; every designed close (the browser's Back to another month, a link) still closes it.
+describe('the window of a day at midnight on the last day of a month (hygiene 2, W2)', () => {
+  let restoreLayer: () => void;
+  beforeEach(() => {
+    restoreLayer = emulateModalLayer();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 8, 30, 23, 59));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    restoreLayer();
+  });
+
+  /** A re-render of the page itself (as the connection store does when the server's info is read again). */
+  const rerenderPage = () => act(() => setServerInfo(fakeServerInfo({ calendarEvents: 1 })));
+
+  it('plain /calendar: the window survives midnight with what was typed; after the discard and the close the grid shows the new month, its tab stop the new today', async () => {
+    const { user } = renderWithShortcuts(() => undefined, '/calendar');
+    await grid();
+    const dialog = await openAddForm(user, '2026-09-30');
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    await user.type(name, 'Late call');
+
+    vi.setSystemTime(new Date(2026, 9, 1, 0, 1));
+    rerenderPage();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(screen.getByRole('dialog', { name: 'הוספת אירוע' })).toBe(dialog);
+    expect(dialog).toHaveAttribute('open');
+    expect(control(CALENDAR_EVENT_FIELD_IDS.name)).toHaveValue('Late call');
+    expect(screen.getByText('ספטמבר 2026', { selector: 'caption' })).toBeInTheDocument();
+
+    // Escape asks first, as always; "Don't save", then Escape closes the window.
+    pressEscape();
+    await waitFor(() => expect(dialog).toHaveAccessibleName('לבטל את השינויים?'));
+    await user.click(within(dialog).getByRole('button', { name: 'לא לשמור' }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(formatFullDate('2026-09-30')));
+    pressEscape();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await screen.findByText('אוקטובר 2026', { selector: 'caption' });
+    await waitFor(() => expect(cell('2026-10-01')).toHaveAttribute('tabindex', '0'));
+    expect(cell('2026-10-01')).toHaveAttribute('aria-current', 'date');
+  });
+
+  it('plain /calendar: closing a window held past midnight gives the focus to the new month\'s tab stop (the day that opened it is gone from the grid)', async () => {
+    const { user } = renderWithShortcuts(() => undefined, '/calendar');
+    await grid();
+    await user.click(cell('2026-09-30'));
+    const dialog = await screen.findByRole('dialog', { name: formatFullDate('2026-09-30') });
+
+    vi.setSystemTime(new Date(2026, 9, 1, 0, 1));
+    rerenderPage();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(dialog).toHaveAttribute('open');
+
+    pressEscape();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await screen.findByText('אוקטובר 2026', { selector: 'caption' });
+    await waitFor(() => expect(document.activeElement).toBe(cell('2026-10-01')));
+    expect(cell('2026-10-01')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('plain /calendar: the same when nothing re-rendered the page after midnight (the window alone re-renders while she types): the close reads the date itself', async () => {
+    const { user } = renderWithShortcuts(() => undefined, '/calendar');
+    await grid();
+    await user.click(cell('2026-09-30'));
+    const dialog = await screen.findByRole('dialog', { name: formatFullDate('2026-09-30') });
+
+    // Midnight passes; the page does not render again before the close.
+    vi.setSystemTime(new Date(2026, 9, 1, 0, 1));
+    expect(dialog).toHaveAttribute('open');
+    expect(screen.getByText('ספטמבר 2026', { selector: 'caption' })).toBeInTheDocument();
+
+    pressEscape();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await screen.findByText('אוקטובר 2026', { selector: 'caption' });
+    await waitFor(() => expect(document.activeElement).toBe(cell('2026-10-01')));
+    expect(cell('2026-10-01')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('a Back from an address with a year and a month to plain /calendar still closes the window (the month changes under it)', async () => {
+    const { user } = renderWithShortcuts(() => undefined, '/calendar');
+    await grid();
+    act(() => {
+      void navigateTo('/calendar?year=2026&month=8');
+    });
+    await screen.findByText('אוגוסט 2026', { selector: 'caption' });
+    await user.click(cell('2026-08-10'));
+    await screen.findByRole('dialog', { name: formatFullDate('2026-08-10') });
+    act(() => {
+      void navigateTo(-1);
+    });
+    await grid();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('an address with a year and a month is unaffected: the window stays over midnight and the month stays after the close', async () => {
+    const { user } = renderWithShortcuts(() => undefined, '/calendar?year=2026&month=9');
+    await grid();
+    const dialog = await openAddForm(user, '2026-09-30');
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Late call');
+    vi.setSystemTime(new Date(2026, 9, 1, 0, 1));
+    rerenderPage();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(dialog).toHaveAccessibleName('הוספת אירוע');
+    expect(control(CALENDAR_EVENT_FIELD_IDS.name)).toHaveValue('Late call');
+    pressEscape();
+    await user.click(await within(dialog).findByRole('button', { name: 'לא לשמור' }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(formatFullDate('2026-09-30')));
+    pressEscape();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByText('ספטמבר 2026', { selector: 'caption' })).toBeInTheDocument();
+  });
+});

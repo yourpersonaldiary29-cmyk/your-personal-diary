@@ -40,10 +40,9 @@ import { PATHS } from '@/constants/routes';
 import { T } from '@/constants/texts';
 import { useLocale } from '@/context/LanguageContext';
 import { useSettings } from '@/context/SettingsContext';
-import { isEditableTarget, isTextEntryTarget } from '@/hooks/useKeyboardShortcuts';
+import { windowShortcutAction } from '@/hooks/useKeyboardShortcuts';
 import { tr } from '@/i18n/runtime';
 import { offline } from '@/offline';
-import { isMacUserAgent } from '@/offline/session';
 import { CX, ET } from '@/pages/entries';
 import { systemDateText } from '@/utils/calendar-extras';
 import { formatClock, formatHebrewDate } from '@/utils/dates';
@@ -263,35 +262,6 @@ function settle(reload: void | Promise<void>): Promise<void> {
   });
 }
 
-/**
- * The app's global keyboard shortcuts that would act BEHIND the open window (src/hooks/useKeyboardShortcuts.ts
- * listens on `window`): Alt+digit and Alt+← (navigation), Ctrl/⌘+N and Ctrl/⌘+K (a new entry, search) and
- * "?" outside a field (a second dialog, "Keyboard shortcuts"). The window keeps them: a page change would
- * drop the window and whatever the form holds without asking, and "?" would stack a second dialog. Ctrl+L
- * (lock) is left alone: the lock screen covers every dialog by design. Returns what to do with the key:
- * 'stop' (keep it from the global handler) or 'block' (also cancel the browser's own meaning of it - Alt+←
- * is the browser's Back, Ctrl+N a new window), or null for every other key. A key that macOS's text system
- * owns inside a text field (Option+digit types a character, Option+← moves a word back, Control+K deletes
- * to the end of the line) keeps its default; the global handler ignores those keys there too.
- */
-export function windowShortcutAction(e: KeyboardEvent): 'stop' | 'block' | null {
-  if (e.ctrlKey && e.altKey) return null; // AltGr types characters
-  const ctrl = e.ctrlKey || e.metaKey;
-  const macText = isTextEntryTarget(e.target) && typeof navigator !== 'undefined' && isMacUserAgent(navigator.userAgent);
-  if (e.altKey && !ctrl && !e.shiftKey) {
-    if (/^[0-9]$/.test(e.key) || /^(?:Digit|Numpad)[0-9]$/.test(e.code)) return 'stop';
-    if (e.key === 'ArrowLeft') return macText ? 'stop' : 'block';
-    return null;
-  }
-  if (ctrl && !e.altKey && !e.shiftKey) {
-    const key = e.key.toLowerCase();
-    if (key !== 'n' && key !== 'k') return null;
-    return macText && !e.metaKey ? 'stop' : 'block';
-  }
-  if (e.key === '?' && !ctrl && !e.altKey && !isEditableTarget(e.target)) return 'block';
-  return null;
-}
-
 /** A live-region message that differs from the one shown, so that the same words are said again (a zero-width space toggles). */
 function freshAnnouncement(previous: string, text: string): string {
   return previous === text ? text + String.fromCharCode(0x200b) : text;
@@ -478,7 +448,8 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
     const onCancel = (e: Event) => {
       if (!e.cancelable) unpreventedCancel.current = true;
     };
-    // The global shortcuts stop at the window (windowShortcutAction): one window, nothing dropped by a key.
+    // The global shortcuts stop at the window (windowShortcutAction, the rule of useKeyboardShortcuts.ts, which
+    // the global handler applies too while any dialog is open): one window, nothing dropped by a key.
     const onKeyDown = (e: KeyboardEvent) => {
       const action = windowShortcutAction(e);
       if (action === null) return;

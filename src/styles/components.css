@@ -342,9 +342,27 @@
   width: min(92vw, 26rem);
 }
 
+/* The lock screen's background hides the page completely (and any dialog left open under the lock): the
+ * theme's own background colour, fully opaque. The colours are written out per theme (the values of
+ * --color-bg in tokens.css, pinned by components.css.test.tsx) because WebKit before 17.4 (iOS 16, macOS
+ * 12.3) did not let ::backdrop inherit custom properties: var(--color-bg) resolved to nothing there. A
+ * selector on the root matches the originating element, which old engines support. */
 .dialog--lock::backdrop {
-  background: var(--color-bg);
-  opacity: 0.97;
+  background: #f4f6f9;
+}
+
+:root[data-theme="dark"] .dialog--lock::backdrop {
+  background: #121417;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .dialog--lock::backdrop {
+    background: #121417;
+  }
+}
+
+:root[data-theme="high-contrast"] .dialog--lock::backdrop {
+  background: #000000;
 }
 
 .shortcuts-table td:first-child {

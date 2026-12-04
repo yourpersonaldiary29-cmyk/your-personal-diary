@@ -120,18 +120,28 @@ export function Dialog({
   const onNativeClose = () => {
     const dlg = ref.current;
     if (!openRef.current || !dlg) return;
+    const reshow = () => {
+      try {
+        dlg.showModal();
+      } catch {
+        dlg.setAttribute('open', '');
+      }
+    };
     if (closeOnEscape) {
       onCloseRef.current();
+      // An owner may refuse to close while it is busy (a request running): the native dialog is closed but
+      // the owner still wants it open, so it would stay invisible and could not be opened again. Shown again
+      // on the next frame - but never from inside an inert part of the page: under the lock screen
+      // #app-root is inert, and showModal() there would lift the form into the top layer ABOVE the lock (a
+      // frame waits while the app is hidden, and the auto-lock can come up meanwhile). Such a dialog stays
+      // closed under the lock, as before.
+      window.requestAnimationFrame(() => {
+        if (openRef.current && dlg.isConnected && !dlg.open && !dlg.closest('[inert]')) reshow();
+      });
     } else {
       // Not dismissable: reopen on the next frame.
       window.requestAnimationFrame(() => {
-        if (openRef.current && dlg.isConnected && !dlg.open) {
-          try {
-            dlg.showModal();
-          } catch {
-            dlg.setAttribute('open', '');
-          }
-        }
+        if (openRef.current && dlg.isConnected && !dlg.open) reshow();
       });
     }
   };

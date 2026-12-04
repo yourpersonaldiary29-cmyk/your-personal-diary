@@ -18,7 +18,9 @@
  * Windows Alt codes: Alt + numpad digits typed inside a field (Alt+0150 for
  * "–") are Windows' way to type a character, so numpad digits with Alt are
  * ignored there on every platform; Alt+digit on the top row still navigates.
- * Navigation honours the unsaved-changes guard.
+ * Navigation honours the unsaved-changes guard. While any dialog is open, none of them acts except
+ * Ctrl+L (`windowShortcutAction`): the page behind a dialog never changes by a key, and "?" opens no
+ * second dialog.
  *
  * Phone app: the shortcuts keep working for a Bluetooth keyboard (Shift+? still opens the list),
  * but nothing on a touch screen hints at them: the phone shell offers "Keyboard shortcuts" in its
@@ -90,6 +92,47 @@ export function shortcutHintsAvailable(): boolean {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+/**
+ * The global shortcuts that would act BEHIND an open dialog (every dialog of the app is a <dialog> of
+ * src/components/a11y/Dialog.tsx): Alt+digit and Alt+← (navigation), Ctrl/⌘+N and Ctrl/⌘+K (a new entry,
+ * search) and "?" outside a field (a second dialog, "Keyboard shortcuts"). A dialog keeps them: a page
+ * change would drop the dialog and whatever its form holds without asking, and "?" would stack a second
+ * dialog. Ctrl+L (lock) is left alone: the lock screen covers every dialog by design. Returns what to do
+ * with the key: 'stop' (keep it from the global handler) or 'block' (also cancel the browser's own meaning
+ * of it - Alt+← is the browser's Back, Ctrl+N a new window), or null for every other key. A key that
+ * macOS's text system owns inside a text field (Option+digit types a character, Option+← moves a word
+ * back, Control+K deletes to the end of the line) keeps its default; the global handler ignores those keys
+ * there too. The hook below applies it while any dialog is open; the calendar's window of a day
+ * (CalendarDayDialog.tsx) applies it again on its own <dialog>. A new global shortcut is added here too.
+ */
+export function windowShortcutAction(e: KeyboardEvent): 'stop' | 'block' | null {
+  if (e.ctrlKey && e.altKey) return null; // AltGr types characters
+  const ctrl = e.ctrlKey || e.metaKey;
+  const macText = macTextField(e.target);
+  if (e.altKey && !ctrl && !e.shiftKey) {
+    if (/^[0-9]$/.test(e.key) || /^(?:Digit|Numpad)[0-9]$/.test(e.code)) return 'stop';
+    if (e.key === 'ArrowLeft') return macText ? 'stop' : 'block';
+    return null;
+  }
+  if (ctrl && !e.altKey && !e.shiftKey) {
+    const key = e.key.toLowerCase();
+    if (key !== 'n' && key !== 'k') return null;
+    return macText && !e.metaKey ? 'stop' : 'block';
+  }
+  if (e.key === '?' && !ctrl && !e.altKey && !isEditableTarget(e.target)) return 'block';
+  return null;
+}
+
+/** Ctrl/⌘+L, the lock: it acts over every dialog (the lock screen covers them all). */
+function isLockKey(e: KeyboardEvent): boolean {
+  return (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'l';
+}
+
+/** True while a dialog of the app is open. */
+function dialogOpen(): boolean {
+  return typeof document !== 'undefined' && document.querySelector('dialog[open]') !== null;
+}
+
 /** Digit pressed with Alt, from `key` or `code` (layout independent). */
 function altDigit(e: KeyboardEvent): string | null {
   if (/^[0-9]$/.test(e.key)) return e.key;
@@ -131,6 +174,14 @@ export function useKeyboardShortcuts({ onShowShortcuts, enabled = true }: Keyboa
       const ctrl = e.ctrlKey || e.metaKey;
       const altGr = e.ctrlKey && e.altKey;
       if (altGr) return;
+
+      // A dialog is open: the shortcuts do not act behind it (windowShortcutAction); the lock still does.
+      if (dialogOpen() && !isLockKey(e)) {
+        const action = windowShortcutAction(e);
+        // Signed out, Ctrl/⌘+N and +K are not the app's keys: they keep the browser's own meaning, as without a dialog.
+        if (action === 'block' && !(ctrl && !authenticated)) e.preventDefault();
+        if (action !== null) return;
+      }
 
       // Alt + digit -> navigation
       if (e.altKey && !ctrl && !e.shiftKey) {

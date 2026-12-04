@@ -110,6 +110,94 @@ describe('useKeyboardShortcuts', () => {
   });
 });
 
+// While a dialog is open (any <dialog open>: every dialog of the app is a Dialog of
+// src/components/a11y/Dialog.tsx) the global shortcuts must not change the page behind it - the
+// half-written form of the dialog would be dropped without a question - nor open a second dialog
+// ("?"). The rule is `windowShortcutAction`; Ctrl/⌘+L still locks (the lock screen covers every dialog).
+describe('useKeyboardShortcuts: while a dialog is open', () => {
+  const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  const settle = () => new Promise((r) => setTimeout(r, 10));
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** An open dialog that holds a button and a text field, like the forms of the app. */
+  const openDialog = (
+    <dialog open aria-label="dialog">
+      <button type="button">button in the dialog</button>
+      <input aria-label="field in the dialog" />
+    </dialog>
+  );
+
+  it('Alt+digit, Ctrl+N, Ctrl+K, Alt+← and "?" change no page and open no shortcuts list, from the dialog\'s button, its field or the window', async () => {
+    const onShowShortcuts = vi.fn();
+    renderHarness({ route: '/diary' }, onShowShortcuts, openDialog);
+    const button = screen.getByRole('button', { name: 'button in the dialog' });
+    const field = screen.getByRole('textbox', { name: 'field in the dialog' });
+    for (const target of [button, field, window] as const) {
+      fireEvent.keyDown(target, { key: '1', code: 'Digit1', altKey: true });
+      fireEvent.keyDown(target, { key: '5', code: 'Digit5', altKey: true });
+      fireEvent.keyDown(target, { key: 'n', code: 'KeyN', ctrlKey: true });
+      fireEvent.keyDown(target, { key: 'k', code: 'KeyK', ctrlKey: true });
+      fireEvent.keyDown(target, { key: 'ArrowLeft', code: 'ArrowLeft', altKey: true });
+      fireEvent.keyDown(target, { key: '?', code: 'Slash', shiftKey: true });
+    }
+    await settle();
+    expect(currentPath()).toBe('/diary');
+    expect(onShowShortcuts).not.toHaveBeenCalled();
+  });
+
+  it('Alt+← and Ctrl+N (and Ctrl+K) are cancelled: the browser\'s own Back and new window do not happen behind the dialog either', () => {
+    renderHarness({ route: '/diary' }, undefined, openDialog);
+    const button = screen.getByRole('button', { name: 'button in the dialog' });
+    expect(fireEvent.keyDown(button, { key: 'ArrowLeft', code: 'ArrowLeft', altKey: true })).toBe(false);
+    expect(fireEvent.keyDown(button, { key: 'n', code: 'KeyN', ctrlKey: true })).toBe(false);
+    expect(fireEvent.keyDown(button, { key: 'k', code: 'KeyK', ctrlKey: true })).toBe(false);
+    expect(fireEvent.keyDown(button, { key: '?', code: 'Slash', shiftKey: true })).toBe(false);
+    expect(currentPath()).toBe('/diary');
+  });
+
+  it('signed out, Ctrl+N and Ctrl+K are not the app\'s: over a dialog they keep the browser\'s own meaning, as without one', () => {
+    renderHarness({ auth: 'anonymous', route: '/login' }, undefined, openDialog);
+    const button = screen.getByRole('button', { name: 'button in the dialog' });
+    expect(fireEvent.keyDown(button, { key: 'n', code: 'KeyN', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(button, { key: 'k', code: 'KeyK', ctrlKey: true })).toBe(true);
+    expect(currentPath()).toBe('/login');
+  });
+
+  it('Ctrl+L and ⌘L still lock the diary over a dialog', () => {
+    const lock = vi.fn();
+    renderHarness({ route: '/diary', lock: { lock } }, undefined, openDialog);
+    const field = screen.getByRole('textbox', { name: 'field in the dialog' });
+    fireEvent.keyDown(field, { key: 'l', code: 'KeyL', ctrlKey: true });
+    fireEvent.keyDown(window, { key: 'l', code: 'KeyL', metaKey: true });
+    expect(lock).toHaveBeenCalledTimes(2);
+  });
+
+  it('on a Mac, in a text field of the dialog, Option+digit, Option+← and Control+N stay macOS\'s: nothing swallowed, no navigation', async () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(MAC_UA);
+    renderHarness({ route: '/diary' }, undefined, openDialog);
+    const field = screen.getByRole('textbox', { name: 'field in the dialog' });
+    expect(fireEvent.keyDown(field, { key: '[', code: 'Digit5', altKey: true })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: 'ArrowLeft', code: 'ArrowLeft', altKey: true })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: 'n', code: 'KeyN', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: 'k', code: 'KeyK', ctrlKey: true })).toBe(true);
+    await settle();
+    expect(currentPath()).toBe('/diary');
+  });
+
+  it('once the dialog is closed the shortcuts work again', async () => {
+    renderHarness({ route: '/diary' }, undefined, openDialog);
+    fireEvent.keyDown(window, { key: '5', code: 'Digit5', altKey: true });
+    await settle();
+    expect(currentPath()).toBe('/diary');
+    document.querySelector('dialog')!.removeAttribute('open');
+    fireEvent.keyDown(window, { key: '5', code: 'Digit5', altKey: true });
+    await waitFor(() => expect(currentPath()).toBe('/habits'));
+  });
+});
+
 // docs/apple-tasks/MAC-UI.md: on a Mac, Option is the key that types characters (the Mac's AltGr),
 // Option+← moves the caret one word back and the physical Control key is the text system's
 // (Control+N the next line, Control+K delete to the end of the line), so inside a text field the Mac

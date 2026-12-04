@@ -230,9 +230,22 @@ export default function CalendarPage() {
   // A year/month written for a calendar this engine lacks means nothing in the fallback system: show today's month instead.
   const paramsApply = system === requestedSystem;
 
+  // The window of a day (null: closed). While it is open the grid's focus date and tab stop stay as they are.
+  const [openDate, setOpenDate] = useState<string | null>(null);
+
+  // The day that chooses the DEFAULT month (an address without a year and a month): today's date, but held
+  // while a window is open - at midnight on a month's last day a re-render of the page would otherwise move
+  // to the new month and close the window with a half-written event. When the window closes, the next
+  // render follows today again. Everything else (the "today" mark, goToday, the closing effect, the year
+  // options) keeps the live `today`. Not the open day itself: a Back from another month to plain /calendar
+  // must still change the month under the window and close it.
+  const monthToday = useRef(today);
+  if (openDate === null) monthToday.current = today;
+  const defaultMonthDay = monthToday.current;
+
   const view = useMemo(
-    () => resolveView(system, paramsApply ? yearParam : null, paramsApply ? monthParam : null, today, locale),
-    [system, paramsApply, yearParam, monthParam, today, locale],
+    () => resolveView(system, paramsApply ? yearParam : null, paramsApply ? monthParam : null, defaultMonthDay, locale),
+    [system, paramsApply, yearParam, monthParam, defaultMonthDay, locale],
   );
   const key = viewKey(view);
   const inView = (date: string) => date >= view.firstDay && date <= view.lastDay;
@@ -267,9 +280,6 @@ export default function CalendarPage() {
   const eventsByDate = useMemo(() => groupEventsByDate(eventsCurrent?.list ?? []), [eventsCurrent]);
   const eventsStatus: CalendarDayEventsStatus = !eventsOffered ? 'unavailable' : eventsCurrent ? 'ready' : eventsRead.error ? 'failed' : 'loading';
   const reloadEvents = eventsRead.reload;
-
-  // The window of a day (null: closed). While it is open the grid's focus date and tab stop stay as they are.
-  const [openDate, setOpenDate] = useState<string | null>(null);
 
   // The holidays of the selected calendar in the visible month (one lookup per month) and the other calendars' spans.
   const traditions = useMemo(() => systemTraditions(system, support), [system, support]);
@@ -401,6 +411,20 @@ export default function CalendarPage() {
     setFocusDate(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, openDate]);
+
+  // The window closes. Held past midnight on a month's last day (plain /calendar), its close moves the grid to
+  // the new month: the day that opened it is then gone from the grid and cannot take the focus back, so the
+  // new today - the new month's tab stop - takes it, as in the closing effect above. The date is read now, not
+  // taken from the last render: while she types only the window renders, so the page may not have rendered
+  // since midnight.
+  const closeWindow = () => {
+    setOpenDate(null);
+    const now = todayIso();
+    const nextView = resolveView(system, paramsApply ? yearParam : null, paramsApply ? monthParam : null, now, locale);
+    if (viewKey(nextView) === key) return;
+    pendingFocus.current = now;
+    setFocusDate(now);
+  };
 
   const cells = useMemo(() => (current ? mergeViewDays(view, current.days, today) : []), [view, current, today]);
   const tabStop = cells.some((c) => c.date === focusDate) ? focusDate : inView(today) ? today : view.firstDay;
@@ -557,7 +581,7 @@ export default function CalendarPage() {
       )}
       <CalendarDayDialog
         date={shownOpenDate}
-        onClose={() => setOpenDate(null)}
+        onClose={closeWindow}
         system={system}
         day={shownOpenDate ? (cells.find((c) => c.date === shownOpenDate)?.data ?? null) : null}
         eventsStatus={eventsStatus}
