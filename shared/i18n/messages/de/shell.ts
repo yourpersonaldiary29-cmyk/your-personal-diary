@@ -274,7 +274,7 @@ const messages: Record<string, string> = {
   'shell.sync.action.copyFailed': 'Der Text konnte nicht kopiert werden.',
   'shell.sync.action.openFix': 'Öffnen und korrigieren',
   'shell.sync.action.discard': 'Verwerfen',
-  'shell.sync.action.discardConfirm': 'Diese Änderung verwerfen? Ihr Text wird von diesem Gerät gelöscht.',
+  'shell.sync.action.discardConfirm': 'Diese Änderung verwerfen? Der Text wird von diesem Gerät gelöscht.',
   'shell.sync.action.ok': 'OK',
   'shell.sync.action.savedAsNew': 'Als neuer Eintrag gespeichert.',
   'shell.sync.logout.title': 'Noch nicht hochgeladene Änderungen',

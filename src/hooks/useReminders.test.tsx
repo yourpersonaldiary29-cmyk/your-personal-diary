@@ -703,6 +703,31 @@ describe('useReminders: calendar events on the computer and in the browser', () 
       expect(messages()).toHaveLength(1);
     });
 
+    it('closed by the person in the same step as the switch goes off: shown for good, the switch on again does not bring it back', async () => {
+      // One act(): React runs the poll effect's cleanup (the withdraw) before the toast list's effect, so the
+      // withdraw itself sees the message gone and must keep its keys (`closedByPerson`). A close together with
+      // a LOCKED_EVENT does not reach that guard: the withdraw then still reads the old toast list.
+      const options: ProviderOptions = { auth: 'authenticated', settings: { remindersEnabled: true } };
+      const { rerender } = mountLive(options);
+      await settle();
+      expect(messages()).toHaveLength(1);
+      const toast = messages()[0].closest('[data-testid="toast"]') as HTMLElement;
+      act(() => {
+        fireEvent.click(within(toast).getByRole('button', { name: T.closeMessage }));
+        options.settings = { remindersEnabled: false };
+        rerender();
+      });
+      await settle();
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([KEY]);
+      options.settings = { remindersEnabled: true };
+      rerender();
+      await settle();
+      await minutes(3);
+      expect(messages()).toHaveLength(0);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
     it('the session ends or the hook unmounts: withdrawn', async () => {
       const options: ProviderOptions = { auth: 'authenticated' };
       const { rerender, unmount } = mountLive(options);

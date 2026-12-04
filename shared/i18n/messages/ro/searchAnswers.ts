@@ -106,7 +106,8 @@ const messages: Record<string, string> = {
   // Request validation (POST /api/search) ----------------------------------------------
   'searchAnswers.validation.body': 'Conținutul cererii trebuie să conțină o întrebare (query)',
   'searchAnswers.validation.query': 'Scrie o întrebare',
-  'searchAnswers.validation.queryTooLong': 'Întrebarea este prea lungă (cel mult {max} caractere)',
+  // "{max} de caractere": Romanian puts "de" between a number and its noun when the last two digits of the number are 00 or 20 to 99 (20, 100, 254, 1024 - but "12 caractere", "105 caractere"); every limit here is such a number (the query: 300). Another limit may need a plural rule.
+  'searchAnswers.validation.queryTooLong': 'Întrebarea este prea lungă (cel mult {max} de caractere)',
   'searchAnswers.validation.limit': 'Numărul de rezultate trebuie să fie un număr întreg între 1 și {max}',
 };
 export default messages;

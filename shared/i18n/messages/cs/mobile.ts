@@ -19,20 +19,20 @@ const messages: Record<string, string> = {
   'mobile.files.share': 'Sdílet',
   'mobile.files.saved': 'Uloženo do zařízení: {fileName}',
   'mobile.files.shared': 'Sdíleno: {fileName}',
-  'mobile.files.openedBackup': 'Byl otevřen soubor zálohy: {fileName}. Zkontrolujte jej, zadejte jeho heslo a potvrďte obnovení.',
+  'mobile.files.openedBackup': 'Byl otevřen soubor zálohy: {fileName}. Zkontroluj ho, zadej jeho heslo a potvrď obnovení.',
   'mobile.files.readFailed': 'Otevřený soubor se nepodařilo přečíst.',
 
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Připomínky návyků',
-  'mobile.reminders.channelDescription': 'Připomínky v časech, které jste nastavili pro své návyky.',
+  'mobile.reminders.channelDescription': 'Připomínky v časech nastavených pro tvé návyky.',
   'mobile.reminders.eventChannel': 'Připomínky událostí',
-  'mobile.reminders.eventChannelDescription': 'Připomínky před událostmi ve vašem kalendáři.',
-  'mobile.reminders.genericBody': 'Je čas na jeden z vašich návyků.',
-  'mobile.reminders.permissionText': 'Aby vám telefon připomínal i při zavřené aplikaci, musí povolit oznámení pro Your Personal Diary. Připomínky vznikají přímo v telefonu - nic z něj neodchází.',
+  'mobile.reminders.eventChannelDescription': 'Připomínky před událostmi ve tvém kalendáři.',
+  'mobile.reminders.genericBody': 'Je čas na jeden z tvých návyků.',
+  'mobile.reminders.permissionText': 'Aby ti telefon připomínal i při zavřené aplikaci, musí povolit oznámení pro Your Personal Diary. Připomínky vznikají přímo v telefonu - nic z něj neodchází.',
   'mobile.reminders.allow': 'Povolit oznámení',
   'mobile.reminders.granted': 'Oznámení jsou povolena. Připomínky přicházejí i při zavřené aplikaci, obvykle do několika minut od nastaveného času.',
-  'mobile.reminders.denied': 'Oznámení jsou pro tuto aplikaci vypnutá. Dokud je nezapnete v nastavení telefonu (Aplikace → Your Personal Diary → Oznámení), připomínky se zobrazí jen při otevřené aplikaci.',
-  'mobile.reminders.deniedIos': 'Oznámení jsou pro tuto aplikaci vypnutá. Dokud je nezapnete v nastavení iPhonu (Nastavení → Oznámení → Your Personal Diary), připomínky se zobrazí jen při otevřené aplikaci.',
+  'mobile.reminders.denied': 'Oznámení jsou pro tuto aplikaci vypnutá. Dokud je nezapneš v nastavení telefonu (Aplikace → Your Personal Diary → Oznámení), připomínky se zobrazí jen při otevřené aplikaci.',
+  'mobile.reminders.deniedIos': 'Oznámení jsou pro tuto aplikaci vypnutá. Dokud je nezapneš v nastavení iPhonu (Nastavení → Oznámení → Your Personal Diary), připomínky se zobrazí jen při otevřené aplikaci.',
   'mobile.reminders.showNames': 'Zobrazovat názvy v oznámeních',
   'mobile.reminders.showNamesHint': 'Vypnuto: oznámení jen říká, že je čas na návyk nebo že začíná událost. Zapnuto: zobrazí se název návyku nebo události - i na zamykací obrazovce.',
 
@@ -51,6 +51,6 @@ const messages: Record<string, string> = {
   'mobile.lock.biometric': 'Odemknout otiskem prstu nebo obličejem',
   'mobile.lock.biometricTitle': 'Odemknout Your Personal Diary',
   'mobile.lock.usePassword': 'Použít heslo',
-  'mobile.lock.biometricFailed': 'Biometrické odemknutí se nezdařilo. Zadejte heslo.',
+  'mobile.lock.biometricFailed': 'Biometrické odemknutí se nezdařilo. Zadej heslo.',
 };
 export default messages;

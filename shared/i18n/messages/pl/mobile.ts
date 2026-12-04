@@ -24,11 +24,11 @@ const messages: Record<string, string> = {
 
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Przypomnienia o nawykach',
-  'mobile.reminders.channelDescription': 'Przypomnienia o godzinach ustawionych dla Twoich nawyków.',
+  'mobile.reminders.channelDescription': 'Przypomnienia o godzinach ustawionych dla twoich nawyków.',
   'mobile.reminders.eventChannel': 'Przypomnienia o wydarzeniach',
-  'mobile.reminders.eventChannelDescription': 'Przypomnienia przed wydarzeniami w Twoim kalendarzu.',
-  'mobile.reminders.genericBody': 'Czas na jeden z Twoich nawyków.',
-  'mobile.reminders.permissionText': 'Aby przypominać Ci także przy zamkniętej aplikacji, telefon musi zezwolić na powiadomienia dla Your Personal Diary. Przypomnienia powstają w samym telefonie - nic z niego nie wychodzi.',
+  'mobile.reminders.eventChannelDescription': 'Przypomnienia przed wydarzeniami w twoim kalendarzu.',
+  'mobile.reminders.genericBody': 'Czas na jeden z twoich nawyków.',
+  'mobile.reminders.permissionText': 'Aby przypominać ci także przy zamkniętej aplikacji, telefon musi zezwolić na powiadomienia dla Your Personal Diary. Przypomnienia powstają w samym telefonie - nic z niego nie wychodzi.',
   'mobile.reminders.allow': 'Zezwól na powiadomienia',
   'mobile.reminders.granted': 'Powiadomienia są dozwolone. Przypomnienia przychodzą nawet przy zamkniętej aplikacji, zwykle w ciągu kilku minut od ustawionej godziny.',
   'mobile.reminders.denied': 'Powiadomienia dla tej aplikacji są wyłączone. Dopóki nie włączysz ich w ustawieniach telefonu (Aplikacje → Your Personal Diary → Powiadomienia), przypomnienia pojawią się tylko przy otwartej aplikacji.',

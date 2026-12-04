@@ -19,26 +19,26 @@ const messages: Record<string, string> = {
   'mobile.files.share': 'Teilen',
   'mobile.files.saved': 'Auf dem Gerät gespeichert: {fileName}',
   'mobile.files.shared': 'Geteilt: {fileName}',
-  'mobile.files.openedBackup': 'Eine Sicherungsdatei wurde geöffnet: {fileName}. Prüfen Sie sie, geben Sie ihr Passwort ein und bestätigen Sie die Wiederherstellung.',
+  'mobile.files.openedBackup': 'Eine Sicherungsdatei wurde geöffnet: {fileName}. Prüfe sie, gib ihr Passwort ein und bestätige die Wiederherstellung.',
   'mobile.files.readFailed': 'Die geöffnete Datei konnte nicht gelesen werden.',
 
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Gewohnheits-Erinnerungen',
-  'mobile.reminders.channelDescription': 'Erinnerungen zu den Zeiten, die Sie für Ihre Gewohnheiten festgelegt haben.',
+  'mobile.reminders.channelDescription': 'Erinnerungen zu den Zeiten, die du für deine Gewohnheiten festgelegt hast.',
   'mobile.reminders.eventChannel': 'Termin-Erinnerungen',
-  'mobile.reminders.eventChannelDescription': 'Erinnerungen vor den Terminen in Ihrem Kalender.',
-  'mobile.reminders.genericBody': 'Zeit für eine Ihrer Gewohnheiten.',
-  'mobile.reminders.permissionText': 'Damit das Telefon Sie auch bei geschlossener App erinnert, muss es Benachrichtigungen für Your Personal Diary erlauben. Die Erinnerungen entstehen auf dem Telefon selbst - nichts verlässt es.',
+  'mobile.reminders.eventChannelDescription': 'Erinnerungen vor den Terminen in deinem Kalender.',
+  'mobile.reminders.genericBody': 'Zeit für eine deiner Gewohnheiten.',
+  'mobile.reminders.permissionText': 'Damit das Telefon dich auch bei geschlossener App erinnert, muss es Benachrichtigungen für Your Personal Diary erlauben. Die Erinnerungen entstehen auf dem Telefon selbst - nichts verlässt es.',
   'mobile.reminders.allow': 'Benachrichtigungen erlauben',
   'mobile.reminders.granted': 'Benachrichtigungen sind erlaubt. Erinnerungen kommen auch bei geschlossener App an, meist innerhalb weniger Minuten nach der festgelegten Zeit.',
-  'mobile.reminders.denied': 'Benachrichtigungen sind für diese App ausgeschaltet. Bis Sie sie in den Telefoneinstellungen einschalten (Apps → Your Personal Diary → Benachrichtigungen), erscheinen Erinnerungen nur bei geöffneter App.',
-  'mobile.reminders.deniedIos': 'Benachrichtigungen sind für diese App ausgeschaltet. Bis Sie sie in den iPhone-Einstellungen einschalten (Einstellungen → Mitteilungen → Your Personal Diary), erscheinen Erinnerungen nur bei geöffneter App.',
+  'mobile.reminders.denied': 'Benachrichtigungen sind für diese App ausgeschaltet. Bis du sie in den Telefoneinstellungen einschaltest (Apps → Your Personal Diary → Benachrichtigungen), erscheinen Erinnerungen nur bei geöffneter App.',
+  'mobile.reminders.deniedIos': 'Benachrichtigungen sind für diese App ausgeschaltet. Bis du sie in den iPhone-Einstellungen einschaltest (Einstellungen → Mitteilungen → Your Personal Diary), erscheinen Erinnerungen nur bei geöffneter App.',
   'mobile.reminders.showNames': 'Namen in Benachrichtigungen anzeigen',
   'mobile.reminders.showNamesHint': 'Aus: Die Benachrichtigung sagt nur, dass es Zeit für eine Gewohnheit ist oder dass ein Termin beginnt. An: Der Name der Gewohnheit oder des Termins wird angezeigt - auch auf dem Sperrbildschirm.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Sperren, wenn ich die App verlasse',
-  'mobile.security.lockOnLeaveHint': 'Das Tagebuch wird gesperrt, wenn Sie zu einer anderen App wechseln oder der Bildschirm ausgeht; Ihr Passwort öffnet es wieder.',
+  'mobile.security.lockOnLeaveHint': 'Das Tagebuch wird gesperrt, wenn du zu einer anderen App wechselst oder der Bildschirm ausgeht; dein Passwort öffnet es wieder.',
   'mobile.security.privacyScreen': 'Inhalt in den letzten Apps verbergen und Screenshots blockieren',
   'mobile.security.privacyScreenHint': 'Die App erscheint in der Übersicht der letzten Apps als leere Karte, und Screenshots von ihr werden blockiert.',
   // The same setting on the iPhone (SecuritySection.tsx): iOS covers the app switcher only; no app can block screenshots there.
@@ -51,6 +51,6 @@ const messages: Record<string, string> = {
   'mobile.lock.biometric': 'Mit Fingerabdruck oder Gesicht entsperren',
   'mobile.lock.biometricTitle': 'Your Personal Diary entsperren',
   'mobile.lock.usePassword': 'Passwort verwenden',
-  'mobile.lock.biometricFailed': 'Das biometrische Entsperren hat nicht funktioniert. Geben Sie Ihr Passwort ein.',
+  'mobile.lock.biometricFailed': 'Das biometrische Entsperren hat nicht funktioniert. Gib dein Passwort ein.',
 };
 export default messages;

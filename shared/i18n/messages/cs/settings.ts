@@ -185,7 +185,7 @@ const messages: Record<string, string> = {
   'settings.lan.statusOn': 'Přístup z telefonu je zapnutý.',
   'settings.lan.statusOff': 'Přístup z telefonu je vypnutý.',
   'settings.lan.confirmTitle': 'Zapnout přístup z telefonu',
-  'settings.lan.confirmMessage': 'Telefony a počítače v domácí síti budou moci otevřít přihlašovací stránku deníku. Pro potvrzení zadejte heslo k účtu.',
+  'settings.lan.confirmMessage': 'Telefony a počítače v domácí síti budou moci otevřít přihlašovací stránku deníku. Pro potvrzení zadej heslo k účtu.',
   'settings.lan.urlsTitle': 'Adresy k otevření v telefonu',
   'settings.lan.noUrls': 'Nenašla se žádná síťová adresa. Zkontroluj, že je počítač připojený k Wi-Fi, a zkus to znovu.',
   'settings.lan.copy': 'Kopírovat',

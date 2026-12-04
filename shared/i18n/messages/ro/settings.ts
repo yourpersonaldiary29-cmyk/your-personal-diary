@@ -520,7 +520,8 @@ const messages: Record<string, string> = {
   'settings.server.archive.passphraseWarning': 'Fraza de acces este necesară pentru restaurarea arhivei și nu poate fi recuperată.',
   'settings.server.archive.passwordMissing': 'Introdu parola contului.',
   'settings.server.archive.passphraseShort': 'Fraza de acces a arhivei trebuie să aibă cel puțin {min} caractere.',
-  'settings.server.archive.passphraseLong': 'Fraza de acces a arhivei poate avea cel mult {max} caractere.',
+  // "{max} de caractere": the limit is 1024 (SERVER_ARCHIVE_PASSPHRASE_MAX); Romanian puts "de" after a number whose last two digits are 00 or 20 to 99.
+  'settings.server.archive.passphraseLong': 'Fraza de acces a arhivei poate avea cel mult {max} de caractere.',
   'settings.server.archive.passphraseMismatch': 'Cele două fraze de acces nu sunt identice.',
   'settings.server.archive.submit': 'Pregătește arhiva',
   'settings.server.archive.preparing': 'Se pregătește arhiva. Poate dura un minut - lasă pagina deschisă.',

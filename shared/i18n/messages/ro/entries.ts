@@ -150,12 +150,13 @@ const messages: Record<string, string> = {
   'entries.validation.dateInvalid': 'Data trebuie să fie în formatul AAAA-LL-ZZ',
   'entries.validation.timeRequired': 'Introdu o oră',
   'entries.validation.timeInvalid': 'Ora trebuie să fie în formatul HH:MM',
+  // "{max} de caractere": Romanian puts "de" between a number and its noun when the last two digits of the number are 00 or 20 to 99 (20, 100, 254, 1024 - but "12 caractere", "105 caractere"); every limit here is such a number (the entry fields and their items: 100, 200, 100,000 and 1,000,000). Another limit may need a plural rule.
   // {label} = field label below, {max} = formatted number of characters
-  'entries.validation.tooLong': 'Câmpul „{label}” este prea lung (cel mult {max} caractere)',
+  'entries.validation.tooLong': 'Câmpul „{label}” este prea lung (cel mult {max} de caractere)',
   'entries.validation.rating': '{label} trebuie să fie un număr întreg între 1 și 10',
   'entries.validation.sleepHours': 'Orele de somn trebuie să fie un număr între 0 și 24',
   'entries.validation.exerciseMinutes': 'Minutele de sport trebuie să fie un număr întreg între 0 și 1440',
-  'entries.validation.itemTooLong': 'Un element din „{label}” este prea lung (cel mult {max} caractere)',
+  'entries.validation.itemTooLong': 'Un element din „{label}” este prea lung (cel mult {max} de caractere)',
   'entries.validation.tooManyItems': 'Prea multe elemente în „{label}” (cel mult {max})',
   'entries.validation.unknownEmotion': 'Emoție necunoscută: „{key}”',
   'entries.validation.label.mood': 'Dispoziție',

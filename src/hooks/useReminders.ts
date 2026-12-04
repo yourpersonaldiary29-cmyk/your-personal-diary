@@ -401,8 +401,10 @@ export function useReminders(): void {
     };
 
     // One tick, the habits first. Each part has its own in-flight guard: a slow or hanging events read
-    // (a request has no timeout of its own) never makes the habit poll skip a minute, and neither part
-    // ever runs twice at the same time.
+    // never makes the habit poll skip a minute, and neither part ever runs twice at the same time. (With
+    // the offline engine armed the events read has the engine's 10 s limit, GET_TIMEOUT_MS, and falls back
+    // to the cache; without the engine - a guest, a local build, a server without offline sync, before the
+    // engine started - a request has no time limit of its own.)
     const tick = async () => {
       lockSeen = false;
       if (!inFlight) {

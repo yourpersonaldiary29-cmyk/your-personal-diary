@@ -160,24 +160,62 @@ describe('planReminders', () => {
   });
 });
 
-/** A fake @capacitor/local-notifications that keeps the pending list. */
-function fakePlugin(permission: 'granted' | 'denied' | 'prompt' = 'granted') {
+/**
+ * A fake @capacitor/local-notifications that keeps the pending list.
+ *
+ * Default: `cancel` deletes every record. `android: true` follows the Android plugin's own rule instead,
+ * as read in @capacitor/local-notifications 8.3.1 (android/src/main/kotlin/com/capacitorjs/plugins/
+ * localnotifications): `LocalNotificationManager.cancel` keeps the stored record of a notification that
+ * `isCurrentlyTriggered` - for a one-shot, `LocalNotification.isTriggered()`: `schedule.at <= now` by the
+ * CLOCK, whether or not it was shown - and only marks it cancelled (`storage.setCancelled`); any other record
+ * is deleted. `LocalNotificationsPlugin.getPending` returns every stored record, the cancelled ones too, so
+ * such a "ghost" stays in `getPending`. (A perpetual schedule - `every`, `on` or `repeats: true`, even with an
+ * `at` - counts as triggered only while it is visible in the shade; the scheduler never plans one, and the fake
+ * knows no shade, so the fake deletes it.) `schedule` of an
+ * id writes a new record. An upgrade of the plugin must re-check this rule against its source.
+ */
+function fakePlugin(permission: 'granted' | 'denied' | 'prompt' = 'granted', options: { android?: boolean } = {}) {
   const pending = new Map<number, unknown>();
+  /** Android: the ids of the records kept by `cancel` and marked cancelled (still returned by `getPending`). */
+  const cancelled = new Set<number>();
   const channels: unknown[] = [];
   let listener: ((action: { actionId: string; notification: { extra?: unknown } }) => void) | null = null;
-  const plugin: LocalNotificationsLike & { pending: typeof pending; channels: typeof channels; tap(extra: unknown): void; state: string } = {
+  /**
+   * `LocalNotification.isTriggered()`: a one-shot whose `at` has passed by the clock. A perpetual schedule
+   * (`LocalNotificationSchedule.isPerpetual()`: `every`, `on` or `repeats: true`, even next to an `at`) is
+   * never "triggered" this way.
+   */
+  const isTriggered = (record: unknown): boolean => {
+    const s = (record as { schedule?: { at?: Date | string; every?: unknown; on?: unknown; repeats?: boolean } } | undefined)?.schedule;
+    if (!s || s.every != null || s.on != null || s.repeats === true) return false;
+    return s.at !== undefined && new Date(s.at).getTime() <= Date.now();
+  };
+  const plugin: LocalNotificationsLike & {
+    pending: typeof pending;
+    cancelled: typeof cancelled;
+    channels: typeof channels;
+    tap(extra: unknown): void;
+    state: string;
+  } = {
     pending,
+    cancelled,
     channels,
     state: permission,
     tap(extra) {
       listener?.({ actionId: 'tap', notification: { extra } });
     },
     schedule: vi.fn(async ({ notifications }: { notifications: LocalNotificationSchema[] }) => {
-      for (const n of notifications) pending.set(n.id, n);
+      for (const n of notifications) {
+        pending.set(n.id, n);
+        cancelled.delete(n.id);
+      }
       return { notifications: notifications.map((n) => ({ id: n.id })) };
     }),
     cancel: vi.fn(async ({ notifications }: { notifications: { id: number }[] }) => {
-      for (const n of notifications) pending.delete(n.id);
+      for (const n of notifications) {
+        if (options.android && pending.has(n.id) && isTriggered(pending.get(n.id))) cancelled.add(n.id);
+        else pending.delete(n.id);
+      }
     }),
     getPending: vi.fn(async () => ({ notifications: [...pending.values()] as never })),
     createChannel: vi.fn(async (channel) => {
@@ -1300,6 +1338,142 @@ describe('a reminder that Android delivers late survives a re-plan (events only)
     expect(t.plugin.pending.get(ID)).toBe(iosShape);
     expect(t.cancelled()).not.toContain(ID);
     expect(t.scheduled()).not.toContain(ID);
+  });
+});
+
+describe("the Android plugin's own cancel rule: a passed one-shot stays as a cancelled record (a ghost)", () => {
+  // These tests pin what the scheduler does TODAY with the record that Android keeps after a cancel.
+  /** Planned at 07:00 (NOW) for an event at 15:00 with "an hour before": the moment is 14:00. */
+  const ID = CAL_EVENT_ID_BASE + 5;
+  const event = () => calEvent(5, { date: '2026-10-17', startTime: '15:00', reminder: '1h' });
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function setup() {
+    const plugin = fakePlugin('granted', { android: true });
+    let answer: CalendarEventsAnswer = [event()];
+    const s = createReminderScheduler({
+      plugin,
+      loadHabits: async () => [habit(1)],
+      loadProgress: async () => [],
+      loadCalendarEvents: async () => answer,
+      texts: () => texts,
+      calEventTexts: () => eventTexts,
+      resyncDebounceMs: 0,
+      log: () => undefined,
+    });
+    return {
+      plugin,
+      sync: () => s.sync({ enabled: true, showNames: false }),
+      setAnswer: (next: CalendarEventsAnswer) => (answer = next),
+      reset: () => {
+        vi.mocked(plugin.cancel).mockClear();
+        vi.mocked(plugin.schedule).mockClear();
+      },
+      cancelledIds: () => vi.mocked(plugin.cancel).mock.calls.flatMap(([arg]) => arg.notifications.map((n) => n.id)),
+      scheduledIds: () => vi.mocked(plugin.schedule).mock.calls.flatMap(([arg]) => arg.notifications.map((n) => n.id)),
+      pendingIds: async () => (await plugin.getPending()).notifications.map((n) => n.id),
+    };
+  }
+
+  /** The first plan at 07:00; the clock at 14:01; the event gone from a WHOLE answer: the ghost is made. */
+  async function ghostOfDeletedEvent(t: ReturnType<typeof setup>) {
+    await t.sync();
+    expect(t.plugin.pending.has(ID)).toBe(true);
+    vi.setSystemTime(new Date(2026, 9, 17, 14, 1));
+    t.setAnswer([]);
+    t.reset();
+    // 13 habit reminders (today's 08:30 has passed); the event's record is not counted.
+    expect(await t.sync()).toEqual({ scheduled: REMINDER_HORIZON_DAYS - 1, reason: 'scheduled' });
+    expect(t.cancelledIds()).toContain(ID);
+    expect(t.scheduledIds()).not.toContain(ID);
+  }
+
+  it('the fake itself: a cancel before the moment deletes the record, at or after it keeps the record marked cancelled', async () => {
+    const plugin = fakePlugin('granted', { android: true });
+    await plugin.schedule({ notifications: [{ id: 1, title: 't', body: 'b', schedule: { at: new Date(2026, 9, 17, 8, 0) } }, { id: 2, title: 't', body: 'b', schedule: { at: new Date(2026, 9, 17, 7, 0) } }] });
+    await plugin.cancel({ notifications: [{ id: 1 }, { id: 2 }] });
+    expect(plugin.pending.has(1)).toBe(false);
+    expect(plugin.pending.has(2)).toBe(true); // at === now: triggered
+    expect([...plugin.cancelled]).toEqual([2]);
+    expect((await plugin.getPending()).notifications.map((n) => n.id)).toEqual([2]);
+    // A perpetual schedule is never "triggered" by its `at`, even when the `at` has passed: deleted.
+    const passed = new Date(2026, 9, 17, 6, 0);
+    await plugin.schedule({
+      notifications: [
+        { id: 3, title: 't', body: 'b', schedule: { at: passed, every: 'day' } },
+        { id: 4, title: 't', body: 'b', schedule: { at: passed, repeats: true } },
+        { id: 5, title: 't', body: 'b', schedule: { at: passed, on: { hour: 6 } } },
+      ],
+    });
+    await plugin.cancel({ notifications: [{ id: 3 }, { id: 4 }, { id: 5 }] });
+    expect([3, 4, 5].filter((id) => plugin.pending.has(id))).toEqual([]);
+    expect([...plugin.cancelled]).toEqual([2]);
+    // The default fake deletes every record.
+    const plain = fakePlugin();
+    await plain.schedule({ notifications: [{ id: 2, title: 't', body: 'b', schedule: { at: new Date(2026, 9, 17, 7, 0) } }] });
+    await plain.cancel({ notifications: [{ id: 2 }] });
+    expect(plain.pending.size).toBe(0);
+  });
+
+  it('an event deleted after its moment (a whole answer without it): its record is cancelled and getPending still returns it', async () => {
+    const t = setup();
+    await ghostOfDeletedEvent(t);
+    expect(t.plugin.cancelled.has(ID)).toBe(true);
+    expect(await t.pendingIds()).toContain(ID);
+  });
+
+  it('the next sync with a whole answer cancels the ghost again and schedules nothing for it; it is not counted', async () => {
+    const t = setup();
+    await ghostOfDeletedEvent(t);
+    t.reset();
+    expect(await t.sync()).toEqual({ scheduled: REMINDER_HORIZON_DAYS - 1, reason: 'scheduled' });
+    expect(t.cancelledIds()).toContain(ID);
+    expect(t.scheduledIds()).not.toContain(ID);
+    expect(await t.pendingIds()).toContain(ID);
+  });
+
+  it('"not known" (null, or a failed read): the ghost is kept - not cancelled - and counted in `scheduled`', async () => {
+    const t = setup();
+    await ghostOfDeletedEvent(t);
+    for (const answer of [null, 'fail'] as const) {
+      t.reset();
+      const s = createReminderScheduler({
+        plugin: t.plugin,
+        loadHabits: async () => [habit(1)],
+        loadProgress: async () => [],
+        loadCalendarEvents: answer === null ? async () => null : async () => Promise.reject(Object.assign(new Error('500'), { status: 500 })),
+        texts: () => texts,
+        calEventTexts: () => eventTexts,
+        resyncDebounceMs: 0,
+        log: () => undefined,
+      });
+      expect(await s.sync({ enabled: true, showNames: false }), String(answer)).toEqual({ scheduled: REMINDER_HORIZON_DAYS - 1 + 1, reason: 'scheduled' });
+      expect(t.cancelledIds(), String(answer)).not.toContain(ID);
+      expect(t.scheduledIds(), String(answer)).not.toContain(ID);
+      expect(await t.pendingIds(), String(answer)).toContain(ID);
+    }
+  });
+
+  it('a device-only answer that does not list it: kept and counted, unless this device has a change of that event waiting', async () => {
+    const t = setup();
+    await ghostOfDeletedEvent(t);
+    t.reset();
+    t.setAnswer({ deviceOnly: true, events: [] });
+    expect(await t.sync()).toEqual({ scheduled: REMINDER_HORIZON_DAYS - 1 + 1, reason: 'scheduled' });
+    expect(t.cancelledIds()).not.toContain(ID);
+    expect(await t.pendingIds()).toContain(ID);
+
+    t.reset();
+    t.setAnswer({ deviceOnly: true, events: [], changedHere: (id) => id === 5 });
+    expect(await t.sync()).toEqual({ scheduled: REMINDER_HORIZON_DAYS - 1, reason: 'scheduled' });
+    expect(t.cancelledIds()).toContain(ID);
+    expect(await t.pendingIds()).toContain(ID); // still the plugin's ghost
   });
 });
 

@@ -19,26 +19,26 @@ const messages: Record<string, string> = {
   'mobile.files.share': 'Distribuie',
   'mobile.files.saved': 'Salvat pe dispozitiv: {fileName}',
   'mobile.files.shared': 'Distribuit: {fileName}',
-  'mobile.files.openedBackup': 'A fost deschis un fișier de copie de rezervă: {fileName}. Verificați-l, introduceți parola lui și confirmați restaurarea.',
+  'mobile.files.openedBackup': 'A fost deschis un fișier de copie de rezervă: {fileName}. Verifică-l, introdu parola lui și confirmă restaurarea.',
   'mobile.files.readFailed': 'Fișierul deschis nu a putut fi citit.',
 
   // Reminders as system notifications (WP-8): channel, texts, permission, "show habit names" ------------
   'mobile.reminders.channel': 'Mementouri pentru obiceiuri',
-  'mobile.reminders.channelDescription': 'Mementouri la orele pe care le-ați stabilit pentru obiceiurile dvs.',
+  'mobile.reminders.channelDescription': 'Mementouri la orele pe care le-ai stabilit pentru obiceiurile tale.',
   'mobile.reminders.eventChannel': 'Mementouri pentru evenimente',
-  'mobile.reminders.eventChannelDescription': 'Mementouri înaintea evenimentelor din calendarul dvs.',
-  'mobile.reminders.genericBody': 'E timpul pentru unul dintre obiceiurile dvs.',
-  'mobile.reminders.permissionText': 'Pentru a vă aminti și când aplicația este închisă, telefonul trebuie să permită notificările pentru Your Personal Diary. Mementourile sunt create pe telefon - nimic nu îl părăsește.',
+  'mobile.reminders.eventChannelDescription': 'Mementouri înaintea evenimentelor din calendarul tău.',
+  'mobile.reminders.genericBody': 'E timpul pentru unul dintre obiceiurile tale.',
+  'mobile.reminders.permissionText': 'Pentru a-ți aminti și când aplicația este închisă, telefonul trebuie să permită notificările pentru Your Personal Diary. Mementourile sunt create pe telefon - nimic nu îl părăsește.',
   'mobile.reminders.allow': 'Permite notificările',
   'mobile.reminders.granted': 'Notificările sunt permise. Mementourile sosesc chiar și cu aplicația închisă, de obicei în câteva minute de la ora stabilită.',
-  'mobile.reminders.denied': 'Notificările sunt dezactivate pentru această aplicație. Până le activați în setările telefonului (Aplicații → Your Personal Diary → Notificări), mementourile apar doar cât timp aplicația este deschisă.',
-  'mobile.reminders.deniedIos': 'Notificările sunt dezactivate pentru această aplicație. Până le activați în configurările iPhone-ului (Configurări → Notificări → Your Personal Diary), mementourile apar doar cât timp aplicația este deschisă.',
+  'mobile.reminders.denied': 'Notificările sunt dezactivate pentru această aplicație. Până le activezi în setările telefonului (Aplicații → Your Personal Diary → Notificări), mementourile apar doar cât timp aplicația este deschisă.',
+  'mobile.reminders.deniedIos': 'Notificările sunt dezactivate pentru această aplicație. Până le activezi în configurările iPhone-ului (Configurări → Notificări → Your Personal Diary), mementourile apar doar cât timp aplicația este deschisă.',
   'mobile.reminders.showNames': 'Afișează numele în notificări',
   'mobile.reminders.showNamesHint': 'Dezactivat: notificarea spune doar că e timpul pentru un obicei sau că începe un eveniment. Activat: se afișează numele obiceiului sau al evenimentului - și pe ecranul de blocare.',
 
   // Lock, privacy screen and biometrics (WP-9): Security card and lock screen ---------------------------
   'mobile.security.lockOnLeave': 'Blochează când părăsesc aplicația',
-  'mobile.security.lockOnLeaveHint': 'Jurnalul se blochează când treceți la altă aplicație sau când ecranul se stinge; parola dvs. îl deschide din nou.',
+  'mobile.security.lockOnLeaveHint': 'Jurnalul se blochează când treci la altă aplicație sau când ecranul se stinge; parola ta îl deschide din nou.',
   'mobile.security.privacyScreen': 'Ascunde conținutul în aplicațiile recente și blochează capturile de ecran',
   'mobile.security.privacyScreenHint': 'Aplicația apare ca un card gol în ecranul aplicațiilor recente, iar capturile de ecran ale ei sunt blocate.',
   // The same setting on the iPhone (SecuritySection.tsx): iOS covers the app switcher only; no app can block screenshots there.
@@ -49,8 +49,8 @@ const messages: Record<string, string> = {
   'mobile.security.biometricUnavailable': 'Pe acest telefon nu este configurată deblocarea cu amprentă sau față.',
   'mobile.security.saved': 'Setare salvată.',
   'mobile.lock.biometric': 'Deblocare cu amprentă sau față',
-  'mobile.lock.biometricTitle': 'Deblocați Your Personal Diary',
+  'mobile.lock.biometricTitle': 'Deblochează Your Personal Diary',
   'mobile.lock.usePassword': 'Folosește parola',
-  'mobile.lock.biometricFailed': 'Deblocarea biometrică nu a reușit. Introduceți parola.',
+  'mobile.lock.biometricFailed': 'Deblocarea biometrică nu a reușit. Introdu parola.',
 };
 export default messages;

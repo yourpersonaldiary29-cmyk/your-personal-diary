@@ -516,7 +516,7 @@ const messages: Record<string, string> = {
     'Jeśli ta zmiana nie pochodzi od ciebie, ktoś może mieć dostęp do twojej poczty: najpierw zabezpiecz konto e-mail (zmień jego hasło), a potem ponownie zresetuj hasło do dziennika na ekranie logowania.',
   'server.email.emailChanged.subject': 'Adres e-mail został zmieniony - Your Personal Diary',
   'server.email.emailChanged.body': 'Adres e-mail konta dziennika „{username}” został zmieniony {when}. E-maile do resetowania hasła trafiają teraz na nowy adres, a nie na ten.',
-  'server.email.emailChanged.notYou': 'Jeśli to nie Ty, od razu zaloguj się do dziennika, zmień hasło i wpisz ponownie swój adres e-mail w Ustawieniach > Konto.',
+  'server.email.emailChanged.notYou': 'Jeśli to nie ty, od razu zaloguj się do dziennika, zmień hasło i wpisz ponownie swój adres e-mail w Ustawieniach > Konto.',
   'server.email.test.subject': 'Testowy e-mail - Your Personal Diary',
   'server.email.test.body':
     'To jest testowa wiadomość. Wysyłanie działa: e-maile do resetowania hasła będą wysyłane z adresu {from}.',
@@ -526,14 +526,14 @@ const messages: Record<string, string> = {
   'server.auth.inviteRequired': 'Wpisz kod zaproszenia.',
   'server.auth.inviteInvalid': 'Kod zaproszenia jest nieprawidłowy.',
   'server.auth.registrationFull': 'Ten serwer osiągnął maksymalną liczbę kont. Spróbuj ponownie później.',
-  'server.auth.tooManyRegistrations': 'Zbyt wiele rejestracji z Twojej sieci. Spróbuj ponownie później.',
+  'server.auth.tooManyRegistrations': 'Zbyt wiele rejestracji z twojej sieci. Spróbuj ponownie później.',
   // The hosted server refuses a registration without the privacy checkbox (routes/auth.ts; older apps have no box)
   'server.auth.privacyRequired': 'Aby utworzyć konto, potwierdź zapoznanie się z polityką prywatności oraz jej akceptację. Jeśli nie widzisz pola do zaznaczenia, zaktualizuj aplikację.',
   'server.auth.termsRequired': 'Aby utworzyć konto, potwierdź zapoznanie się z warunkami korzystania oraz ich akceptację. Jeśli nie widzisz pola do zaznaczenia, zaktualizuj aplikację.',
   'server.error.busy': 'Serwer jest w tej chwili zajęty. Spróbuj ponownie za chwilę.',
   'server.vault.quota': 'Twój pamiętnik osiągnął limit rozmiaru na tym serwerze ({max} MB). Usuń kilka wpisów, aby zwolnić miejsce.',
   'server.owner.unset': 'Ten serwer nie ma jeszcze ustawionego właściciela. Operator musi ustawić DIARY_OWNER_ID na identyfikator konta właściciela.',
-  'server.auth.tooManyGuests': 'Z Twojej sieci rozpoczęto zbyt wiele zwiedzań. Spróbuj ponownie później.',
+  'server.auth.tooManyGuests': 'Z twojej sieci rozpoczęto zbyt wiele zwiedzań. Spróbuj ponownie później.',
   'server.auth.guestsFull': 'Tryb zwiedzania jest w tej chwili zajęty: zbyt wielu gości rozgląda się jednocześnie. Spróbuj ponownie za kilka minut.',
   // Offline sync (server/src/routes/sync.ts; docs/android-tasks/OFFLINE-DESIGN.md §3.8) ----------
   'server.sync.badRequest': 'Serwer nie mógł odczytać tej zmiany, więc nie została zapisana.',
