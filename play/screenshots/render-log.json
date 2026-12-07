@@ -54,7 +54,7 @@
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -97,14 +97,14 @@
           "scrollY": 7
         },
         "07-offline.png": {
-          "bytes": 193184,
-          "sha256": "74b4d9069e45b8313f3c3e7488010950e59b4ce1d5f29300fad1dc56194760b1",
+          "bytes": 193182,
+          "sha256": "7e9a6275702866630149c1c1d2bc35f43497f965a2f2ad03f8a30b6d20364506",
           "scrollY": 2394
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -154,7 +154,7 @@
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -198,14 +198,14 @@
           "scrollY": 0
         },
         "07-offline.png": {
-          "bytes": 207349,
-          "sha256": "0ff3c17d584eef2890ddda837d16922d9c1378516d065fc2d547c070e14ca62d",
+          "bytes": 207366,
+          "sha256": "7f94d126dffd1b27723de5cb430ed5c917ef8d83a11c5f046b5b0b70878a4f8c",
           "scrollY": 2503
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -250,14 +250,14 @@
           "lineOnBottomEdge": true
         },
         "07-offline.png": {
-          "bytes": 235603,
-          "sha256": "df6e8e1333ed49bfccf27442ac7f9decb2eeb6cca2d3fa07bdb777628bc1147e",
+          "bytes": 235605,
+          "sha256": "6c586acba2a058e5d9b535cd09492853592b56811f6f5aca80bb98db386f5c54",
           "scrollY": 2501
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -307,7 +307,7 @@
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -352,13 +352,13 @@
         },
         "07-offline.png": {
           "bytes": 188619,
-          "sha256": "446e20f2feae6410091cdbbaf9f530f291072c31c806aa54f381c3d049b63861",
+          "sha256": "277f31285158f0cbb9702d4a77087e76cb3c2546d8ac5b115a8e0e8f8e6a6237",
           "scrollY": 2322
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -401,14 +401,14 @@
           "scrollY": 67
         },
         "07-offline.png": {
-          "bytes": 196759,
-          "sha256": "5843f5966ae4f68e1957c48b58ebbbad6e458e3e4137acb9a6a53d88a7eba66e",
+          "bytes": 196761,
+          "sha256": "bc6eefaa8803df4a9fe9dc519461862593adb234feb4bf8431f0a414b0933b60",
           "scrollY": 2510
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -452,14 +452,14 @@
           "scrollY": 7
         },
         "07-offline.png": {
-          "bytes": 197371,
-          "sha256": "0d065298c334ab2d5f32ab6f28df3bc603f25173997de0ae5e8b5101390e70b9",
+          "bytes": 197370,
+          "sha256": "aa499d68d71086e2695196d3bb20774068feb453d62984f68ba98b960a8ea07e",
           "scrollY": 2237
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -503,13 +503,13 @@
         },
         "07-offline.png": {
           "bytes": 200306,
-          "sha256": "c0348b003b4e91e7a5a00999328ae8818dec1e9d2d3544bd8d67458d37a35c42",
+          "sha256": "c97cfa6ca39769191d4fa99d5519ba8966d0c8183a8fc5bb39b749a5272094f7",
           "scrollY": 2381
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -553,14 +553,14 @@
           "scrollY": 7
         },
         "07-offline.png": {
-          "bytes": 195794,
-          "sha256": "79d8ac84db7aabef5d5ffd5c35eaa7efab7fe9e9c6b737655281c505d2c1bc03",
+          "bytes": 195795,
+          "sha256": "63c50ba435579237eaa2d4ad978da12fde3e804961c7af39c9574e8a56d52234",
           "scrollY": 2322
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -612,7 +612,7 @@
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -650,19 +650,19 @@
           "scrollY": 339
         },
         "06-settings.png": {
-          "bytes": 180203,
-          "sha256": "7460ae142a8a9b3f9a8ed75878ae4213d56d8e51b8e1b7e34138c88353dc3af8",
+          "bytes": 180283,
+          "sha256": "b1c4fad26741cdced8dd7d10f487de187111e3945b4794f7f7fd5f33c29827be",
           "scrollY": 0
         },
         "07-offline.png": {
-          "bytes": 221451,
-          "sha256": "d626876da420d9447ee55ee738526cc9d8a8b3a21ad8d6a26fc9c34ca8f60318",
+          "bytes": 221514,
+          "sha256": "81397c8ad2367f4194de781a35b40642eab87ae85f194274ba74e79861110cff",
           "scrollY": 2280
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -706,14 +706,14 @@
           "scrollY": 0
         },
         "07-offline.png": {
-          "bytes": 209498,
-          "sha256": "b020599c965af519c5a018c7dd90b452196e69be81f04a37a0c276b578d397e2",
+          "bytes": 209501,
+          "sha256": "7d5bc29eca80fc5fa820e1d1a16d7f80db491fb382fcffa7b7f6eef1c8444628",
           "scrollY": 2300
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -757,14 +757,14 @@
           "scrollY": 67
         },
         "07-offline.png": {
-          "bytes": 192814,
-          "sha256": "d8bf0a7f8e9cbe97455d68ace9ed4f880b12ab299771e5f0aee97caedada8404",
+          "bytes": 192812,
+          "sha256": "0ec64cbbe666de94e372adb8dbc03cade162f19219edd3ec48c24eef38aea823",
           "scrollY": 2273
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -815,7 +815,7 @@
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -858,14 +858,14 @@
           "scrollY": 0
         },
         "07-offline.png": {
-          "bytes": 191349,
-          "sha256": "c3749f0352e6c542b34dfb3f225246dd6b3daf5ca11fcf9119c289292d4f2a59",
+          "bytes": 191346,
+          "sha256": "19050e110c377cf7ce019f9b0ad400c8c573323d267ea21755b1388166141f37",
           "scrollY": 2506
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -908,14 +908,14 @@
           "scrollY": 16
         },
         "07-offline.png": {
-          "bytes": 194858,
-          "sha256": "7ac146afac9291045d76ddaa489aab1e5561d320da6461a11f2c627b2706b261",
+          "bytes": 194854,
+          "sha256": "1d55bb7c79c7b8d4846d7daf429a5e05c05d005d17cd65bf32bb7690c5610869",
           "scrollY": 2259
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -959,14 +959,14 @@
           "scrollY": 7
         },
         "07-offline.png": {
-          "bytes": 188434,
-          "sha256": "ca1897e5b5025bc8b5efe80c019b8be5cb5aeb4737d29b24e3e164b1c6cdd404",
+          "bytes": 188436,
+          "sha256": "a6b34b87db7fa5bdac91af78ea6dc335948ad96f844faf563915d07091c03714",
           "scrollY": 2322
         }
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
@@ -1016,7 +1016,7 @@
       },
       "layout": "clean",
       "transport": {
-        "requests": 236,
+        "requests": 257,
         "hosts": [
           "127.0.0.1"
         ],
