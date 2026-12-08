@@ -39,7 +39,7 @@ The publisher name, contact e-mail and copyright holder come from `legal/setting
 | What | iPhone app | Mac app |
 | --- | --- | --- |
 | Version shown to customers (`CFBundleShortVersionString`) | Xcode target > General > Identity > **Version** (`MARKETING_VERSION` of `ios/App/App.xcodeproj`, the project `npx cap add ios` generates - `scripts/ios/README.he.md`) = `1.2.0` | `src-tauri/tauri.conf.json` `"version"` (`1.2.0` since 2026-12-08; Tauri writes it into the bundle's Info.plist - `scripts/mac/release.sh` prints the value it finds) |
-| Build number (`CFBundleVersion`) | Xcode > General > Identity > **Build** (`CURRENT_PROJECT_VERSION`): `2` for the first upload (the project's value since 2026-11-19), then `3`, `4`, ... for every new upload | Route 2 (Mac App Store): `APPSTORE_BUILD_NUMBER` given to `scripts/mac/build-appstore.sh` (it becomes `bundle.macOS.bundleVersion`; default = the version string). Use `1`, `2`, `3`, ... |
+| Build number (`CFBundleVersion`) | Xcode > General > Identity > **Build** (`CURRENT_PROJECT_VERSION`): `4` for the first upload (the project's value since 2026-12-08; `3` from 2026-11-27, `2` from 2026-11-19), then `5`, `6`, ... for every new upload | Route 2 (Mac App Store): `APPSTORE_BUILD_NUMBER` given to `scripts/mac/build-appstore.sh` (it becomes `bundle.macOS.bundleVersion`; default = the version string). Use `1`, `2`, `3`, ... |
 
 Apple: `CFBundleVersion` is "one to three period-separated integers" containing only digits and periods, and identifies the build (FACTS 8.6). An explicit "must increase" sentence was not found (FACTS 8.6); the practice used here is a higher build number for every upload. The Xcode Organizer's "TestFlight & App Store" preset can also update the build number itself (FACTS 8.4).
 
