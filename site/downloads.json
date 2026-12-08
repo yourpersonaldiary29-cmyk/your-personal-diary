@@ -1,9 +1,9 @@
 {
   "windows": [
-    { "version": "1.1.0", "date": "2026-11-27", "file": "YourPersonalDiary-1.1.0-windows-x64-setup.exe", "bytes": 2917767, "sha256": "5e0a36a131a2bffb4bcab9fa7d4495bb51cf05130f2a33ce33d22f4040907eb4" }
+    { "version": "1.2.0", "date": "2026-12-08", "file": "YourPersonalDiary-1.2.0-windows-x64-setup.exe", "bytes": 2963470, "sha256": "79c4f02fc24c7de07167bd080b760feb117445c657772626305c5c8438b9f7e9" }
   ],
   "android": [
-    { "version": "1.1.0", "date": "2026-11-27", "file": "YourPersonalDiary-1.1.0-android.apk", "bytes": 2800004, "sha256": "0da60340a854ed2a90d51691b02c8fede6a84ae8ea228c03d058e44e9a39a85e" }
+    { "version": "1.2.0", "date": "2026-12-08", "file": "YourPersonalDiary-1.2.0-android.apk", "bytes": 2856552, "sha256": "c5c0d1026e8b4d085bf27450506224fb6b8401e9b7d040b3550e149ba626f951" }
   ],
   "mac": [
     { "version": "1.0.1", "date": "2026-11-19", "file": "YourPersonalDiary-1.0.1-mac-universal.dmg", "bytes": 6667519, "sha256": "52b64a011a0f13477029ccde49863b3b348cd00524cf355b0561f8e202da08a9" }
