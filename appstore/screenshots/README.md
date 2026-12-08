@@ -7,14 +7,16 @@ that language with that language's demo diary, fictional accounts only. Rendered
 current tree on 2026-11-10; in the fixer pass of the same evening the Mac `08-offline.png` of all 19 localizations and
 the iPhone `07-offline.png` of `ja` and `zh-Hans` (both iPhone sets) were rendered again (final sprint, brief
 `docs/apple-tasks/SHOTS.md`, rules `docs/apple-tasks/ENV-FINAL.md`, Apple's requirements `docs/apple-tasks/APPSTORE-FACTS.md`
-sections 6 and 7). All three sets were rendered again on 2026-11-27 (release 1.1.0); those are the current images.
+sections 6 and 7). All three sets were rendered again on 2026-11-27 (release 1.1.0) and on 2026-12-07 (release
+1.2.0); the images of 2026-12-07 are the current ones.
 The Hebrew owner's guide is `README.he.md`; this file is the developer's reference.
 
 **Phone frame changed on 2026-11-25 (the owner's decision):** the iPhone app (the same phone build as Android) has no
 bottom navigation and no "More" tab any more. A "Menu" button (icon and word) at the inline end of the top app bar
 opens one panel that drops down from the top with every page; only the floating "New entry" button stays at the
 bottom. Both iPhone sets (`iphone-6.3/` and `iphone-6.9/`, 266 images) were rendered again with the new frame on
-2026-11-26; the Mac set was not affected by the frame. All three sets were rendered again on 2026-11-27.
+2026-11-26; the Mac set was not affected by the frame. All three sets were rendered again on 2026-11-27 and
+on 2026-12-07.
 
 ## 1. What is in this folder
 
@@ -104,7 +106,7 @@ to a clean position as a user would.
 | `01-home` | `01-home` | Home: the greeting, "Today" (two entries on the fixed Friday, the writing streak, the diary's total) and the 7-day averages |
 | `02-diary` | `02-diary` | My diary: the end of the week's list - today's heading and today's two entries with mood / energy / stress / sleep / emotions |
 | `03-entry` | `03-entry` | One entry (Monday 19 October 2026): ratings, sleep, exercise, emotions, free text, notes, a tag |
-| - | `04-calendar` | Calendar: the month of the fixed day with every day's mood / energy / habits and the holidays; the Hebrew calendar for `he`, the Hijri calendar for `ar-SA`, Gregorian elsewhere |
+| - | `04-calendar` | Calendar: the month of the fixed day with every day's mood / energy / habits and the holidays; the Hebrew calendar for `he`, the Hijri calendar for `ar-SA`, Gregorian elsewhere; in 16 of the 19 localizations also the legend under the month, which ends with the events mark ◆ since release 1.2.0 (section 7, "The calendar legend") |
 | `04-habits` | `05-habits` | Habits: the habit cards with streaks, 30-day completion and progress bars |
 | `05-insights` | `06-insights` | Insights: the first group of analysis cards (an encouraging upward trend on the fixed day) with "Why did I get this insight?" |
 | `06-settings` | `07-settings` | Settings: the language picker (20 languages) and the account card with the connected devices - "Phone" (iPhone) / "Computer" (Mac) as the current device |
@@ -136,8 +138,8 @@ node scripts/play/render-screenshots.mjs --profile mac               # -> appsto
 node scripts/appstore/check-screenshots.mjs                          # the checker (section 8)
 ```
 
-Each run (about 11-12 minutes for the iPhone profiles, about 9 for the Mac; the render of 2026-11-27: 664 s, 707 s
-and 562 s) builds the UI into a temporary folder - the
+Each run (about 9-12 minutes for the iPhone profiles, about 9-10 for the Mac; the render of 2026-12-07: 519 s,
+563 s and 609 s; that of 2026-11-27: 664 s, 707 s and 562 s) builds the UI into a temporary folder - the
 mobile (server-only) build the Capacitor iPhone app embeds for the iPhone profiles, the root `vite build` the Tauri
 window loads for the Mac profile - pointed at a hosted server (`server/src/hosted.ts`, `DIARY_MODE=hosted`) that the
 script runs from source on 127.0.0.1 with a temporary data directory; registers a fictional operator and, per
@@ -209,22 +211,37 @@ number changes (section 7).
 * **No status bar, no Dynamic Island cut-out, no Mac title bar, no device frame** - page captures, as the Play and
   Store sets. Apple's specification has no such requirement for current devices (FACTS 6.1).
 * **The version in the Mac footer.** The desktop UI's footer shows the app version, and the footer is on the screen
-  at the bottom of the Mac shots `02-diary`, `03-entry` and `08-offline`: in the render of 2026-11-27 they read
-  **`v1.1.0`** in all 19 localizations (bottom right; bottom left in `he` / `ar-SA`). The footer prints `APP_VERSION`
+  at the bottom of the Mac shots `02-diary`, `03-entry` and `08-offline`: in the render of 2026-12-07 they read
+  **`v1.2.0`** in all 19 localizations (bottom right; bottom left in `he` / `ar-SA`). The footer prints `APP_VERSION`
   of `shared/constants.ts` (also Settings > Diagnostics "UI version", the server's health / status / admin responses
   and the `version` field of the JSON export), a constant that no script or test ties to `package.json`; it is
-  `'1.1.0'` now. The Mac images before 2026-11-27 still read `v0.1.0` through versions 1.0.0 and 1.0.1, because the
+  `'1.2.0'` now. The Mac images before 2026-11-27 still read `v0.1.0` through versions 1.0.0 and 1.0.1, because the
   set was not rendered again when the version rose. So render the Mac set again whenever the version rises
-  (`node scripts/play/render-screenshots.mjs --profile mac`, about 9 minutes) and run the checker. If nothing else in
+  (`node scripts/play/render-screenshots.mjs --profile mac`, about 9-10 minutes) and run the checker. If nothing else in
   the UI changed, only those three shots per localization come out different (the render is deterministic). Check it
   by eye - the checker does not read the version: bottom right of `mac/en-US/02-diary.png` must say the new version.
   The iPhone layout has no footer, so the iPhone sets do not show the version. The Microsoft Store set
   (`store/screenshots/`, profile `desktop`) has the same footer: in `02-diary` and `03-entry` of all 20 languages and
   in `zh-CN` `08-offline` (it too read `v0.1.0` before 2026-11-27). Render it again on every version rise too
-  (`node scripts/play/render-screenshots.mjs --profile desktop`, about 8-9 minutes; 502 s on 2026-11-27), run
-  `node scripts/store-shots/check-screenshots.mjs`, and check bottom right of `store/screenshots/en-US/02-diary.png`
-  by eye.
-* **Some iPhone screens start slightly scrolled** (the state of the render of 2026-11-27; `scrollY` in each set's
+  (`node scripts/play/render-screenshots.mjs --profile desktop`, about 8-10 minutes; 600 s on 2026-12-07, 502 s on
+  2026-11-27), run `node scripts/store-shots/check-screenshots.mjs`, and check bottom right of
+  `store/screenshots/en-US/02-diary.png` by eye.
+* **The calendar legend (Mac `04-calendar`).** Since release 1.2.0 (calendar events) the legend under the month ends
+  with a second mark - in English "● marks a day with an entry, ◆ a day with events." The demo diary has no calendar
+  event, so no day carries a ◆. The legend is on 16 of the 19 Mac calendar pictures: `es-ES`, `he` and `ja` stand at
+  `scrollY` 0 (the navigation row on the picture) and end with the month's table, as on 2026-11-27. Of the 16, 14
+  stand at `scrollY` 44, as on 2026-11-27, with the legend on one line. In `fr-FR` and `el` the legend needs a second
+  line for its last word, and the page is scrolled further: `fr-FR` to 57 (44 on 2026-11-27), with the page title and
+  the "New entry" button still on the picture; `el` to 136 (57 on 2026-11-27), where **the page title
+  ("Μηνιαίο ημερολόγιο") and the "New entry" button ("Νέα καταχώριση") are above the picture**: `mac/el/04-calendar.png`
+  starts, just under the header, with the grey line of the month's span in the other calendars and ends with the
+  keyboard hint. It is the only Mac calendar picture without the title and the button. Nothing is cut, the language
+  is Greek, and the last line of `el` and of `fr-FR` keeps 3.5 CSS px of air above the bottom edge (the rules ask for
+  3). No position from 57 to 135 is clean for `el` (a line on the bottom edge, or the header cutting the button or the
+  title), and a trial with `prefer: ['main h1']` on the shot gave 136 too, so the script was left as it is -
+  accepted. The Microsoft Store calendar picture (1920 x 1080) ends above the legend in all 20 languages and the
+  iPhone sets have no calendar shot: the Mac set is the only set that shows the events mark.
+* **Some iPhone screens start slightly scrolled** (the render of 2026-12-07, as on 2026-11-27; `scrollY` in each set's
   `render-log.json` is the exact list). The layout rules take the nearest position at which no line of text is cut
   by the app bar or by the bottom edge of the screen. In the 6.9-inch set, `01-home` of all 19 localizations
   (`scrollY` 47, or 48 in `ar-SA`, `el`, `he`, `hu`, `pl` and `tr`) starts with the greeting card: the page's own
@@ -236,7 +253,7 @@ number changes (section 7).
   entry's "Open" button shows just under the app bar (its label is hidden). No line of text is cut by the app bar
   anywhere (for the bottom edge see the next point). A fix would
   need another entry for shot 03 or a different demo text - not done (the shot-03 entry is the same in every set by
-  design). The Play set of 2026-11-27 has no last-resort picture; the Store set has 21: `03-entry` of all 20
+  design). The Play set of 2026-12-07 has no last-resort picture; the Store set has 21: `03-entry` of all 20
   localizations (by 1 px) and `zh-CN` `08-offline`. The Mac set has none (see `appStoreOfflineEntry`, section 6).
 * **A line on the picture's bottom edge.** Since the phone frame has no bottom bar, the bottom edge of the page is
   the bottom edge of the picture. Until 2026-11-26 the phone profiles' layout rules went by the line boxes only, and
@@ -251,8 +268,9 @@ number changes (section 7).
   without the limit moved such pages 27 to 107 px - or the frame of a button would have run under the top bar, as
   in the Play set's `03-entry` of six languages) and `render-log.json` marks the file `lineOnBottomEdge` (the last
   line's lowest ink is within 3 px of the edge) or `glyphsCutByTopBar` (ink of a line shows under the top bar). In
-  the render of 2026-11-27 that is, in the 6.3-inch set, 6 files, all `lineOnBottomEdge`: `05-insights` of `fr-FR`
-  and `tr`, `06-settings` of `de-DE`, `en-US`, `hu` and `ru`; in the 6.9-inch set 3 files, all `lineOnBottomEdge`:
+  the render of 2026-12-07 (the same files as on 2026-11-27) that is, in the 6.3-inch set, 6 files, all
+  `lineOnBottomEdge`: `05-insights` of `fr-FR` and `tr`, `06-settings` of `de-DE`, `en-US`, `hu` and `ru`; in the
+  6.9-inch set 3 files, all `lineOnBottomEdge`:
   `06-settings` of `ar-SA`, `el` and `en-US`; in the Play set 14 (12 `lineOnBottomEdge`, 2 `glyphsCutByTopBar`;
   `play/screenshots/README.he.md`). Every such last line reads completely (in 6.3-inch `ru` `06-settings` the last
   line is "... 2026 г. в" and the time that follows is below the edge) - decided (the title is worth more than a
@@ -271,7 +289,13 @@ number changes (section 7).
   The Mac profile still shortens the demo texts of today and yesterday to whole sentences (`wholeExcerpts: 160`) and
   refuses a shot with a card that ends with "…" (`DESKTOP_CHROME.excerpt`), so no Mac card ends with it.
 * **The iPhone offline shot shows the badge and the message, not the yellow offline bar** (the phone layout keeps
-  the one-line bar above the screen, as the Play set does - section 4). The Mac shot shows the full bar.
+  the one-line bar above the screen, as the Play set does - section 4). The Mac shot shows the full bar. The "Not
+  uploaded yet" badge stands beside the new entry's title or, where time, title and badge do not fit on one line, on
+  a line of its own under the title: in 17 localizations of the 6.3-inch set (all but `ar-SA` and `zh-Hans`), 13 of
+  the 6.9-inch set (all but `ar-SA`, `cs`, `en-US`, `he`, `ro` and `zh-Hans`) and 14 of the 20 Play sets (all but
+  `ar`, `cs-CZ`, `en-US`, `iw-IL`, `ro` and `zh-CN`). On its own line it starts where the time above it and the chips
+  under it start (commit 6f04451, release 1.2.0; in the pictures of 2026-11-27 it stood 8 CSS px further in - 24 px
+  in the iPhone pictures, 20 px in the Play pictures).
 * The demo data is the app's own sample diary, translated per language; the dates are those of the fixed instant
   (October 2026).
 
