@@ -6,6 +6,6 @@
     { "version": "1.2.0", "date": "2026-12-08", "file": "YourPersonalDiary-1.2.0-android.apk", "bytes": 2856552, "sha256": "c5c0d1026e8b4d085bf27450506224fb6b8401e9b7d040b3550e149ba626f951" }
   ],
   "mac": [
-    { "version": "1.0.1", "date": "2026-11-19", "file": "YourPersonalDiary-1.0.1-mac-universal.dmg", "bytes": 6667519, "sha256": "52b64a011a0f13477029ccde49863b3b348cd00524cf355b0561f8e202da08a9" }
+    { "version": "1.2.0", "date": "2026-12-09", "file": "YourPersonalDiary-1.2.0-mac-universal.dmg", "bytes": 6791022, "sha256": "110111798000be1bb68a524bd1bc5e307c2a96cbac7a9902cb397729b744b3e9" }
   ]
 }
