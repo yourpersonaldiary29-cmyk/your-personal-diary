@@ -26,7 +26,9 @@
 
 **עדכון 8.12.2026:** יצאה **גרסה 1.2.0**. גם היא עוד לא נבנתה ל-Mac: ב-7.12.2026 וב-8.12.2026 ה-Mac היה במצב שינה, כמו ב-27.11.2026 (ולכן גם גרסה 1.1.0 לא נבנתה ל-Mac). עד שבונים את 1.2.0, בדף ההורדות של האתר נשאר ה-DMG של גרסה 1.0.1, והוא עובד עם השרת של 1.2.0.
 
-**Xcode המלא** - אתה מתקין אותו עכשיו מה-App Store. הוא נדרש ל-iPhone ולהעלאה ל-App Store; לאפליקציית ה-Mac הוא לא נחוץ. **כשההתקנה מסתיימת:** לפתוח את Xcode פעם אחת, ללחוץ **Agree** על הרישיון ולהקליד את סיסמת ה-Mac. עד שעושים את זה, macOS עלול להעביר את כלי הבנייה ל-Xcode, והבנייה נעצרת עם `You have not agreed to the Xcode license agreements` (פתרון: `docs/MAC-RELEASE.he.md` סעיף 9).
+**עדכון 9.12.2026:** **גרסה 1.2.0** נבנתה ל-Mac ב-9.12.2026, בסקריפט `scripts/mac/release.sh`: בנייה אוניברסלית בחתימה עצמית, כמו גרסה 1.0.1. לפני הבנייה העותק של הפרויקט ב-Mac עודכן לגרסה 1.2.0. הכלים בזמן הבנייה: macOS 27.2.1, Node 24.20.0, Rust (cargo) 1.99.1 וכלי הפיתוח של Xcode (Apple clang 21.0.0). בין גרסה 1.0.1 לגרסה 1.2.0 לא נוסף ולא הוחלף שום רכיב חיצוני שהבנייה משתמשת בו, ולכן לא הותקן ב-Mac שום דבר חדש. מאותו יום ה-DMG של 1.2.0 נמצא בדף ההורדות של האתר, במקום ה-DMG של גרסה 1.0.1. אצלך עדיין מותקנת **גרסה 1.0.0**; את 1.2.0 מתקינים מהקובץ `Your Personal Diary - Mac - 1.2.0 - 2026-12-09.dmg` שבתיקייה `~/Developer/Your Personal Diary - installers` (`docs/MAC-RELEASE.he.md` סעיף 5.1). כל הפרטים: `docs/MAC-RELEASE.he.md` סעיף 1.
+
+**Xcode המלא** (גרסה 27.2) מותקן ב-Mac שלך מ-12.11.2026: באותו יום נבנתה בו אפליקציית ה-iPhone. הוא נדרש ל-iPhone ולהעלאה ל-App Store; לאפליקציית ה-Mac הוא לא נחוץ. כש-Xcode המלא מותקן, macOS משתמש בכלי הפיתוח שלו (`docs/MAC-RELEASE.he.md` סעיף 3), וכך נעשתה גם הבנייה של 9.12.2026. אם בנייה נעצרת עם `You have not agreed to the Xcode license agreements`: פותחים את Xcode פעם אחת, לוחצים **Agree** על הרישיון ומקלידים את סיסמת ה-Mac (פתרון: `docs/MAC-RELEASE.he.md` סעיף 9).
 
 **העותק של הפרויקט ב-Mac:** `~/Developer/my-personal-diary`. מקור האמת הוא המחשב (PC): כל שינוי נעשה שם, ואז מועתק ל-Mac בהעתקה **חד-כיוונית** (PC ← Mac), שמשאירה ב-Mac רק את מה שנבנה שם (`node_modules`, `dist`, `src-tauri/target`, `src-tauri/gen/schemas`, `ios/`). קובץ שה-Mac מייצר וצריך לשמור - בעיקר `src-tauri/Cargo.lock` אחרי הוספת רכיב - מועתק מיד בחזרה ל-PC, לפני ההעתקה הבאה.
 
@@ -44,11 +46,13 @@ caffeinate -i npx tauri build --bundles app --target universal-apple-darwin
 
 `~/Developer/my-personal-diary/src-tauri/target/universal-apple-darwin/release/bundle/macos/Your Personal Diary.app`
 
-(הבנייה הישנה, ל-Apple silicon בלבד - `caffeinate -i npx tauri build --bundles app`, תוצאה ב-`src-tauri/target/release/bundle/macos/` - עדיין עובדת ומהירה יותר, ומתאימה לבדיקות מקומיות. **שימו לב:** מה שנמצא שם היום הוא בנייה 3 הישנה - גרסה 0.1.0 מ-7.11.2026 - עד שבונים אותה מחדש; לא מתקינים ממנה.) לוקח 1.5 עד 3 דקות כשכבר נבנה פעם אחת (`caffeinate` שומר שה-Mac לא יירדם באמצע); בנייה אוניברסלית ראשונה לוקחת יותר (8.11.2026: ראו `docs/MAC-RELEASE.he.md`). להפצה - DMG, חתימה ו-Notarization - משתמשים בפקודה האחת `bash scripts/mac/release.sh`, שמוסברת ב-`docs/MAC-RELEASE.he.md`.
+(הבנייה הישנה, ל-Apple silicon בלבד - `caffeinate -i npx tauri build --bundles app`, תוצאה ב-`src-tauri/target/release/bundle/macos/` - עדיין עובדת ומהירה יותר, ומתאימה לבדיקות מקומיות. **שימו לב:** בנייה 3 הישנה שהייתה שם - גרסה 0.1.0 מ-7.11.2026 - נמחקה ב-22.11.2026 יחד עם כל תיקיית הבנייה. הבנייה של 9.12.2026 הייתה אוניברסלית, והתוצאה שלה לא שם; לכן מ-`src-tauri/target/release/bundle/macos/` לא מתקינים.) לוקח 1.5 עד 3 דקות כשכבר נבנה פעם אחת (`caffeinate` שומר שה-Mac לא יירדם באמצע); בנייה אוניברסלית ראשונה לוקחת יותר (8.11.2026: ראו `docs/MAC-RELEASE.he.md`). להפצה - DMG, חתימה ו-Notarization - משתמשים בפקודה האחת `bash scripts/mac/release.sh`, שמוסברת ב-`docs/MAC-RELEASE.he.md`.
 
 **עדכון 22.11.2026:** תיקיית הבנייה `src-tauri/target` נמחקה מה-Mac כדי לפנות מקום (4.9 GB), לבקשתך. עד שבונים שוב (למעלה), אין שם אפליקציה בנויה; ה-DMG של גרסה 1.0.1 נמצא בתיקייה `~/Developer/Your Personal Diary - installers`. הבנייה הראשונה אחרי המחיקה ארוכה יותר, כי היא מתחילה מאפס.
 
-**ההתקנה ל-Applications** (עושים יחד איתך). הדרך הפשוטה: לפתוח את קובץ ה-DMG ולגרור את האפליקציה ל-Applications (`docs/MAC-RELEASE.he.md` סעיף 5.1). מ-Terminal - קודם סוגרים את האפליקציה (Cmd+Q), ובודקים מה עומד להיות מותקן:
+**עדכון 9.12.2026:** תיקיית הבנייה קיימת שוב (1.8 GB): גרסה 1.2.0 נבנתה בה ב-9.12.2026, בבנייה מאפס שלקחה כ-4 דקות. האפליקציה הבנויה נמצאת במקום שכתוב למעלה, אחרי "האפליקציה נוצרת כאן", וה-DMG שלה, `Your Personal Diary - Mac - 1.2.0 - 2026-12-09.dmg`, נמצא בתיקייה `~/Developer/Your Personal Diary - installers`, ליד הקבצים של הגרסאות הקודמות. ב-Mac פנויים 56 GB.
+
+**ההתקנה ל-Applications.** הדרך הפשוטה, שאתה עושה בעצמך: לפתוח את קובץ ה-DMG ולגרור את האפליקציה ל-Applications (`docs/MAC-RELEASE.he.md` סעיף 5.1). מ-Terminal (עושים יחד איתך) - קודם סוגרים את האפליקציה (Cmd+Q), ובודקים מה עומד להיות מותקן:
 
 ```bash
 cd ~/Developer/my-personal-diary
@@ -57,7 +61,7 @@ NEW="src-tauri/target/universal-apple-darwin/release/bundle/macos/Your Personal 
 lipo -archs "$NEW/Contents/MacOS/your-personal-diary"
 ```
 
-השורה השלישית מדפיסה את הגרסה שעומדת להיות מותקנת - היא חייבת להיות הגרסה החדשה (אחרי הבנייה הבאה `1.2.0`), והרביעית `x86_64 arm64`. אם לא - עוצרים ובונים קודם (למעלה). אם כן, באותו חלון:
+השורה השלישית מדפיסה את הגרסה שעומדת להיות מותקנת - היא חייבת להיות הגרסה החדשה (מהבנייה של 9.12.2026: `1.2.0`), והרביעית `x86_64 arm64`. אם לא - עוצרים ובונים קודם (למעלה). אם כן, באותו חלון:
 
 ```bash
 ditto "$NEW" "/Applications/.Your Personal Diary.new.app" &&
@@ -145,6 +149,7 @@ ditto "$NEW" "/Applications/.Your Personal Diary.new.app" &&
 * Node 24.20.0 + npm 11.19 in `~/Developer/tools/node`; Rust 1.99.1 stable via rustup (`--no-modify-path`, minimal profile: no clippy / rustfmt), target `aarch64-apple-darwin` only, in `~/.cargo` / `~/.rustup`; Xcode Command Line Tools (Apple clang 16.0.0, macOS SDK 15.2). No Homebrew, no sudo, no full Xcode, shell profiles untouched: remote commands start with `export PATH="$HOME/Developer/tools/node/bin:$HOME/.cargo/bin:$PATH"`.
 * The Mac sleeps after a minute of idle and drops off the network: start `caffeinate -ims -t 28800` (nohup) at the beginning of a session.
 * **Update 2026-11-11/12:** the owner upgraded the Mac to **macOS 27.2.1 (26B131)**; about 70 GiB free. The Command Line Tools were updated to **27.2** on 2026-11-11 (`pkgutil --pkg-info=com.apple.pkg.CLTools_Executables`: 27.2.0.0.1792721180): Apple clang 21.0.0 (clang-2100.4.1.1), `MacOSX27.2.sdk`, `notarytool` 1.1.4 (43), `stapler`, `vtool`; still no `altool`. Both Rust targets are installed. The 1.0.0 universal build links SDK 27.2 (`vtool -show-build`: minos 12.3, sdk 27.2 on both slices) while build 3 used SDK 15.2 - the SDK 27.2 build had not been opened by 2026-11-12 (the main session's install smoke test covers it). The owner is installing Xcode.app from the App Store. No developer directory is pinned (`/var/db/xcode_select_link` does not exist), so once `/Applications/Xcode.app` exists the tool shims (`cc`, `clang`, `lipo`, `xcrun ...`) are expected to use it ("default search mechanism", `man xcode-select`) and to refuse to run until its license is accepted; `DEVELOPER_DIR=/Library/Developer/CommandLineTools` keeps the Command Line Tools without sudo.
+* **Update 2026-12-09:** two observations about the session's `caffeinate` (two lines up), both with the lid closed. On 2026-11-27 the Mac was on battery, and it did not hold: the Mac was asleep again after a minute, and version 1.1.0 was not built for the Mac. On 2026-12-09 the charger was connected, and it held for the whole session: version 1.2.0 was built from zero (universal, ad-hoc signed; `docs/MAC-RELEASE.he.md` section 1). The success of 2026-12-09 was seen once - an observation, not a promise. This process is separate from the `caffeinate -i -w` that `scripts/mac/release.sh` starts for its own run, which prevents idle sleep only (`docs/MAC-RELEASE.he.md` section 4.4). Xcode 27.2 is installed since 2026-11-12 (`appstore/policy/mac-appstore-notes.md`), and the build of 2026-12-09 used its developer tools (Apple clang 21.0.0).
 
 ### B. Sync and lockfile
 
