@@ -46,7 +46,7 @@ const messages: Record<string, string> = {
   'calendar.cell.hasEvent': '{count, plural, =1 {un événement} one {# événement} other {# événements}}',
   'calendar.cell.habitsDone': 'habitudes accomplies : {done} sur {total}',
   'calendar.cell.noData': 'aucune donnée',
-  'calendar.legend': 'Légende : Hu = humeur moyenne, Én = énergie moyenne, Hab. = habitudes accomplies sur l’ensemble des habitudes. ● signale un jour avec une entrée, ◆ un jour avec des événements.',
+  'calendar.legend': 'Légende : Hu = humeur moyenne, Én = énergie moyenne, Hab. = habitudes accomplies sur le total. ● signale un jour avec une entrée, ◆ un jour avec des événements.',
   'calendar.keyboardHint':
     'Navigation au clavier : les flèches passent d’un jour à l’autre, Origine/Fin vont au début et à la fin de la semaine, Page préc./Page suiv. changent de mois, Entrée ouvre la journée avec ses entrées et ses événements.',
 
