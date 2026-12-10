@@ -32,6 +32,6 @@ Napisz na adres [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **z adresu e-mail 
 - Kopie w codziennych migawkach pamięci serwera są automatycznie usuwane w ciągu **30 dni**.
 - Kopie w zaszyfrowanych archiwach serwera przechowywanych przez operatora (serwer przechowuje 2 najnowsze, operator offline najwyżej 3 najnowsze) znikają, gdy zastępują je nowsze archiwa, zwykle w ciągu **trzech miesięcy**.
 - Pliki kopii zapasowych i eksportu zapisane przez Ciebie pozostają nietknięte; usuń je tam, gdzie je zapisałeś.
-- Nic więcej nie jest zachowywane. Samo odinstalowanie aplikacji **nie** usuwa konta.
+- Nic więcej nie jest zachowywane na serwerze. Samo odinstalowanie aplikacji **nie** usuwa konta.
 
 Więcej szczegółów: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

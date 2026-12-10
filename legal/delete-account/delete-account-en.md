@@ -32,6 +32,6 @@ Write to [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **from the e-mail address
 - Copies in the daily snapshots of the server's storage are deleted automatically within **30 days**.
 - Copies in the operator's encrypted server archives (the server keeps the 2 newest, the operator at most the 3 newest offline) disappear as newer archives replace them, normally within **three months**.
 - Backup and export files that you saved yourself are not touched; delete them wherever you kept them.
-- Nothing else is kept. Uninstalling the app alone does **not** delete your account.
+- Nothing else is kept on the server. Uninstalling the app alone does **not** delete your account.
 
 More details: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

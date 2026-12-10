@@ -32,6 +32,6 @@ Escribe a [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **desde la dirección de
 - Las copias en las instantáneas diarias del almacenamiento del servidor se eliminan automáticamente en un plazo de **30 días**.
 - Las copias en los archivos cifrados del servidor que guarda quien lo opera (el servidor guarda los 2 más recientes; quien lo opera, como máximo los 3 más recientes sin conexión) desaparecen a medida que los sustituyen otros más recientes, normalmente en un plazo de **tres meses**.
 - No tocamos los archivos de copia de seguridad y de exportación que guardaste tú; elimínalos allí donde los guardaste.
-- No se conserva nada más. Desinstalar la aplicación por sí solo **no** elimina tu cuenta.
+- No se conserva nada más en el servidor. Desinstalar la aplicación por sí solo **no** elimina tu cuenta.
 
 Más detalles: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

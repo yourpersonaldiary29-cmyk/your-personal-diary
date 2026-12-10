@@ -32,6 +32,6 @@ Silme işlemi için sunucuya bağlantı gerekir. İşlem geri alınamaz.
 - Sunucunun depolama alanının günlük anlık görüntülerindeki kopyalar **30 gün** içinde otomatik olarak silinir.
 - İşletmecinin sakladığı şifreli sunucu arşivlerindeki kopyalar (sunucuda en yeni 2, işletmecide çevrimdışı en fazla en yeni 3) daha yeni arşivler onların yerini aldıkça kaybolur, genellikle **üç ay** içinde.
 - Kendinizin kaydettiği yedek ve dışa aktarma dosyalarına dokunulmaz; bunları kaydettiğiniz yerden silin.
-- Başka hiçbir şey saklanmaz. Uygulamayı tek başına kaldırmak hesabınızı **silmez**.
+- Sunucuda başka hiçbir şey saklanmaz. Uygulamayı tek başına kaldırmak hesabınızı **silmez**.
 
 Daha fazla ayrıntı: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

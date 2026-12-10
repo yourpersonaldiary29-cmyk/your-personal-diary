@@ -32,6 +32,6 @@ La suppression nécessite une connexion au serveur. Elle est irréversible.
 - Les copies dans les instantanés quotidiens du stockage du serveur sont effacées automatiquement dans un délai de **30 jours**.
 - Les copies dans les archives chiffrées du serveur conservées par l'exploitant (le serveur garde les 2 plus récentes, l'exploitant au maximum les 3 plus récentes hors ligne) disparaissent à mesure que des archives plus récentes les remplacent, normalement dans un délai de **trois mois**.
 - Les fichiers de sauvegarde et d'export que vous avez enregistrés vous-même ne sont pas touchés ; supprimez-les là où vous les avez rangés.
-- Rien d'autre n'est conservé. Désinstaller l'application, à elle seule, ne supprime **pas** votre compte.
+- Rien d'autre n'est conservé sur le serveur. Désinstaller l'application, à elle seule, ne supprime **pas** votre compte.
 
 Plus de détails : [{{PRIVACY_URL}}]({{PRIVACY_URL}})

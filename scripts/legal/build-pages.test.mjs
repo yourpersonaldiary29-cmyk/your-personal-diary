@@ -10,7 +10,8 @@
  * values are never written into a test): the support page carries the contact details before the first
  * question in every language (App Store "Support URL" rule, docs/apple-tasks/APPSTORE-FACTS.md 2.10), and the
  * policy names all five ways in, and its Mac item says nothing about Apple's signature in any of the 20 languages
- * (the owner's decision of 2026-11-23: the sentence was deleted), and the Terms of Use carry the one-account rule and the owner's other promises. src/components/legal/legal-pages.test.ts covers the rest (vitest).
+ * (the owner's decision of 2026-11-23: the sentence was deleted), the account-deletion page says that nothing else
+ * is kept ON THE SERVER, in every language (the owner's decision of 2026-12-09), and the Terms of Use carry the one-account rule and the owner's other promises. src/components/legal/legal-pages.test.ts covers the rest (vitest).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -294,6 +295,91 @@ test("real tree: the Mac item of the policy says nothing about Apple's signature
     assert.equal(built.length, 1, `privacy/${l.code}: one item of the page names ${MAC_ITEM_NAMES[0]}`);
     assert.ok(!built[0].includes('Apple'), `privacy/${l.code}: the Mac item of the page names no Apple`);
     for (const name of MAC_ITEM_NAMES) assert.ok(built[0].includes(name), `privacy/${l.code}: the Mac item of the page names ${name}`);
+  }
+});
+
+/**
+ * THE OWNER'S DECISION OF 2026-12-09. The last item of "What is kept, and for how long" on the account-deletion page
+ * began with "Nothing else is kept." - which says too much: the section "What is deleted" just before it names copies
+ * that stay on the person's OTHER devices (the offline copies until sign-out there, reminders already planned on other
+ * phones). Proposed on 2026-12-04 ("שום דבר אחר לא נשמר." -> "שום דבר אחר לא נשמר בשרת."), the owner answered "כן
+ * לשנות" (yes, change). In all 20 languages only the words for "on the server" were added to that sentence; its second
+ * sentence ("Uninstalling the app alone does not delete your account.") is unchanged.
+ *
+ * The rule needs no table of translations: every file already names the server in the lead-in of the first item of
+ * "What is deleted" ("Immediately from the server") and in the first item of "What is kept" ("... of the server's
+ * storage"). The longest word the two share is that file's own word for the server; the first sentence of the last item
+ * must contain it, give or take one letter at either end (a case ending - Polish "serwera"/"serwerze", Russian
+ * "сервера"/"сервере" - or a Hebrew prefix letter - "מהשרת"/"בשרת"). The old sentence fails this in every language.
+ */
+/** The longest text that a and b share (by this test's own walk). */
+function sharedText(a, b) {
+  let best = '';
+  for (let i = 0; i < a.length; i++) {
+    for (let j = i + best.length + 1; j <= a.length && b.includes(a.slice(i, j)); j++) best = a.slice(i, j);
+  }
+  return best;
+}
+
+/** The file's word for the server and the first sentence of the last "What is kept" item of a deletion-page source. */
+function keptOnServer(source) {
+  // By position, so a section added after them changes nothing: 1 delete it yourself, 2 if you cannot sign in,
+  // 3 what is deleted, 4 what is kept.
+  const sections = source.replace(/\r\n/g, '\n').split(/^## /m).slice(1);
+  const [deleted, kept] = sections.slice(2, 4).map(listItems);
+  const lead = deleted[0].split(/[:：]/)[0];
+  const server = sharedText(lead, kept[0]).split(/\s+/).reduce((longest, word) => (word.length > longest.length ? word : longest), '');
+  const last = kept[kept.length - 1];
+  // Thai writes no full stop: there the first sentence ends at the first space.
+  const first = (/^.*?[.。।]/.exec(last) ?? /^\S+/.exec(last))[0];
+  return { server, first, last };
+}
+
+/** What is wrong with the sentence of a deletion-page source (empty = as the owner decided). */
+function keptOnServerProblems(source) {
+  const { server, first } = keptOnServer(source);
+  // A short common word ("the") is not the server: if an edit takes the server out of the first kept item, say so
+  // instead of passing. Every file's word has at least 4 letters; Chinese has 3 characters (服务器).
+  const letters = [...server];
+  if (letters.length < (/\p{Script=Han}/u.test(server) ? 3 : 4)) return [`no word for the server shared by "What is deleted" and "What is kept" (found "${server}")`];
+  // One letter off at either end only for words of 4 letters or more: 服务 (service) is not 服务器 (server).
+  const named = letters.length < 4 ? first.includes(server) : first.includes(letters.slice(0, -1).join('')) || first.includes(letters.slice(1).join(''));
+  return named ? [] : [`the first sentence of the last kept item does not name the server ("${server}"): ${first}`];
+}
+
+test('real tree: the account-deletion page says "Nothing else is kept on the server." in every language (the owner, 2026-12-09)', () => {
+  const deletion = PAGES.find((page) => page.id === 'delete-account');
+  const sources = Object.fromEntries(LOCALES.map((l) => [l.code, readFileSync(sourceFile(ROOT, deletion, l.code), 'utf8')]));
+  for (const l of LOCALES) assert.deepEqual(keptOnServerProblems(sources[l.code]), [], `legal/delete-account/delete-account-${l.code}.md`);
+  // English and the owner's own Hebrew, word for word, with the item's second sentence.
+  assert.equal(keptOnServer(sources.en).last, 'Nothing else is kept on the server. Uninstalling the app alone does **not** delete your account.');
+  assert.equal(keptOnServer(sources.he).last, 'שום דבר אחר לא נשמר בשרת. הסרת האפליקציה לבדה **לא** מוחקת את החשבון.');
+  assert.equal(keptOnServer(sources.en).server, 'server');
+  assert.equal(keptOnServer(sources.he).server, 'השרת');
+  // The rule is not blind: the old sentence of 2026-12-03, in English and in Hebrew, fails it.
+  const back = (code, from, to) => {
+    const source = sources[code].replace(from, to);
+    assert.notEqual(source, sources[code], `${code}: the sentence is in the source`);
+    return keptOnServerProblems(source);
+  };
+  assert.equal(back('en', 'Nothing else is kept on the server.', 'Nothing else is kept.').length, 1);
+  assert.equal(back('he', 'שום דבר אחר לא נשמר בשרת.', 'שום דבר אחר לא נשמר.').length, 1);
+  // Nor 服务 (service) for 服务器 (server).
+  assert.equal(back('zh', '服务器上不会保留', '服务上不会保留').length, 1);
+  // It does not go blind when the first kept item stops naming the server: it says so.
+  const blind = sources.en.replace("daily snapshots of the server's storage", "hosting provider's daily snapshots").replace('Nothing else is kept on the server.', 'Nothing else is kept.');
+  assert.notEqual(blind, sources.en);
+  assert.match(keptOnServerProblems(blind).join(''), /no word for the server/);
+  // A section added after "What is kept" changes nothing.
+  assert.deepEqual(keptOnServerProblems(`${sources.en}\n## Questions\n\n- Write to us.\n`), []);
+  // The published pages say the same.
+  const files = buildAll({ settings: FILLED });
+  assert.equal(files.get('delete-account/index.html'), files.get('delete-account/en/index.html'));
+  assert.ok(files.get('delete-account/index.html').includes('<li>Nothing else is kept on the server. Uninstalling the app alone does <strong>not</strong> delete your account.</li>'));
+  assert.ok(files.get('delete-account/he/index.html').includes('<li>שום דבר אחר לא נשמר בשרת. הסרת האפליקציה לבדה <strong>לא</strong> מוחקת את החשבון.</li>'));
+  for (const l of LOCALES) {
+    const { first } = keptOnServer(sources[l.code]);
+    assert.ok(files.get(`delete-account/${l.code}/index.html`).includes(`<li>${first}`), `delete-account/${l.code}: the page carries the sentence`);
   }
 });
 

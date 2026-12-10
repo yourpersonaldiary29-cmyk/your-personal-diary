@@ -32,6 +32,6 @@ Schreibe an [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **von der E-Mail-Adres
 - Kopien in den täglichen Snapshots des Serverspeichers werden innerhalb von **30 Tagen** automatisch gelöscht.
 - Kopien in den verschlüsselten Serverarchiven des Betreibers (der Server behält die 2 neuesten, der Betreiber offline höchstens die 3 neuesten) verschwinden, sobald neuere Archive sie ersetzen, normalerweise innerhalb von **drei Monaten**.
 - Backup- und Exportdateien, die du selbst gespeichert hast, bleiben unberührt; lösche sie dort, wo du sie abgelegt hast.
-- Sonst bleibt nichts. Das Deinstallieren der App allein löscht dein Konto **nicht**.
+- Sonst bleibt auf dem Server nichts. Das Deinstallieren der App allein löscht dein Konto **nicht**.
 
 Mehr dazu: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

@@ -32,6 +32,6 @@ A törléshez kapcsolat kell a szerverrel. Nem vonható vissza.
 - A szerver tárhelyéről készült napi pillanatképekben lévő másolatok **30 napon** belül automatikusan törlődnek.
 - Az üzemeltető által őrzött titkosított szerverarchívumokban lévő másolatok (a szerveren a 2 legújabb, az üzemeltetőnél offline legfeljebb a 3 legújabb) eltűnnek, ahogy újabb archívumok váltják fel őket, általában **három hónapon** belül.
 - A magad által mentett biztonsági mentés- és exportfájlokhoz nem nyúlunk; töröld őket ott, ahová mentetted.
-- Semmi más nem marad meg. Az alkalmazás eltávolítása önmagában **nem** törli a fiókodat.
+- Semmi más nem marad meg a szerveren. Az alkalmazás eltávolítása önmagában **nem** törli a fiókodat.
 
 További részletek: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

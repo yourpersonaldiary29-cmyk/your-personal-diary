@@ -32,6 +32,6 @@ Scrivi a [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **dall'indirizzo e-mail r
 - Le copie negli snapshot giornalieri dell'archivio del server vengono eliminate automaticamente entro **30 giorni**.
 - I dati presenti nelle copie complete cifrate del server conservate dal gestore (il server conserva le 2 più recenti, il gestore al massimo le 3 più recenti offline) scompaiono man mano che copie più recenti le sostituiscono, normalmente entro **tre mesi**.
 - I file di backup e di esportazione che hai salvato tu non vengono toccati; eliminali dove li hai salvati.
-- Non resta nient'altro. Disinstallare l'app da sola **non** elimina il tuo account.
+- Non resta nient'altro sul server. Disinstallare l'app da sola **non** elimina il tuo account.
 
 Ulteriori dettagli: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

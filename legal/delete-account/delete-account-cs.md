@@ -32,6 +32,6 @@ Napiš na [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **z e-mailové adresy za
 - Kopie v denních snímcích úložiště serveru se automaticky smažou do **30 dnů**.
 - Kopie v šifrovaných archivech serveru, které uchovává provozovatel (server uchovává 2 nejnovější, provozovatel offline nejvýše 3 nejnovější), zmizí, jakmile je nahradí novější archivy, obvykle do **tří měsíců**.
 - Soubory záloh a exportů, které sis uložil sám, zůstanou nedotčené; smaž je tam, kam jsi je uložil.
-- Nic dalšího se neuchovává. Samotné odinstalování aplikace účet **nesmaže**.
+- Nic dalšího se na serveru neuchovává. Samotné odinstalování aplikace účet **nesmaže**.
 
 Další podrobnosti: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

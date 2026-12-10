@@ -48,6 +48,7 @@ Rules:
   App functionality), `store/policy/partner-center-privacy.md`, `appstore/policy/app-privacy.md`, the age-rating
   explanations, the review and certification notes, and the store descriptions. The two dates are set again to the
   day the pages really go online with the next server deploy.
+- **"Nothing else is kept on the server."** (the owner's decision of 2026-12-09, his words: "כן לשנות" - "yes, change"). The first sentence of the last item of "What is kept" on the account-deletion page was "Nothing else is kept.", which said too much: the section "What is deleted" just before it names copies that stay on the person's other devices. In all 20 languages only the words for "on the server" were added (Hebrew: "שום דבר אחר לא נשמר בשרת."); `scripts/legal/build-pages.test.mjs` keeps them there without a table of translations. The account-deletion page prints no date; `effectiveDate` and `termsEffectiveDate` stay as they are and are set at the release.
 
 בעברית, לבעלים: שם המפרסם וכתובת הדואר לפניות כבר ממולאים ב-`legal/settings.json` (מ-2026-10-27). כדי לשנות אותם -
 פותחים את הקובץ, מחליפים את הערך (בין מירכאות), ומבקשים מ-Claude להריץ את סקריפט הבנייה ולפרוס. זה המקום היחיד שבו הם נכתבים.

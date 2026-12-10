@@ -32,6 +32,6 @@ Escreva para [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **a partir do endere�
 - As cópias nas capturas diárias do armazenamento do servidor são eliminadas automaticamente no prazo de **30 dias**.
 - As cópias nos arquivos encriptados do servidor guardados por quem o opera (o servidor guarda os 2 mais recentes; quem o opera, no máximo os 3 mais recentes offline) desaparecem à medida que arquivos mais recentes os substituem, normalmente no prazo de **três meses**.
 - Os ficheiros de cópia de segurança e de exportação que guardou não são afetados; elimine-os onde os guardou.
-- Nada mais é mantido. Desinstalar a aplicação, por si só, **não** elimina a sua conta.
+- Nada mais é mantido no servidor. Desinstalar a aplicação, por si só, **não** elimina a sua conta.
 
 Mais pormenores: [{{PRIVACY_URL}}]({{PRIVACY_URL}})

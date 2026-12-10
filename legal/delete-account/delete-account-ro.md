@@ -32,6 +32,6 @@ Scrie la [{{CONTACT_EMAIL}}](mailto:{{CONTACT_EMAIL}}) **de pe adresa de e-mail 
 - Copiile din snapshoturile zilnice ale stocării serverului sunt șterse automat în cel mult **30 de zile**.
 - Copiile din arhivele criptate ale serverului păstrate de operator (serverul păstrează cele mai noi 2, operatorul cel mult cele mai noi 3 offline) dispar pe măsură ce arhive mai noi le înlocuiesc, de obicei în cel mult **trei luni**.
 - Fișierele de backup și de export salvate de tine nu sunt atinse; șterge-le de unde le-ai salvat.
-- Nu se mai păstrează nimic altceva. Doar dezinstalarea aplicației **nu** îți șterge contul.
+- Nu se mai păstrează nimic altceva pe server. Doar dezinstalarea aplicației **nu** îți șterge contul.
 
 Mai multe detalii: [{{PRIVACY_URL}}]({{PRIVACY_URL}})
