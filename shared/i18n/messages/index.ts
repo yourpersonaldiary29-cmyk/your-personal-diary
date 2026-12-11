@@ -8,8 +8,9 @@
  * offline; each locale is ~40-60 KB of text.
  *
  * Adding a locale: create the folder with all areas and register it in LOCALE_CATALOGS below.
- * The parity test (shared/i18n/messages.test.ts) fails when any locale misses or adds keys
- * relative to English.
+ * The parity test (shared/i18n/i18n.test.ts, "every locale defines exactly the English key set per
+ * area with the same placeholders (parity)") fails when any locale misses or adds keys relative to
+ * English.
  */
 import type { Locale } from '../locales';
 import * as en from './en';

@@ -21,6 +21,7 @@ import type {
   ServerDiskInfo,
   ServerDownloadRow,
   ServerDownloads,
+  ServerSiteContact,
   ServerStatus,
 } from '@shared/types';
 import { DEFAULT_APP_SETTINGS } from '@/constants/settings';
@@ -157,6 +158,29 @@ export function serverDownloadsFixture(overrides: Partial<ServerDownloads> = {})
     },
     busy: false,
     email: 'ready',
+    ...overrides,
+  };
+}
+
+/** The address written on the website in the fixtures below (fictional; a Gmail address, as the privacy policy says). */
+export const SITE_PUBLISHED_FIXTURE = 'site.contact.example@gmail.com';
+
+/**
+ * GET /api/server/site/contact of a server whose "Contact us" form delivers to the address written on the website
+ * (fictional), with nothing waiting for a code, sending e-mail set up, an address on the owner's account and the form
+ * switched on.
+ */
+export function serverSiteContactFixture(overrides: Partial<ServerSiteContact> = {}): ServerSiteContact {
+  return {
+    inUse: SITE_PUBLISHED_FIXTURE,
+    source: 'published',
+    published: SITE_PUBLISHED_FIXTURE,
+    changedAt: null,
+    savedUnreadable: false,
+    pending: null,
+    email: 'ready',
+    formEnabled: true,
+    domains: ['gmail.com', 'googlemail.com'],
     ...overrides,
   };
 }
@@ -305,7 +329,8 @@ export function createApiMock(actual: ApiModule): ApiModule {
   const serverCalls = fnGroup(['info', 'getSettings', 'updateSettings', 'health', 'status', 'archive'] as const);
   serverCalls.status.mockImplementation(async () => serverStatusFixture());
   serverCalls.archive.mockImplementation(async () => ({ ...serverArchiveFixture(), files: 5, dataBytes: 40 * 1024 * 1024, removed: [] }));
-  // The Server card's downloads and disk parts read their state on open; the actions are set up by each test.
+  // The Website card's downloads part and the Server card's disk part read their state on open; the actions are set
+  // up by each test.
   const downloads = fnGroup(['list', 'intent', 'upload', 'remove'] as const);
   downloads.list.mockImplementation(async () => serverDownloadsFixture());
   const disk = fnGroup(['get', 'extend', 'restart'] as const);
@@ -313,7 +338,11 @@ export function createApiMock(actual: ApiModule): ApiModule {
   // The required-update part reads the rules on open (no rule on); the change is set up by each test.
   const appUpdate = fnGroup(['get', 'set'] as const);
   appUpdate.get.mockImplementation(async () => serverAppUpdateFixture());
-  const server = { ...serverCalls, remote, mail, downloads, disk, appUpdate };
+  // The Website card reads where the "Contact us" form delivers on open (without it every hosted-owner test of the
+  // Settings page would show an error); the actions are set up by each test.
+  const site = fnGroup(['contact', 'contactChange', 'contactResend', 'contactConfirm', 'contactCancel', 'contactReset'] as const);
+  site.contact.mockImplementation(async () => serverSiteContactFixture());
+  const server = { ...serverCalls, remote, mail, downloads, disk, appUpdate, site };
 
   return {
     ...actual,

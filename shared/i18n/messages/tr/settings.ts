@@ -143,9 +143,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Hesabınız bu bilgisayardaki uzaktan erişimin ve parola sıfırlama e-postasının sahibidir. Silindiğinde ikisi de kapatılır ve ayarları (DuckDNS adresi ve belirteci, sertifika, gönderen hesap ve uygulama şifresi) silinir; kalan hesaplardan en eskisi bunların sahibi olur ve onları yeniden kurabilir.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Hesabınız günlük sunucusunun sahibidir. Silindiğinde tüm hesaplar için parola sıfırlama e-postaları durur ve e-posta ayarları (gönderen hesap ve uygulama şifresi) silinir. Başka hiçbir hesap sahip olmaz; bu yüzden kimse "Sunucu" kartını açamaz ve sunucu arşivi hazırlayamaz. Yeniden hesap oluşturursanız yeni hesabınız yeni bir hesap kimliği alır ve sunucudaki DIARY_OWNER_ID değerinin yeniden bu kimliğe ayarlanması gerekir.',
+    'Hesabınız günlük sunucusunun sahibidir. Silindiğinde tüm hesaplar için parola sıfırlama e-postaları ve web sitesindeki "Bize ulaşın" formunun mesajları durur; e-posta ayarları (gönderen hesap ve uygulama şifresi) ve form için seçtiğiniz adres silinir. Başka hiçbir hesap sahip olmaz; bu yüzden kimse "Web sitesi" ve "Sunucu" kartlarını açamaz ve sunucu arşivi hazırlayamaz. Yeniden hesap oluşturursanız yeni hesabınız yeni bir hesap kimliği alır ve sunucudaki DIARY_OWNER_ID değerinin yeniden bu kimliğe ayarlanması gerekir.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Tanılama',
@@ -693,5 +695,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'Burada ayarlanabilecek en eski sürüm {version}.',
   'settings.server.update.emailNotConfigured': 'Bir kural değiştirildiğinde e-posta gönderilmez: e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı).',
   'settings.server.update.emailNoAddress': 'Bir kural değiştirildiğinde e-posta gönderilmez: hesabınızda e-posta adresi yok (Hesap kartı).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'İndirmeler sayfasının dosyaları artık "Web sitesi" kartında.',
+  'settings.site.title': 'Web sitesi',
+  'settings.site.intro':
+    'Your Personal Diary web sitesi: "Bize ulaşın" formunun mesajlarının geldiği adres ve İndirmeler sayfasının dosyaları. Bu kartı yalnızca sitenin sahibi olarak siz görürsünüz.',
+  'settings.site.refreshed': 'Web sitesinin bilgileri güncellendi.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': '"Bize ulaşın" formu',
+  'settings.site.contact.arrivesAt': 'Bu formun mesajları şu adrese gelir: {address}',
+  'settings.site.contact.isPublished': 'Bu, web sitesinde yazan adres.',
+  'settings.site.contact.isOwn': 'Bu adresi {date} tarihinde seçtiniz.',
+  'settings.site.contact.none':
+    'Hiçbir adres ayarlanmamış, bu yüzden form mesajları iletemiyor: mesaj gönderen herkes, mesajın gönderilmediğini söyleyen bir sayfa görüyor.',
+  'settings.site.contact.savedUnreadable':
+    'Seçtiğiniz adres sunucuda okunamadı, bu yüzden bu formun mesajları web sitesinde yazan adrese gidiyor. Kendi adresinizi yeniden kullanmak için adresi burada değiştirin.',
+  'settings.site.contact.onlyFormNow':
+    'Oraya yalnızca bu formun mesajları gider. Web sitesi, gizlilik politikası, kullanım koşulları ve mağaza sayfaları hâlâ web sitesinde yazan adresi gösteriyor: {published}',
+  'settings.site.contact.keepReading':
+    'O adrese doğrudan yazanların mesajları - örneğin bir hesabı silmek için ya da gizlilikle ilgili bir soruyla - hâlâ oraya ulaşıyor, bu yüzden o posta kutusunu da okumaya devam edin.',
+  'settings.site.contact.sendingOff':
+    'Form şu anda mesaj gönderemiyor: e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı). Ayarlanana kadar mesaj gönderen herkes, mesajın gönderilmediğini söyleyen bir sayfa görür ve adres değiştirilemez.',
+  'settings.site.contact.formOff':
+    'Form bu sunucuda kapalı: mesaj gönderen herkes, mesajın gönderilmediğini söyleyen bir sayfa görür ve hiçbir şey gönderilmez. Form ancak sunucunun kendisinde yeniden açılır (DIARY_CONTACT_FORM; işletim kılavuzuna bakın).',
+  'settings.site.contact.olderServer': 'Bu formun adresini değiştirmek için sunucunun daha yeni bir sürümü gerekir.',
+  'settings.site.contact.noAddress':
+    'Hesabınızda e-posta adresi yok (Hesap kartı), bu yüzden bir değişiklikle ilgili e-posta yalnızca web sitesinde yazan adrese gider.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Adresi değiştir',
+  'settings.site.contact.formTitle': 'Form için yeni bir adres',
+  'settings.site.contact.onlyFormNew':
+    'Yeni adrese yalnızca bu formun mesajları gidecek. Web sitesi, gizlilik politikası, kullanım koşulları ve mağaza sayfaları web sitesinde yazan adresi göstermeye devam eder: {published}',
+  'settings.site.contact.newAddress': 'Yeni adres',
+  'settings.site.contact.newAddressHint':
+    'Yalnızca bir Gmail adresi (@gmail.com ile biten). Bu adrese bir kod gönderilir ve mesajlar oraya ancak kodu buraya yazdıktan sonra gelmeye başlar.',
+  'settings.site.contact.duty':
+    'Yalnızca sizin okuduğunuz bir Gmail posta kutusu seçin ve postalarını başka bir sağlayıcıya yönlendirmeyin: gizlilik politikası, bize yazan kişilere bunu vaat ediyor. Daha önce gelen mesajlar oldukları yerde kalır; onları oradan yanıtlayın.',
+  'settings.site.contact.repeat': 'Yeni adresi tekrar girin',
+  'settings.site.contact.mismatch': 'İki adres aynı değil.',
+  'settings.site.contact.invalid': 'Geçerli bir e-posta adresi girin, örneğin name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'Bir e-posta adresinde yalnızca İngilizce harfler, rakamlar ve birkaç işaret bulunur. Klavyenin İngilizce olarak ayarlı olduğunu ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanmadığınızı kontrol edin.',
+  'settings.site.contact.notGmail':
+    'Burada yalnızca bir Gmail adresi kullanılabilir: gizlilik politikası bu formun mesajlarının bir Gmail posta kutusuna gittiğini söylüyor. Başka bir sağlayıcı için önce gizlilik politikasının web sitesinin yeni bir sürümünde değiştirilmesi gerekir.',
+  'settings.site.contact.sameAsNow': 'Bu formun mesajları zaten bu adrese geliyor.',
+  'settings.site.contact.noticeHint':
+    'Her değişiklikten sonra, bununla ilgili bir e-posta hesap adresinize ve web sitesinde yazan adrese gönderilir.',
+  'settings.site.contact.sendCode': 'Yeni adrese kod gönder',
+  'settings.site.contact.cancelled': 'Hiçbir değişiklik yapılmadı.',
+  'settings.site.contact.codeFailed': 'Kod gönderilemedi, bu yüzden hiçbir şey değişmedi. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Yeni adresi onayla',
+  'settings.site.contact.codeSent': 'Yeni adrese bir kod gönderildi: {address}',
+  'settings.site.contact.codeUntil': 'Kodu şu saate kadar buraya yazın: {time}. Siz yazana kadar mesajlar yukarıdaki adrese gelmeye devam eder.',
+  'settings.site.contact.noMail':
+    'Birkaç dakika sonra e-posta gelmedi mi? İstenmeyen posta klasörüne de bakın. Adres yanlışsa "Değişikliği iptal et"i seçin ve yeniden başlayın.',
+  'settings.site.contact.pendingNotYou':
+    'Bu değişikliği siz istemediniz mi? "Değişikliği iptal et"i seçin ve parolanızı değiştirin (Hesap kartı).',
+  'settings.site.contact.resend': 'Kodu yeniden gönder',
+  'settings.site.contact.resent': 'Aynı kod yeniden gönderildi. Şu saate kadar geçerli: {time}.',
+  'settings.site.contact.cancelChange': 'Değişikliği iptal et',
+  'settings.site.contact.changeCancelled': 'Değişiklik iptal edildi. Mesajlar yukarıdaki adrese gelmeye devam ediyor.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Tamamlandı: bu formun mesajları artık şu adrese geliyor: {address}.',
+  'settings.site.contact.checkIt': 'Çalıştığını görmek için web sitesindeki "Bize ulaşın" formuyla kendinize bir mesaj gönderin.',
+  'settings.site.contact.publishedTyped':
+    'Bu, web sitesinde yazan adres, bu yüzden kod gerekmedi: bu formun mesajları yeniden oraya geliyor.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Web sitesinde yazan adrese dön',
+  'settings.site.contact.backTitle': 'Web sitesinde yazan adrese dönülsün mü?',
+  'settings.site.contact.backMessage': 'Bu formun mesajları yeniden web sitesinde yazan adrese gelecek: {published}',
+  'settings.site.contact.backConfirm': 'Geri dön',
+  'settings.site.contact.backDone': 'Tamamlandı: bu formun mesajları yeniden web sitesinde yazan adrese geliyor: {published}',
 };
 export default messages;

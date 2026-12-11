@@ -23,13 +23,17 @@
  *   - the contact form of the public site (docs/site-tasks/SITE.md section 5, hosted/contact.ts):
  *     POST /api/contact turns a form post into one e-mail to the contact address, under its own
  *     limits; nothing of a message is stored or logged; DIARY_CONTACT_FORM=off switches it off;
+ *   - where those messages arrive (docs/server-tasks/SITE-CARD.md, hosted/site-contact.ts): the published
+ *     address of legal/settings.json, or an address the owner chose in his Website card and confirmed
+ *     with a code e-mailed to it (<dataDir>/site/contact.json); the form reads it once per message;
  *   - the disk button of the Server card (docs/server-tasks/SERVER-CARD-V2.md Part B, hosted/disk.ts):
  *     the owner enlarges the volume through the Fly Machines API with the secret DIARY_FLY_API_TOKEN
  *     (snapshot first, at most DIARY_DISK_MAX_GB, 3 changes a day, an e-mail to the owner each time);
  *     without the secret the card says what is missing;
  *   - the files of the public site's Downloads page (docs/server-tasks/SERVER-CARD-V2.md Part A,
- *     hosted/downloads.ts): the owner publishes and removes installer files in the Server card; the
- *     Downloads pages and /about/files/ show and serve the image's list merged with the uploaded files.
+ *     hosted/downloads.ts): the owner publishes and removes installer files in the Website card (the
+ *     Server card of apps before 1.3.0); the Downloads pages and /about/files/ show and serve the
+ *     image's list merged with the uploaded files.
  *     The listener's request timeout is UPLOAD_REQUEST_TIMEOUT_MS (30 minutes, not Node's 5), so that an
  *     upload of up to 300 MB over a slow line is not cut; every other request - an upload too, until its
  *     one-time token and its checks have passed - must still arrive within 5 minutes (limitRequestTime);
@@ -52,11 +56,12 @@ import { ApiError } from './errors';
 import { AdminToken, adminTokenPath } from './hosted/admin-token';
 import { createAppUpdateController, type AppUpdateOptions } from './hosted/app-update';
 import { createArchiveController, type ArchiveOptions } from './hosted/archive';
-import { createContactForm, type ContactForm, type ContactFormOptions } from './hosted/contact';
+import { contactRecipient, createContactForm, type ContactForm, type ContactFormOptions } from './hosted/contact';
 import { createDiskController, type DiskOptions, type RunningDiskController } from './hosted/disk';
 import { createDownloadsController, limitRequestTime, REQUEST_TIMEOUT_MS, UPLOAD_REQUEST_TIMEOUT_MS, type DownloadsOptions } from './hosted/downloads';
 import { createGuestGate, createRegistrationGate } from './hosted/policy';
-import type { HostedAppOptions } from './hosted/types';
+import { createSiteContactController, type SiteContactOptions } from './hosted/site-contact';
+import type { HostedAppOptions, SiteContactController } from './hosted/types';
 import { nodeSmtpTransport } from './mail/node-transport';
 import { MailService, type MailServiceOptions } from './mail/service';
 import type { SmtpTransport } from './mail/transport';
@@ -107,6 +112,12 @@ export interface HostedStartOptions {
   downloads?: Partial<Omit<DownloadsOptions, 'dataDir' | 'staticDir' | 'mail'>>;
   /** Required-update options (tests: another server version, a clock). The folders, the public address, the mail service and the Downloads hint come from the composition. */
   appUpdate?: Partial<Omit<AppUpdateOptions, 'dataDir' | 'staticDir' | 'publicUrl' | 'mail'>>;
+  /**
+   * Options of the Website card's contact address (tests: a clock, a code generator, smaller limits, another published
+   * address). The folder, the public address, the form's switch, the owner rule and the mail service come from the
+   * composition; `published` defaults to `contactRecipient()` (legal/settings.json).
+   */
+  siteContact?: Partial<Omit<SiteContactOptions, 'dataDir' | 'publicUrl' | 'formEnabled' | 'ownerId' | 'accountExists' | 'mail'>>;
   /** How long any request but an opened installer upload may take to arrive whole (tests: shorter); default REQUEST_TIMEOUT_MS. */
   requestTimeoutMs?: number;
 }
@@ -126,6 +137,8 @@ export interface RunningHosted {
   adminToken: AdminToken;
   /** The contact form of the public site (its limiter - tests). */
   contact: ContactForm;
+  /** Where the form's messages arrive: the Website card's controller (its view and recipient - tests). */
+  siteContact: SiteContactController;
   /** The disk button of the Server card (tests: wait for a change with `idle()`). */
   disk: RunningDiskController;
   stop(): Promise<void>;
@@ -227,9 +240,33 @@ export async function startHosted(config: ServerConfig, env: HostedEnv, opts: Ho
   const adminToken = new AdminToken(opts.adminTokenFile ?? adminTokenPath(config.dataDir, env.adminTokenFile));
   // `deps` is built below; the router reads it only while it handles a deletion.
   const admin = adminRouter({ auth, token: adminToken, deps: () => deps, ownerId, registration: () => env.registration, log });
-  // The contact form of the public site: one e-mail per message through the owner's mail settings.
+  // Where the form's messages arrive (the Website card): read once here from <dataDir>/site/contact.json - after the
+  // owner checks above, by the same rule as the mail settings - and kept in memory; before the form, which reads it.
+  const siteContact = createSiteContactController({
+    dataDir: config.dataDir,
+    published: contactRecipient(),
+    publicUrl: env.publicUrl,
+    formEnabled: env.contactForm,
+    ownerId,
+    accountExists,
+    mail,
+    now,
+    log,
+    ...opts.siteContact,
+  });
+  // The contact form of the public site: one e-mail per message through the owner's mail settings, to the address
+  // the Website card gives for that message (tests that name a recipient of their own spread it over this one).
   // Its counters live in memory only; DIARY_CONTACT_FORM=off leaves the route mounted and answering "not sent".
-  const contact = createContactForm({ mail, publicUrl: env.publicUrl, extraHosts: env.extraHosts, enabled: env.contactForm, now, log, ...opts.contact });
+  const contact = createContactForm({
+    mail,
+    publicUrl: env.publicUrl,
+    extraHosts: env.extraHosts,
+    enabled: env.contactForm,
+    now,
+    log,
+    recipient: () => siteContact.recipient(),
+    ...opts.contact,
+  });
   // The disk button of the Server card: the Fly Machines API with DIARY_FLY_API_TOKEN, for the owner only.
   // Its e-mails go through the Mail card's service to the owner account's own address, read when one is due.
   const disk = createDiskController({
@@ -251,7 +288,7 @@ export async function startHosted(config: ServerConfig, env: HostedEnv, opts: Ho
     ...opts.disk,
   });
   // The files of the Downloads page: the image's list (ui/about/files/downloads.json) merged with what the owner
-  // uploads in the Server card (<dataDir>/site/); an e-mail to the owner after every change.
+  // uploads in the Website card (<dataDir>/site/); an e-mail to the owner after every change.
   const downloads = createDownloadsController({ dataDir: config.dataDir, ...(config.staticDir ? { staticDir: config.staticDir } : {}), mail, now, log, ...opts.downloads });
   // The required update (app version 1.1.0): the owner's rule per platform on the volume (<dataDir>/site/app-update.json),
   // the store links of the deployed site (ui/about/files/store-links.json), an e-mail to the owner after every change.
@@ -292,6 +329,7 @@ export async function startHosted(config: ServerConfig, env: HostedEnv, opts: Ho
     disk,
     downloads,
     appUpdate,
+    siteContact,
     startedAt,
     debugRoutes: env.debugRoutes,
     // Offline sync: the ServerInfo flag; DIARY_OFFLINE_SYNC=0 hides it (the /api/sync routes stay).
@@ -318,7 +356,7 @@ export async function startHosted(config: ServerConfig, env: HostedEnv, opts: Ho
     hosted,
   };
   const app = createApp(deps);
-  // An installer upload of the Server card may take longer than Node's default of 5 minutes (hosted/downloads.ts);
+  // An installer upload of the Website card may take longer than Node's default of 5 minutes (hosted/downloads.ts);
   // every other request keeps those 5 minutes (limitRequestTime), so a body sent byte by byte holds no connection longer.
   const requestTimeoutMs = opts.requestTimeoutMs ?? REQUEST_TIMEOUT_MS;
   const server = http.createServer((req, res) => {
@@ -349,6 +387,7 @@ export async function startHosted(config: ServerConfig, env: HostedEnv, opts: Ho
     registration,
     adminToken,
     contact,
+    siteContact,
     disk,
     stop: async () => {
       if (stopped) return;

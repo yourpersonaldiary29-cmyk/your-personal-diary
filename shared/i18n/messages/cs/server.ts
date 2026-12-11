@@ -575,10 +575,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Soubor se nepodařilo uložit, proto se nic nezveřejnilo. Zkus to prosím později.',
   'server.email.downloads.published.subject': 'Na stránce Ke stažení byl zveřejněn soubor - Your Personal Diary',
   'server.email.downloads.published.body': 'Na stránce Ke stažení na webu byl {when} zveřejněn instalační soubor.',
-  'server.email.downloads.published.notYou': 'Pokud to nepochází od tebe, změň heslo a odeber soubor na kartě „Server“.',
+  'server.email.downloads.published.notYou': 'Pokud to nepochází od tebe, změň heslo a odeber soubor v Nastavení, v části „Soubory na stránce Ke stažení“.',
   'server.email.downloads.removed.subject': 'Ze stránky Ke stažení byl odebrán soubor - Your Personal Diary',
   'server.email.downloads.removed.body': 'Ze stránky Ke stažení na webu byl {when} odebrán instalační soubor.',
-  'server.email.downloads.removed.notYou': 'Pokud to nepochází od tebe, změň heslo. Soubor můžeš znovu zveřejnit na kartě „Server“.',
+  'server.email.downloads.removed.notYou': 'Pokud to nepochází od tebe, změň heslo. Soubor můžeš znovu zveřejnit v Nastavení, v části „Soubory na stránce Ke stažení“.',
   'server.email.downloads.platform': 'Systém: {platform}',
   'server.email.downloads.version': 'Verze: {version}',
   'server.email.downloads.file': 'Soubor: {file}',
@@ -599,6 +599,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Povinná aktualizace byla vypnuta - Your Personal Diary',
   'server.email.appUpdate.off.body': 'Povinná aktualizace pro {platform} byla {when} vypnuta: všechny verze lze znovu používat.',
   'server.email.appUpdate.notYou': 'Pokud to nepochází od tebe, změň heslo a zkontroluj povinnou aktualizaci na kartě „Server“.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Změna adresy formuláře „Napiš nám“ není na tomto serveru k dispozici.',
+  'server.site.badBody': 'Žádost se nepodařilo přečíst.',
+  'server.site.addressInvalid': 'Toto není platná e-mailová adresa.',
+  'server.site.addressLatinOnly': 'E-mailová adresa obsahuje jen anglická písmena, číslice a několik znaků. Zkontroluj, že máš klávesnici přepnutou na angličtinu.',
+  'server.site.notGmail': 'Tady lze použít jen adresu Gmail: zásady ochrany osobních údajů uvádějí, že zprávy z tohoto formuláře chodí do schránky Gmail. Jiný poskytovatel vyžaduje nejdřív změnu zásad ochrany osobních údajů, v nové verzi webu.',
+  'server.site.sameAsNow': 'Zprávy z tohoto formuláře už na tuto adresu chodí.',
+  'server.site.alreadyPublished': 'Zprávy z tohoto formuláře už chodí na adresu uvedenou na webu.',
+  'server.site.passwordRequired': 'Zadej heslo ke svému účtu.',
+  'server.site.wrongPassword': 'Heslo není správné.',
+  'server.site.sendingOff': 'Kód nelze odeslat: odesílání e-mailů není nastavené (Nastavení > E-mail pro obnovení hesla).',
+  'server.site.busy': 'Právě se odesílá kód. Chvíli počkej a pak to zkus znovu.',
+  'server.site.tooManyCodes': 'Za hodinu lze poslat nejvýše {max, plural, one {# kód} few {# kódy} many {# kódu} other {# kódů}}. Zkus to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.',
+  'server.site.tooManyCodesDay': 'Za 24 hodin lze poslat nejvýše {max, plural, one {# kód} few {# kódy} many {# kódu} other {# kódů}}. Zkus to znovu za {hours, plural, one {# hodinu} few {# hodiny} many {# hodiny} other {# hodin}}.',
+  'server.site.noPending': 'Na kód nečeká žádná změna: byla zrušena nebo vypršela, nebo se server restartoval. Nic se nezměnilo. Chceš-li to zkusit znovu, zvol „Změnit adresu“.',
+  'server.site.expired': 'Platnost kódu vypršela, proto se změna zrušila. Nic se nezměnilo. Chceš-li to zkusit znovu, zvol „Změnit adresu“.',
+  'server.site.codeMalformed': 'Kód má 6 číslic.',
+  'server.site.codeWrong': 'Kód není správný. {left, plural, one {Zbývá ještě # pokus} few {Zbývají ještě # pokusy} many {Zbývá ještě # pokusu} other {Zbývá ještě # pokusů}}, než se změna zruší.',
+  'server.site.codeWrongLast': 'Kód byl {max}krát zadán špatně, proto se změna zrušila. Nic se nezměnilo. Chceš-li to zkusit znovu, zvol „Změnit adresu“.',
+  'server.site.noResendsLeft': 'Kód už pro tuto změnu nelze poslat znovu. Pokud e-mail nepřijde, zruš změnu a zkontroluj adresu.',
+  'server.site.failed': 'Adresu se nepodařilo uložit, proto se nic nezměnilo. Zkus to prosím později.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Kód pro formulář „Napiš nám“ - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Vlastník webu aplikace Your Personal Diary ({url}) požádal, aby zprávy z jeho formuláře „Napiš nám“ chodily na tuto e-mailovou adresu.',
+  'server.email.siteContact.code.codeIntro': 'Chceš-li tuto adresu potvrdit, zadej tento kód v Nastavení, na kartě „Web“:',
+  'server.email.siteContact.code.expiry': 'Kód platí {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.',
+  'server.email.siteContact.code.ignore': 'Pokud to nebyla tvoje žádost, tento e-mail ignoruj – nic se nezmění a na tuto adresu nepřijdou žádné zprávy.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'Adresa formuláře „Napiš nám“ byla změněna - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Pro formulář „Napiš nám“ na webu byla {when} nastavena nová adresa. Jeho zprávy teď chodí na:',
+  'server.email.siteContact.changed.publishedBody': 'Formulář „Napiš nám“ na webu byl {when} vrácen na adresu uvedenou na webu. Jeho zprávy teď chodí na:',
+  'server.email.siteContact.changed.notYou': 'Pokud to nepochází od tebe, hned změň heslo (Nastavení > Účet). Pak zkontroluj adresu v Nastavení, na kartě „Web“, nebo tam zvol „Zpět na adresu webu“.',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Zvětšení disku není na tomto serveru k dispozici.',
   'server.disk.badBody': 'Žádost o změnu disku se nepodařilo přečíst.',

@@ -394,8 +394,10 @@ export function authRouter(deps: AppDeps): Router {
       await pinUnownedSettings(deps);
       await deps.auth.deleteAccount(ctx, password);
       // Remote access and mail settings set up by this account go with it - turned off and forgotten;
-      // only then does the next-oldest account own them (security/owner.ts). Best effort: the account
-      // is already gone. The operator's deletion (routes/admin.ts) does exactly the same.
+      // only then does the next-oldest account own them (security/owner.ts). On a hosted server, the
+      // address of the "Contact us" form it chose in the Website card goes too - only when this account
+      // is that address's owner. Best effort: the account is already gone. The operator's deletion
+      // (routes/admin.ts) does exactly the same.
       await releaseDeletedOwner(deps, ctx.account.id);
       res.status(204).end();
     }),

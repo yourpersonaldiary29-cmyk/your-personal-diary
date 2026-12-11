@@ -1,12 +1,14 @@
 /**
- * The files of the public site's Downloads page, managed from the Server card (docs/server-tasks/SERVER-CARD-V2.md
- * Part A). Built only by the hosted composition (hosted.ts): the desktop sidecar and the Android core never load it.
+ * The files of the public site's Downloads page, managed from the "Files on the Downloads page" part of the Website
+ * card - the Server card of apps before 1.3.0 (docs/server-tasks/SERVER-CARD-V2.md Part A,
+ * docs/server-tasks/SITE-CARD.md). Built only by the hosted composition (hosted.ts): the desktop sidecar and the
+ * Android core never load it.
  *
  * Two sources, merged at run time:
  *   - the image: the installers the release routine put on the site (scripts/site/add-download.mjs). The builder
  *     staged them into <staticDir>/about/files/ together with the list it built the pages from,
  *     <staticDir>/about/files/downloads.json (IMAGE_LIST_FILE of scripts/site/downloads-shared.mjs);
- *   - the volume: what the owner uploaded in the Server card - <dataDir>/site/files/<name>, listed in
+ *   - the volume: what the owner uploaded in that part - <dataDir>/site/files/<name>, listed in
  *     <dataDir>/site/downloads.json (the row shape of site/downloads.json), and <dataDir>/site/removed.json: the image
  *     rows the owner removed ({ platform, version, sha256 }) - such a row is never shown again, also after later
  *     deploys (a later build of the same version is another file, another SHA-256, and is shown).

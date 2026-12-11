@@ -148,9 +148,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Ο λογαριασμός σου είναι ο κάτοχος της απομακρυσμένης πρόσβασης και του e-mail για επαναφορά κωδικού σε αυτόν τον υπολογιστή. Με τη διαγραφή του απενεργοποιούνται και τα δύο και οι ρυθμίσεις τους (διεύθυνση και token DuckDNS, πιστοποιητικό, λογαριασμός αποστολής και κωδικός εφαρμογής) σβήνονται· κάτοχός τους γίνεται ο παλαιότερος από τους λογαριασμούς που απομένουν και μπορεί να τα ρυθμίσει ξανά.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Ο λογαριασμός σου είναι ο κάτοχος του διακομιστή του ημερολογίου. Με τη διαγραφή του σταματούν τα e-mail επαναφοράς κωδικού για όλους τους λογαριασμούς και σβήνονται οι ρυθμίσεις του e-mail (λογαριασμός αποστολής και κωδικός εφαρμογής). Κανένας άλλος λογαριασμός δεν γίνεται κάτοχος, οπότε κανείς δεν θα μπορεί να ανοίξει την κάρτα «Διακομιστής» ή να ετοιμάσει αρχειοθέτηση διακομιστή. Αν εγγραφείς ξανά, ο νέος λογαριασμός θα έχει νέο αναγνωριστικό λογαριασμού, που πρέπει να οριστεί ξανά ως DIARY_OWNER_ID στον διακομιστή.',
+    'Ο λογαριασμός σου είναι ο κάτοχος του διακομιστή του ημερολογίου. Με τη διαγραφή του σταματούν τα e-mail επαναφοράς κωδικού για όλους τους λογαριασμούς και τα μηνύματα της φόρμας «Επικοινωνία» του ιστότοπου, και σβήνονται οι ρυθμίσεις του e-mail (λογαριασμός αποστολής και κωδικός εφαρμογής) και η διεύθυνση που επέλεξες για τη φόρμα. Κανένας άλλος λογαριασμός δεν γίνεται κάτοχος, οπότε κανείς δεν θα μπορεί να ανοίξει τις κάρτες «Ιστότοπος» και «Διακομιστής» ή να ετοιμάσει αρχειοθέτηση διακομιστή. Αν εγγραφείς ξανά, ο νέος λογαριασμός θα έχει νέο αναγνωριστικό λογαριασμού, που πρέπει να οριστεί ξανά ως DIARY_OWNER_ID στον διακομιστή.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Διαγνωστικά',
@@ -729,5 +731,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'Η παλαιότερη έκδοση που μπορεί να οριστεί εδώ είναι η {version}.',
   'settings.server.update.emailNotConfigured': 'Δεν στέλνεται e-mail όταν αλλάζει ένας κανόνας: η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»).',
   'settings.server.update.emailNoAddress': 'Δεν στέλνεται e-mail όταν αλλάζει ένας κανόνας: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (η κάρτα «Λογαριασμός»).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'Τα αρχεία της σελίδας Λήψεων βρίσκονται πλέον στην κάρτα «Ιστότοπος».',
+  'settings.site.title': 'Ιστότοπος',
+  'settings.site.intro':
+    'Ο ιστότοπος του Your Personal Diary: πού φτάνουν τα μηνύματα από τη φόρμα «Επικοινωνία» και τα αρχεία της σελίδας Λήψεων. Μόνο εσύ, ως κάτοχός του, βλέπεις αυτή την κάρτα.',
+  'settings.site.refreshed': 'Τα στοιχεία του ιστότοπου ενημερώθηκαν.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Η φόρμα «Επικοινωνία»',
+  'settings.site.contact.arrivesAt': 'Τα μηνύματα αυτής της φόρμας φτάνουν στη διεύθυνση: {address}',
+  'settings.site.contact.isPublished': 'Αυτή είναι η διεύθυνση που αναγράφεται στον ιστότοπο.',
+  'settings.site.contact.isOwn': 'Επέλεξες αυτή τη διεύθυνση στις {date}.',
+  'settings.site.contact.none':
+    'Δεν έχει οριστεί διεύθυνση, οπότε η φόρμα δεν μπορεί να παραδώσει μηνύματα: όποιος στέλνει ένα βλέπει μια σελίδα που λέει ότι δεν στάλθηκε.',
+  'settings.site.contact.savedUnreadable':
+    'Η διεύθυνση που επέλεξες δεν ήταν δυνατό να διαβαστεί στον διακομιστή, οπότε τα μηνύματα αυτής της φόρμας πηγαίνουν στη διεύθυνση που αναγράφεται στον ιστότοπο. Για να χρησιμοποιήσεις ξανά τη δική σου διεύθυνση, άλλαξέ την εδώ.',
+  'settings.site.contact.onlyFormNow':
+    'Εκεί πηγαίνουν μόνο τα μηνύματα αυτής της φόρμας. Ο ιστότοπος, η πολιτική απορρήτου, οι όροι χρήσης και οι σελίδες στα καταστήματα εφαρμογών εξακολουθούν να δείχνουν τη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
+  'settings.site.contact.keepReading':
+    'Όσοι γράφουν απευθείας σε εκείνη τη διεύθυνση (για παράδειγμα για να διαγράψουν έναν λογαριασμό ή με μια ερώτηση για το απόρρητο) εξακολουθούν να φτάνουν σε αυτήν, οπότε συνέχισε να διαβάζεις και εκείνο το γραμματοκιβώτιο.',
+  'settings.site.contact.sendingOff':
+    'Η φόρμα δεν μπορεί να στείλει μηνύματα τώρα: η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»). Μέχρι να ρυθμιστεί, όποιος στέλνει μήνυμα βλέπει μια σελίδα που λέει ότι δεν στάλθηκε, και η διεύθυνση δεν μπορεί να αλλάξει.',
+  'settings.site.contact.formOff':
+    'Η φόρμα είναι απενεργοποιημένη σε αυτόν τον διακομιστή: όποιος στέλνει μήνυμα βλέπει μια σελίδα που λέει ότι δεν στάλθηκε, και δεν στέλνεται τίποτα. Ενεργοποιείται ξανά στον ίδιο τον διακομιστή (DIARY_CONTACT_FORM· δες το εγχειρίδιο λειτουργίας).',
+  'settings.site.contact.olderServer': 'Για να αλλάξει η διεύθυνση αυτής της φόρμας, χρειάζεται νεότερη έκδοση του διακομιστή.',
+  'settings.site.contact.noAddress':
+    'Ο λογαριασμός σου δεν έχει διεύθυνση e-mail (η κάρτα «Λογαριασμός»), οπότε το e-mail για μια αλλαγή πηγαίνει μόνο στη διεύθυνση που αναγράφεται στον ιστότοπο.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Αλλαγή διεύθυνσης',
+  'settings.site.contact.formTitle': 'Νέα διεύθυνση για τη φόρμα',
+  'settings.site.contact.onlyFormNew':
+    'Στη νέα διεύθυνση θα πηγαίνουν μόνο τα μηνύματα αυτής της φόρμας. Ο ιστότοπος, η πολιτική απορρήτου, οι όροι χρήσης και οι σελίδες στα καταστήματα εφαρμογών θα συνεχίσουν να δείχνουν τη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
+  'settings.site.contact.newAddress': 'Νέα διεύθυνση',
+  'settings.site.contact.newAddressHint':
+    'Μόνο διεύθυνση Gmail (που τελειώνει σε @gmail.com). Σε αυτήν στέλνεται ένας κωδικός, και τα μηνύματα αρχίζουν να φτάνουν εκεί μόνο αφού πληκτρολογήσεις τον κωδικό εδώ.',
+  'settings.site.contact.duty':
+    'Επίλεξε ένα γραμματοκιβώτιο Gmail που διαβάζεις μόνο εσύ, και μην προωθείς την αλληλογραφία του σε άλλον πάροχο: αυτό υπόσχεται η πολιτική απορρήτου σε όσους γράφουν. Τα μηνύματα που έχουν ήδη φτάσει μένουν εκεί που είναι· απάντησέ τους από εκεί.',
+  'settings.site.contact.repeat': 'Νέα διεύθυνση ξανά',
+  'settings.site.contact.mismatch': 'Οι δύο διευθύνσεις δεν είναι ίδιες.',
+  'settings.site.contact.invalid': 'Πληκτρολόγησε μια έγκυρη διεύθυνση e-mail, για παράδειγμα name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'Μια διεύθυνση e-mail έχει μόνο αγγλικά γράμματα, ψηφία και λίγα σύμβολα. Έλεγξε ότι το πληκτρολόγιο είναι ρυθμισμένο στα αγγλικά.',
+  'settings.site.contact.notGmail':
+    'Εδώ μπορεί να χρησιμοποιηθεί μόνο διεύθυνση Gmail: η πολιτική απορρήτου αναφέρει ότι τα μηνύματα αυτής της φόρμας πηγαίνουν σε γραμματοκιβώτιο Gmail. Για άλλον πάροχο πρέπει πρώτα να αλλάξει η πολιτική απορρήτου, σε νέα έκδοση του ιστότοπου.',
+  'settings.site.contact.sameAsNow': 'Τα μηνύματα αυτής της φόρμας φτάνουν ήδη σε αυτή τη διεύθυνση.',
+  'settings.site.contact.noticeHint':
+    'Μετά από κάθε αλλαγή, στέλνεται σχετικό e-mail στη διεύθυνση του λογαριασμού σου και στη διεύθυνση που αναγράφεται στον ιστότοπο.',
+  'settings.site.contact.sendCode': 'Αποστολή κωδικού στη νέα διεύθυνση',
+  'settings.site.contact.cancelled': 'Δεν έγινε καμία αλλαγή.',
+  'settings.site.contact.codeFailed': 'Δεν ήταν δυνατή η αποστολή του κωδικού, οπότε δεν άλλαξε τίποτα. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Επιβεβαίωση της νέας διεύθυνσης',
+  'settings.site.contact.codeSent': 'Στάλθηκε κωδικός στη νέα διεύθυνση: {address}',
+  'settings.site.contact.codeUntil': 'Πληκτρολόγησέ τον εδώ έως τις {time} το αργότερο. Μέχρι να το κάνεις, τα μηνύματα συνεχίζουν να φτάνουν στη διεύθυνση παραπάνω.',
+  'settings.site.contact.noMail':
+    'Κανένα e-mail μετά από λίγα λεπτά; Έλεγξε και τον φάκελο ανεπιθύμητων. Αν η διεύθυνση είναι λάθος, επίλεξε «Ακύρωση αλλαγής» και ξεκίνα από την αρχή.',
+  'settings.site.contact.pendingNotYou':
+    'Δεν ζήτησες εσύ αυτή την αλλαγή; Επίλεξε «Ακύρωση αλλαγής» και άλλαξε τον κωδικό πρόσβασής σου (η κάρτα «Λογαριασμός»).',
+  'settings.site.contact.resend': 'Αποστολή του κωδικού ξανά',
+  'settings.site.contact.resent': 'Ο ίδιος κωδικός στάλθηκε ξανά. Μπορείς να τον πληκτρολογήσεις έως τις {time} το αργότερο.',
+  'settings.site.contact.cancelChange': 'Ακύρωση αλλαγής',
+  'settings.site.contact.changeCancelled': 'Η αλλαγή ακυρώθηκε. Τα μηνύματα συνεχίζουν να φτάνουν στη διεύθυνση παραπάνω.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Έγινε: τα μηνύματα αυτής της φόρμας φτάνουν πλέον στη διεύθυνση {address}.',
+  'settings.site.contact.checkIt': 'Για να δεις ότι λειτουργεί, στείλε στον εαυτό σου ένα μήνυμα με τη φόρμα «Επικοινωνία» του ιστότοπου.',
+  'settings.site.contact.publishedTyped':
+    'Αυτή είναι η διεύθυνση που αναγράφεται στον ιστότοπο, οπότε δεν χρειάστηκε κωδικός: τα μηνύματα αυτής της φόρμας φτάνουν ξανά εκεί.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Επιστροφή στη διεύθυνση του ιστότοπου',
+  'settings.site.contact.backTitle': 'Επιστροφή στη διεύθυνση του ιστότοπου;',
+  'settings.site.contact.backMessage': 'Τα μηνύματα αυτής της φόρμας θα φτάνουν ξανά στη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
+  'settings.site.contact.backConfirm': 'Επιστροφή',
+  'settings.site.contact.backDone': 'Έγινε: τα μηνύματα αυτής της φόρμας φτάνουν ξανά στη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
 };
 export default messages;

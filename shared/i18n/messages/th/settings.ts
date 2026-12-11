@@ -139,9 +139,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'บัญชีของคุณเป็นเจ้าของการเข้าถึงระยะไกลและอีเมลสำหรับรีเซ็ตรหัสผ่านบนคอมพิวเตอร์เครื่องนี้ เมื่อลบบัญชี ทั้งสองอย่างจะถูกปิดและการตั้งค่า (ที่อยู่และโทเค็น DuckDNS, ใบรับรอง, บัญชีผู้ส่งและรหัสผ่านสำหรับแอป) จะถูกลบ บัญชีที่เก่าที่สุดที่เหลืออยู่จะกลายเป็นเจ้าของและตั้งค่าใหม่ได้',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'บัญชีของคุณเป็นเจ้าของเซิร์ฟเวอร์ไดอารี่ เมื่อลบบัญชี อีเมลรีเซ็ตรหัสผ่านของทุกบัญชีจะหยุดส่ง และการตั้งค่าอีเมล (บัญชีผู้ส่งและรหัสผ่านสำหรับแอป) จะถูกลบ จะไม่มีบัญชีอื่นกลายเป็นเจ้าของ จึงไม่มีใครเปิดการ์ด "เซิร์ฟเวอร์" หรือเตรียมไฟล์เก็บถาวรของเซิร์ฟเวอร์ได้ หากคุณสมัครใช้งานใหม่ บัญชีใหม่จะได้รหัสบัญชีใหม่ และต้องตั้งค่า DIARY_OWNER_ID บนเซิร์ฟเวอร์เป็นรหัสนั้นอีกครั้ง',
+    'บัญชีของคุณเป็นเจ้าของเซิร์ฟเวอร์ไดอารี่ เมื่อลบบัญชี อีเมลรีเซ็ตรหัสผ่านของทุกบัญชีและข้อความจากแบบฟอร์ม "ติดต่อเรา" ของเว็บไซต์จะหยุดส่ง และการตั้งค่าอีเมล (บัญชีผู้ส่งและรหัสผ่านสำหรับแอป) รวมถึงที่อยู่ที่คุณเลือกไว้สำหรับแบบฟอร์มจะถูกลบ จะไม่มีบัญชีอื่นกลายเป็นเจ้าของ จึงไม่มีใครเปิดการ์ด "เว็บไซต์" และ "เซิร์ฟเวอร์" หรือเตรียมไฟล์เก็บถาวรของเซิร์ฟเวอร์ได้ หากคุณสมัครใช้งานใหม่ บัญชีใหม่จะได้รหัสบัญชีใหม่ และต้องตั้งค่า DIARY_OWNER_ID บนเซิร์ฟเวอร์เป็นรหัสนั้นอีกครั้ง',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'การวินิจฉัย',
@@ -674,5 +676,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'เวอร์ชันเก่าที่สุดที่ตั้งค่าได้ที่นี่คือ {version}',
   'settings.server.update.emailNotConfigured': 'จะไม่มีการส่งอีเมลเมื่อเปลี่ยนกฎ: ยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน")',
   'settings.server.update.emailNoAddress': 'จะไม่มีการส่งอีเมลเมื่อเปลี่ยนกฎ: บัญชีของคุณไม่มีที่อยู่อีเมล (การ์ด "บัญชี")',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'ไฟล์ของหน้า "ดาวน์โหลด" ย้ายไปอยู่ในการ์ด "เว็บไซต์" แล้ว',
+  'settings.site.title': 'เว็บไซต์',
+  'settings.site.intro':
+    'เว็บไซต์ของ Your Personal Diary: ที่อยู่ที่ข้อความจากแบบฟอร์ม "ติดต่อเรา" ส่งไปถึง และไฟล์ในหน้า "ดาวน์โหลด" มีเพียงคุณซึ่งเป็นเจ้าของเว็บไซต์เท่านั้นที่เห็นการ์ดนี้',
+  'settings.site.refreshed': 'อัปเดตข้อมูลของเว็บไซต์แล้ว',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'แบบฟอร์ม "ติดต่อเรา"',
+  'settings.site.contact.arrivesAt': 'ข้อความจากแบบฟอร์มนี้ส่งไปที่: {address}',
+  'settings.site.contact.isPublished': 'นี่คือที่อยู่ที่ระบุไว้บนเว็บไซต์',
+  'settings.site.contact.isOwn': 'คุณเลือกที่อยู่นี้เมื่อวันที่ {date}',
+  'settings.site.contact.none':
+    'ยังไม่ได้ตั้งค่าที่อยู่ แบบฟอร์มจึงส่งต่อข้อความไม่ได้: ทุกคนที่ส่งข้อความจะเห็นหน้าที่แจ้งว่าข้อความไม่ได้ถูกส่ง',
+  'settings.site.contact.savedUnreadable':
+    'เซิร์ฟเวอร์อ่านที่อยู่ที่คุณเลือกไว้ไม่ได้ ข้อความจากแบบฟอร์มนี้จึงส่งไปที่ที่อยู่ที่ระบุไว้บนเว็บไซต์ หากต้องการใช้ที่อยู่ของคุณอีกครั้ง ให้เปลี่ยนที่อยู่ที่นี่',
+  'settings.site.contact.onlyFormNow':
+    'เฉพาะข้อความจากแบบฟอร์มนี้เท่านั้นที่ส่งไปที่นั่น เว็บไซต์ นโยบายความเป็นส่วนตัว ข้อกำหนดการใช้งาน และหน้าร้านค้าแอปยังคงแสดงที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
+  'settings.site.contact.keepReading':
+    'ข้อความของผู้ที่เขียนถึงที่อยู่นั้นโดยตรง - เช่น เพื่อขอลบบัญชี หรือถามเรื่องความเป็นส่วนตัว - ยังคงส่งไปที่นั่น ดังนั้นโปรดอ่านกล่องจดหมายนั้นต่อไปด้วย',
+  'settings.site.contact.sendingOff':
+    'ขณะนี้แบบฟอร์มส่งข้อความไม่ได้: ยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน") จนกว่าจะตั้งค่า ทุกคนที่ส่งข้อความจะเห็นหน้าที่แจ้งว่าข้อความไม่ได้ถูกส่ง และเปลี่ยนที่อยู่ไม่ได้',
+  'settings.site.contact.formOff':
+    'แบบฟอร์มถูกปิดบนเซิร์ฟเวอร์นี้: ทุกคนที่ส่งข้อความจะเห็นหน้าที่แจ้งว่าข้อความไม่ได้ถูกส่ง และไม่มีการส่งสิ่งใด การเปิดอีกครั้งต้องทำบนเซิร์ฟเวอร์เอง (DIARY_CONTACT_FORM; ดูคู่มือการดูแลระบบ)',
+  'settings.site.contact.olderServer': 'การเปลี่ยนที่อยู่ของแบบฟอร์มนี้ต้องใช้เซิร์ฟเวอร์เวอร์ชันที่ใหม่กว่า',
+  'settings.site.contact.noAddress':
+    'บัญชีของคุณไม่มีที่อยู่อีเมล (การ์ด "บัญชี") อีเมลแจ้งการเปลี่ยนแปลงจึงส่งไปที่ที่อยู่ที่ระบุไว้บนเว็บไซต์เท่านั้น',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'เปลี่ยนที่อยู่',
+  'settings.site.contact.formTitle': 'ที่อยู่ใหม่สำหรับแบบฟอร์ม',
+  'settings.site.contact.onlyFormNew':
+    'เฉพาะข้อความจากแบบฟอร์มนี้เท่านั้นที่จะส่งไปที่ที่อยู่ใหม่ เว็บไซต์ นโยบายความเป็นส่วนตัว ข้อกำหนดการใช้งาน และหน้าร้านค้าแอปจะยังคงแสดงที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
+  'settings.site.contact.newAddress': 'ที่อยู่ใหม่',
+  'settings.site.contact.newAddressHint':
+    'ต้องเป็นที่อยู่ Gmail เท่านั้น (ลงท้ายด้วย @gmail.com) ระบบจะส่งรหัสไปที่ที่อยู่นั้น และข้อความจะเริ่มส่งไปที่นั่นหลังจากที่คุณพิมพ์รหัสที่นี่แล้วเท่านั้น',
+  'settings.site.contact.duty':
+    'โปรดเลือกกล่องจดหมาย Gmail ที่มีเพียงคุณอ่าน และอย่าส่งต่อจดหมายจากกล่องนั้นไปยังผู้ให้บริการอื่น: นโยบายความเป็นส่วนตัวสัญญาเรื่องนี้ไว้กับผู้ที่เขียนถึงเรา ข้อความที่มาถึงแล้วจะยังอยู่ที่เดิม โปรดตอบกลับจากที่นั่น',
+  'settings.site.contact.repeat': 'ที่อยู่ใหม่อีกครั้ง',
+  'settings.site.contact.mismatch': 'ที่อยู่ทั้งสองไม่ตรงกัน',
+  'settings.site.contact.invalid': 'โปรดใส่ที่อยู่อีเมลที่ถูกต้อง เช่น name@gmail.com',
+  'settings.site.contact.latinOnly':
+    'ที่อยู่อีเมลมีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และเครื่องหมายบางตัวเท่านั้น โปรดตรวจสอบว่าแป้นพิมพ์เป็นภาษาอังกฤษ',
+  'settings.site.contact.notGmail':
+    'ที่นี่ใช้ได้เฉพาะที่อยู่ Gmail: นโยบายความเป็นส่วนตัวระบุว่าข้อความจากแบบฟอร์มนี้ส่งไปที่กล่องจดหมาย Gmail หากต้องการใช้ผู้ให้บริการอื่น ต้องแก้ไขนโยบายความเป็นส่วนตัวก่อนในเว็บไซต์เวอร์ชันใหม่',
+  'settings.site.contact.sameAsNow': 'ข้อความจากแบบฟอร์มนี้ส่งไปที่ที่อยู่นี้อยู่แล้ว',
+  'settings.site.contact.noticeHint':
+    'หลังการเปลี่ยนแปลงทุกครั้ง จะมีอีเมลแจ้งเรื่องนี้ส่งไปที่ที่อยู่ของบัญชีคุณและที่อยู่ที่ระบุไว้บนเว็บไซต์',
+  'settings.site.contact.sendCode': 'ส่งรหัสไปที่ที่อยู่ใหม่',
+  'settings.site.contact.cancelled': 'ไม่มีการเปลี่ยนแปลง',
+  'settings.site.contact.codeFailed': 'ส่งรหัสไม่ได้ จึงไม่มีสิ่งใดเปลี่ยนแปลง {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'ยืนยันที่อยู่ใหม่',
+  'settings.site.contact.codeSent': 'ส่งรหัสไปที่ที่อยู่ใหม่แล้ว: {address}',
+  'settings.site.contact.codeUntil': 'โปรดพิมพ์รหัสที่นี่ภายในเวลา {time} จนกว่าคุณจะพิมพ์รหัส ข้อความจะยังคงส่งไปที่ที่อยู่ด้านบน',
+  'settings.site.contact.noMail':
+    'ผ่านไปสองสามนาทีแล้วยังไม่ได้รับอีเมลใช่ไหม? โปรดดูในโฟลเดอร์สแปมด้วย หากที่อยู่ไม่ถูกต้อง ให้เลือก "ยกเลิกการเปลี่ยนแปลง" แล้วเริ่มใหม่',
+  'settings.site.contact.pendingNotYou':
+    'คุณไม่ได้ขอการเปลี่ยนแปลงนี้ใช่ไหม? ให้เลือก "ยกเลิกการเปลี่ยนแปลง" และเปลี่ยนรหัสผ่านของคุณ (การ์ด "บัญชี")',
+  'settings.site.contact.resend': 'ส่งรหัสอีกครั้ง',
+  'settings.site.contact.resent': 'ส่งรหัสเดิมอีกครั้งแล้ว รหัสใช้ได้ถึงเวลา {time}',
+  'settings.site.contact.cancelChange': 'ยกเลิกการเปลี่ยนแปลง',
+  'settings.site.contact.changeCancelled': 'ยกเลิกการเปลี่ยนแปลงแล้ว ข้อความยังคงส่งไปที่ที่อยู่ด้านบน',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'เรียบร้อย: ตอนนี้ข้อความจากแบบฟอร์มนี้ส่งไปที่ {address}',
+  'settings.site.contact.checkIt': 'หากต้องการดูว่าใช้งานได้ ให้ลองส่งข้อความถึงตัวเองด้วยแบบฟอร์ม "ติดต่อเรา" บนเว็บไซต์',
+  'settings.site.contact.publishedTyped':
+    'นี่คือที่อยู่ที่ระบุไว้บนเว็บไซต์ จึงไม่ต้องใช้รหัส: ข้อความจากแบบฟอร์มนี้จะส่งไปที่นั่นอีกครั้ง',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'กลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์',
+  'settings.site.contact.backTitle': 'กลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์หรือไม่?',
+  'settings.site.contact.backMessage': 'ข้อความจากแบบฟอร์มนี้จะกลับไปส่งที่ที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
+  'settings.site.contact.backConfirm': 'กลับไปใช้',
+  'settings.site.contact.backDone': 'เรียบร้อย: ข้อความจากแบบฟอร์มนี้กลับไปส่งที่ที่อยู่ที่ระบุไว้บนเว็บไซต์แล้ว: {published}',
 };
 export default messages;

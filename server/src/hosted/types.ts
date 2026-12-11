@@ -9,6 +9,7 @@ import type { Locale } from '@shared/i18n';
 import type { ServerArchiveInfo, ServerArchiveResult, ServerDiskChange, ServerDiskInfo } from '@shared/types';
 import type { ServerDownloadPlatform, ServerDownloadResult, ServerDownloads, ServerDownloadUploadTicket } from '@shared/types';
 import type { AppPlatform, AppUpdateInfo, ServerAppUpdate } from '@shared/types';
+import type { ServerSiteContact, ServerSiteContactResult } from '@shared/types';
 import type { RegistrationMode } from '../config';
 
 /** The health answers of hosted mode (3.6). `strict` is what the external uptime monitor polls. */
@@ -141,7 +142,8 @@ export interface DownloadNotice {
 }
 
 /**
- * The files of the Downloads page, managed in the Server card (docs/server-tasks/SERVER-CARD-V2.md Part A), built by
+ * The files of the Downloads page, managed in the "Files on the Downloads page" part of the Website card (the Server
+ * card of apps before 1.3.0; docs/server-tasks/SERVER-CARD-V2.md Part A), built by
  * server/src/hosted/downloads.ts in the hosted composition only. The routes (routes/server-downloads.ts) check HTTPS,
  * the owner and the account password; everything else is checked here. Errors are `ApiError`s with the keys of
  * hosted/downloads-errors.ts.
@@ -196,6 +198,45 @@ export interface AppUpdateController {
   checkChange(body: Record<string, unknown>): AppUpdateChange;
   /** After the password: saves the change (atomically), sends the owner's e-mail, returns the new view (the 200 body). */
   change(change: AppUpdateChange, notice: DownloadNotice): Promise<ServerAppUpdate>;
+}
+
+/** A checked change of the address of the "Contact us" form (`SiteContactController.checkChange`): before the password. */
+export interface SiteContactChange {
+  /** The new address as the owner typed it, trimmed (`checkContactAddress` of shared/contact-address.ts passed). */
+  address: string;
+  /** True when it is the published address: then "change" goes back to it at once, as "reset" (no code). */
+  toPublished: boolean;
+}
+
+/**
+ * Where the messages of the website's "Contact us" form arrive (the Website card; docs/server-tasks/SITE-CARD.md),
+ * built by server/src/hosted/site-contact.ts in the hosted composition only: the owner's address on the data volume
+ * (<dataDir>/site/contact.json), confirmed with a code e-mailed to it, or the published address. The routes
+ * (routes/server-site.ts) check HTTPS, the owner, the address's shape, a code's shape and the account password;
+ * everything else is checked here. Errors are `ApiError`s with the keys of hosted/site-errors.ts, the 502 of
+ * `mailApiError` (mail/errors.ts) for a code e-mail that failed, and the 403 of the owner gate (hosted/owner.ts).
+ */
+export interface SiteContactController {
+  /** The address the form's messages go to now: the owner's while it belongs to the configured owner, else the published one (null = none). Never throws, never reads the disk; hosted/contact.ts reads it once per message. */
+  recipient(): string | null;
+  /** `GET /api/server/site/contact`; `ownerEmail` = the signed-in owner's account address ('' = none). */
+  view(ownerEmail: string): ServerSiteContact;
+  /** Before the password: not the address in use; the published address -> `toPublished` (not busy); otherwise sending set up, not busy, the limits. */
+  checkChange(address: string): SiteContactChange;
+  /** After the password: e-mails a code to the new address (a new waiting change), or - `toPublished` - goes back as `reset`. */
+  change(change: SiteContactChange, actorId: string, notice: DownloadNotice): Promise<ServerSiteContactResult>;
+  /** "Send the code again": the same code to the same address, its minutes restarted. No password. */
+  resend(notice: DownloadNotice): Promise<ServerSiteContactResult>;
+  /** The code of the waiting change (its shape already checked by the route: RESET_CODE_PATTERN): the new address in use. */
+  confirm(code: string, actorId: string, notice: DownloadNotice): Promise<ServerSiteContactResult>;
+  /** Forgets the waiting change - also while its code is being sent, and also when none waits (then nothing changes). */
+  cancel(ownerEmail: string): ServerSiteContactResult;
+  /** Before the password of "Back to the website's address": something to undo, not busy. */
+  checkReset(): void;
+  /** After the password: the published address in use (the file removed), a waiting change ended in the same step. */
+  reset(actorId: string, notice: DownloadNotice): Promise<ServerSiteContactResult>;
+  /** After account `userId` was deleted: forgets its waiting change and its address (memory first, then the file). True when it released something. */
+  releaseOwner(userId: string): boolean;
 }
 
 export interface HostedAppOptions {
@@ -257,6 +298,11 @@ export interface HostedAppOptions {
    * `ServerInfo.appUpdate` is never set and no request is refused (test apps built by hand).
    */
   appUpdate?: AppUpdateController;
+  /**
+   * Where the messages of the website's "Contact us" form arrive (the Website card; docs/server-tasks/SITE-CARD.md).
+   * Absent = `/api/server/site/contact*` answer 403 'server.site.unavailable' (test apps built by hand).
+   */
+  siteContact?: SiteContactController;
   /** When the server started (ISO); defaults to the listen info's `startedAt`. */
   startedAt?: string;
   /** Mounts /api/debug/proxy and /api/debug/crash (staging only). */

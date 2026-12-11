@@ -15,7 +15,7 @@ import * as api from '@/api';
 import { __resetConnectionForTests, ApiClientError, setServerInfo } from '@/api';
 import { LockContext } from '@/context/LockContext';
 import { trWith } from '@/i18n/runtime';
-import { serverAppUpdateFixture, serverDiskFixture, serverDownloadsFixture, serverStatusFixture } from '@/test/api-mock';
+import { serverAppUpdateFixture, serverDiskFixture, serverStatusFixture } from '@/test/api-mock';
 import { assertiveRegion, renderWithProviders, sampleUser } from '@/test/render';
 import { ServerSection } from './ServerSection';
 import { checkMinVersion, UPDATE_PASSWORD_ID, UPDATE_RESULT_ID, updateVersionId } from './ServerAppUpdate';
@@ -77,7 +77,6 @@ beforeEach(() => {
   vi.mocked(api.server.info).mockReset().mockResolvedValue({ ...hostedInfo });
   vi.mocked(api.server.getSettings).mockReset().mockResolvedValue({ ...ownerSettings });
   vi.mocked(api.server.status).mockReset().mockResolvedValue(serverStatusFixture());
-  vi.mocked(api.server.downloads.list).mockReset().mockResolvedValue(serverDownloadsFixture());
   vi.mocked(api.server.disk.get).mockReset().mockResolvedValue(serverDiskFixture());
   vi.mocked(api.server.appUpdate.get).mockReset().mockResolvedValue(serverAppUpdateFixture());
   vi.mocked(api.server.appUpdate.set).mockReset();
@@ -240,7 +239,8 @@ describe('the section', () => {
   it('a server without the routes (404) shows nothing of it; one that refuses them (403) shows its sentence', async () => {
     vi.mocked(api.server.appUpdate.get).mockRejectedValue(new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found.' }));
     const { unmount } = renderCard();
-    await screen.findByRole('heading', { level: 3, name: en('settings.server.downloads.title') });
+    // The files of the Downloads page are in the Website card now (app version 1.3.0): the archive part stands for the card.
+    await screen.findByRole('heading', { level: 3, name: en('settings.server.archive.title') });
     await waitFor(() => expect(api.server.appUpdate.get).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByTestId('server-app-update')).not.toBeInTheDocument());
     unmount();

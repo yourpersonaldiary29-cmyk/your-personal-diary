@@ -140,9 +140,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Contul tău este proprietarul accesului de la distanță și al e-mailului pentru resetarea parolei pe acest computer. La ștergere, ambele se opresc, iar setările lor (adresa și tokenul DuckDNS, certificatul, contul de trimitere și parola pentru aplicații) sunt șterse; cel mai vechi dintre conturile rămase devine proprietarul lor și le poate configura din nou.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Contul tău este proprietarul serverului jurnalului. La ștergere, e-mailurile pentru resetarea parolei nu mai sunt trimise pentru niciun cont, iar setările de e-mail (contul de trimitere și parola pentru aplicații) sunt șterse. Niciun alt cont nu devine proprietar, așa că nimeni nu va mai putea deschide cardul „Server” sau pregăti o arhivă a serverului. Dacă îți creezi din nou un cont, noul cont va avea un ID al contului nou, care trebuie setat din nou ca DIARY_OWNER_ID pe server.',
+    'Contul tău este proprietarul serverului jurnalului. La ștergere, nu mai sunt trimise nici e-mailurile pentru resetarea parolei pentru niciun cont, nici mesajele din formularul „Contactează-ne” de pe site, iar setările de e-mail (contul de trimitere și parola pentru aplicații) și adresa pe care ai ales-o pentru formular sunt șterse. Niciun alt cont nu devine proprietar, așa că nimeni nu va mai putea deschide cardurile „Site” și „Server” sau pregăti o arhivă a serverului. Dacă îți creezi din nou un cont, noul cont va avea un ID al contului nou, care trebuie setat din nou ca DIARY_OWNER_ID pe server.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnosticare',
@@ -685,5 +687,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'Cea mai veche versiune care poate fi setată aici este {version}.',
   'settings.server.update.emailNotConfigured': 'Nu se trimite niciun e-mail când se schimbă o regulă: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”).',
   'settings.server.update.emailNoAddress': 'Nu se trimite niciun e-mail când se schimbă o regulă: contul tău nu are o adresă de e-mail (cardul „Cont”).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'Fișierele de pe pagina Descărcări sunt acum în cardul „Site”.',
+  'settings.site.title': 'Site',
+  'settings.site.intro':
+    'Site-ul Your Personal Diary: adresa la care ajung mesajele din formularul „Contactează-ne” și fișierele de pe pagina Descărcări. Doar tu, ca proprietar, vezi acest card.',
+  'settings.site.refreshed': 'Datele site-ului au fost actualizate.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Formularul „Contactează-ne”',
+  'settings.site.contact.arrivesAt': 'Mesajele din acest formular ajung la: {address}',
+  'settings.site.contact.isPublished': 'Aceasta este adresa publicată pe site.',
+  'settings.site.contact.isOwn': 'Ai ales această adresă pe {date}.',
+  'settings.site.contact.none':
+    'Nu este setată nicio adresă, așa că formularul nu poate livra mesajele: oricine trimite un mesaj vede o pagină care spune că mesajul nu a fost trimis.',
+  'settings.site.contact.savedUnreadable':
+    'Adresa pe care ai ales-o nu a putut fi citită pe server, așa că mesajele din acest formular ajung la adresa publicată pe site. Ca să folosești din nou adresa ta, schimb-o aici.',
+  'settings.site.contact.onlyFormNow':
+    'Doar mesajele din acest formular ajung acolo. Site-ul, politica de confidențialitate, condițiile de utilizare și paginile din magazine afișează în continuare adresa publicată pe site: {published}',
+  'settings.site.contact.keepReading':
+    'Mesajele celor care scriu direct la acea adresă - de exemplu, ca să ceară ștergerea unui cont sau cu o întrebare despre confidențialitate - ajung tot acolo, așa că citește în continuare și acea căsuță de e-mail.',
+  'settings.site.contact.sendingOff':
+    'Formularul nu poate trimite mesaje acum: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”). Până când nu este configurată, oricine trimite un mesaj vede o pagină care spune că mesajul nu a fost trimis, iar adresa nu poate fi schimbată.',
+  'settings.site.contact.formOff':
+    'Formularul este dezactivat pe acest server: oricine trimite un mesaj vede o pagină care spune că mesajul nu a fost trimis și nu se trimite nimic. Se reactivează chiar pe server (DIARY_CONTACT_FORM; vezi manualul de operare).',
+  'settings.site.contact.olderServer': 'Pentru a schimba adresa acestui formular este nevoie de o versiune mai nouă a serverului.',
+  'settings.site.contact.noAddress':
+    'Contul tău nu are o adresă de e-mail (cardul „Cont”), așa că e-mailul despre o schimbare ajunge doar la adresa publicată pe site.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Schimbă adresa',
+  'settings.site.contact.formTitle': 'O adresă nouă pentru formular',
+  'settings.site.contact.onlyFormNew':
+    'Doar mesajele din acest formular vor ajunge la adresa nouă. Site-ul, politica de confidențialitate, condițiile de utilizare și paginile din magazine afișează în continuare adresa publicată pe site: {published}',
+  'settings.site.contact.newAddress': 'Adresa nouă',
+  'settings.site.contact.newAddressHint':
+    'Doar o adresă Gmail (care se termină cu @gmail.com). La ea se trimite un cod, iar mesajele încep să ajungă acolo abia după ce introduci codul aici.',
+  'settings.site.contact.duty':
+    'Alege o căsuță Gmail pe care o citești doar tu și nu redirecționa e-mailurile din ea către alt furnizor: politica de confidențialitate le promite asta celor care scriu. Mesajele care au ajuns deja rămân unde sunt; răspunde-le de acolo.',
+  'settings.site.contact.repeat': 'Adresa nouă, din nou',
+  'settings.site.contact.mismatch': 'Cele două adrese nu sunt identice.',
+  'settings.site.contact.invalid': 'Introdu o adresă de e-mail validă, de exemplu name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'O adresă de e-mail are doar litere fără diacritice (a-z), cifre și câteva semne. Elimină literele cu diacritice și verifică limba tastaturii.',
+  'settings.site.contact.notGmail':
+    'Aici se poate folosi doar o adresă Gmail: politica de confidențialitate spune că mesajele din acest formular ajung într-o căsuță Gmail. Pentru alt furnizor trebuie mai întâi schimbată politica de confidențialitate, într-o versiune nouă a site-ului.',
+  'settings.site.contact.sameAsNow': 'Mesajele din acest formular ajung deja la această adresă.',
+  'settings.site.contact.noticeHint':
+    'După fiecare schimbare, se trimite un e-mail despre ea la adresa contului tău și la adresa publicată pe site.',
+  'settings.site.contact.sendCode': 'Trimite un cod la adresa nouă',
+  'settings.site.contact.cancelled': 'Nu s-a făcut nicio schimbare.',
+  'settings.site.contact.codeFailed': 'Codul nu a putut fi trimis, așa că nu s-a schimbat nimic. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Confirmă adresa nouă',
+  'settings.site.contact.codeSent': 'Un cod a fost trimis la adresa nouă: {address}',
+  'settings.site.contact.codeUntil': 'Introdu-l aici până la ora {time}. Până când îl introduci, mesajele ajung în continuare la adresa de mai sus.',
+  'settings.site.contact.noMail':
+    'Nu a sosit niciun e-mail după câteva minute? Caută și în dosarul de spam. Dacă adresa este greșită, alege „Anulează schimbarea” și începe din nou.',
+  'settings.site.contact.pendingNotYou':
+    'Nu ai cerut această schimbare? Alege „Anulează schimbarea” și schimbă-ți parola (cardul „Cont”).',
+  'settings.site.contact.resend': 'Trimite codul din nou',
+  'settings.site.contact.resent': 'Același cod a fost trimis din nou. Este valabil până la ora {time}.',
+  'settings.site.contact.cancelChange': 'Anulează schimbarea',
+  'settings.site.contact.changeCancelled': 'Schimbarea a fost anulată. Mesajele ajung în continuare la adresa de mai sus.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Gata: mesajele din acest formular ajung acum la {address}.',
+  'settings.site.contact.checkIt': 'Ca să vezi că funcționează, trimite-ți un mesaj prin formularul „Contactează-ne” de pe site.',
+  'settings.site.contact.publishedTyped':
+    'Aceasta este adresa publicată pe site, așa că nu a fost nevoie de niciun cod: mesajele din acest formular ajung din nou acolo.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Revino la adresa publicată pe site',
+  'settings.site.contact.backTitle': 'Revii la adresa publicată pe site?',
+  'settings.site.contact.backMessage': 'Mesajele din acest formular vor ajunge din nou la adresa publicată pe site: {published}',
+  'settings.site.contact.backConfirm': 'Revino',
+  'settings.site.contact.backDone': 'Gata: mesajele din acest formular ajung din nou la adresa publicată pe site: {published}',
 };
 export default messages;

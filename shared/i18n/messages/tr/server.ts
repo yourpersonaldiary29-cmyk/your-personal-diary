@@ -569,10 +569,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Dosya kaydedilemedi, bu yüzden hiçbir şey yayımlanmadı. Lütfen daha sonra yeniden deneyin.',
   'server.email.downloads.published.subject': 'İndirmeler sayfasında bir dosya yayımlandı - Your Personal Diary',
   'server.email.downloads.published.body': 'Web sitesinin İndirmeler sayfasında bir kurulum dosyası yayımlandı. Zaman: {when}.',
-  'server.email.downloads.published.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin ve dosyayı Sunucu kartında kaldırın.',
+  'server.email.downloads.published.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin ve dosyayı Ayarlar bölümünde, "İndirmeler sayfasındaki dosyalar" kısmında kaldırın.',
   'server.email.downloads.removed.subject': 'İndirmeler sayfasından bir dosya kaldırıldı - Your Personal Diary',
   'server.email.downloads.removed.body': 'Web sitesinin İndirmeler sayfasından bir kurulum dosyası kaldırıldı. Zaman: {when}.',
-  'server.email.downloads.removed.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin. Dosyayı Sunucu kartında yeniden yayımlayabilirsiniz.',
+  'server.email.downloads.removed.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin. Dosyayı Ayarlar bölümünde, "İndirmeler sayfasındaki dosyalar" kısmında yeniden yayımlayabilirsiniz.',
   'server.email.downloads.platform': 'Sistem: {platform}',
   'server.email.downloads.version': 'Sürüm: {version}',
   'server.email.downloads.file': 'Dosya: {file}',
@@ -593,6 +593,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Zorunlu güncelleme kapatıldı - Your Personal Diary',
   'server.email.appUpdate.off.body': '{platform} için zorunlu güncelleme kapatıldı. Zaman: {when}. Tüm sürümler yeniden kullanılabilir.',
   'server.email.appUpdate.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin ve Sunucu kartındaki zorunlu güncellemeyi kontrol edin.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': '"Bize ulaşın" formunun adresini değiştirme bu sunucuda kullanılamıyor.',
+  'server.site.badBody': 'İstek okunamadı.',
+  'server.site.addressInvalid': 'Bu geçerli bir e-posta adresi değil.',
+  'server.site.addressLatinOnly': 'Bir e-posta adresinde yalnızca İngilizce harfler, rakamlar ve birkaç işaret bulunur. Klavyenin İngilizce olarak ayarlı olduğunu ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanmadığınızı kontrol edin.',
+  'server.site.notGmail': 'Burada yalnızca bir Gmail adresi kullanılabilir: gizlilik politikası bu formun mesajlarının bir Gmail posta kutusuna gittiğini söylüyor. Başka bir sağlayıcı için önce gizlilik politikasının web sitesinin yeni bir sürümünde değiştirilmesi gerekir.',
+  'server.site.sameAsNow': 'Bu formun mesajları zaten bu adrese geliyor.',
+  'server.site.alreadyPublished': 'Bu formun mesajları zaten web sitesinde yazan adrese geliyor.',
+  'server.site.passwordRequired': 'Hesap parolanızı girin.',
+  'server.site.wrongPassword': 'Parola yanlış.',
+  'server.site.sendingOff': 'Kod gönderilemiyor: e-posta gönderimi ayarlanmamış (Ayarlar > Parola sıfırlama e-postası).',
+  'server.site.busy': 'Şu anda bir kod gönderiliyor. Biraz bekleyin, sonra yeniden deneyin.',
+  'server.site.tooManyCodes': 'Bir saatte en fazla {max, plural, one {# kod} other {# kod}} gönderilebilir. {minutes, plural, one {# dakika} other {# dakika}} sonra yeniden deneyin.',
+  'server.site.tooManyCodesDay': '24 saatte en fazla {max, plural, one {# kod} other {# kod}} gönderilebilir. {hours, plural, one {# saat} other {# saat}} sonra yeniden deneyin.',
+  'server.site.noPending': 'Kod bekleyen bir değişiklik yok: değişiklik iptal edildi veya süresi doldu ya da sunucu yeniden başlatıldı. Hiçbir şey değişmedi. Yeniden denemek için "Adresi değiştir"i seçin.',
+  'server.site.expired': 'Kodun süresi doldu, bu yüzden değişiklik iptal edildi. Hiçbir şey değişmedi. Yeniden denemek için "Adresi değiştir"i seçin.',
+  'server.site.codeMalformed': 'Kod 6 haneden oluşur.',
+  'server.site.codeWrong': 'Kod doğru değil. Değişiklik iptal edilmeden önce {left, plural, one {# deneme hakkınız} other {# deneme hakkınız}} kaldı.',
+  'server.site.codeWrongLast': 'Kod {max} kez yanlış girildi, bu yüzden değişiklik iptal edildi. Hiçbir şey değişmedi. Yeniden denemek için "Adresi değiştir"i seçin.',
+  'server.site.noResendsLeft': 'Bu değişiklik için kod artık yeniden gönderilemez. E-posta gelmezse değişikliği iptal edin ve adresi kontrol edin.',
+  'server.site.failed': 'Adres kaydedilemedi, bu yüzden hiçbir şey değişmedi. Lütfen daha sonra yeniden deneyin.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': '"Bize ulaşın" formu için kod - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Your Personal Diary web sitesinin ({url}) sahibi, sitedeki "Bize ulaşın" formunun mesajlarının bu e-posta adresine gelmesini istedi.',
+  'server.email.siteContact.code.codeIntro': 'Bu adresi onaylamak için bu kodu Ayarlar bölümündeki "Web sitesi" kartına yazın:',
+  'server.email.siteContact.code.expiry': 'Kod {minutes} dakika geçerlidir.',
+  'server.email.siteContact.code.ignore': 'Bunu siz istemediyseniz bu e-postayı yok sayın; hiçbir şey değişmeyecek ve bu adrese mesaj gönderilmeyecek.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': '"Bize ulaşın" formunun adresi değiştirildi - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Web sitesindeki "Bize ulaşın" formu için yeni bir adres belirlendi. Zaman: {when}. Formun mesajları artık şu adrese geliyor:',
+  'server.email.siteContact.changed.publishedBody': 'Web sitesindeki "Bize ulaşın" formu yeniden web sitesinde yazan adrese döndürüldü. Zaman: {when}. Formun mesajları artık şu adrese geliyor:',
+  'server.email.siteContact.changed.notYou': 'Bunu siz yapmadıysanız parolanızı hemen değiştirin (Ayarlar > Hesap). Sonra Ayarlar bölümündeki "Web sitesi" kartında adresi kontrol edin veya orada "Web sitesinde yazan adrese dön"ü seçin.',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Disk büyütme bu sunucuda kullanılamıyor.',
   'server.disk.badBody': 'Disk isteği okunamadı.',

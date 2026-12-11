@@ -144,9 +144,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Tvůj účet je vlastníkem vzdáleného přístupu i e-mailu pro obnovení hesla na tomto počítači. Jeho smazáním se obojí vypne a jejich nastavení (adresa a token DuckDNS, certifikát, odesílací účet a heslo aplikace) se vymaže; jejich vlastníkem se stane nejstarší ze zbývajících účtů a může je nastavit znovu.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Tvůj účet je vlastníkem serveru deníku. Jeho smazáním se zastaví e-maily pro obnovení hesla pro všechny účty a nastavení e-mailu (odesílací účet a heslo aplikace) se vymaže. Žádný jiný účet se vlastníkem nestane, takže nikdo nebude moci otevřít kartu „Server“ ani připravit archiv serveru. Pokud se zaregistruješ znovu, nový účet dostane nové ID účtu, které bude nutné na serveru znovu nastavit jako DIARY_OWNER_ID.',
+    'Tvůj účet je vlastníkem serveru deníku. Jeho smazáním se zastaví e-maily pro obnovení hesla pro všechny účty i zprávy z formuláře „Napiš nám“ na webu a vymaže se nastavení e-mailu (odesílací účet a heslo aplikace) i adresa zvolená pro formulář. Žádný jiný účet se vlastníkem nestane, takže nikdo nebude moci otevřít karty „Web“ a „Server“ ani připravit archiv serveru. Pokud se zaregistruješ znovu, nový účet dostane nové ID účtu, které bude nutné na serveru znovu nastavit jako DIARY_OWNER_ID.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnostika',
@@ -702,5 +704,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'Nejstarší verze, kterou zde lze nastavit, je {version}.',
   'settings.server.update.emailNotConfigured': 'Při změně pravidla se neposílá žádný e-mail: odesílání e-mailů není nastavené (karta „E-mail pro obnovení hesla“).',
   'settings.server.update.emailNoAddress': 'Při změně pravidla se neposílá žádný e-mail: tvůj účet nemá e-mailovou adresu (karta „Účet“).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'Soubory ze stránky Ke stažení jsou teď na kartě „Web“.',
+  'settings.site.title': 'Web',
+  'settings.site.intro':
+    'Web aplikace Your Personal Diary: kam chodí zprávy z jeho formuláře „Napiš nám“ a jaké soubory nabízí jeho stránka Ke stažení. Tuto kartu vidíš jen ty jako jeho vlastník.',
+  'settings.site.refreshed': 'Údaje o webu byly aktualizovány.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Formulář „Napiš nám“',
+  'settings.site.contact.arrivesAt': 'Zprávy z tohoto formuláře chodí na adresu: {address}',
+  'settings.site.contact.isPublished': 'Je to adresa uvedená na webu.',
+  'settings.site.contact.isOwn': 'Tuto adresu máš nastavenou od {date}.',
+  'settings.site.contact.none':
+    'Není nastavená žádná adresa, takže formulář nemůže doručovat zprávy: každý, kdo nějakou pošle, uvidí stránku s oznámením, že nebyla odeslána.',
+  'settings.site.contact.savedUnreadable':
+    'Tvou zvolenou adresu se na serveru nepodařilo přečíst, proto zprávy z tohoto formuláře chodí na adresu uvedenou na webu. Chceš-li znovu používat svou adresu, změň ji tady.',
+  'settings.site.contact.onlyFormNow':
+    'Chodí tam jen zprávy z tohoto formuláře. Web, zásady ochrany osobních údajů, podmínky používání a stránky v obchodech s aplikacemi dál zobrazují adresu uvedenou na webu: {published}',
+  'settings.site.contact.keepReading':
+    'Zprávy od lidí, kteří na tu adresu píšou přímo (například kvůli smazání účtu nebo s dotazem k ochraně soukromí), tam chodí dál, takže tu schránku čti i nadále.',
+  'settings.site.contact.sendingOff':
+    'Formulář teď nemůže posílat zprávy: odesílání e-mailů není nastavené (karta „E-mail pro obnovení hesla“). Dokud nebude, každý, kdo pošle zprávu, uvidí stránku s oznámením, že nebyla odeslána, a adresu nelze změnit.',
+  'settings.site.contact.formOff':
+    'Formulář je na tomto serveru vypnutý: každý, kdo pošle zprávu, uvidí stránku s oznámením, že nebyla odeslána, a nic se neodešle. Znovu se zapíná přímo na serveru (DIARY_CONTACT_FORM; viz provozní příručka).',
+  'settings.site.contact.olderServer': 'Ke změně adresy tohoto formuláře je potřeba novější verze serveru.',
+  'settings.site.contact.noAddress':
+    'Tvůj účet nemá e-mailovou adresu (karta „Účet“), takže e-mail o změně přijde jen na adresu uvedenou na webu.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Změnit adresu',
+  'settings.site.contact.formTitle': 'Nová adresa pro formulář',
+  'settings.site.contact.onlyFormNew':
+    'Na novou adresu budou chodit jen zprávy z tohoto formuláře. Web, zásady ochrany osobních údajů, podmínky používání a stránky v obchodech s aplikacemi budou dál zobrazovat adresu uvedenou na webu: {published}',
+  'settings.site.contact.newAddress': 'Nová adresa',
+  'settings.site.contact.newAddressHint':
+    'Jen adresa Gmail (končící na @gmail.com). Pošle se na ni kód a zprávy na ni začnou chodit až poté, co sem kód zadáš.',
+  'settings.site.contact.duty':
+    'Zvol schránku Gmail, kterou čteš jen ty, a nepřeposílej z ní poštu k jinému poskytovateli: zásady ochrany osobních údajů to slibují lidem, kteří píšou. Zprávy, které už přišly, zůstanou tam, kde jsou; odpovídej na ně odtamtud.',
+  'settings.site.contact.repeat': 'Nová adresa znovu',
+  'settings.site.contact.mismatch': 'Adresy se neshodují.',
+  'settings.site.contact.invalid': 'Zadej platnou e-mailovou adresu, například name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'E-mailová adresa obsahuje jen anglická písmena, číslice a několik znaků. Zkontroluj, že máš klávesnici přepnutou na angličtinu.',
+  'settings.site.contact.notGmail':
+    'Tady lze použít jen adresu Gmail: zásady ochrany osobních údajů uvádějí, že zprávy z tohoto formuláře chodí do schránky Gmail. Jiný poskytovatel vyžaduje nejdřív změnu zásad ochrany osobních údajů, v nové verzi webu.',
+  'settings.site.contact.sameAsNow': 'Zprávy z tohoto formuláře už na tuto adresu chodí.',
+  'settings.site.contact.noticeHint':
+    'Po každé změně přijde e-mail o ní na adresu tvého účtu a na adresu uvedenou na webu.',
+  'settings.site.contact.sendCode': 'Poslat kód na novou adresu',
+  'settings.site.contact.cancelled': 'Nic se nezměnilo.',
+  'settings.site.contact.codeFailed': 'Kód se nepodařilo odeslat, proto se nic nezměnilo. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Potvrzení nové adresy',
+  'settings.site.contact.codeSent': 'Na novou adresu byl odeslán kód: {address}',
+  'settings.site.contact.codeUntil': 'Zadej ho sem do {time}. Dokud ho nezadáš, zprávy dál chodí na adresu uvedenou výše.',
+  'settings.site.contact.noMail':
+    'Ani po několika minutách žádný e-mail? Podívej se i do složky se spamem. Pokud je adresa špatně, zvol „Zrušit změnu“ a začni znovu.',
+  'settings.site.contact.pendingNotYou':
+    'Nepochází tato změna od tebe? Zvol „Zrušit změnu“ a změň heslo (karta „Účet“).',
+  'settings.site.contact.resend': 'Poslat kód znovu',
+  'settings.site.contact.resent': 'Stejný kód byl odeslán znovu. Platí do {time}.',
+  'settings.site.contact.cancelChange': 'Zrušit změnu',
+  'settings.site.contact.changeCancelled': 'Změna byla zrušena. Zprávy dál chodí na adresu uvedenou výše.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Hotovo: zprávy z tohoto formuláře teď chodí na {address}.',
+  'settings.site.contact.checkIt': 'Chceš-li ověřit, že to funguje, pošli si zprávu formulářem „Napiš nám“ na webu.',
+  'settings.site.contact.publishedTyped':
+    'Je to adresa uvedená na webu, takže kód nebyl potřeba: zprávy z tohoto formuláře na ni opět chodí.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Zpět na adresu webu',
+  'settings.site.contact.backTitle': 'Vrátit se k adrese webu?',
+  'settings.site.contact.backMessage': 'Zprávy z tohoto formuláře budou znovu chodit na adresu uvedenou na webu: {published}',
+  'settings.site.contact.backConfirm': 'Vrátit se',
+  'settings.site.contact.backDone': 'Hotovo: zprávy z tohoto formuláře znovu chodí na adresu uvedenou na webu: {published}',
 };
 export default messages;

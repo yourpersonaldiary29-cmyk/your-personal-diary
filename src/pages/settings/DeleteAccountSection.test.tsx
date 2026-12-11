@@ -334,8 +334,10 @@ describe('DeleteAccountSection', () => {
       const line = within(dialog).getByText(ST.deleteAccountOwnerHosted);
       expect(dialog.getAttribute('aria-describedby')?.split(' ')).toContain(line.id);
       for (const local of localLines()) expect(within(dialog).queryByText(local)).not.toBeInTheDocument();
-      // The English source: nothing about "this computer" or a next-oldest owner; the Server card and the variable.
+      // The English source: nothing about "this computer" or a next-oldest owner; the two owner cards (Website and
+      // Server, by their titles) and the variable.
       expect(ST.deleteAccountOwnerHosted).not.toMatch(/computer|oldest/i);
+      expect(ST.deleteAccountOwnerHosted).toContain('"Website"');
       expect(ST.deleteAccountOwnerHosted).toContain('"Server"');
       expect(ST.deleteAccountOwnerHosted).toContain('DIARY_OWNER_ID');
     });
@@ -346,7 +348,8 @@ describe('DeleteAccountSection', () => {
       const { dialog } = await openDialog(user);
       const line = within(dialog).getByText(ST.deleteAccountOwnerHosted);
       expect(line.textContent).not.toBe(trWith('en')('settings.deleteAccount.ownerHosted'));
-      expect(line).toHaveTextContent('כרטיס "שרת"');
+      // The two owner cards by their Hebrew titles ("Website" and "Server").
+      expect(line).toHaveTextContent('הכרטיסים "אתר" ו"שרת"');
       expect(line).toHaveTextContent('DIARY_OWNER_ID');
       expect(line.textContent).not.toContain('במחשב הזה');
       expect(line.textContent).not.toContain('הוותיק');

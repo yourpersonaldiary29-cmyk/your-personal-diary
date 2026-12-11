@@ -65,6 +65,11 @@ import type {
   ServerDownloadUploadTicket,
   ServerInfo,
   ServerSettings,
+  ServerSiteContact,
+  ServerSiteContactChange,
+  ServerSiteContactConfirm,
+  ServerSiteContactReset,
+  ServerSiteContactResult,
   ServerStatus,
   SessionInfo,
   StatsOverview,
@@ -183,6 +188,34 @@ export const server = {
       requestRawUpload<ServerDownloadResult>(`/api/server/downloads/upload/${encodeURIComponent(token)}`, file, options),
     /** POST /api/server/downloads/remove (with the account password) -> the removed file and the list. */
     remove: (body: ServerDownloadRemoveRequest) => request<ServerDownloadResult>('/api/server/downloads/remove', { method: 'POST', body }),
+  },
+  /**
+   * Where the messages of the website's "Contact us" form arrive (the owner's "Website" card,
+   * src/pages/settings/SiteSection.tsx; docs/server-tasks/SITE-CARD.md), for the owner only and over HTTPS only,
+   * like the downloads (a hosted server built without it: 403 'server.site.unavailable'; a server from before it:
+   * 404). A new address takes effect only after the code e-mailed to it is typed here: `contactChange` (the new
+   * address and the account password) sends the code and answers the view with `pending` set, or - for the
+   * address written on the website - goes back to it at once. `contactConfirm` (the code), `contactResend` and
+   * `contactCancel` work from every sign-in of the owner; `contactReset` (the account password) goes back to the
+   * address written on the website. Every POST answers the view after the action and, when a change took effect,
+   * what happened to the e-mail about it (`email`, otherwise null).
+   */
+  site: {
+    /** The address in use, where it comes from, a change waiting for its code, sending and the form (GET /api/server/site/contact). */
+    contact: (signal?: AbortSignal) => request<ServerSiteContact>('/api/server/site/contact', { signal }),
+    /** POST /api/server/site/contact/change -> a code sent to the new address (or the address written on the website in use again). */
+    contactChange: (body: ServerSiteContactChange) =>
+      request<ServerSiteContactResult>('/api/server/site/contact/change', { method: 'POST', body }),
+    /** POST /api/server/site/contact/resend -> the same code sent again, its time restarted. */
+    contactResend: () => request<ServerSiteContactResult>('/api/server/site/contact/resend', { method: 'POST' }),
+    /** POST /api/server/site/contact/confirm -> the new address in use. */
+    contactConfirm: (body: ServerSiteContactConfirm) =>
+      request<ServerSiteContactResult>('/api/server/site/contact/confirm', { method: 'POST', body }),
+    /** POST /api/server/site/contact/cancel -> the waiting change dropped (also when none waits). */
+    contactCancel: () => request<ServerSiteContactResult>('/api/server/site/contact/cancel', { method: 'POST' }),
+    /** POST /api/server/site/contact/reset -> the address written on the website in use again. */
+    contactReset: (body: ServerSiteContactReset) =>
+      request<ServerSiteContactResult>('/api/server/site/contact/reset', { method: 'POST', body }),
   },
   /**
    * The disk of the hosted server (Part B), for the owner only (a hosted server built without it: 403

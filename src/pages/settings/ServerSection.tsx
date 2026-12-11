@@ -28,14 +28,15 @@
  * passphrase is needed to restore and cannot be recovered. Passwords live in this component's state only
  * while the form is open; locking the app (Ctrl+L), Cancel, success or leaving the page forgets them.
  *
- * Files on the Downloads page (ServerDownloads.tsx, docs/server-tasks/SERVER-CARD-V2.md A4): the
- * installation files the public site offers per system, each with Remove, and "Publish a new version"
- * with an upload progress bar. Disk size (ServerDisk.tsx, B3): enlarging the disk with its monthly
- * cost, the steps of the change as they happen and, when needed, "Restart the server now"; when the
- * button is not set up, the reason and the PowerShell line that sets it up. Required update
- * (ServerAppUpdate.tsx, app version 1.1.0): per platform the oldest version of the app that may still be
- * used, with Save / Turn off and the account password. All three read their own state once the status is
- * there, and again with Refresh.
+ * Files on the Downloads page (ServerDownloads.tsx, docs/server-tasks/SERVER-CARD-V2.md A4): since app
+ * version 1.3.0 a part of the Website card (SiteSection.tsx), which sits right above this card; where the
+ * part used to be, one sentence says so (`settings.server.siteMoved`). The part is never rendered twice: two
+ * upload forms would share the server's one upload token. Required update (ServerAppUpdate.tsx, app version
+ * 1.1.0): per platform the oldest version of the app that may still be used, with Save / Turn off and the
+ * account password. Disk size (ServerDisk.tsx, B3): enlarging the disk with its monthly cost, the steps of
+ * the change as they happen and, when needed, "Restart the server now"; when the button is not set up, the
+ * reason and the PowerShell line that sets it up. Both read their own state once the status is there, and
+ * again with Refresh.
  *
  * Deletion request by e-mail (DeletionRequest.tsx, docs/android-tasks/ADMIN-TOOL.md item 3): the last
  * part of the card builds the two commands of the operator tool (find, then delete --confirm) for the
@@ -71,7 +72,6 @@ import { CommandBlock } from './CommandBlock';
 import { DeletionRequest } from './DeletionRequest';
 import { ServerAppUpdate } from './ServerAppUpdate';
 import { ServerDisk } from './ServerDisk';
-import { ServerDownloads } from './ServerDownloads';
 import { SVT, formatServerBytes, formatUptime } from './serverTexts';
 import { ST } from './texts';
 import { useOwnerAccess } from './useOwnerCard';
@@ -197,7 +197,7 @@ function ServerCard({ publicUrl }: { publicUrl?: string }) {
   const [refused, setRefused] = useState(false);
   /** When the status on screen was read (Date.now), for the time the next archive is accepted. */
   const [readAt, setReadAt] = useState(() => Date.now());
-  /** Counts the presses of Refresh: the downloads and the disk parts read their state again with it. */
+  /** Counts the presses of Refresh: the required-update and the disk parts read their state again with it. */
   const [refreshCount, setRefreshCount] = useState(0);
   const announceRefresh = useRef(false);
   const load = useApi((signal) => serverApi.status(signal), [], {
@@ -543,7 +543,10 @@ function ServerCard({ publicUrl }: { publicUrl?: string }) {
           )}
         </section>
 
-        <ServerDownloads refresh={refreshCount} />
+        {/* The files of the Downloads page moved to the Website card (SiteSection.tsx, right above this card). */}
+        <p className="server-card__part" data-testid="server-site-moved">
+          {SVT.siteMoved}
+        </p>
         <ServerAppUpdate refresh={refreshCount} />
         <ServerDisk refresh={refreshCount} />
 

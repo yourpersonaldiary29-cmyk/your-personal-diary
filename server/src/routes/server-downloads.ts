@@ -1,5 +1,6 @@
 /**
- * Hosted mode: the files of the Downloads page in the owner's Server card (docs/server-tasks/SERVER-CARD-V2.md Part A).
+ * Hosted mode: the files of the Downloads page in the "Files on the Downloads page" part of the owner's Website card -
+ * the Server card of apps before 1.3.0, which call the same four routes (docs/server-tasks/SERVER-CARD-V2.md Part A).
  * Owner only and HTTPS only, exactly like the other owner routes (routes/server-status.ts): a stranger learns nothing.
  *
  *   GET  /api/server/downloads                  -> ServerDownloads: the merged list per platform and the limits

@@ -139,9 +139,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Your account owns remote access and the e-mail for password reset on this computer. Deleting it turns both off and erases their settings (DuckDNS address and token, certificate, sending account and App Password); the oldest remaining account becomes their owner and can set them up again.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Your account is the owner of the diary server. Deleting it stops the password reset e-mails for all accounts and erases the e-mail settings (sending account and App Password). No other account becomes the owner, so nobody can open the "Server" card or prepare a server archive. If you register again, your new account gets a new account ID, and DIARY_OWNER_ID must be set to it on the server again.',
+    'Your account is the owner of the diary server. Deleting it stops the password reset e-mails for all accounts and the messages of the website\'s "Contact us" form, and erases the e-mail settings (sending account and App Password) and the address you chose for the form. No other account becomes the owner, so nobody can open the "Website" and "Server" cards or prepare a server archive. If you register again, your new account gets a new account ID, and DIARY_OWNER_ID must be set to it on the server again.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnostics',
@@ -588,7 +590,8 @@ const messages: Record<string, string> = {
   'settings.server.downloads.busy': 'Another file is being uploaded right now.',
   'settings.server.downloads.published': 'Version {version} for {platform} is now on the Downloads page.',
   'settings.server.downloads.removedOlder': 'Removed from the page at the same time: {versions}.',
-  // What happened to the e-mail about an action of the Server card (the files above, the disk below)
+  // What happened to the e-mail about an action of an owner card: the files above and the disk below, and a change of
+  // the address of the "Contact us" form (the Website card, settings.site.contact.*)
   'settings.server.email.sent': 'An e-mail about it was sent to your account address.',
   'settings.server.email.notConfigured': 'No e-mail was sent about it: sending e-mail is not set up (the "E-mail for password reset" card).',
   'settings.server.email.noAddress': 'No e-mail was sent about it: your account has no e-mail address (the Account card).',
@@ -674,5 +677,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'The oldest version that can be set here is {version}.',
   'settings.server.update.emailNotConfigured': 'No e-mail is sent when a rule is changed: sending e-mail is not set up (the "E-mail for password reset" card).',
   'settings.server.update.emailNoAddress': 'No e-mail is sent when a rule is changed: your account has no e-mail address (the Account card).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'The files of the Downloads page are now in the "Website" card.',
+  'settings.site.title': 'Website',
+  'settings.site.intro':
+    'The website of Your Personal Diary: where the messages of its "Contact us" form arrive, and the files of its Downloads page. Only you, as its owner, see this card.',
+  'settings.site.refreshed': 'The details of the website were updated.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'The "Contact us" form',
+  'settings.site.contact.arrivesAt': 'The messages of this form arrive at: {address}',
+  'settings.site.contact.isPublished': 'This is the address written on the website.',
+  'settings.site.contact.isOwn': 'You chose this address on {date}.',
+  'settings.site.contact.none':
+    'No address is set, so the form cannot deliver messages: everyone who sends one sees a page saying that it was not sent.',
+  'settings.site.contact.savedUnreadable':
+    'The address you chose could not be read on the server, so the messages of this form go to the address written on the website. To use your address again, change it here.',
+  'settings.site.contact.onlyFormNow':
+    'Only the messages of this form go there. The website, the privacy policy, the terms of use and the store pages still show the address written on the website: {published}',
+  'settings.site.contact.keepReading':
+    'People who write to that address directly - for example to delete an account, or with a question about privacy - still reach it, so keep reading that mailbox too.',
+  'settings.site.contact.sendingOff':
+    'The form cannot send messages now: sending e-mail is not set up (the "E-mail for password reset" card). Until it is, everyone who sends a message sees a page saying that it was not sent, and the address cannot be changed.',
+  'settings.site.contact.formOff':
+    'The form is switched off on this server: everyone who sends a message sees a page saying that it was not sent, and nothing is sent. It is switched on again on the server itself (DIARY_CONTACT_FORM; see the runbook).',
+  'settings.site.contact.olderServer': 'Changing the address of this form needs a newer version of the server.',
+  'settings.site.contact.noAddress':
+    'Your account has no e-mail address (the Account card), so the e-mail about a change goes only to the address written on the website.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Change the address',
+  'settings.site.contact.formTitle': 'A new address for the form',
+  'settings.site.contact.onlyFormNew':
+    'Only the messages of this form will go to the new address. The website, the privacy policy, the terms of use and the store pages keep showing the address written on the website: {published}',
+  'settings.site.contact.newAddress': 'New address',
+  'settings.site.contact.newAddressHint':
+    'Only a Gmail address (ending in @gmail.com). A code is sent to it, and the messages start arriving there only after you type the code here.',
+  'settings.site.contact.duty':
+    'Choose a Gmail mailbox that only you read, and do not forward its mail to another provider: the privacy policy promises this to the people who write. Messages that already arrived stay where they are; answer them from there.',
+  'settings.site.contact.repeat': 'New address again',
+  'settings.site.contact.mismatch': 'The two addresses are not the same.',
+  'settings.site.contact.invalid': 'Enter a valid e-mail address, for example name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'An e-mail address has only English letters, digits and a few signs. Check that the keyboard is set to English.',
+  'settings.site.contact.notGmail':
+    'Only a Gmail address can be used here: the privacy policy says that the messages of this form go to a Gmail mailbox. Another provider needs a change of the privacy policy first, in a new version of the website.',
+  'settings.site.contact.sameAsNow': 'The messages of this form already arrive at this address.',
+  'settings.site.contact.noticeHint':
+    'After every change, an e-mail about it goes to your account address and to the address written on the website.',
+  'settings.site.contact.sendCode': 'Send a code to the new address',
+  'settings.site.contact.cancelled': 'No change was made.',
+  'settings.site.contact.codeFailed': 'The code could not be sent, so nothing changed. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Confirm the new address',
+  'settings.site.contact.codeSent': 'A code was sent to the new address: {address}',
+  'settings.site.contact.codeUntil': 'Type it here by {time}. Until you do, the messages still arrive at the address above.',
+  'settings.site.contact.noMail':
+    'No e-mail after a few minutes? Look in the spam folder too. If the address is wrong, select "Cancel the change" and start again.',
+  'settings.site.contact.pendingNotYou':
+    'Did not ask for this change? Select "Cancel the change" and change your password (the Account card).',
+  'settings.site.contact.resend': 'Send the code again',
+  'settings.site.contact.resent': 'The same code was sent again. It works until {time}.',
+  'settings.site.contact.cancelChange': 'Cancel the change',
+  'settings.site.contact.changeCancelled': 'The change was cancelled. The messages still arrive at the address above.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Done: the messages of this form now arrive at {address}.',
+  'settings.site.contact.checkIt': 'To see it work, send yourself a message with the "Contact us" form on the website.',
+  'settings.site.contact.publishedTyped':
+    'This is the address written on the website, so no code was needed: the messages of this form arrive there again.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': "Back to the website's address",
+  'settings.site.contact.backTitle': "Go back to the website's address?",
+  'settings.site.contact.backMessage': 'The messages of this form will arrive again at the address written on the website: {published}',
+  'settings.site.contact.backConfirm': 'Go back',
+  'settings.site.contact.backDone': 'Done: the messages of this form arrive again at the address written on the website: {published}',
 };
 export default messages;

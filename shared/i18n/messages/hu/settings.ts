@@ -145,9 +145,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'A fiókod a távoli hozzáférés és a jelszó-visszaállító e-mail tulajdonosa ezen a számítógépen. Törlésekor mindkettő kikapcsol, a beállításaik (DuckDNS-cím és -token, tanúsítvány, küldő fiók és alkalmazásjelszó) pedig törlődnek; a megmaradt fiókok közül a legrégebbi lesz a tulajdonosuk, és újra beállíthatja őket.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'A fiókod a napló szerverének tulajdonosa. Törlésekor a jelszó-visszaállító e-mailek küldése minden fiók számára leáll, az e-mail beállításai (küldő fiók és alkalmazásjelszó) pedig törlődnek. Egyetlen másik fiók sem lesz tulajdonos, így senki sem tudja majd megnyitni a „Szerver” kártyát, és szerverarchívumot sem lehet készíteni. Ha újra regisztrálsz, az új fiókod új fiókazonosítót kap, és a szerveren újra erre kell állítani a DIARY_OWNER_ID értékét.',
+    'A fiókod a napló szerverének tulajdonosa. Törlésekor leáll a jelszó-visszaállító e-mailek küldése minden fiók számára, és a weboldal „Írj nekünk” űrlapjának üzenetei sem érkeznek meg többé, az e-mail beállításai (küldő fiók és alkalmazásjelszó) és az űrlaphoz választott címed pedig törlődnek. Egyetlen másik fiók sem lesz tulajdonos, így senki sem tudja majd megnyitni a „Weboldal” és a „Szerver” kártyát, és szerverarchívumot sem lehet készíteni. Ha újra regisztrálsz, az új fiókod új fiókazonosítót kap, és a szerveren újra erre kell állítani a DIARY_OWNER_ID értékét.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnosztika',
@@ -707,5 +709,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'Az itt beállítható legrégebbi verzió: {version}.',
   'settings.server.update.emailNotConfigured': 'Szabály módosításakor nem megy e-mail: az e-mail-küldés nincs beállítva („A jelszó visszaállításához használt e-mail” kártya).',
   'settings.server.update.emailNoAddress': 'Szabály módosításakor nem megy e-mail: a fiókodhoz nincs e-mail-cím (a Fiók kártya).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'A Letöltések oldal fájljai mostantól a „Weboldal” kártyán vannak.',
+  'settings.site.title': 'Weboldal',
+  'settings.site.intro':
+    'A Your Personal Diary weboldala: hová érkeznek az „Írj nekünk” űrlap üzenetei, és milyen fájlok vannak a Letöltések oldalon. Ezt a kártyát csak te látod, a weboldal tulajdonosa.',
+  'settings.site.refreshed': 'A weboldal adatai frissültek.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Az „Írj nekünk” űrlap',
+  'settings.site.contact.arrivesAt': 'Az űrlap üzenetei erre a címre érkeznek: {address}',
+  'settings.site.contact.isPublished': 'Ez a weboldalon szereplő cím.',
+  'settings.site.contact.isOwn': 'Ezt a címet te választottad. Dátum: {date}',
+  'settings.site.contact.none':
+    'Nincs beállítva cím, ezért az űrlap nem tudja kézbesíteni az üzeneteket: aki üzenetet küld, egy oldalt lát arról, hogy az üzenet nem ment el.',
+  'settings.site.contact.savedUnreadable':
+    'Az általad választott címet nem sikerült beolvasni a szerveren, ezért az űrlap üzenetei a weboldalon szereplő címre mennek. Ha újra a saját címedet szeretnéd használni, módosítsd itt.',
+  'settings.site.contact.onlyFormNow':
+    'Csak ennek az űrlapnak az üzenetei mennek oda. A weboldal, az adatvédelmi irányelvek, a felhasználási feltételek és az alkalmazásáruházak oldalai továbbra is a weboldalon szereplő címet mutatják: {published}',
+  'settings.site.contact.keepReading':
+    'Aki közvetlenül arra a címre ír (például egy fiók törlése miatt vagy adatvédelmi kérdéssel), annak az üzenetei továbbra is oda érkeznek, ezért azt a postafiókot is olvasd tovább.',
+  'settings.site.contact.sendingOff':
+    'Az űrlap most nem tud üzeneteket küldeni: az e-mail-küldés nincs beállítva („A jelszó visszaállításához használt e-mail” kártya). Amíg nincs beállítva, aki üzenetet küld, egy oldalt lát arról, hogy az üzenet nem ment el, és a cím sem módosítható.',
+  'settings.site.contact.formOff':
+    'Az űrlap ki van kapcsolva ezen a szerveren: aki üzenetet küld, egy oldalt lát arról, hogy az üzenet nem ment el, és semmi sem megy el. Visszakapcsolni magán a szerveren lehet (DIARY_CONTACT_FORM; lásd az üzemeltetési kézikönyvet).',
+  'settings.site.contact.olderServer': 'Az űrlap címének módosításához a szerver újabb verziója szükséges.',
+  'settings.site.contact.noAddress':
+    'A fiókodhoz nincs e-mail-cím (a Fiók kártya), ezért a módosításról szóló e-mail csak a weboldalon szereplő címre megy el.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Cím módosítása',
+  'settings.site.contact.formTitle': 'Új cím az űrlaphoz',
+  'settings.site.contact.onlyFormNew':
+    'Az új címre csak ennek az űrlapnak az üzenetei mennek. A weboldal, az adatvédelmi irányelvek, a felhasználási feltételek és az alkalmazásáruházak oldalai továbbra is a weboldalon szereplő címet mutatják: {published}',
+  'settings.site.contact.newAddress': 'Új cím',
+  'settings.site.contact.newAddressHint':
+    'Csak Gmail-cím (amely @gmail.com végződésű). Kódot küldünk rá, és az üzenetek csak azután kezdenek oda érkezni, hogy itt beírtad a kódot.',
+  'settings.site.contact.duty':
+    'Olyan Gmail-postafiókot válassz, amelyet csak te olvasol, és ne továbbítsd a leveleit más szolgáltatóhoz: ezt ígérik az adatvédelmi irányelvek azoknak, akik írnak. A már megérkezett üzenetek ott maradnak, ahol vannak; onnan válaszolj rájuk.',
+  'settings.site.contact.repeat': 'Új cím újra',
+  'settings.site.contact.mismatch': 'A két cím nem egyezik.',
+  'settings.site.contact.invalid': 'Adj meg egy érvényes e-mail-címet, például name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'Az e-mail-cím csak angol betűket, számjegyeket és néhány jelet tartalmazhat. Ellenőrizd, hogy a billentyűzet angolra van-e állítva.',
+  'settings.site.contact.notGmail':
+    'Itt csak Gmail-cím használható: az adatvédelmi irányelvek szerint ennek az űrlapnak az üzenetei egy Gmail-postafiókba érkeznek. Más szolgáltatóhoz előbb az adatvédelmi irányelveket kell módosítani, a weboldal egy új verziójában.',
+  'settings.site.contact.sameAsNow': 'Az űrlap üzenetei már erre a címre érkeznek.',
+  'settings.site.contact.noticeHint':
+    'Minden módosítás után e-mail megy erről a fiókod címére és a weboldalon szereplő címre.',
+  'settings.site.contact.sendCode': 'Kód küldése az új címre',
+  'settings.site.contact.cancelled': 'Nem történt módosítás.',
+  'settings.site.contact.codeFailed': 'A kódot nem sikerült elküldeni, ezért semmi sem változott. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Az új cím megerősítése',
+  'settings.site.contact.codeSent': 'Kódot küldtünk az új címre: {address}',
+  'settings.site.contact.codeUntil': 'Írd be ide, legkésőbb ekkor: {time}. Amíg nem írod be, az üzenetek továbbra is a fenti címre érkeznek.',
+  'settings.site.contact.noMail':
+    'Néhány perc múlva sem jött e-mail? Nézd meg a levélszemét mappát is. Ha a cím hibás, válaszd a „Módosítás visszavonása” lehetőséget, és kezdd újra.',
+  'settings.site.contact.pendingNotYou':
+    'Nem te kérted ezt a módosítást? Válaszd a „Módosítás visszavonása” lehetőséget, és változtasd meg a jelszavad (a Fiók kártya).',
+  'settings.site.contact.resend': 'Kód újraküldése',
+  'settings.site.contact.resent': 'Ugyanazt a kódot újra elküldtük. Eddig érvényes: {time}.',
+  'settings.site.contact.cancelChange': 'Módosítás visszavonása',
+  'settings.site.contact.changeCancelled': 'A módosítás visszavonva. Az üzenetek továbbra is a fenti címre érkeznek.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Kész: az űrlap üzenetei mostantól erre a címre érkeznek: {address}',
+  'settings.site.contact.checkIt': 'Ha látni szeretnéd, hogy működik, küldj magadnak egy üzenetet a weboldal „Írj nekünk” űrlapjával.',
+  'settings.site.contact.publishedTyped':
+    'Ez a weboldalon szereplő cím, ezért nem kellett kód: az űrlap üzenetei újra oda érkeznek.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Vissza a weboldal címére',
+  'settings.site.contact.backTitle': 'Visszatérsz a weboldal címére?',
+  'settings.site.contact.backMessage': 'Az űrlap üzenetei újra a weboldalon szereplő címre fognak érkezni: {published}',
+  'settings.site.contact.backConfirm': 'Visszatérés',
+  'settings.site.contact.backDone': 'Kész: az űrlap üzenetei újra a weboldalon szereplő címre érkeznek: {published}',
 };
 export default messages;

@@ -530,7 +530,8 @@ const messages: Record<string, string> = {
   'server.archive.tooSoon': 'A server archive can be prepared once every 10 minutes. Try again in {minutes, plural, one {# minute} other {# minutes}}.',
   'server.archive.noSpace': 'There is not enough free space on the server for an archive: it needs about {needMb} MB and {freeMb} MB are free. Enlarge the disk ("Disk size" in the Server card) and try again.',
   'server.archive.failed': 'The server archive could not be written, so nothing was kept. Please try again later.',
-  // The files of the Downloads page in the Server card (server/src/hosted/downloads-errors.ts) --------
+  // The files of the Downloads page: the "Files on the Downloads page" part of the Website card (of the Server card
+  // in older apps) (server/src/hosted/downloads-errors.ts) ----------------------------------------------------------
   'server.downloads.unavailable': 'Publishing files on the Downloads page is not available on this server.',
   'server.downloads.badBody': 'The request could not be read.',
   'server.downloads.platformInvalid': 'Choose Windows, Android or Mac.',
@@ -555,10 +556,10 @@ const messages: Record<string, string> = {
   // The owner's e-mail after every publication or removal (mail/templates.ts) - the brand stays in English
   'server.email.downloads.published.subject': 'A file was published on the Downloads page - Your Personal Diary',
   'server.email.downloads.published.body': 'An installation file was published on the Downloads page of the website on {when}.',
-  'server.email.downloads.published.notYou': 'If this was not you, change your password and remove the file in the Server card.',
+  'server.email.downloads.published.notYou': 'If this was not you, change your password and remove the file in Settings, in the "Files on the Downloads page" part.',
   'server.email.downloads.removed.subject': 'A file was removed from the Downloads page - Your Personal Diary',
   'server.email.downloads.removed.body': 'An installation file was removed from the Downloads page of the website on {when}.',
-  'server.email.downloads.removed.notYou': 'If this was not you, change your password. You can publish the file again in the Server card.',
+  'server.email.downloads.removed.notYou': 'If this was not you, change your password. You can publish the file again in Settings, in the "Files on the Downloads page" part.',
   'server.email.downloads.platform': 'System: {platform}',
   'server.email.downloads.version': 'Version: {version}',
   'server.email.downloads.file': 'File: {file}',
@@ -579,6 +580,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'A required update was turned off - Your Personal Diary',
   'server.email.appUpdate.off.body': 'The required update for {platform} was turned off on {when}: every version can be used again.',
   'server.email.appUpdate.notYou': 'If this was not you, change your password and check the required update in the Server card.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Changing the address of the "Contact us" form is not available on this server.',
+  'server.site.badBody': 'The request could not be read.',
+  'server.site.addressInvalid': 'This is not a valid e-mail address.',
+  'server.site.addressLatinOnly': 'An e-mail address has only English letters, digits and a few signs. Check that the keyboard is set to English.',
+  'server.site.notGmail': 'Only a Gmail address can be used here: the privacy policy says that the messages of this form go to a Gmail mailbox. Another provider needs a change of the privacy policy first, in a new version of the website.',
+  'server.site.sameAsNow': 'The messages of this form already arrive at this address.',
+  'server.site.alreadyPublished': 'The messages of this form already arrive at the address written on the website.',
+  'server.site.passwordRequired': 'Enter your account password.',
+  'server.site.wrongPassword': 'The password is incorrect.',
+  'server.site.sendingOff': 'The code cannot be sent: sending e-mail is not set up (Settings > E-mail for password reset).',
+  'server.site.busy': 'A code is being sent right now. Wait a moment, then try again.',
+  'server.site.tooManyCodes': 'At most {max, plural, one {# code} other {# codes}} can be sent in an hour. Try again in {minutes, plural, one {# minute} other {# minutes}}.',
+  'server.site.tooManyCodesDay': 'At most {max, plural, one {# code} other {# codes}} can be sent in 24 hours. Try again in {hours, plural, one {# hour} other {# hours}}.',
+  'server.site.noPending': 'No change is waiting for a code: it was cancelled or has expired, or the server was restarted. Nothing changed. To try again, select "Change the address".',
+  'server.site.expired': 'The code has expired, so the change was cancelled. Nothing changed. To try again, select "Change the address".',
+  'server.site.codeMalformed': 'The code is 6 digits.',
+  'server.site.codeWrong': 'The code is not right. {left, plural, one {# more try} other {# more tries}} before the change is cancelled.',
+  'server.site.codeWrongLast': 'The code was typed wrong {max} times, so the change was cancelled. Nothing changed. To try again, select "Change the address".',
+  'server.site.noResendsLeft': 'The code cannot be sent again for this change. If the e-mail does not arrive, cancel the change and check the address.',
+  'server.site.failed': 'The address could not be saved, so nothing changed. Please try again later.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Code for the "Contact us" form - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'The owner of the Your Personal Diary website ({url}) asked for the messages of its "Contact us" form to arrive at this e-mail address.',
+  'server.email.siteContact.code.codeIntro': 'To confirm this address, type this code in Settings, in the "Website" card:',
+  'server.email.siteContact.code.expiry': 'The code is valid for {minutes} minutes.',
+  'server.email.siteContact.code.ignore': 'If you did not ask for this, ignore this e-mail - nothing will change, and no messages will be sent to this address.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'The address of the "Contact us" form was changed - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'On {when}, a new address was set for the "Contact us" form of the website. Its messages now arrive at:',
+  'server.email.siteContact.changed.publishedBody': 'On {when}, the "Contact us" form of the website was set back to the address written on the website. Its messages now arrive at:',
+  'server.email.siteContact.changed.notYou': 'If this was not you, change your password right away (Settings > Account). Then check the address in Settings, in the "Website" card, or select "Back to the website\'s address" there.',
   // The disk of the server in the Server card (server/src/hosted/disk-errors.ts, hosted/disk.ts) --------
   'server.disk.unavailable': 'Enlarging the disk is not available on this server.',
   'server.disk.badBody': 'The disk request could not be read.',

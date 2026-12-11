@@ -1,9 +1,18 @@
 /*
  * "Server" card (ServerSection.tsx): the status list, the archive list with the PowerShell commands
- * (left-to-right inside right-to-left pages, wrapping at phone width), the passphrase warning, the
- * files of the Downloads page with the upload form, and the disk size with the steps of a change.
+ * (left-to-right inside right-to-left pages, wrapping at phone width), the passphrase warning, and the
+ * disk size with the steps of a change. "Website" card (SiteSection.tsx, classes "server-card site-card"):
+ * the "Contact us" form's address with its forms, and the files of the Downloads page with the upload form.
  * State is told by text and icon, never by colour alone.
  */
+
+/*
+ * An e-mail address inside a sentence of the Website card: isolated left to right (withIsolated, isolated.tsx) and,
+ * like the account ID (.account-id__value), wrapping anywhere at phone width instead of widening the page.
+ */
+.site-card__address {
+  overflow-wrap: anywhere;
+}
 
 /*
  * The status lists: the shared .definition-list sizes its term column to `max-content`, and some
@@ -130,7 +139,11 @@
   min-width: 0;
 }
 
-/* "Files on the Downloads page" (ServerDownloads.tsx) and "Disk size" (ServerDisk.tsx): set off the same way. */
+/*
+ * The parts set off the same way: "Files on the Downloads page" (ServerDownloads.tsx, in the Website card), and in
+ * the Server card "Required update" (ServerAppUpdate.tsx), "Disk size" (ServerDisk.tsx) and the sentence that points
+ * to the Website card where the files of the Downloads page used to be.
+ */
 .server-card__part {
   border-block-start: 1px solid var(--color-border);
   padding-block-start: var(--space-4);

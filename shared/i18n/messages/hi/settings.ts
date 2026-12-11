@@ -139,9 +139,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'आपका खाता इस कंप्यूटर पर रिमोट एक्सेस और पासवर्ड रीसेट के लिए ई-मेल का मालिक है। इसे हटाने पर दोनों बंद हो जाते हैं और उनकी सेटिंग्स (DuckDNS पता और टोकन, प्रमाणपत्र, भेजने वाला खाता और ऐप पासवर्ड) मिटा दी जाती हैं; बचे हुए खातों में सबसे पुराना खाता उनका मालिक बन जाता है और उन्हें फिर से सेट कर सकता है।',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'आपका खाता डायरी सर्वर का मालिक है। इसे हटाने पर सभी खातों के लिए पासवर्ड रीसेट ई-मेल बंद हो जाते हैं और ई-मेल की सेटिंग्स (भेजने वाला खाता और ऐप पासवर्ड) मिटा दी जाती हैं। कोई दूसरा खाता मालिक नहीं बनता, इसलिए कोई भी "सर्वर" कार्ड नहीं खोल पाएगा और न ही सर्वर आर्काइव तैयार कर पाएगा। अगर आप फिर से साइन अप करते हैं, तो नए खाते को नई खाता आईडी मिलती है, और सर्वर पर DIARY_OWNER_ID को फिर से उस आईडी पर सेट करना होगा।',
+    'आपका खाता डायरी सर्वर का मालिक है। इसे हटाने पर सभी खातों के लिए पासवर्ड रीसेट ई-मेल और वेबसाइट के "संपर्क करें" फ़ॉर्म के संदेश बंद हो जाते हैं, और ई-मेल की सेटिंग्स (भेजने वाला खाता और ऐप पासवर्ड) और फ़ॉर्म के लिए आपका चुना हुआ पता मिटा दिए जाते हैं। कोई दूसरा खाता मालिक नहीं बनता, इसलिए कोई भी "वेबसाइट" और "सर्वर" कार्ड नहीं खोल पाएगा और न ही सर्वर आर्काइव तैयार कर पाएगा। अगर आप फिर से साइन अप करते हैं, तो नए खाते को नई खाता आईडी मिलती है, और सर्वर पर DIARY_OWNER_ID को फिर से उस आईडी पर सेट करना होगा।',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'निदान',
@@ -680,5 +682,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'यहाँ तय किया जा सकने वाला सबसे पुराना संस्करण {version} है।',
   'settings.server.update.emailNotConfigured': 'नियम बदलने पर कोई ई-मेल नहीं भेजा जाता: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)।',
   'settings.server.update.emailNoAddress': 'नियम बदलने पर कोई ई-मेल नहीं भेजा जाता: आपके खाते में कोई ई-मेल पता नहीं है ("खाता" कार्ड)।',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': '"डाउनलोड" पेज की फ़ाइलें अब "वेबसाइट" कार्ड में हैं।',
+  'settings.site.title': 'वेबसाइट',
+  'settings.site.intro':
+    'Your Personal Diary की वेबसाइट: इसके "संपर्क करें" फ़ॉर्म के संदेश कहाँ पहुँचते हैं, और इसके "डाउनलोड" पेज की फ़ाइलें। यह कार्ड सिर्फ़ आपको, वेबसाइट के मालिक को, दिखता है।',
+  'settings.site.refreshed': 'वेबसाइट की जानकारी अपडेट हो गई।',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': '"संपर्क करें" फ़ॉर्म',
+  'settings.site.contact.arrivesAt': 'इस फ़ॉर्म के संदेश इस पते पर पहुँचते हैं: {address}',
+  'settings.site.contact.isPublished': 'यह वही पता है जो वेबसाइट पर लिखा है।',
+  'settings.site.contact.isOwn': 'आपने यह पता {date} को चुना।',
+  'settings.site.contact.none':
+    'कोई पता सेट नहीं है, इसलिए फ़ॉर्म संदेश नहीं पहुँचा सकता: संदेश भेजने वाले हर व्यक्ति को एक पेज दिखता है जिसमें लिखा होता है कि संदेश नहीं भेजा गया।',
+  'settings.site.contact.savedUnreadable':
+    'आपका चुना हुआ पता सर्वर पर पढ़ा नहीं जा सका, इसलिए इस फ़ॉर्म के संदेश वेबसाइट पर लिखे पते पर जाते हैं। अपना पता फिर से इस्तेमाल करने के लिए, उसे यहाँ बदलें।',
+  'settings.site.contact.onlyFormNow':
+    'वहाँ सिर्फ़ इस फ़ॉर्म के संदेश जाते हैं। वेबसाइट, गोपनीयता नीति, उपयोग की शर्तें और स्टोर के पेज अब भी वेबसाइट पर लिखा पता दिखाते हैं: {published}',
+  'settings.site.contact.keepReading':
+    'जो लोग सीधे उस पते पर लिखते हैं - उदाहरण के लिए कोई खाता हटाने के लिए, या गोपनीयता से जुड़े किसी सवाल के साथ - उनके संदेश अब भी वहीं पहुँचते हैं, इसलिए वह मेलबॉक्स भी पढ़ते रहें।',
+  'settings.site.contact.sendingOff':
+    'फ़ॉर्म अभी संदेश नहीं भेज सकता: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)। जब तक यह सेट नहीं होता, संदेश भेजने वाले हर व्यक्ति को एक पेज दिखता है जिसमें लिखा होता है कि संदेश नहीं भेजा गया, और पता बदला नहीं जा सकता।',
+  'settings.site.contact.formOff':
+    'इस सर्वर पर फ़ॉर्म बंद है: संदेश भेजने वाले हर व्यक्ति को एक पेज दिखता है जिसमें लिखा होता है कि संदेश नहीं भेजा गया, और कुछ भी नहीं भेजा जाता। इसे सर्वर पर ही फिर से चालू किया जाता है (DIARY_CONTACT_FORM; रनबुक देखें)।',
+  'settings.site.contact.olderServer': 'इस फ़ॉर्म का पता बदलने के लिए सर्वर का नया संस्करण चाहिए।',
+  'settings.site.contact.noAddress':
+    'आपके खाते में कोई ई-मेल पता नहीं है ("खाता" कार्ड), इसलिए बदलाव के बारे में ई-मेल सिर्फ़ वेबसाइट पर लिखे पते पर जाता है।',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'पता बदलें',
+  'settings.site.contact.formTitle': 'फ़ॉर्म के लिए नया पता',
+  'settings.site.contact.onlyFormNew':
+    'नए पते पर सिर्फ़ इस फ़ॉर्म के संदेश जाएँगे। वेबसाइट, गोपनीयता नीति, उपयोग की शर्तें और स्टोर के पेज वेबसाइट पर लिखा पता ही दिखाते रहेंगे: {published}',
+  'settings.site.contact.newAddress': 'नया पता',
+  'settings.site.contact.newAddressHint':
+    'सिर्फ़ Gmail पता (जिसके अंत में @gmail.com हो)। उस पर एक कोड भेजा जाता है, और संदेश वहाँ तभी पहुँचने लगते हैं जब आप वह कोड यहाँ लिख देते हैं।',
+  'settings.site.contact.duty':
+    'ऐसा Gmail मेलबॉक्स चुनें जिसे सिर्फ़ आप पढ़ते हों, और उसके ई-मेल किसी दूसरी ई-मेल सेवा पर फ़ॉरवर्ड न करें: गोपनीयता नीति लिखने वालों से यही वादा करती है। जो संदेश पहले ही आ चुके हैं, वे जहाँ हैं वहीं रहते हैं; उनका जवाब वहीं से दें।',
+  'settings.site.contact.repeat': 'नया पता दोबारा',
+  'settings.site.contact.mismatch': 'दोनों पते एक जैसे नहीं हैं।',
+  'settings.site.contact.invalid': 'मान्य ई-मेल पता दर्ज करें, उदाहरण के लिए name@gmail.com।',
+  'settings.site.contact.latinOnly':
+    'ई-मेल पते में सिर्फ़ अंग्रेज़ी अक्षर, अंक और कुछ चिह्न होते हैं। जाँचें कि कीबोर्ड अंग्रेज़ी पर सेट है।',
+  'settings.site.contact.notGmail':
+    'यहाँ सिर्फ़ Gmail पता इस्तेमाल किया जा सकता है: गोपनीयता नीति में लिखा है कि इस फ़ॉर्म के संदेश एक Gmail मेलबॉक्स में जाते हैं। किसी दूसरी ई-मेल सेवा के लिए पहले गोपनीयता नीति बदलनी होगी, वेबसाइट के नए संस्करण में।',
+  'settings.site.contact.sameAsNow': 'इस फ़ॉर्म के संदेश पहले से इसी पते पर पहुँचते हैं।',
+  'settings.site.contact.noticeHint':
+    'हर बदलाव के बाद, उसके बारे में एक ई-मेल आपके खाते के पते पर और वेबसाइट पर लिखे पते पर जाता है।',
+  'settings.site.contact.sendCode': 'नए पते पर कोड भेजें',
+  'settings.site.contact.cancelled': 'कोई बदलाव नहीं किया गया।',
+  'settings.site.contact.codeFailed': 'कोड भेजा नहीं जा सका, इसलिए कुछ नहीं बदला। {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'नए पते की पुष्टि करें',
+  'settings.site.contact.codeSent': 'नए पते पर एक कोड भेजा गया: {address}',
+  'settings.site.contact.codeUntil': 'इसे {time} तक यहाँ लिखें। जब तक आप ऐसा नहीं करते, संदेश ऊपर वाले पते पर ही पहुँचते रहेंगे।',
+  'settings.site.contact.noMail':
+    'कुछ मिनट बाद भी ई-मेल नहीं आया? स्पैम फ़ोल्डर भी देखें। अगर पता गलत है, तो "बदलाव रद्द करें" चुनें और फिर से शुरू करें।',
+  'settings.site.contact.pendingNotYou':
+    'यह बदलाव आपने नहीं माँगा? "बदलाव रद्द करें" चुनें और अपना पासवर्ड बदलें ("खाता" कार्ड)।',
+  'settings.site.contact.resend': 'कोड फिर से भेजें',
+  'settings.site.contact.resent': 'वही कोड फिर से भेजा गया। यह {time} तक काम करेगा।',
+  'settings.site.contact.cancelChange': 'बदलाव रद्द करें',
+  'settings.site.contact.changeCancelled': 'बदलाव रद्द कर दिया गया। संदेश अब भी ऊपर वाले पते पर पहुँचते हैं।',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'हो गया: इस फ़ॉर्म के संदेश अब इस पते पर पहुँचते हैं: {address}',
+  'settings.site.contact.checkIt': 'यह देखने के लिए कि यह काम करता है, वेबसाइट के "संपर्क करें" फ़ॉर्म से खुद को एक संदेश भेजें।',
+  'settings.site.contact.publishedTyped':
+    'यह वही पता है जो वेबसाइट पर लिखा है, इसलिए किसी कोड की ज़रूरत नहीं पड़ी: इस फ़ॉर्म के संदेश फिर से वहीं पहुँचते हैं।',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'वेबसाइट के पते पर लौटें',
+  'settings.site.contact.backTitle': 'वेबसाइट के पते पर लौटें?',
+  'settings.site.contact.backMessage': 'इस फ़ॉर्म के संदेश फिर से वेबसाइट पर लिखे पते पर पहुँचेंगे: {published}',
+  'settings.site.contact.backConfirm': 'लौटें',
+  'settings.site.contact.backDone': 'हो गया: इस फ़ॉर्म के संदेश फिर से वेबसाइट पर लिखे पते पर पहुँचते हैं: {published}',
 };
 export default messages;

@@ -138,9 +138,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'あなたのアカウントは、このパソコンのリモートアクセスとパスワード再設定用メールの所有者です。削除すると両方ともオフになり、それらの設定（DuckDNSアドレスとトークン、証明書、送信に使うアカウントとアプリパスワード）は消去されます。残っているアカウントのうち最も古いものが所有者になり、改めて設定できます。',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'あなたのアカウントは日記サーバーの所有者です。削除すると、すべてのアカウントのパスワード再設定メールが送信されなくなり、メールの設定（送信に使うアカウントとアプリパスワード）は消去されます。ほかのアカウントが所有者になることはないため、だれも「サーバー」カードを開いたりサーバーアーカイブを作成したりできなくなります。再登録すると新しいアカウントには新しいアカウント ID が付くので、サーバーで DIARY_OWNER_ID をその ID に設定し直す必要があります。',
+    'あなたのアカウントは日記サーバーの所有者です。削除すると、すべてのアカウントのパスワード再設定メールが送信されなくなり、ウェブサイトの「お問い合わせ」フォームのメッセージも届かなくなります。また、メールの設定（送信に使うアカウントとアプリパスワード）と、フォーム用に選択したアドレスは消去されます。ほかのアカウントが所有者になることはないため、だれも「ウェブサイト」カードと「サーバー」カードを開いたり、サーバーアーカイブを作成したりできなくなります。再登録すると新しいアカウントには新しいアカウント ID が付くので、サーバーで DIARY_OWNER_ID をその ID に設定し直す必要があります。',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': '診断',
@@ -655,5 +657,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'ここで設定できる最も古いバージョンは {version} です。',
   'settings.server.update.emailNotConfigured': 'ルールを変更しても、メールは送信されません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。',
   'settings.server.update.emailNoAddress': 'ルールを変更しても、メールは送信されません。アカウントにメールアドレスが登録されていません（「アカウント」カード）。',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': '「ダウンロード」ページのファイルは、「ウェブサイト」カードに移動しました。',
+  'settings.site.title': 'ウェブサイト',
+  'settings.site.intro':
+    'Your Personal Diaryのウェブサイトの設定です。「お問い合わせ」フォームのメッセージの届け先と、「ダウンロード」ページのファイルを扱います。このカードは、ウェブサイトの所有者であるあなたにだけ表示されます。',
+  'settings.site.refreshed': 'ウェブサイトの情報を更新しました。',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': '「お問い合わせ」フォーム',
+  'settings.site.contact.arrivesAt': 'このフォームのメッセージは次のアドレスに届きます：{address}',
+  'settings.site.contact.isPublished': 'これはウェブサイトに記載されているアドレスです。',
+  'settings.site.contact.isOwn': 'このアドレスは{date}にあなたが選択しました。',
+  'settings.site.contact.none':
+    'アドレスが設定されていないため、フォームはメッセージを届けられません。メッセージを送信した人には、送信されなかったことを知らせるページが表示されます。',
+  'settings.site.contact.savedUnreadable':
+    'あなたが選択したアドレスをサーバーで読み取れなかったため、このフォームのメッセージはウェブサイトに記載されているアドレスに届きます。あなたのアドレスをもう一度使うには、ここで変更してください。',
+  'settings.site.contact.onlyFormNow':
+    'そこに届くのはこのフォームのメッセージだけです。ウェブサイト、プライバシーポリシー、利用規約、ストアのページには、引き続きウェブサイトに記載されているアドレスが表示されます：{published}',
+  'settings.site.contact.keepReading':
+    'そのアドレスに直接送られたメッセージ（たとえばアカウントの削除の依頼や、プライバシーに関する質問）は、引き続きそこに届きます。そのメールボックスも引き続き確認してください。',
+  'settings.site.contact.sendingOff':
+    '現在、フォームはメッセージを送信できません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。設定されるまで、メッセージを送信した人には送信されなかったことを知らせるページが表示され、アドレスも変更できません。',
+  'settings.site.contact.formOff':
+    'このサーバーではフォームがオフになっています。メッセージを送信した人には送信されなかったことを知らせるページが表示され、何も送信されません。オンに戻すには、サーバー自体で設定します（DIARY_CONTACT_FORM、運用手順書を参照）。',
+  'settings.site.contact.olderServer': 'このフォームのアドレスを変更するには、新しいバージョンのサーバーが必要です。',
+  'settings.site.contact.noAddress':
+    'アカウントにメールアドレスが登録されていないため（「アカウント」カード）、変更を知らせるメールはウェブサイトに記載されているアドレスにだけ送信されます。',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'アドレスを変更',
+  'settings.site.contact.formTitle': 'フォームの新しいアドレス',
+  'settings.site.contact.onlyFormNew':
+    '新しいアドレスに届くのはこのフォームのメッセージだけです。ウェブサイト、プライバシーポリシー、利用規約、ストアのページには、引き続きウェブサイトに記載されているアドレスが表示されます：{published}',
+  'settings.site.contact.newAddress': '新しいアドレス',
+  'settings.site.contact.newAddressHint':
+    'Gmailのアドレス（末尾が@gmail.comのもの）だけが使えます。このアドレスにコードが送信され、ここでコードを入力した後で、メッセージがそこに届くようになります。',
+  'settings.site.contact.duty':
+    'あなただけが読むGmailのメールボックスを選び、そのメールをほかのメールサービスに転送しないでください。プライバシーポリシーで、メッセージを送る人にそう約束しているためです。すでに届いたメッセージは今の場所に残るので、そこから返信してください。',
+  'settings.site.contact.repeat': '新しいアドレス（確認）',
+  'settings.site.contact.mismatch': '2つのアドレスが一致しません。',
+  'settings.site.contact.invalid': '有効なメールアドレスを入力してください（例：name@gmail.com）。',
+  'settings.site.contact.latinOnly':
+    'メールアドレスに使えるのは、半角英字、数字、いくつかの記号だけです。キーボードが英語入力になっているか確認してください。',
+  'settings.site.contact.notGmail':
+    'ここではGmailのアドレスしか使えません。プライバシーポリシーに、このフォームのメッセージはGmailのメールボックスに届くと書かれているためです。ほかのメールサービスを使うには、まずウェブサイトの新しいバージョンでプライバシーポリシーを変更する必要があります。',
+  'settings.site.contact.sameAsNow': 'このフォームのメッセージは、すでにこのアドレスに届いています。',
+  'settings.site.contact.noticeHint':
+    '変更するたびに、そのことを知らせるメールがアカウントのアドレスと、ウェブサイトに記載されているアドレスに送信されます。',
+  'settings.site.contact.sendCode': '新しいアドレスにコードを送信',
+  'settings.site.contact.cancelled': '何も変更されませんでした。',
+  'settings.site.contact.codeFailed': 'コードを送信できなかったため、何も変更されませんでした。{message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': '新しいアドレスの確認',
+  'settings.site.contact.codeSent': '新しいアドレスにコードを送信しました：{address}',
+  'settings.site.contact.codeUntil': '{time}までにここで入力してください。入力するまで、メッセージは引き続き上のアドレスに届きます。',
+  'settings.site.contact.noMail':
+    '数分たってもメールが届きませんか？迷惑メールフォルダも確認してください。アドレスが間違っている場合は、「変更を取り消す」を選んで最初からやり直してください。',
+  'settings.site.contact.pendingNotYou':
+    'この変更に心当たりがない場合は、「変更を取り消す」を選び、パスワードを変更してください（「アカウント」カード）。',
+  'settings.site.contact.resend': 'コードを再送信',
+  'settings.site.contact.resent': '同じコードをもう一度送信しました。{time}まで有効です。',
+  'settings.site.contact.cancelChange': '変更を取り消す',
+  'settings.site.contact.changeCancelled': '変更を取り消しました。メッセージは引き続き上のアドレスに届きます。',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': '完了しました。このフォームのメッセージは、今後次のアドレスに届きます：{address}',
+  'settings.site.contact.checkIt': '動作を確認するには、ウェブサイトの「お問い合わせ」フォームから自分宛てにメッセージを送ってください。',
+  'settings.site.contact.publishedTyped':
+    'これはウェブサイトに記載されているアドレスなので、コードは必要ありませんでした。このフォームのメッセージは、再びそこに届きます。',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'ウェブサイトのアドレスに戻す',
+  'settings.site.contact.backTitle': 'ウェブサイトのアドレスに戻しますか？',
+  'settings.site.contact.backMessage': 'このフォームのメッセージは、再びウェブサイトに記載されているアドレスに届くようになります：{published}',
+  'settings.site.contact.backConfirm': '戻す',
+  'settings.site.contact.backDone': '完了しました。このフォームのメッセージは、再びウェブサイトに記載されているアドレスに届きます：{published}',
 };
 export default messages;

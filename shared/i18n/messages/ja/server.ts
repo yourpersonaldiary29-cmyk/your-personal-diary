@@ -556,10 +556,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'ファイルを保存できなかったため、何も公開されませんでした。しばらくしてからもう一度お試しください。',
   'server.email.downloads.published.subject': '「ダウンロード」ページでファイルが公開されました - Your Personal Diary',
   'server.email.downloads.published.body': 'ウェブサイトの「ダウンロード」ページで、{when}にインストール用ファイルが公開されました。',
-  'server.email.downloads.published.notYou': 'お心当たりがない場合は、パスワードを変更し、「サーバー」カードでそのファイルを削除してください。',
+  'server.email.downloads.published.notYou': 'お心当たりがない場合は、パスワードを変更し、設定の「ダウンロード」ページのファイルの欄でそのファイルを削除してください。',
   'server.email.downloads.removed.subject': '「ダウンロード」ページからファイルが削除されました - Your Personal Diary',
   'server.email.downloads.removed.body': 'ウェブサイトの「ダウンロード」ページから、{when}にインストール用ファイルが削除されました。',
-  'server.email.downloads.removed.notYou': 'お心当たりがない場合は、パスワードを変更してください。ファイルは「サーバー」カードでもう一度公開できます。',
+  'server.email.downloads.removed.notYou': 'お心当たりがない場合は、パスワードを変更してください。ファイルは、設定の「ダウンロード」ページのファイルの欄でもう一度公開できます。',
   'server.email.downloads.platform': 'システム：{platform}',
   'server.email.downloads.version': 'バージョン：{version}',
   'server.email.downloads.file': 'ファイル：{file}',
@@ -580,6 +580,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': '必須の更新がオフになりました - Your Personal Diary',
   'server.email.appUpdate.off.body': '{when}に{platform}の必須の更新がオフになりました。すべてのバージョンを再び使用できます。',
   'server.email.appUpdate.notYou': 'お心当たりがない場合は、パスワードを変更し、「サーバー」カードで必須の更新を確認してください。',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'このサーバーでは、「お問い合わせ」フォームのアドレスを変更できません。',
+  'server.site.badBody': '要求を読み取れませんでした。',
+  'server.site.addressInvalid': '有効なメールアドレスではありません。',
+  'server.site.addressLatinOnly': 'メールアドレスに使えるのは、半角英字、数字、いくつかの記号だけです。キーボードが英語入力になっているか確認してください。',
+  'server.site.notGmail': 'ここではGmailのアドレスしか使えません。プライバシーポリシーに、このフォームのメッセージはGmailのメールボックスに届くと書かれているためです。ほかのメールサービスを使うには、まずウェブサイトの新しいバージョンでプライバシーポリシーを変更する必要があります。',
+  'server.site.sameAsNow': 'このフォームのメッセージは、すでにこのアドレスに届いています。',
+  'server.site.alreadyPublished': 'このフォームのメッセージは、すでにウェブサイトに記載されているアドレスに届いています。',
+  'server.site.passwordRequired': 'アカウントのパスワードを入力してください。',
+  'server.site.wrongPassword': 'パスワードが正しくありません。',
+  'server.site.sendingOff': 'コードを送信できません。メールの送信が設定されていません（「設定 > パスワード再設定用のメール」）。',
+  'server.site.busy': '現在コードを送信中です。少し待ってから、もう一度お試しください。',
+  'server.site.tooManyCodes': '1時間にコードを送信できるのは{max, plural, other {#回}}までです。{minutes, plural, other {#分}}後にもう一度お試しください。',
+  'server.site.tooManyCodesDay': '24時間にコードを送信できるのは{max, plural, other {#回}}までです。{hours, plural, other {#時間}}後にもう一度お試しください。',
+  'server.site.noPending': 'コードを待っている変更はありません。取り消されたか、期限が切れたか、サーバーが再起動されました。何も変更されていません。もう一度行うには、「アドレスを変更」を選んでください。',
+  'server.site.expired': 'コードの期限が切れたため、変更は取り消されました。何も変更されていません。もう一度行うには、「アドレスを変更」を選んでください。',
+  'server.site.codeMalformed': 'コードは6桁の数字です。',
+  'server.site.codeWrong': 'コードが正しくありません。あと{left, plural, other {#回}}入力できます。それでも正しくない場合、変更は取り消されます。',
+  'server.site.codeWrongLast': 'コードを{max}回間違えたため、変更は取り消されました。何も変更されていません。もう一度行うには、「アドレスを変更」を選んでください。',
+  'server.site.noResendsLeft': 'この変更では、これ以上コードを再送信できません。メールが届かない場合は、変更を取り消してアドレスを確認してください。',
+  'server.site.failed': 'アドレスを保存できなかったため、何も変更されませんでした。しばらくしてからもう一度お試しください。',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': '「お問い合わせ」フォームのコード - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Your Personal Diaryのウェブサイト（{url}）の所有者が、「お問い合わせ」フォームのメッセージをこのメールアドレスに届けるよう依頼しました。',
+  'server.email.siteContact.code.codeIntro': 'このアドレスを確認するには、設定の「ウェブサイト」カードで次のコードを入力してください：',
+  'server.email.siteContact.code.expiry': 'コードの有効期限は{minutes}分です。',
+  'server.email.siteContact.code.ignore': 'お心当たりがない場合は、このメールを無視してください。何も変更されず、このアドレスにメッセージが送られることもありません。',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': '「お問い合わせ」フォームのアドレスが変更されました - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': '{when}に、ウェブサイトの「お問い合わせ」フォームに新しいアドレスが設定されました。今後、メッセージは次のアドレスに届きます：',
+  'server.email.siteContact.changed.publishedBody': '{when}に、ウェブサイトの「お問い合わせ」フォームがウェブサイトに記載されているアドレスに戻されました。今後、メッセージは次のアドレスに届きます：',
+  'server.email.siteContact.changed.notYou': 'お心当たりがない場合は、すぐにパスワードを変更してください（「設定 > アカウント」）。そのうえで、設定の「ウェブサイト」カードでアドレスを確認するか、そこで「ウェブサイトのアドレスに戻す」を選んでください。',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'このサーバーではディスクの拡張を利用できません。',
   'server.disk.badBody': 'ディスクの要求を読み取れませんでした。',

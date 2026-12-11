@@ -578,10 +578,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Не удалось сохранить файл, поэтому ничего не опубликовано. Попробуйте позже.',
   'server.email.downloads.published.subject': 'На странице «Загрузки» опубликован файл - Your Personal Diary',
   'server.email.downloads.published.body': 'На странице «Загрузки» сайта {when} был опубликован установочный файл.',
-  'server.email.downloads.published.notYou': 'Если это были не вы, смените пароль и удалите файл в карточке «Сервер».',
+  'server.email.downloads.published.notYou': 'Если это были не вы, смените пароль и удалите файл в настройках, в разделе «Файлы на странице „Загрузки“».',
   'server.email.downloads.removed.subject': 'Со страницы «Загрузки» удалён файл - Your Personal Diary',
   'server.email.downloads.removed.body': 'Со страницы «Загрузки» сайта {when} был удалён установочный файл.',
-  'server.email.downloads.removed.notYou': 'Если это были не вы, смените пароль. Файл можно снова опубликовать в карточке «Сервер».',
+  'server.email.downloads.removed.notYou': 'Если это были не вы, смените пароль. Файл можно снова опубликовать в настройках, в разделе «Файлы на странице „Загрузки“».',
   'server.email.downloads.platform': 'Система: {platform}',
   'server.email.downloads.version': 'Версия: {version}',
   'server.email.downloads.file': 'Файл: {file}',
@@ -602,6 +602,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Обязательное обновление отключено - Your Personal Diary',
   'server.email.appUpdate.off.body': '{when} обязательное обновление для {platform} отключено: снова можно пользоваться любой версией.',
   'server.email.appUpdate.notYou': 'Если это были не вы, смените пароль и проверьте обязательное обновление в карточке «Сервер».',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Изменение адреса формы «Связаться с нами» на этом сервере недоступно.',
+  'server.site.badBody': 'Не удалось прочитать запрос.',
+  'server.site.addressInvalid': 'Это неправильный адрес электронной почты.',
+  'server.site.addressLatinOnly': 'Адрес электронной почты содержит только латинские буквы, цифры и несколько знаков. Проверьте, что включена английская раскладка клавиатуры.',
+  'server.site.notGmail': 'Здесь можно использовать только адрес Gmail: в политике конфиденциальности сказано, что сообщения из этой формы приходят в почтовый ящик Gmail. Для другого провайдера сначала нужно изменить политику конфиденциальности в новой версии сайта.',
+  'server.site.sameAsNow': 'Сообщения из этой формы уже приходят на этот адрес.',
+  'server.site.alreadyPublished': 'Сообщения из этой формы уже приходят на адрес, указанный на сайте.',
+  'server.site.passwordRequired': 'Введите пароль аккаунта.',
+  'server.site.wrongPassword': 'Неверный пароль.',
+  'server.site.sendingOff': 'Код нельзя отправить: отправка почты не настроена (раздел «Настройки > Почта для сброса пароля»).',
+  'server.site.busy': 'Прямо сейчас отправляется код. Подождите немного и попробуйте снова.',
+  'server.site.tooManyCodes': 'За час можно отправить не более {max, plural, one {# кода} few {# кодов} many {# кодов} other {# кода}}. Попробуйте снова через {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}.',
+  'server.site.tooManyCodesDay': 'За 24 часа можно отправить не более {max, plural, one {# кода} few {# кодов} many {# кодов} other {# кода}}. Попробуйте снова через {hours, plural, one {# час} few {# часа} many {# часов} other {# часа}}.',
+  'server.site.noPending': 'Нет изменения, которое ждёт код: оно было отменено или истекло, либо сервер был перезапущен. Ничего не изменилось. Чтобы попробовать снова, нажмите «Изменить адрес».',
+  'server.site.expired': 'Срок действия кода истёк, поэтому изменение отменено. Ничего не изменилось. Чтобы попробовать снова, нажмите «Изменить адрес».',
+  'server.site.codeMalformed': 'Код состоит из 6 цифр.',
+  'server.site.codeWrong': 'Код неверный. {left, plural, one {Осталась # попытка} few {Осталось # попытки} many {Осталось # попыток} other {Осталось # попытки}}, после чего изменение будет отменено.',
+  'server.site.codeWrongLast': 'Код был введён неверно {max, plural, one {# раз} few {# раза} many {# раз} other {# раза}}, поэтому изменение отменено. Ничего не изменилось. Чтобы попробовать снова, нажмите «Изменить адрес».',
+  'server.site.noResendsLeft': 'Для этого изменения код больше нельзя отправить ещё раз. Если письмо не приходит, отмените изменение и проверьте адрес.',
+  'server.site.failed': 'Не удалось сохранить адрес, поэтому ничего не изменилось. Попробуйте позже.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Код для формы «Связаться с нами» - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Владелец сайта Your Personal Diary ({url}) попросил, чтобы сообщения из формы «Связаться с нами» на этом сайте приходили на этот адрес электронной почты.',
+  'server.email.siteContact.code.codeIntro': 'Чтобы подтвердить этот адрес, введите этот код в настройках, в карточке «Сайт»:',
+  'server.email.siteContact.code.expiry': 'Код действует в течение {minutes, plural, one {# минуты} few {# минут} many {# минут} other {# минуты}}.',
+  'server.email.siteContact.code.ignore': 'Если вы этого не запрашивали, проигнорируйте это письмо — ничего не изменится, и сообщения на этот адрес отправляться не будут.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'Адрес формы «Связаться с нами» изменён - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': '{when} для формы «Связаться с нами» на сайте был задан новый адрес. Теперь сообщения из неё приходят на адрес:',
+  'server.email.siteContact.changed.publishedBody': '{when} для формы «Связаться с нами» на сайте снова установлен адрес, указанный на сайте. Теперь сообщения из неё приходят на адрес:',
+  'server.email.siteContact.changed.notYou': 'Если это были не вы, сразу смените пароль (раздел «Настройки > Аккаунт»). Затем проверьте адрес в настройках, в карточке «Сайт», или нажмите там «Вернуться к адресу, указанному на сайте».',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Увеличение диска на этом сервере недоступно.',
   'server.disk.badBody': 'Не удалось прочитать запрос на изменение диска.',

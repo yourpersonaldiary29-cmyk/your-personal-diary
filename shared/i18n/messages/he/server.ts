@@ -552,10 +552,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'לא ניתן היה לשמור את הקובץ, ולכן שום דבר לא פורסם. נסו שוב מאוחר יותר.',
   'server.email.downloads.published.subject': 'קובץ פורסם בדף ההורדות - Your Personal Diary',
   'server.email.downloads.published.body': 'קובץ התקנה פורסם בדף ההורדות של האתר ב-{when}.',
-  'server.email.downloads.published.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה והסירו את הקובץ בכרטיס "שרת".',
+  'server.email.downloads.published.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה והסירו את הקובץ בהגדרות, בחלק "הקבצים שבדף ההורדות".',
   'server.email.downloads.removed.subject': 'קובץ הוסר מדף ההורדות - Your Personal Diary',
   'server.email.downloads.removed.body': 'קובץ התקנה הוסר מדף ההורדות של האתר ב-{when}.',
-  'server.email.downloads.removed.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה. אפשר לפרסם את הקובץ שוב בכרטיס "שרת".',
+  'server.email.downloads.removed.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה. אפשר לפרסם את הקובץ שוב בהגדרות, בחלק "הקבצים שבדף ההורדות".',
   'server.email.downloads.platform': 'מערכת: {platform}',
   'server.email.downloads.version': 'גרסה: {version}',
   'server.email.downloads.file': 'קובץ: {file}',
@@ -576,6 +576,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'עדכון חובה כובה - Your Personal Diary',
   'server.email.appUpdate.off.body': 'ב-{when} כובה עדכון החובה ל-{platform}: אפשר שוב להשתמש בכל הגרסאות.',
   'server.email.appUpdate.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה ובדקו את עדכון החובה בכרטיס "שרת".',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'שינוי הכתובת של הטופס "צרו קשר" אינו זמין בשרת הזה.',
+  'server.site.badBody': 'לא ניתן היה לקרוא את הבקשה.',
+  'server.site.addressInvalid': 'זו לא כתובת מייל תקינה.',
+  'server.site.addressLatinOnly': 'בכתובת מייל יש רק אותיות באנגלית, ספרות וכמה סימנים. בדקו שהמקלדת באנגלית.',
+  'server.site.notGmail': 'אפשר להשתמש כאן רק בכתובת Gmail: במדיניות הפרטיות כתוב שהפניות מהטופס הזה מגיעות לתיבת דואר של Gmail. ספק אחר מחייב קודם שינוי של מדיניות הפרטיות, בגרסה חדשה של האתר.',
+  'server.site.sameAsNow': 'הפניות מהטופס הזה כבר מגיעות לכתובת הזו.',
+  'server.site.alreadyPublished': 'הפניות מהטופס הזה כבר מגיעות לכתובת שכתובה באתר.',
+  'server.site.passwordRequired': 'יש להזין את סיסמת החשבון.',
+  'server.site.wrongPassword': 'הסיסמה שגויה.',
+  'server.site.sendingOff': 'אי אפשר לשלוח את הקוד: שליחת מיילים לא הוגדרה (הגדרות > דואר אלקטרוני לאיפוס סיסמה).',
+  'server.site.busy': 'ממש עכשיו נשלח קוד. חכו רגע, ואז נסו שוב.',
+  'server.site.tooManyCodes': 'אפשר לשלוח לכל היותר {max, plural, one {קוד אחד} two {שני קודים} other {# קודים}} בשעה. נסו שוב בעוד {minutes, plural, one {דקה אחת} two {שתי דקות} other {# דקות}}.',
+  'server.site.tooManyCodesDay': 'אפשר לשלוח לכל היותר {max, plural, one {קוד אחד} two {שני קודים} other {# קודים}} ב-24 שעות. נסו שוב בעוד {hours, plural, one {שעה אחת} two {שעתיים} other {# שעות}}.',
+  'server.site.noPending': 'אין שינוי שממתין לקוד: הוא בוטל או שפג תוקפו, או שהשרת הופעל מחדש. שום דבר לא השתנה. כדי לנסות שוב, בחרו "שינוי הכתובת".',
+  'server.site.expired': 'תוקף הקוד פג, ולכן השינוי בוטל. שום דבר לא השתנה. כדי לנסות שוב, בחרו "שינוי הכתובת".',
+  'server.site.codeMalformed': 'הקוד מורכב מ-6 ספרות.',
+  'server.site.codeWrong': 'הקוד לא נכון. {left, plural, one {נשאר עוד ניסיון אחד} two {נשארו עוד שני ניסיונות} other {נשארו עוד # ניסיונות}} לפני שהשינוי מתבטל.',
+  'server.site.codeWrongLast': 'הקוד הוקלד לא נכון {max} פעמים, ולכן השינוי בוטל. שום דבר לא השתנה. כדי לנסות שוב, בחרו "שינוי הכתובת".',
+  'server.site.noResendsLeft': 'אי אפשר לשלוח שוב את הקוד לשינוי הזה. אם המייל לא מגיע, בטלו את השינוי ובדקו את הכתובת.',
+  'server.site.failed': 'לא ניתן היה לשמור את הכתובת, ולכן שום דבר לא השתנה. נסו שוב מאוחר יותר.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'קוד לטופס "צרו קשר" - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'בעל האתר של Your Personal Diary ביקש שהפניות מהטופס "צרו קשר" באתר {url} יגיעו לכתובת המייל הזו.',
+  'server.email.siteContact.code.codeIntro': 'כדי לאשר את הכתובת, הקלידו את הקוד הזה בהגדרות, בכרטיס "אתר":',
+  'server.email.siteContact.code.expiry': 'הקוד תקף ל-{minutes} דקות.',
+  'server.email.siteContact.code.ignore': 'אם לא ביקשתם זאת, התעלמו מהמייל הזה - שום דבר לא ישתנה, ולא יישלחו פניות לכתובת הזו.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'הכתובת של הטופס "צרו קשר" שונתה - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'ב-{when} נקבעה כתובת חדשה לטופס "צרו קשר" שבאתר. מעכשיו הפניות ממנו מגיעות אל:',
+  'server.email.siteContact.changed.publishedBody': 'ב-{when} הטופס "צרו קשר" שבאתר הוחזר לכתובת שכתובה באתר. מעכשיו הפניות ממנו מגיעות אל:',
+  'server.email.siteContact.changed.notYou': 'אם לא אתם עשיתם זאת, החליפו מיד את הסיסמה (הגדרות > חשבון). אחר כך בדקו את הכתובת בהגדרות, בכרטיס "אתר", או בחרו שם "חזרה לכתובת שכתובה באתר".',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'הגדלת הדיסק אינה זמינה בשרת הזה.',
   'server.disk.badBody': 'לא ניתן היה לקרוא את בקשת הדיסק.',

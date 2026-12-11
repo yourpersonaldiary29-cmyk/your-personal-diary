@@ -570,10 +570,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Non è stato possibile salvare il file, quindi non è stato pubblicato nulla. Riprova più tardi.',
   'server.email.downloads.published.subject': 'Un file è stato pubblicato nella pagina Download - Your Personal Diary',
   'server.email.downloads.published.body': 'Il {when} è stato pubblicato un file di installazione nella pagina Download del sito.',
-  'server.email.downloads.published.notYou': 'Se non sei stato tu, cambia la password e rimuovi il file nella scheda “Server”.',
+  'server.email.downloads.published.notYou': 'Se non sei stato tu, cambia la password e rimuovi il file nelle Impostazioni, nella parte “File della pagina Download”.',
   'server.email.downloads.removed.subject': 'Un file è stato rimosso dalla pagina Download - Your Personal Diary',
   'server.email.downloads.removed.body': 'Il {when} è stato rimosso un file di installazione dalla pagina Download del sito.',
-  'server.email.downloads.removed.notYou': 'Se non sei stato tu, cambia la password. Puoi pubblicare di nuovo il file nella scheda “Server”.',
+  'server.email.downloads.removed.notYou': 'Se non sei stato tu, cambia la password. Puoi pubblicare di nuovo il file nelle Impostazioni, nella parte “File della pagina Download”.',
   'server.email.downloads.platform': 'Sistema: {platform}',
   'server.email.downloads.version': 'Versione: {version}',
   'server.email.downloads.file': 'File: {file}',
@@ -594,6 +594,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'È stato disattivato un aggiornamento obbligatorio - Your Personal Diary',
   'server.email.appUpdate.off.body': 'Il {when} è stato disattivato l’aggiornamento obbligatorio per {platform}: tutte le versioni possono di nuovo essere usate.',
   'server.email.appUpdate.notYou': 'Se non sei stato tu, cambia la password e controlla l’aggiornamento obbligatorio nella scheda “Server”.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Su questo server non è possibile cambiare l’indirizzo del modulo “Contattaci”.',
+  'server.site.badBody': 'Non è stato possibile leggere la richiesta.',
+  'server.site.addressInvalid': 'Questo non è un indirizzo e-mail valido.',
+  'server.site.addressLatinOnly': 'Un indirizzo e-mail contiene solo lettere latine senza accenti, cifre e pochi simboli. Controlla che la tastiera sia impostata sull’inglese.',
+  'server.site.notGmail': 'Qui si può usare solo un indirizzo Gmail: l’informativa sulla privacy dice che i messaggi di questo modulo vanno a una casella Gmail. Per un altro provider bisogna prima cambiare l’informativa sulla privacy, in una nuova versione del sito.',
+  'server.site.sameAsNow': 'I messaggi di questo modulo arrivano già a questo indirizzo.',
+  'server.site.alreadyPublished': 'I messaggi di questo modulo arrivano già all’indirizzo indicato sul sito.',
+  'server.site.passwordRequired': 'Inserisci la password del tuo account.',
+  'server.site.wrongPassword': 'La password non è corretta.',
+  'server.site.sendingOff': 'Non è possibile inviare il codice: l’invio di e-mail non è configurato (Impostazioni > E-mail per reimpostare la password).',
+  'server.site.busy': 'Un codice è in fase di invio proprio ora. Aspetta un momento, poi riprova.',
+  'server.site.tooManyCodes': 'Il limite è di {max, plural, one {# codice} many {# di codici} other {# codici}} all’ora. Riprova tra {minutes, plural, one {# minuto} many {# di minuti} other {# minuti}}.',
+  'server.site.tooManyCodesDay': 'Il limite è di {max, plural, one {# codice} many {# di codici} other {# codici}} ogni 24 ore. Riprova tra {hours, plural, one {# ora} many {# di ore} other {# ore}}.',
+  'server.site.noPending': 'Nessuna modifica è in attesa di un codice: è stata annullata o è scaduta, oppure il server è stato riavviato. Non è cambiato nulla. Per riprovare, scegli “Cambia l’indirizzo”.',
+  'server.site.expired': 'Il codice è scaduto, quindi la modifica è stata annullata. Non è cambiato nulla. Per riprovare, scegli “Cambia l’indirizzo”.',
+  'server.site.codeMalformed': 'Il codice è di 6 cifre.',
+  'server.site.codeWrong': 'Il codice non è corretto. {left, plural, one {Ti resta # tentativo} many {Ti restano # di tentativi} other {Ti restano # tentativi}} prima che la modifica venga annullata.',
+  'server.site.codeWrongLast': 'Il codice è stato inserito in modo errato {max} volte, quindi la modifica è stata annullata. Non è cambiato nulla. Per riprovare, scegli “Cambia l’indirizzo”.',
+  'server.site.noResendsLeft': 'Per questa modifica il codice non può essere inviato di nuovo. Se l’e-mail non arriva, annulla la modifica e controlla l’indirizzo.',
+  'server.site.failed': 'Non è stato possibile salvare l’indirizzo, quindi non è cambiato nulla. Riprova più tardi.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Codice per il modulo “Contattaci” - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Il proprietario del sito di Your Personal Diary ({url}) ha chiesto che i messaggi del suo modulo “Contattaci” arrivino a questo indirizzo e-mail.',
+  'server.email.siteContact.code.codeIntro': 'Per confermare questo indirizzo, inserisci questo codice nelle Impostazioni, nella scheda “Sito web”:',
+  'server.email.siteContact.code.expiry': 'Il codice vale {minutes} minuti.',
+  'server.email.siteContact.code.ignore': 'Se non hai fatto tu questa richiesta, ignora questa e-mail: non cambierà nulla e a questo indirizzo non verrà inviato nessun messaggio.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'L’indirizzo del modulo “Contattaci” è stato cambiato - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'In data {when} è stato impostato un nuovo indirizzo per il modulo “Contattaci” del sito. Ora i suoi messaggi arrivano a:',
+  'server.email.siteContact.changed.publishedBody': 'In data {when} il modulo “Contattaci” del sito è stato riportato all’indirizzo indicato sul sito. Ora i suoi messaggi arrivano a:',
+  'server.email.siteContact.changed.notYou': 'Se non sei stato tu, cambia subito la password (Impostazioni > Account). Poi controlla l’indirizzo nelle Impostazioni, nella scheda “Sito web”, oppure scegli lì “Torna all’indirizzo del sito”.',
   // The disk of the server in the Server card ---------------------------------------------------
   'server.disk.unavailable': 'L’ingrandimento del disco non è disponibile su questo server.',
   'server.disk.badBody': 'Non è stato possibile leggere la richiesta relativa al disco.',

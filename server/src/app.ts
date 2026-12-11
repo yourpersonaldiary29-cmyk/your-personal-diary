@@ -31,6 +31,7 @@ import { serverRouter } from './routes/server';
 import { serverAppUpdateRouter } from './routes/server-app-update';
 import { serverDiskRouter } from './routes/server-disk';
 import { serverDownloadsRouter } from './routes/server-downloads';
+import { serverSiteRouter } from './routes/server-site';
 import { serverStatusRouter } from './routes/server-status';
 import { settingsRouter } from './routes/settings';
 import { statsRouter } from './routes/stats';
@@ -167,6 +168,9 @@ export function createApp(deps: AppDeps): Express {
   // The files of the Downloads page (Part A): /api/server/downloads*, hosted only. The upload itself
   // (PUT .../upload/<token>, application/octet-stream) passes the JSON parser unread and is streamed.
   if (hosted) app.use('/api/server', smallJson, serverDownloadsRouter(deps));
+  // The Website card's "Contact us" address (docs/server-tasks/SITE-CARD.md): /api/server/site/contact*, hosted only,
+  // the owner over HTTPS only; the work is done by `hosted.siteContact` (hosted/site-contact.ts).
+  if (hosted) app.use('/api/server', smallJson, serverSiteRouter(deps));
   // The required update (app version 1.1.0): /api/server/app-update, hosted only, the owner over HTTPS only.
   if (hosted) app.use('/api/server', smallJson, serverAppUpdateRouter(deps));
   app.use('/api/server', smallJson, serverRouter(deps));

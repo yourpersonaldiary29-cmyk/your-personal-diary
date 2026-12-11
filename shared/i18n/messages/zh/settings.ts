@@ -136,9 +136,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     '您的账户是这台电脑上远程访问和用于重置密码的电子邮件的所有者。删除后，两者都将被关闭，其设置（DuckDNS 地址和令牌、证书、发信账户和应用专用密码）将被清除；剩余账户中创建最早的账户将成为它们的所有者，并可重新设置。',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    '您的账户是日记服务器的所有者。删除后，所有账户的重置密码邮件都将停止发送，邮件设置（发信账户和应用专用密码）将被清除。不会有其他账户成为所有者，因此任何人都无法打开“服务器”卡片或准备服务器归档。如果您重新注册，新账户会有新的账户 ID，必须在服务器上重新将 DIARY_OWNER_ID 设置为该 ID。',
+    '您的账户是日记服务器的所有者。删除后，所有账户的重置密码邮件和网站“联系我们”表单的留言都将停止发送，邮件设置（发信账户和应用专用密码）以及您为表单选择的地址将被清除。不会有其他账户成为所有者，因此任何人都无法打开“网站”和“服务器”卡片或准备服务器归档。如果您重新注册，新账户会有新的账户 ID，必须在服务器上重新将 DIARY_OWNER_ID 设置为该 ID。',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': '诊断',
@@ -647,5 +649,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': '此处可设置的最旧版本是 {version}。',
   'settings.server.update.emailNotConfigured': '更改规则时不会发送电子邮件：尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。',
   'settings.server.update.emailNoAddress': '更改规则时不会发送电子邮件：您的账户没有电子邮件地址（“账户”卡片）。',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': '“下载”页面的文件现在位于“网站”卡片中。',
+  'settings.site.title': '网站',
+  'settings.site.intro':
+    'Your Personal Diary 的网站：“联系我们”表单留言的接收地址，以及“下载”页面上的文件。只有您（网站所有者）能看到此卡片。',
+  'settings.site.refreshed': '网站信息已更新。',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': '“联系我们”表单',
+  'settings.site.contact.arrivesAt': '此表单的留言发送至：{address}',
+  'settings.site.contact.isPublished': '这是网站上公布的地址。',
+  'settings.site.contact.isOwn': '您于 {date} 选择了此地址。',
+  'settings.site.contact.none':
+    '尚未设置地址，因此表单无法转交留言：每个发送留言的人都会看到一个页面，提示留言未能发送。',
+  'settings.site.contact.savedUnreadable':
+    '服务器无法读取您选择的地址，因此此表单的留言会发送到网站上公布的地址。如需再次使用您的地址，请在这里更改。',
+  'settings.site.contact.onlyFormNow':
+    '只有此表单的留言会发送到那里。网站、隐私政策、使用条款和应用商店页面仍然显示网站上公布的地址：{published}',
+  'settings.site.contact.keepReading':
+    '直接写信到该地址的人（例如要求删除账户，或询问隐私问题）的邮件仍会到达那里，因此也请继续查看该邮箱。',
+  'settings.site.contact.sendingOff':
+    '表单现在无法发送留言：尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。在设置之前，每个发送留言的人都会看到一个页面，提示留言未能发送，而且无法更改地址。',
+  'settings.site.contact.formOff':
+    '此服务器上的表单已关闭：每个发送留言的人都会看到一个页面，提示留言未能发送，并且不会发送任何内容。只能在服务器上重新开启（DIARY_CONTACT_FORM；见运维手册）。',
+  'settings.site.contact.olderServer': '更改此表单的地址需要更新版本的服务器。',
+  'settings.site.contact.noAddress':
+    '您的账户没有电子邮件地址（“账户”卡片），因此有关更改的邮件只会发送到网站上公布的地址。',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': '更改地址',
+  'settings.site.contact.formTitle': '表单的新地址',
+  'settings.site.contact.onlyFormNew':
+    '只有此表单的留言会发送到新地址。网站、隐私政策、使用条款和应用商店页面会继续显示网站上公布的地址：{published}',
+  'settings.site.contact.newAddress': '新地址',
+  'settings.site.contact.newAddressHint':
+    '只能使用 Gmail 地址（以 @gmail.com 结尾）。系统会向该地址发送验证码，只有在您在这里输入验证码之后，留言才会开始发送到那里。',
+  'settings.site.contact.duty':
+    '请选择一个只有您本人阅读的 Gmail 邮箱，并且不要把其中的邮件转发到其他服务商：隐私政策向来信的人承诺了这一点。已经收到的留言会留在原处；请从那里回复。',
+  'settings.site.contact.repeat': '再次输入新地址',
+  'settings.site.contact.mismatch': '两次输入的地址不一致。',
+  'settings.site.contact.invalid': '请输入有效的电子邮件地址，例如 name@gmail.com。',
+  'settings.site.contact.latinOnly':
+    '电子邮件地址只能包含英文字母、数字和少数符号。请检查输入法是否为英文。',
+  'settings.site.contact.notGmail':
+    '这里只能使用 Gmail 地址：隐私政策写明此表单的留言会发送到 Gmail 邮箱。要使用其他服务商，必须先在新版网站中修改隐私政策。',
+  'settings.site.contact.sameAsNow': '此表单的留言已经发送到这个地址。',
+  'settings.site.contact.noticeHint':
+    '每次更改后，都会向您的账户地址和网站上公布的地址发送一封有关此更改的邮件。',
+  'settings.site.contact.sendCode': '向新地址发送验证码',
+  'settings.site.contact.cancelled': '未做任何更改。',
+  'settings.site.contact.codeFailed': '无法发送验证码，因此没有任何更改。{message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': '确认新地址',
+  'settings.site.contact.codeSent': '验证码已发送到新地址：{address}',
+  'settings.site.contact.codeUntil': '请于 {time} 前在这里输入验证码。在您输入之前，留言仍会发送到上面的地址。',
+  'settings.site.contact.noMail':
+    '几分钟后仍未收到邮件？也请查看垃圾邮件文件夹。如果地址有误，请选择“取消更改”并重新开始。',
+  'settings.site.contact.pendingNotYou':
+    '您没有要求进行此更改？请选择“取消更改”，并更改您的密码（“账户”卡片）。',
+  'settings.site.contact.resend': '重新发送验证码',
+  'settings.site.contact.resent': '已再次发送同一个验证码。该验证码在 {time} 前有效。',
+  'settings.site.contact.cancelChange': '取消更改',
+  'settings.site.contact.changeCancelled': '更改已取消。留言仍会发送到上面的地址。',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': '已完成：此表单的留言现在发送至 {address}。',
+  'settings.site.contact.checkIt': '要确认它正常工作，请用网站上的“联系我们”表单给自己发送一条留言。',
+  'settings.site.contact.publishedTyped':
+    '这是网站上公布的地址，因此无需验证码：此表单的留言会再次发送到那里。',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': '改回网站上公布的地址',
+  'settings.site.contact.backTitle': '要改回网站上公布的地址吗？',
+  'settings.site.contact.backMessage': '此表单的留言将再次发送到网站上公布的地址：{published}',
+  'settings.site.contact.backConfirm': '改回',
+  'settings.site.contact.backDone': '已完成：此表单的留言再次发送到网站上公布的地址：{published}',
 };
 export default messages;

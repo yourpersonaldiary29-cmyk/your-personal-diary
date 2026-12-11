@@ -145,9 +145,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Ваш аккаунт - владелец удалённого доступа и почты для сброса пароля на этом компьютере. При его удалении обе функции отключаются, а их настройки (адрес и токен DuckDNS, сертификат, аккаунт отправителя и пароль приложения) стираются; их владельцем становится самый старый из оставшихся аккаунтов, который сможет настроить их заново.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Ваш аккаунт - владелец сервера дневника. При его удалении письма для сброса пароля перестают отправляться для всех аккаунтов, а настройки почты (аккаунт отправителя и пароль приложения) стираются. Другой аккаунт владельцем не становится, поэтому никто не сможет открыть карточку «Сервер» или подготовить архив сервера. Если вы зарегистрируетесь снова, у нового аккаунта будет новый ID аккаунта, и его нужно будет снова указать на сервере в DIARY_OWNER_ID.',
+    'Ваш аккаунт - владелец сервера дневника. При его удалении перестают отправляться письма для сброса пароля для всех аккаунтов и сообщения из формы «Связаться с нами» на сайте, а настройки почты (аккаунт отправителя и пароль приложения) и выбранный вами адрес для формы стираются. Другой аккаунт владельцем не становится, поэтому никто не сможет открыть карточки «Сайт» и «Сервер» или подготовить архив сервера. Если вы зарегистрируетесь снова, у нового аккаунта будет новый ID аккаунта, и его нужно будет снова указать на сервере в DIARY_OWNER_ID.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Диагностика',
@@ -713,5 +715,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'Самая старая версия, которую можно здесь задать, — {version}.',
   'settings.server.update.emailNotConfigured': 'При изменении правила письмо не отправляется: отправка почты не настроена (карточка «Почта для сброса пароля»).',
   'settings.server.update.emailNoAddress': 'При изменении правила письмо не отправляется: у вашего аккаунта нет адреса электронной почты (карточка «Аккаунт»).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'Файлы страницы «Загрузки» теперь находятся в карточке «Сайт».',
+  'settings.site.title': 'Сайт',
+  'settings.site.intro':
+    'Сайт Your Personal Diary: адрес, на который приходят сообщения из формы «Связаться с нами», и файлы страницы «Загрузки». Эту карточку видите только вы как владелец.',
+  'settings.site.refreshed': 'Данные сайта обновлены.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Форма «Связаться с нами»',
+  'settings.site.contact.arrivesAt': 'Сообщения из этой формы приходят на адрес: {address}',
+  'settings.site.contact.isPublished': 'Это адрес, указанный на сайте.',
+  'settings.site.contact.isOwn': '{date} вы выбрали этот адрес.',
+  'settings.site.contact.none':
+    'Адрес не задан, поэтому форма не может доставлять сообщения: каждый, кто отправляет сообщение, видит страницу о том, что оно не отправлено.',
+  'settings.site.contact.savedUnreadable':
+    'Не удалось прочитать на сервере выбранный вами адрес, поэтому сообщения из этой формы приходят на адрес, указанный на сайте. Чтобы снова использовать свой адрес, измените его здесь.',
+  'settings.site.contact.onlyFormNow':
+    'Туда приходят только сообщения из этой формы. Сайт, политика конфиденциальности, условия использования и страницы в магазинах приложений по-прежнему показывают адрес, указанный на сайте: {published}',
+  'settings.site.contact.keepReading':
+    'Письма тех, кто пишет на этот адрес напрямую - например, чтобы удалить аккаунт, или с вопросом о конфиденциальности, - по-прежнему приходят туда, поэтому продолжайте читать и этот почтовый ящик.',
+  'settings.site.contact.sendingOff':
+    'Форма сейчас не может отправлять сообщения: отправка почты не настроена (карточка «Почта для сброса пароля»). Пока она не настроена, каждый, кто отправляет сообщение, видит страницу о том, что оно не отправлено, а адрес изменить нельзя.',
+  'settings.site.contact.formOff':
+    'Форма выключена на этом сервере: каждый, кто отправляет сообщение, видит страницу о том, что оно не отправлено, и ничего не отправляется. Снова включить её можно только на самом сервере (DIARY_CONTACT_FORM; см. руководство по эксплуатации).',
+  'settings.site.contact.olderServer': 'Чтобы изменить адрес этой формы, нужна более новая версия сервера.',
+  'settings.site.contact.noAddress':
+    'У вашего аккаунта нет адреса электронной почты (карточка «Аккаунт»), поэтому письмо об изменении отправляется только на адрес, указанный на сайте.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Изменить адрес',
+  'settings.site.contact.formTitle': 'Новый адрес для формы',
+  'settings.site.contact.onlyFormNew':
+    'На новый адрес будут приходить только сообщения из этой формы. Сайт, политика конфиденциальности, условия использования и страницы в магазинах приложений по-прежнему показывают адрес, указанный на сайте: {published}',
+  'settings.site.contact.newAddress': 'Новый адрес',
+  'settings.site.contact.newAddressHint':
+    'Только адрес Gmail (оканчивается на @gmail.com). На него отправляется код, и сообщения начинают приходить туда только после того, как вы введёте код здесь.',
+  'settings.site.contact.duty':
+    'Выберите ящик Gmail, который читаете только вы, и не пересылайте из него почту другому провайдеру: политика конфиденциальности обещает это тем, кто пишет. Сообщения, которые уже пришли, остаются там, где они есть; отвечайте на них оттуда.',
+  'settings.site.contact.repeat': 'Новый адрес ещё раз',
+  'settings.site.contact.mismatch': 'Адреса не совпадают.',
+  'settings.site.contact.invalid': 'Введите правильный адрес электронной почты, например name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'Адрес электронной почты содержит только латинские буквы, цифры и несколько знаков. Проверьте, что включена английская раскладка клавиатуры.',
+  'settings.site.contact.notGmail':
+    'Здесь можно использовать только адрес Gmail: в политике конфиденциальности сказано, что сообщения из этой формы приходят в почтовый ящик Gmail. Для другого провайдера сначала нужно изменить политику конфиденциальности в новой версии сайта.',
+  'settings.site.contact.sameAsNow': 'Сообщения из этой формы уже приходят на этот адрес.',
+  'settings.site.contact.noticeHint':
+    'После каждого изменения письмо о нём отправляется на адрес вашего аккаунта и на адрес, указанный на сайте.',
+  'settings.site.contact.sendCode': 'Отправить код на новый адрес',
+  'settings.site.contact.cancelled': 'Ничего не изменено.',
+  'settings.site.contact.codeFailed': 'Не удалось отправить код, поэтому ничего не изменилось. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Подтверждение нового адреса',
+  'settings.site.contact.codeSent': 'Код отправлен на новый адрес: {address}',
+  'settings.site.contact.codeUntil': 'Введите его здесь до {time}. Пока код не введён, сообщения по-прежнему приходят на указанный выше адрес.',
+  'settings.site.contact.noMail':
+    'Письмо не пришло через несколько минут? Проверьте и папку «Спам». Если адрес неверный, нажмите «Отменить изменение» и начните заново.',
+  'settings.site.contact.pendingNotYou':
+    'Вы не запрашивали это изменение? Нажмите «Отменить изменение» и смените пароль (карточка «Аккаунт»).',
+  'settings.site.contact.resend': 'Отправить код ещё раз',
+  'settings.site.contact.resent': 'Тот же код отправлен ещё раз. Он действует до {time}.',
+  'settings.site.contact.cancelChange': 'Отменить изменение',
+  'settings.site.contact.changeCancelled': 'Изменение отменено. Сообщения по-прежнему приходят на указанный выше адрес.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Готово: теперь сообщения из этой формы приходят на адрес {address}.',
+  'settings.site.contact.checkIt': 'Чтобы проверить, что всё работает, отправьте себе сообщение через форму «Связаться с нами» на сайте.',
+  'settings.site.contact.publishedTyped':
+    'Это адрес, указанный на сайте, поэтому код не понадобился: сообщения из этой формы снова приходят на него.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Вернуться к адресу, указанному на сайте',
+  'settings.site.contact.backTitle': 'Вернуться к адресу, указанному на сайте?',
+  'settings.site.contact.backMessage': 'Сообщения из этой формы снова будут приходить на адрес, указанный на сайте: {published}',
+  'settings.site.contact.backConfirm': 'Вернуться',
+  'settings.site.contact.backDone': 'Готово: сообщения из этой формы снова приходят на адрес, указанный на сайте: {published}',
 };
 export default messages;

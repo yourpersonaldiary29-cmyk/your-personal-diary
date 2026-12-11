@@ -562,10 +562,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'फ़ाइल सहेजी नहीं जा सकी, इसलिए कुछ भी प्रकाशित नहीं हुआ। कृपया बाद में फिर से कोशिश करें।',
   'server.email.downloads.published.subject': '"डाउनलोड" पेज पर एक फ़ाइल प्रकाशित की गई - Your Personal Diary',
   'server.email.downloads.published.body': 'वेबसाइट के "डाउनलोड" पेज पर {when} को एक इंस्टॉलेशन फ़ाइल प्रकाशित की गई।',
-  'server.email.downloads.published.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें और "सर्वर" कार्ड में फ़ाइल हटाएँ।',
+  'server.email.downloads.published.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें और सेटिंग्स में, "डाउनलोड" पेज की फ़ाइलें वाले हिस्से में फ़ाइल हटाएँ।',
   'server.email.downloads.removed.subject': '"डाउनलोड" पेज से एक फ़ाइल हटाई गई - Your Personal Diary',
   'server.email.downloads.removed.body': 'वेबसाइट के "डाउनलोड" पेज से {when} को एक इंस्टॉलेशन फ़ाइल हटाई गई।',
-  'server.email.downloads.removed.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें। आप "सर्वर" कार्ड में फ़ाइल फिर से प्रकाशित कर सकते हैं।',
+  'server.email.downloads.removed.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें। आप सेटिंग्स में, "डाउनलोड" पेज की फ़ाइलें वाले हिस्से में फ़ाइल फिर से प्रकाशित कर सकते हैं।',
   'server.email.downloads.platform': 'सिस्टम: {platform}',
   'server.email.downloads.version': 'संस्करण: {version}',
   'server.email.downloads.file': 'फ़ाइल: {file}',
@@ -586,6 +586,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'एक अनिवार्य अपडेट बंद किया गया - Your Personal Diary',
   'server.email.appUpdate.off.body': '{when} को {platform} के लिए अनिवार्य अपडेट बंद किया गया: अब सभी संस्करण फिर से इस्तेमाल किए जा सकते हैं।',
   'server.email.appUpdate.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें और "सर्वर" कार्ड में "ज़रूरी अपडेट" जाँचें।',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'इस सर्वर पर "संपर्क करें" फ़ॉर्म का पता बदलना उपलब्ध नहीं है।',
+  'server.site.badBody': 'अनुरोध पढ़ा नहीं जा सका।',
+  'server.site.addressInvalid': 'यह मान्य ई-मेल पता नहीं है।',
+  'server.site.addressLatinOnly': 'ई-मेल पते में सिर्फ़ अंग्रेज़ी अक्षर, अंक और कुछ चिह्न होते हैं। जाँचें कि कीबोर्ड अंग्रेज़ी पर सेट है।',
+  'server.site.notGmail': 'यहाँ सिर्फ़ Gmail पता इस्तेमाल किया जा सकता है: गोपनीयता नीति में लिखा है कि इस फ़ॉर्म के संदेश एक Gmail मेलबॉक्स में जाते हैं। किसी दूसरी ई-मेल सेवा के लिए पहले गोपनीयता नीति बदलनी होगी, वेबसाइट के नए संस्करण में।',
+  'server.site.sameAsNow': 'इस फ़ॉर्म के संदेश पहले से इसी पते पर पहुँचते हैं।',
+  'server.site.alreadyPublished': 'इस फ़ॉर्म के संदेश पहले से वेबसाइट पर लिखे पते पर पहुँचते हैं।',
+  'server.site.passwordRequired': 'अपने खाते का पासवर्ड दर्ज करें।',
+  'server.site.wrongPassword': 'पासवर्ड गलत है।',
+  'server.site.sendingOff': 'कोड नहीं भेजा जा सकता: ई-मेल भेजना सेट नहीं है (सेटिंग्स > पासवर्ड रीसेट के लिए ई-मेल)।',
+  'server.site.busy': 'अभी एक कोड भेजा जा रहा है। थोड़ा रुकें, फिर दोबारा कोशिश करें।',
+  'server.site.tooManyCodes': 'एक घंटे में ज़्यादा से ज़्यादा {max, plural, one {# कोड भेजा जा सकता है} other {# कोड भेजे जा सकते हैं}}। {minutes, plural, one {# मिनट} other {# मिनट}} बाद फिर से कोशिश करें।',
+  'server.site.tooManyCodesDay': '24 घंटों में ज़्यादा से ज़्यादा {max, plural, one {# कोड भेजा जा सकता है} other {# कोड भेजे जा सकते हैं}}। {hours, plural, one {# घंटे} other {# घंटे}} बाद फिर से कोशिश करें।',
+  'server.site.noPending': 'कोई बदलाव कोड का इंतज़ार नहीं कर रहा: उसे रद्द कर दिया गया, उसकी समय-सीमा खत्म हो गई, या सर्वर फिर से शुरू हुआ। कुछ नहीं बदला। फिर से कोशिश करने के लिए, "पता बदलें" चुनें।',
+  'server.site.expired': 'कोड की समय-सीमा खत्म हो गई, इसलिए बदलाव रद्द कर दिया गया। कुछ नहीं बदला। फिर से कोशिश करने के लिए, "पता बदलें" चुनें।',
+  'server.site.codeMalformed': 'कोड 6 अंकों का होता है।',
+  'server.site.codeWrong': 'कोड सही नहीं है। बदलाव रद्द होने से पहले {left, plural, one {# और कोशिश बाकी है} other {# और कोशिशें बाकी हैं}}।',
+  'server.site.codeWrongLast': 'कोड {max} बार गलत लिखा गया, इसलिए बदलाव रद्द कर दिया गया। कुछ नहीं बदला। फिर से कोशिश करने के लिए, "पता बदलें" चुनें।',
+  'server.site.noResendsLeft': 'इस बदलाव के लिए कोड फिर से नहीं भेजा जा सकता। अगर ई-मेल नहीं आता, तो बदलाव रद्द करें और पता जाँचें।',
+  'server.site.failed': 'पता सहेजा नहीं जा सका, इसलिए कुछ नहीं बदला। कृपया बाद में फिर से कोशिश करें।',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': '"संपर्क करें" फ़ॉर्म के लिए कोड - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Your Personal Diary वेबसाइट ({url}) के मालिक ने अनुरोध किया है कि इसके "संपर्क करें" फ़ॉर्म के संदेश इस ई-मेल पते पर पहुँचें।',
+  'server.email.siteContact.code.codeIntro': 'इस पते की पुष्टि करने के लिए, यह कोड सेटिंग्स में "वेबसाइट" कार्ड में लिखें:',
+  'server.email.siteContact.code.expiry': 'कोड {minutes} मिनट तक मान्य है।',
+  'server.email.siteContact.code.ignore': 'अगर यह अनुरोध आपने नहीं किया, तो इस ई-मेल को अनदेखा करें - कुछ नहीं बदलेगा, और इस पते पर कोई संदेश नहीं भेजा जाएगा।',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': '"संपर्क करें" फ़ॉर्म का पता बदला गया - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': '{when} को वेबसाइट के "संपर्क करें" फ़ॉर्म के लिए नया पता सेट किया गया। अब इसके संदेश यहाँ पहुँचते हैं:',
+  'server.email.siteContact.changed.publishedBody': '{when} को वेबसाइट का "संपर्क करें" फ़ॉर्म फिर से वेबसाइट पर लिखे पते पर सेट किया गया। अब इसके संदेश यहाँ पहुँचते हैं:',
+  'server.email.siteContact.changed.notYou': 'अगर यह आपने नहीं किया, तो तुरंत अपना पासवर्ड बदलें (सेटिंग्स > खाता)। फिर सेटिंग्स में "वेबसाइट" कार्ड में पता जाँचें, या वहाँ "वेबसाइट के पते पर लौटें" चुनें।',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'इस सर्वर पर डिस्क बड़ी करना उपलब्ध नहीं है।',
   'server.disk.badBody': 'डिस्क का अनुरोध पढ़ा नहीं जा सका।',

@@ -138,9 +138,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'החשבון שלך הוא הבעלים של הגישה מרחוק ושל הדואר האלקטרוני לאיפוס סיסמה במחשב הזה. מחיקתו מכבה את שניהם ומוחקת את ההגדרות שלהם (כתובת ואסימון DuckDNS, תעודה, חשבון השליחה וסיסמת האפליקציה); החשבון הוותיק ביותר שיישאר יהפוך לבעלים שלהם ויוכל להגדיר אותם מחדש.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'החשבון שלך הוא הבעלים של שרת היומן. מחיקתו מפסיקה את שליחת המיילים לאיפוס סיסמה לכל החשבונות ומוחקת את הגדרות הדואר (חשבון השליחה וסיסמת האפליקציה). אף חשבון אחר לא הופך לבעלים, ולכן איש לא יוכל לפתוח את כרטיס "שרת" או להכין ארכיון שרת. בהרשמה מחדש לחשבון החדש יהיה מזהה חשבון חדש, וצריך להגדיר אותו שוב בשרת ב-DIARY_OWNER_ID.',
+    'החשבון שלך הוא הבעלים של שרת היומן. מחיקתו מפסיקה את שליחת המיילים לאיפוס סיסמה לכל החשבונות ואת הפניות מהטופס "צרו קשר" באתר, ומוחקת את הגדרות הדואר (חשבון השליחה וסיסמת האפליקציה) ואת הכתובת שבחרת לטופס. אף חשבון אחר לא הופך לבעלים, ולכן איש לא יוכל לפתוח את הכרטיסים "אתר" ו"שרת" או להכין ארכיון שרת. בהרשמה מחדש לחשבון החדש יהיה מזהה חשבון חדש, וצריך להגדיר אותו שוב בשרת ב-DIARY_OWNER_ID.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'אבחון',
@@ -661,5 +663,91 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'הגרסה הישנה ביותר שאפשר לקבוע כאן היא {version}.',
   'settings.server.update.emailNotConfigured': 'כשכלל משתנה לא נשלח מייל: שליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה").',
   'settings.server.update.emailNoAddress': 'כשכלל משתנה לא נשלח מייל: בחשבון שלך אין כתובת מייל (הכרטיס "חשבון").',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'הקבצים שבדף ההורדות נמצאים עכשיו בכרטיס "אתר".',
+  'settings.site.title': 'אתר',
+  'settings.site.intro':
+    'האתר של Your Personal Diary: לאן מגיעות הפניות מהטופס "צרו קשר", והקבצים שבדף ההורדות. רק אתה, בעל האתר, רואה את הכרטיס הזה.',
+  'settings.site.refreshed': 'פרטי האתר עודכנו.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'הטופס "צרו קשר"',
+  'settings.site.contact.arrivesAt': 'הפניות מהטופס הזה מגיעות אל: {address}',
+  'settings.site.contact.isPublished': 'זו הכתובת שכתובה באתר.',
+  'settings.site.contact.isOwn': 'בחרת בכתובת הזו ב-{date}.',
+  'settings.site.contact.none':
+    'לא מוגדרת כתובת, ולכן הטופס לא יכול להעביר פניות: כל מי ששולח פנייה רואה דף שאומר שהיא לא נשלחה.',
+  'settings.site.contact.savedUnreadable':
+    'לא ניתן היה לקרוא בשרת את הכתובת שבחרת, ולכן הפניות מהטופס הזה מגיעות לכתובת שכתובה באתר. כדי להשתמש שוב בכתובת שלך, יש לשנות אותה כאן.',
+  'settings.site.contact.onlyFormNow':
+    'רק הפניות מהטופס הזה מגיעות לשם. האתר, מדיניות הפרטיות, תנאי השימוש ודפי החנויות עדיין מציגים את הכתובת שכתובה באתר: {published}',
+  'settings.site.contact.keepReading':
+    'הפניות של מי שכותב לכתובת הזו ישירות - למשל כדי למחוק חשבון, או עם שאלה על פרטיות - ממשיכות להגיע אליה, ולכן צריך להמשיך לקרוא גם את תיבת הדואר הזו.',
+  'settings.site.contact.sendingOff':
+    'הטופס לא יכול לשלוח פניות עכשיו: שליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה"). עד שהיא תוגדר, כל מי ששולח פנייה רואה דף שאומר שהיא לא נשלחה, ואי אפשר לשנות את הכתובת.',
+  'settings.site.contact.formOff':
+    'הטופס כבוי בשרת הזה: כל מי ששולח פנייה רואה דף שאומר שהיא לא נשלחה, ושום דבר לא נשלח. מדליקים אותו שוב בשרת עצמו (DIARY_CONTACT_FORM; הפרטים בספר התפעול).',
+  'settings.site.contact.olderServer': 'כדי לשנות את הכתובת של הטופס הזה צריך גרסה חדשה יותר של השרת.',
+  'settings.site.contact.noAddress':
+    'בחשבון שלך אין כתובת מייל (הכרטיס "חשבון"), ולכן המייל על שינוי נשלח רק לכתובת שכתובה באתר.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'שינוי הכתובת',
+  'settings.site.contact.formTitle': 'כתובת חדשה לטופס',
+  'settings.site.contact.onlyFormNew':
+    'רק הפניות מהטופס הזה יגיעו לכתובת החדשה. האתר, מדיניות הפרטיות, תנאי השימוש ודפי החנויות ממשיכים להציג את הכתובת שכתובה באתר: {published}',
+  'settings.site.contact.newAddress': 'הכתובת החדשה',
+  'settings.site.contact.newAddressHint':
+    'רק כתובת Gmail (שמסתיימת ב-gmail.com). נשלח אליה קוד, והפניות מתחילות להגיע אליה רק אחרי שמקלידים את הקוד כאן.',
+  'settings.site.contact.duty':
+    'יש לבחור תיבת Gmail שרק אתה קורא, ולא להעביר ממנה דואר לספק אחר: מדיניות הפרטיות מבטיחה זאת למי שכותב. פניות שכבר הגיעו נשארות היכן שהן, ועונים עליהן משם.',
+  'settings.site.contact.repeat': 'הכתובת החדשה שוב',
+  'settings.site.contact.mismatch': 'שתי הכתובות אינן זהות.',
+  'settings.site.contact.invalid': 'יש להזין כתובת מייל תקינה, למשל name@gmail.com.',
+  'settings.site.contact.latinOnly': 'בכתובת מייל יש רק אותיות באנגלית, ספרות וכמה סימנים. כדאי לבדוק שהמקלדת באנגלית.',
+  'settings.site.contact.notGmail':
+    'אפשר להשתמש כאן רק בכתובת Gmail: במדיניות הפרטיות כתוב שהפניות מהטופס הזה מגיעות לתיבת דואר של Gmail. ספק אחר מחייב קודם שינוי של מדיניות הפרטיות, בגרסה חדשה של האתר.',
+  'settings.site.contact.sameAsNow': 'הפניות מהטופס הזה כבר מגיעות לכתובת הזו.',
+  'settings.site.contact.noticeHint': 'אחרי כל שינוי נשלח על כך מייל לכתובת של החשבון שלך ולכתובת שכתובה באתר.',
+  'settings.site.contact.sendCode': 'שליחת קוד לכתובת החדשה',
+  'settings.site.contact.cancelled': 'לא בוצע שינוי.',
+  'settings.site.contact.codeFailed': 'לא ניתן היה לשלוח את הקוד, ולכן שום דבר לא השתנה. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'אישור הכתובת החדשה',
+  'settings.site.contact.codeSent': 'נשלח קוד לכתובת החדשה: {address}',
+  'settings.site.contact.codeUntil': 'יש להקליד אותו כאן עד {time}. עד שמקלידים אותו, הפניות ממשיכות להגיע לכתובת שלמעלה.',
+  'settings.site.contact.noMail':
+    'המייל לא הגיע אחרי כמה דקות? כדאי לחפש גם בתיקיית הספאם. אם הכתובת שגויה, יש לבחור "ביטול השינוי" ולהתחיל מחדש.',
+  'settings.site.contact.pendingNotYou': 'לא ביקשת את השינוי הזה? יש לבחור "ביטול השינוי" ולהחליף את הסיסמה (הכרטיס "חשבון").',
+  'settings.site.contact.resend': 'שליחת הקוד שוב',
+  'settings.site.contact.resent': 'אותו קוד נשלח שוב. הוא עובד עד {time}.',
+  'settings.site.contact.cancelChange': 'ביטול השינוי',
+  'settings.site.contact.changeCancelled': 'השינוי בוטל. הפניות ממשיכות להגיע לכתובת שלמעלה.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'בוצע: הפניות מהטופס הזה מגיעות עכשיו אל {address}.',
+  'settings.site.contact.checkIt': 'כדי לראות שזה עובד, אפשר לשלוח לעצמך פנייה בטופס "צרו קשר" שבאתר.',
+  'settings.site.contact.publishedTyped': 'זו הכתובת שכתובה באתר, ולכן לא היה צורך בקוד: הפניות מהטופס הזה מגיעות אליה שוב.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'חזרה לכתובת שכתובה באתר',
+  'settings.site.contact.backTitle': 'לחזור לכתובת שכתובה באתר?',
+  'settings.site.contact.backMessage': 'הפניות מהטופס הזה יגיעו שוב לכתובת שכתובה באתר: {published}',
+  'settings.site.contact.backConfirm': 'חזרה',
+  'settings.site.contact.backDone': 'בוצע: הפניות מהטופס הזה מגיעות שוב לכתובת שכתובה באתר: {published}',
 };
 export default messages;

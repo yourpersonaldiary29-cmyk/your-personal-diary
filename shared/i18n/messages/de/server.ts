@@ -573,10 +573,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Die Datei konnte nicht gespeichert werden, daher wurde nichts veröffentlicht. Bitte versuche es später erneut.',
   'server.email.downloads.published.subject': 'Eine Datei wurde auf der Downloads-Seite veröffentlicht – Your Personal Diary',
   'server.email.downloads.published.body': 'Am {when} wurde eine Installationsdatei auf der Downloads-Seite der Website veröffentlicht.',
-  'server.email.downloads.published.notYou': 'Wenn du das nicht warst, ändere dein Passwort und entferne die Datei in der Karte „Server“.',
+  'server.email.downloads.published.notYou': 'Wenn du das nicht warst, ändere dein Passwort und entferne die Datei in den Einstellungen, im Bereich „Dateien auf der Downloads-Seite“.',
   'server.email.downloads.removed.subject': 'Eine Datei wurde von der Downloads-Seite entfernt – Your Personal Diary',
   'server.email.downloads.removed.body': 'Am {when} wurde eine Installationsdatei von der Downloads-Seite der Website entfernt.',
-  'server.email.downloads.removed.notYou': 'Wenn du das nicht warst, ändere dein Passwort. Du kannst die Datei in der Karte „Server“ wieder veröffentlichen.',
+  'server.email.downloads.removed.notYou': 'Wenn du das nicht warst, ändere dein Passwort. Du kannst die Datei in den Einstellungen, im Bereich „Dateien auf der Downloads-Seite“, wieder veröffentlichen.',
   'server.email.downloads.platform': 'System: {platform}',
   'server.email.downloads.version': 'Version: {version}',
   'server.email.downloads.file': 'Datei: {file}',
@@ -597,6 +597,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Eine Pflicht-Aktualisierung wurde ausgeschaltet – Your Personal Diary',
   'server.email.appUpdate.off.body': 'Am {when} wurde die Pflicht-Aktualisierung für {platform} ausgeschaltet: Jede Version kann wieder verwendet werden.',
   'server.email.appUpdate.notYou': 'Wenn du das nicht warst, ändere dein Passwort und prüfe die Pflicht-Aktualisierung in der Karte „Server“.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Das Ändern der Adresse des Formulars „Kontakt“ ist auf diesem Server nicht verfügbar.',
+  'server.site.badBody': 'Die Anfrage konnte nicht gelesen werden.',
+  'server.site.addressInvalid': 'Das ist keine gültige E-Mail-Adresse.',
+  'server.site.addressLatinOnly': 'Eine E-Mail-Adresse hat nur englische Buchstaben, Ziffern und wenige Zeichen. Prüfe, ob die Tastatur auf Englisch eingestellt ist.',
+  'server.site.notGmail': 'Hier kann nur eine Gmail-Adresse verwendet werden: Laut Datenschutzerklärung gehen die Nachrichten dieses Formulars an ein Gmail-Postfach. Für einen anderen Anbieter muss zuerst die Datenschutzerklärung geändert werden, in einer neuen Version der Website.',
+  'server.site.sameAsNow': 'Die Nachrichten dieses Formulars gehen bereits an diese Adresse.',
+  'server.site.alreadyPublished': 'Die Nachrichten dieses Formulars gehen bereits an die Adresse, die auf der Website angegeben ist.',
+  'server.site.passwordRequired': 'Gib das Passwort deines Kontos ein.',
+  'server.site.wrongPassword': 'Das Passwort ist falsch.',
+  'server.site.sendingOff': 'Der Code kann nicht gesendet werden: Der E-Mail-Versand ist nicht eingerichtet (Einstellungen > E-Mail zum Zurücksetzen des Passworts).',
+  'server.site.busy': 'Gerade wird ein Code gesendet. Warte einen Moment und versuche es dann erneut.',
+  'server.site.tooManyCodes': 'In einer Stunde können höchstens {max, plural, one {# Code} other {# Codes}} gesendet werden. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} erneut.',
+  'server.site.tooManyCodesDay': 'In 24 Stunden können höchstens {max, plural, one {# Code} other {# Codes}} gesendet werden. Versuche es in {hours, plural, one {# Stunde} other {# Stunden}} erneut.',
+  'server.site.noPending': 'Es wartet keine Änderung auf einen Code – sie wurde abgebrochen oder ist abgelaufen, oder der Server wurde neu gestartet. Es wurde nichts geändert. Um es erneut zu versuchen, wähle „Adresse ändern“.',
+  'server.site.expired': 'Der Code ist abgelaufen, daher wurde die Änderung abgebrochen. Es wurde nichts geändert. Um es erneut zu versuchen, wähle „Adresse ändern“.',
+  'server.site.codeMalformed': 'Der Code besteht aus 6 Ziffern.',
+  'server.site.codeWrong': 'Der Code ist nicht richtig. Noch {left, plural, one {# Versuch} other {# Versuche}}, bevor die Änderung abgebrochen wird.',
+  'server.site.codeWrongLast': 'Der Code wurde {max}-mal falsch eingegeben, daher wurde die Änderung abgebrochen. Es wurde nichts geändert. Um es erneut zu versuchen, wähle „Adresse ändern“.',
+  'server.site.noResendsLeft': 'Für diese Änderung kann der Code nicht noch einmal gesendet werden. Wenn die E-Mail nicht ankommt, brich die Änderung ab und prüfe die Adresse.',
+  'server.site.failed': 'Die Adresse konnte nicht gespeichert werden, daher wurde nichts geändert. Bitte versuche es später erneut.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Code für das Formular „Kontakt“ – Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Der Eigentümer der Website von Your Personal Diary ({url}) hat darum gebeten, dass die Nachrichten ihres Formulars „Kontakt“ an diese E-Mail-Adresse gehen.',
+  'server.email.siteContact.code.codeIntro': 'Um diese Adresse zu bestätigen, gib diesen Code in den Einstellungen ein, in der Karte „Website“:',
+  'server.email.siteContact.code.expiry': 'Der Code gilt {minutes, plural, one {# Minute} other {# Minuten}}.',
+  'server.email.siteContact.code.ignore': 'Wenn du das nicht angefordert hast, ignoriere diese E-Mail – es ändert sich nichts, und an diese Adresse werden keine Nachrichten gesendet.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'Die Adresse des Formulars „Kontakt“ wurde geändert – Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Am {when} wurde für das Formular „Kontakt“ der Website eine neue Adresse festgelegt. Seine Nachrichten gehen jetzt an:',
+  'server.email.siteContact.changed.publishedBody': 'Am {when} wurde das Formular „Kontakt“ der Website auf die Adresse zurückgesetzt, die auf der Website angegeben ist. Seine Nachrichten gehen jetzt an:',
+  'server.email.siteContact.changed.notYou': 'Wenn du das nicht warst, ändere sofort dein Passwort (Einstellungen > Konto). Prüfe dann die Adresse in den Einstellungen, in der Karte „Website“, oder wähle dort „Zurück zur Adresse der Website“.',
   // The disk of the server in the Server card ---------------------------------------------------
   'server.disk.unavailable': 'Das Vergrößern des Datenträgers ist auf diesem Server nicht verfügbar.',
   'server.disk.badBody': 'Die Anfrage zum Datenträger konnte nicht gelesen werden.',

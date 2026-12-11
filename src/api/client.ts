@@ -38,8 +38,8 @@
  * the requests then go to the diary core running in a Web Worker instead of over HTTP
  * (docs/ANDROID-PLAN.md, section 2). Everything else - error parsing, the token, the 401/423
  * events, Accept-Language - is the same for every transport. The one exception is the installer
- * upload of the hosted server's Server card (`requestRawUpload`): an XMLHttpRequest, for its upload
- * progress, with the same headers and the same error handling.
+ * upload of the hosted server's Website card (`requestRawUpload`; the Server card until app version
+ * 1.3.0): an XMLHttpRequest, for its upload progress, with the same headers and the same error handling.
  */
 import { CLIENT_MARK_HEADER, CLIENT_MARK_VALUE } from '@shared/constants';
 import type { ApiErrorBody, ErrorCode } from '@shared/types';
@@ -531,7 +531,7 @@ function errorFromText(status: number, text: string): ApiClientError {
 
 /**
  * PUT of a file as the raw request body (`Content-Type: application/octet-stream`; the browser sets
- * Content-Length from the Blob) - the installer upload of the owner's Server card. It uses an
+ * Content-Length from the Blob) - the installer upload of the owner's Website card. It uses an
  * XMLHttpRequest, not the transport seam: that is the one browser API that reports upload progress,
  * in the browser, the desktop shell and the phone WebViews alike (the route exists on the hosted
  * server only, never on a local core). The answers are handled as `request` handles them: the parsed

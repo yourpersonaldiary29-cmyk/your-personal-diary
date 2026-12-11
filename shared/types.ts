@@ -717,11 +717,13 @@ export interface ServerSettings {
    */
   isLanOwner?: boolean;
   /**
-   * Hosted server only (docs/android-tasks/SERVER-CARD.md): true for the configured owner
-   * (`DIARY_OWNER_ID`) - the one account that may open the "Server" card (`GET /api/server/status`,
-   * `POST /api/server/archive`; everyone else gets 403). False for every other account and for a tour
-   * guest; ABSENT on local servers (the card never shows there) and on older hosted servers. Clients
-   * render the card only when `ServerInfo.mode === 'hosted'` and this is exactly `true`.
+   * Hosted server only (docs/android-tasks/SERVER-CARD.md, docs/server-tasks/SITE-CARD.md): true for the
+   * configured owner (`DIARY_OWNER_ID`) - the one account that may open the two owner cards, "Website"
+   * (`/api/server/site/contact*`, `/api/server/downloads*`) and "Server" (`GET /api/server/status`,
+   * `POST /api/server/archive`, ...); everyone else gets 403. False for every other account and for a tour
+   * guest; ABSENT on local servers (the cards never show there) and on older hosted servers. Clients
+   * render the cards only when `ServerInfo.mode === 'hosted'` and this is exactly `true`: one flag for
+   * both cards (the Website card has no flag of its own).
    * Reported by GET /api/server/settings only (ignored in a request body).
    */
   isServerOwner?: boolean;
@@ -1152,8 +1154,9 @@ export interface ServerArchiveResult extends ServerArchiveInfo {
 }
 
 // ---------------------------------------------------------------------------
-// Server card: the files of the Downloads page (docs/server-tasks/SERVER-CARD-V2.md Part A;
-// server/src/hosted/downloads.ts, server/src/routes/server-downloads.ts)
+// The files of the Downloads page: the "Files on the Downloads page" part of the owner's Settings - in the
+// Website card (docs/server-tasks/SITE-CARD.md), in the Server card of older apps (docs/server-tasks/SERVER-CARD-V2.md
+// Part A; server/src/hosted/downloads.ts, server/src/routes/server-downloads.ts)
 // ---------------------------------------------------------------------------
 
 /** The platforms of the Downloads page of the public site, in tab order. */
@@ -1170,7 +1173,7 @@ export const SERVER_DOWNLOADS_PER_DAY = 10;
 /** Minutes an upload token is valid after the password was checked. */
 export const SERVER_DOWNLOAD_TOKEN_MINUTES = 15;
 
-/** One file of the Downloads page as the Server card lists it. */
+/** One file of the Downloads page as the "Files on the Downloads page" part lists it. */
 export interface ServerDownloadRow {
   /** x.y.z */
   version: string;
@@ -1181,7 +1184,7 @@ export interface ServerDownloadRow {
   bytes: number;
   /** Lower-case hexadecimal SHA-256 of the file. */
   sha256: string;
-  /** 'image': came with a server update (the release routine); 'uploaded': the owner uploaded it in the Server card. */
+  /** 'image': came with a server update (the release routine); 'uploaded': the owner uploaded it in the "Files on the Downloads page" part of Settings. */
   source: 'image' | 'uploaded';
 }
 
@@ -1264,6 +1267,116 @@ export interface ServerDownloadResult {
   email: ServerDownloadEmail;
   /** The list after the action. */
   downloads: ServerDownloads;
+}
+
+// ---------------------------------------------------------------------------
+// Website card: where the messages of the website's "Contact us" form arrive (docs/server-tasks/SITE-CARD.md;
+// server/src/hosted/site-contact.ts, server/src/routes/server-site.ts, src/pages/settings/SiteSection.tsx). The
+// owner over HTTPS only, as the other owner routes; every answer is 200:
+//   GET  /api/server/site/contact          -> ServerSiteContact
+//   POST /api/server/site/contact/change   ServerSiteContactChange  -> ServerSiteContactResult (a code was sent, or
+//                                          the published address was typed: then as "reset")
+//   POST /api/server/site/contact/resend   {}                       -> ServerSiteContactResult (the same code again)
+//   POST /api/server/site/contact/confirm  ServerSiteContactConfirm -> ServerSiteContactResult (the new address in use)
+//   POST /api/server/site/contact/cancel   {}                       -> ServerSiteContactResult (the waiting change forgotten)
+//   POST /api/server/site/contact/reset    ServerSiteContactReset   -> ServerSiteContactResult (the published address in use)
+// Only where the form's messages ARRIVE changes: the site, the legal pages and the store texts keep printing the
+// published address (legal/settings.json `contactEmail`). The address check: shared/contact-address.ts. The card also
+// holds the files of the Downloads page (the types above).
+// ---------------------------------------------------------------------------
+
+/** Digits of the code e-mailed to a new address (the shape of the password-reset code: RESET_CODE_PATTERN). */
+export const SITE_CONTACT_CODE_LENGTH = 6;
+/** Minutes a code works after it was sent; "Send the code again" restarts them. */
+export const SITE_CONTACT_CODE_MINUTES = 30;
+/** Wrong codes one waiting change allows: the last one ends the change ("Send the code again" gives none back). */
+export const SITE_CONTACT_MAX_TRIES = 5;
+/** Times "Send the code again" may send the same code of one waiting change. */
+export const SITE_CONTACT_MAX_RESENDS = 3;
+/** Code e-mails per hour for the whole server: first sends and resends together, counted when handed to the mail server (failed ones too). */
+export const SITE_CONTACT_CODES_PER_HOUR = 5;
+/** The same per 24 hours. */
+export const SITE_CONTACT_CODES_PER_DAY = 10;
+
+/** A change of the address that waits for its code (`ServerSiteContact.pending`). */
+export interface ServerSiteContactPending {
+  /** The new address as the owner typed it (trimmed). It takes effect only when its code is confirmed. */
+  address: string;
+  /** ISO time: the code stops working then (SITE_CONTACT_CODE_MINUTES after it was last sent). */
+  expiresAt: string;
+  /** How many more times "Send the code again" may send it (SITE_CONTACT_MAX_RESENDS at first). */
+  resendsLeft: number;
+}
+
+/**
+ * `GET /api/server/site/contact`, and the `contact` of every answer of its POST routes: where the messages of the
+ * "Contact us" form arrive now, and the change that waits for its code. The waiting change belongs to the owner
+ * account, not to a sign-in: every device of the owner sees it and may confirm, send again or cancel it.
+ */
+export interface ServerSiteContact {
+  /** The address the form's messages arrive at now; null while there is none (`source` 'none'). */
+  inUse: string | null;
+  /**
+   * Where `inUse` comes from:
+   *   'owner'      an address the owner chose in this card (confirmed with its code);
+   *   'published'  the address written on the website (`published`): the default;
+   *   'none'       no address at all - everyone who sends a message sees a page saying that it was not sent.
+   */
+  source: 'owner' | 'published' | 'none';
+  /** The address written on the website (legal/settings.json `contactEmail`, as the release set it); null when there is none. */
+  published: string | null;
+  /** ISO time the owner's address took effect; null unless `source` is 'owner'. */
+  changedAt: string | null;
+  /**
+   * True when the server keeps an address chosen by the owner that it could not read (a damaged file): it is not used
+   * (the published address is), and the owner's next change or "Back to the website's address" replaces it.
+   */
+  savedUnreadable: boolean;
+  /** The change that waits for its code; null when none waits (an expired one is never reported). */
+  pending: ServerSiteContactPending | null;
+  /**
+   * Whether the code and the e-mails about a change can be sent now ('ready'), or why not - the values and meaning of
+   * `ServerAppUpdate.email`: 'notConfigured' = sending e-mail is not set up (the Mail card): no code and no e-mail can
+   * be sent, and the form itself delivers nothing; 'noAddress' = codes can be sent, but the owner's account has no
+   * e-mail address, so the e-mail about a change goes only to the published address.
+   */
+  email: 'ready' | 'notConfigured' | 'noAddress';
+  /** False while the form is switched off on the server (DIARY_CONTACT_FORM=off): nothing is sent at all. */
+  formEnabled: boolean;
+  /** The domains a new address may have: CONTACT_ADDRESS_DOMAINS of the server (shared/contact-address.ts). */
+  domains: string[];
+}
+
+/**
+ * Answer (200) of the POST routes of `/api/server/site/contact/`: the view after the step, and the e-mail about a
+ * change to the owner's account address (`ServerDownloadEmail`, the outcome type of the Downloads part, reused). That
+ * e-mail is set when a change took effect - by "confirm", by "reset", and by "change" when the published address was
+ * typed - and null otherwise: after "change" sent a code (`contact.pending` is then set), "resend" and "cancel". A
+ * change stays done whatever `email` says.
+ */
+export interface ServerSiteContactResult {
+  contact: ServerSiteContact;
+  email: ServerDownloadEmail | null;
+}
+
+/** Body of `POST /api/server/site/contact/change`. */
+export interface ServerSiteContactChange {
+  /** The new address (`checkContactAddress`, shared/contact-address.ts). The published address itself = "reset", without a code. */
+  address: string;
+  /** The signed-in owner's account password (the confirmation lockout applies). */
+  password: string;
+}
+
+/** Body of `POST /api/server/site/contact/confirm`. */
+export interface ServerSiteContactConfirm {
+  /** The code from the e-mail: SITE_CONTACT_CODE_LENGTH digits; white space in it is ignored. */
+  code: string;
+}
+
+/** Body of `POST /api/server/site/contact/reset` ("Back to the website's address"). */
+export interface ServerSiteContactReset {
+  /** The signed-in owner's account password (the confirmation lockout applies). */
+  password: string;
 }
 
 // ---------------------------------------------------------------------------

@@ -19,8 +19,10 @@
  * `useHostedServer`): what a hosted server does not offer is not shown - no Diagnostics card (no
  * local server to inspect or restart), no phone access on the home network (PrivacySection), and
  * the remote-access card hides itself through the server flags (`isRemoteOwner` is always false
- * there); the e-mail card stays for the configured owner, and the "Server" card (status, encrypted server
- * archive - settings/ServerSection) is shown to that owner only. The Privacy card says where the diary is.
+ * there); the e-mail card stays for the configured owner, and the "Website" card (where the messages of the
+ * website's "Contact us" form arrive, the files of its Downloads page - settings/SiteSection) and the "Server" card
+ * (status, encrypted server archive - settings/ServerSection) are shown to that owner only. The Privacy card says
+ * where the diary is.
  */
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Card } from '@/components/ui/Card';
@@ -44,6 +46,7 @@ import { MailSection } from './settings/MailSection';
 import { RemindersSection } from './settings/RemindersSection';
 import { SecuritySection } from './settings/SecuritySection';
 import { ServerSection } from './settings/ServerSection';
+import { SiteSection } from './settings/SiteSection';
 import { ST } from './settings/texts';
 import './settings/settings.css';
 
@@ -88,6 +91,8 @@ export default function SettingsPage() {
               the owner (ServerSettings.isRemoteOwner / isMailOwner, see settings/useOwnerCard). */}
           {!phone && !guest && <RemoteAccessSection />}
           {!guest && <MailSection />}
+          {/* The hosted server's owner only (ServerSettings.isServerOwner): the website's "Contact us" form and the files of its Downloads page. */}
+          {!guest && hosted && <SiteSection />}
           {/* The hosted server's owner only (ServerSettings.isServerOwner): status and the encrypted server archive. */}
           {!guest && hosted && <ServerSection />}
           {!guest && <SecuritySection />}

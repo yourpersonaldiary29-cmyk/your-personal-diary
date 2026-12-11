@@ -3,8 +3,10 @@
  *
  * Every page of the site (/about/...) ends with a plain HTML form - first name, last name, e-mail
  * address, message - that posts here as `application/x-www-form-urlencoded`. This module turns one
- * such request into ONE e-mail to the contact address of legal/settings.json, with the visitor's
- * address as Reply-To, and answers - always - with a 303 to one of the site's two result pages:
+ * such request into ONE e-mail to the contact address - the address the owner chose in his Website
+ * card (hosted/site-contact.ts, read once per message), otherwise the published address of
+ * legal/settings.json - with the visitor's address as Reply-To, and answers - always - with a 303
+ * to one of the site's two result pages:
  *
  *   /about/[<lang>/]contact/sent/     the message was handed to the mail server (or a robot was let go)
  *   /about/[<lang>/]contact/error/    anything else
@@ -111,10 +113,12 @@ export function contactRedirect(lang: unknown, outcome: ContactOutcome): string 
 // The recipient ------------------------------------------------------------------------------------
 
 /**
- * Where the messages go: `contactEmail` of legal/settings.json - the one place where the owner sets
- * it, and the address the site prints next to the form. Only that field is imported (a named import
- * of one JSON field, as shared/legal.ts does with its two dates), so the bundle carries nothing else
- * of the file. null while it is not set, or is not an address: the form then answers "error".
+ * The published address: `contactEmail` of legal/settings.json - set by a release, and the address
+ * the site prints next to the form. The messages go there unless the owner chose another address in
+ * his Website card (`ContactFormOptions.recipient`, given by the hosted composition). Only that field
+ * is imported (a named import of one JSON field, as shared/legal.ts does with its two dates), so the
+ * bundle carries nothing else of the file. Every recipient passes this check, the owner's too. null
+ * while it is not set, or is not an address: the form then answers "error".
  */
 export function contactRecipient(value: unknown = contactEmail): string | null {
   if (typeof value !== 'string') return null;
@@ -409,8 +413,14 @@ export interface ContactFormOptions {
   extraHosts?: readonly string[];
   /** `DIARY_CONTACT_FORM`: false = every message is answered "error" and nothing is sent. Default: on. */
   enabled?: boolean;
-  /** The recipient; default: `contactEmail` of legal/settings.json. null = none: every message is answered "error". */
-  recipient?: string | null;
+  /**
+   * The recipient; default: `contactEmail` of legal/settings.json. null = none: every message is answered "error".
+   * A function is read ONCE per message, just before the "no contact address" check, and that same value is the
+   * recipient of the e-mail - the hosted composition passes the Website card's `recipient()` (hosted/site-contact.ts),
+   * so a new address takes effect at the next message, without a restart and without a disk read. Every value,
+   * fixed or read, must pass `contactRecipient()`; anything else counts as no address.
+   */
+  recipient?: string | null | (() => string | null);
   perAddressPerHour?: number;
   perAddressPerDay?: number;
   perDay?: number;
@@ -467,7 +477,10 @@ export function createContactForm(opts: ContactFormOptions): ContactForm {
   const now = opts.now ?? Date.now;
   const say = outcomeLog(opts.log ?? ((line: string) => console.error(`[diary-server] ${line}`)), now);
   const enabled = opts.enabled !== false;
-  const recipient = opts.recipient === undefined ? contactRecipient() : contactRecipient(opts.recipient);
+  // A fixed recipient is checked once; one read per message is checked every time it is read.
+  const recipientOption = opts.recipient;
+  const fixedRecipient = typeof recipientOption === 'function' ? null : recipientOption === undefined ? contactRecipient() : contactRecipient(recipientOption);
+  const recipientNow = (): string | null => (typeof recipientOption === 'function' ? contactRecipient(recipientOption()) : fixedRecipient);
   const origins = ownOrigins(opts.publicUrl, opts.extraHosts ?? []);
   const maxSending = opts.maxSending ?? CONTACT_MAX_SENDING;
   const limiter = new ContactLimiter({
@@ -499,6 +512,8 @@ export function createContactForm(opts: ContactFormOptions): ContactForm {
     if (!message) return refuse('invalid input');
     if (fromAnotherSite(req, origins)) return refuse('another site');
     if (!enabled) return refuse('switched off');
+    // Read once for this message: the address checked here is the address the e-mail goes to.
+    const recipient = recipientNow();
     if (!recipient) return refuse('no contact address');
     if (!opts.mail.ready()) return refuse('e-mail sending is not set up');
     // Before the limits: a message that is turned away here does not use up the sender's hour.

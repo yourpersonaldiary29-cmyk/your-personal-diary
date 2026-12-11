@@ -580,10 +580,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'A fájlt nem sikerült menteni, ezért semmi sem lett közzétéve. Próbáld újra később.',
   'server.email.downloads.published.subject': 'Fájl jelent meg a Letöltések oldalon - Your Personal Diary',
   'server.email.downloads.published.body': 'Egy telepítőfájl jelent meg a weboldal Letöltések oldalán. Időpont: {when}.',
-  'server.email.downloads.published.notYou': 'Ha nem te voltál, változtasd meg a jelszavad, és távolítsd el a fájlt a Szerver kártyán.',
+  'server.email.downloads.published.notYou': 'Ha nem te voltál, változtasd meg a jelszavad, és távolítsd el a fájlt a Beállításokban, a „Fájlok a Letöltések oldalon” részben.',
   'server.email.downloads.removed.subject': 'Fájl került le a Letöltések oldalról - Your Personal Diary',
   'server.email.downloads.removed.body': 'Egy telepítőfájl lekerült a weboldal Letöltések oldaláról. Időpont: {when}.',
-  'server.email.downloads.removed.notYou': 'Ha nem te voltál, változtasd meg a jelszavad. A fájlt a Szerver kártyán újra közzéteheted.',
+  'server.email.downloads.removed.notYou': 'Ha nem te voltál, változtasd meg a jelszavad. A fájlt újra közzéteheted a Beállításokban, a „Fájlok a Letöltések oldalon” részben.',
   'server.email.downloads.platform': 'Rendszer: {platform}',
   'server.email.downloads.version': 'Verzió: {version}',
   'server.email.downloads.file': 'Fájl: {file}',
@@ -604,6 +604,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Kötelező frissítés lett kikapcsolva - Your Personal Diary',
   'server.email.appUpdate.off.body': 'A kötelező frissítés ki lett kapcsolva ehhez: {platform}. Időpont: {when}. Most már minden verzió újra használható.',
   'server.email.appUpdate.notYou': 'Ha nem te voltál, változtasd meg a jelszavad, és ellenőrizd a kötelező frissítést a Szerver kártyán.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Az „Írj nekünk” űrlap címének módosítása nem érhető el ezen a szerveren.',
+  'server.site.badBody': 'A kérést nem sikerült beolvasni.',
+  'server.site.addressInvalid': 'Ez nem érvényes e-mail-cím.',
+  'server.site.addressLatinOnly': 'Az e-mail-cím csak angol betűket, számjegyeket és néhány jelet tartalmazhat. Ellenőrizd, hogy a billentyűzet angolra van-e állítva.',
+  'server.site.notGmail': 'Itt csak Gmail-cím használható: az adatvédelmi irányelvek szerint ennek az űrlapnak az üzenetei egy Gmail-postafiókba érkeznek. Más szolgáltatóhoz előbb az adatvédelmi irányelveket kell módosítani, a weboldal egy új verziójában.',
+  'server.site.sameAsNow': 'Az űrlap üzenetei már erre a címre érkeznek.',
+  'server.site.alreadyPublished': 'Az űrlap üzenetei már a weboldalon szereplő címre érkeznek.',
+  'server.site.passwordRequired': 'Add meg a fiókod jelszavát.',
+  'server.site.wrongPassword': 'Hibás jelszó.',
+  'server.site.sendingOff': 'A kódot nem lehet elküldeni: az e-mail-küldés nincs beállítva (Beállítások > A jelszó visszaállításához használt e-mail).',
+  'server.site.busy': 'Egy kód küldése éppen folyamatban van. Várj egy kicsit, aztán próbáld újra.',
+  'server.site.tooManyCodes': 'Egy óra alatt legfeljebb {max, plural, one {# kód} other {# kód}} küldhető. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.',
+  'server.site.tooManyCodesDay': '24 óra alatt legfeljebb {max, plural, one {# kód} other {# kód}} küldhető. Próbáld újra {hours, plural, one {# óra} other {# óra}} múlva.',
+  'server.site.noPending': 'Egy módosítás sem vár kódra: vissza lett vonva vagy lejárt, vagy a szerver újraindult. Semmi sem változott. Ha újra szeretnéd próbálni, válaszd a „Cím módosítása” lehetőséget.',
+  'server.site.expired': 'A kód lejárt, ezért a módosítás megszakadt. Semmi sem változott. Ha újra szeretnéd próbálni, válaszd a „Cím módosítása” lehetőséget.',
+  'server.site.codeMalformed': 'A kód 6 számjegyből áll.',
+  'server.site.codeWrong': 'A kód nem jó. Még {left, plural, one {# próbálkozásod} other {# próbálkozásod}} van, mielőtt a módosítás megszakad.',
+  'server.site.codeWrongLast': 'A kódot {max} alkalommal hibásan írtad be, ezért a módosítás megszakadt. Semmi sem változott. Ha újra szeretnéd próbálni, válaszd a „Cím módosítása” lehetőséget.',
+  'server.site.noResendsLeft': 'Ehhez a módosításhoz a kód nem küldhető el újra. Ha az e-mail nem érkezik meg, vond vissza a módosítást, és ellenőrizd a címet.',
+  'server.site.failed': 'A címet nem sikerült menteni, ezért semmi sem változott. Próbáld újra később.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Kód az „Írj nekünk” űrlaphoz - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'A Your Personal Diary weboldal ({url}) tulajdonosa azt kérte, hogy az „Írj nekünk” űrlap üzenetei erre az e-mail-címre érkezzenek.',
+  'server.email.siteContact.code.codeIntro': 'A cím megerősítéséhez írd be ezt a kódot a Beállításokban, a „Weboldal” kártyán:',
+  'server.email.siteContact.code.expiry': 'A kód {minutes} percig érvényes.',
+  'server.email.siteContact.code.ignore': 'Ha nem te kérted, hagyd figyelmen kívül ezt az e-mailt – semmi sem változik, és erre a címre nem érkeznek üzenetek.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'Módosult az „Írj nekünk” űrlap címe - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Új cím lett beállítva a weboldal „Írj nekünk” űrlapjához. Időpont: {when}. Az üzenetei mostantól ide érkeznek:',
+  'server.email.siteContact.changed.publishedBody': 'A weboldal „Írj nekünk” űrlapja vissza lett állítva a weboldalon szereplő címre. Időpont: {when}. Az üzenetei mostantól ide érkeznek:',
+  'server.email.siteContact.changed.notYou': 'Ha nem te voltál, azonnal változtasd meg a jelszavad (Beállítások > Fiók). Utána ellenőrizd a címet a Beállításokban, a „Weboldal” kártyán, vagy válaszd ott a „Vissza a weboldal címére” lehetőséget.',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Ezen a szerveren nem lehet megnövelni a lemezt.',
   'server.disk.badBody': 'A lemezre vonatkozó kérést nem sikerült beolvasni.',

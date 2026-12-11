@@ -564,10 +564,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'تعذّر حفظ الملف، لذلك لم يُنشر أي شيء. يُرجى المحاولة لاحقًا.',
   'server.email.downloads.published.subject': 'نُشر ملف في صفحة التنزيلات - Your Personal Diary',
   'server.email.downloads.published.body': 'نُشر ملف تثبيت في صفحة التنزيلات على الموقع (الوقت: {when}).',
-  'server.email.downloads.published.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور وأزِل الملف في بطاقة «الخادم».',
+  'server.email.downloads.published.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور وأزِل الملف في الإعدادات، في قسم «الملفات في صفحة التنزيلات».',
   'server.email.downloads.removed.subject': 'أُزيل ملف من صفحة التنزيلات - Your Personal Diary',
   'server.email.downloads.removed.body': 'أُزيل ملف تثبيت من صفحة التنزيلات على الموقع (الوقت: {when}).',
-  'server.email.downloads.removed.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور. يمكنك نشر الملف مرة أخرى في بطاقة «الخادم».',
+  'server.email.downloads.removed.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور. يمكنك نشر الملف مرة أخرى في الإعدادات، في قسم «الملفات في صفحة التنزيلات».',
   'server.email.downloads.platform': 'النظام: {platform}',
   'server.email.downloads.version': 'الإصدار: {version}',
   'server.email.downloads.file': 'الملف: {file}',
@@ -588,6 +588,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'أُوقف تحديث إلزامي - Your Personal Diary',
   'server.email.appUpdate.off.body': 'أُوقف التحديث الإلزامي لـ {platform} (الوقت: {when}): يمكن استخدام كل الإصدارات مرة أخرى.',
   'server.email.appUpdate.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور وتحقّق من التحديث الإلزامي في بطاقة «الخادم».',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'تغيير عنوان نموذج «اتصل بنا» غير متاح على هذا الخادم.',
+  'server.site.badBody': 'تعذّرت قراءة الطلب.',
+  'server.site.addressInvalid': 'هذا ليس عنوان بريد إلكتروني صالحًا.',
+  'server.site.addressLatinOnly': 'يتكوّن عنوان البريد الإلكتروني من أحرف إنجليزية وأرقام وبعض العلامات فقط. تحقّق من أن لوحة المفاتيح مضبوطة على الإنجليزية.',
+  'server.site.notGmail': 'يمكن استخدام عنوان Gmail فقط هنا: فسياسة الخصوصية تقول إن رسائل هذا النموذج تذهب إلى صندوق بريد في Gmail. استخدام مزوّد آخر يتطلب أولًا تغيير سياسة الخصوصية، في إصدار جديد من الموقع.',
+  'server.site.sameAsNow': 'رسائل هذا النموذج تصل بالفعل إلى هذا العنوان.',
+  'server.site.alreadyPublished': 'رسائل هذا النموذج تصل بالفعل إلى العنوان المكتوب على الموقع.',
+  'server.site.passwordRequired': 'يُرجى إدخال كلمة مرور حسابك.',
+  'server.site.wrongPassword': 'كلمة المرور غير صحيحة.',
+  'server.site.sendingOff': 'لا يمكن إرسال الرمز: إرسال البريد الإلكتروني غير مُعدّ (الإعدادات > البريد الإلكتروني لإعادة تعيين كلمة المرور).',
+  'server.site.busy': 'يجري إرسال رمز الآن. انتظر قليلًا، ثم حاول مرة أخرى.',
+  'server.site.tooManyCodes': 'يمكن إرسال {max, plural, zero {# رمز} one {رمز واحد} two {رمزين} few {# رموز} many {# رمزًا} other {# رمز}} على الأكثر خلال ساعة. يُرجى المحاولة مرة أخرى بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'server.site.tooManyCodesDay': 'يمكن إرسال {max, plural, zero {# رمز} one {رمز واحد} two {رمزين} few {# رموز} many {# رمزًا} other {# رمز}} على الأكثر خلال 24 ساعة. يُرجى المحاولة مرة أخرى بعد {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
+  'server.site.noPending': 'لا يوجد تغيير ينتظر رمزًا: فقد أُلغي أو انتهت صلاحيته، أو أُعيد تشغيل الخادم. لم يتغيّر أي شيء. للمحاولة مرة أخرى، اختر «تغيير العنوان».',
+  'server.site.expired': 'انتهت صلاحية الرمز، لذلك أُلغي التغيير. لم يتغيّر أي شيء. للمحاولة مرة أخرى، اختر «تغيير العنوان».',
+  'server.site.codeMalformed': 'يتكوّن الرمز من 6 أرقام.',
+  'server.site.codeWrong': 'الرمز غير صحيح. {left, plural, zero {بقيت # محاولة} one {بقيت محاولة واحدة} two {بقيت محاولتان} few {بقيت # محاولات} many {بقيت # محاولة} other {بقيت # محاولة}} قبل أن يُلغى التغيير.',
+  'server.site.codeWrongLast': 'كُتب الرمز خطأً {max, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}، لذلك أُلغي التغيير. لم يتغيّر أي شيء. للمحاولة مرة أخرى، اختر «تغيير العنوان».',
+  'server.site.noResendsLeft': 'لا يمكن إرسال الرمز مرة أخرى لهذا التغيير. إذا لم تصل الرسالة، فألغِ التغيير وتحقّق من العنوان.',
+  'server.site.failed': 'تعذّر حفظ العنوان، لذلك لم يتغيّر أي شيء. يُرجى المحاولة لاحقًا.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'رمز لنموذج «اتصل بنا» - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'طلب مالك موقع Your Personal Diary أن تصل رسائل نموذج «اتصل بنا» في الموقع إلى عنوان البريد الإلكتروني هذا. عنوان الموقع: {url}',
+  'server.email.siteContact.code.codeIntro': 'لتأكيد هذا العنوان، اكتب هذا الرمز في الإعدادات، في بطاقة «الموقع»:',
+  'server.email.siteContact.code.expiry': 'الرمز صالح لمدة {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'server.email.siteContact.code.ignore': 'إذا لم تطلب ذلك، فتجاهل هذه الرسالة - لن يتغيّر أي شيء، ولن تُرسَل أي رسائل إلى هذا العنوان.',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': 'تغيّر عنوان نموذج «اتصل بنا» - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'ضُبط عنوان جديد لنموذج «اتصل بنا» في الموقع (الوقت: {when}). تصل رسائله الآن إلى:',
+  'server.email.siteContact.changed.publishedBody': 'أُعيد نموذج «اتصل بنا» في الموقع إلى العنوان المكتوب على الموقع (الوقت: {when}). تصل رسائله الآن إلى:',
+  'server.email.siteContact.changed.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور فورًا (الإعدادات > الحساب). ثم تحقّق من العنوان في الإعدادات، في بطاقة «الموقع»، أو اختر «العودة إلى عنوان الموقع» هناك.',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'توسيع القرص غير متاح على هذا الخادم.',
   'server.disk.badBody': 'تعذّرت قراءة طلب القرص.',

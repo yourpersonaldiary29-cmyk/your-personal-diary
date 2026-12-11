@@ -34,7 +34,7 @@ import {
   capacityCount,
   passphraseLength,
 } from './ServerSection';
-import { SVT, formatServerBytes, formatUptime } from './serverTexts';
+import { DLT, SVT, formatServerBytes, formatUptime } from './serverTexts';
 
 vi.mock('@/api', async (importOriginal) => {
   const { createApiMock } = await import('@/test/api-mock');
@@ -191,6 +191,20 @@ describe('who sees the Server card', () => {
     await waitFor(() => expect(api.server.status).toHaveBeenCalled());
     await settle();
     expect(screen.queryByRole('heading', { level: 2, name: SVT.title })).not.toBeInTheDocument();
+  });
+
+  it('the files of the Downloads page are not in this card any more: one sentence points to the Website card', async () => {
+    vi.mocked(api.server.downloads.list).mockClear();
+    renderCard();
+    const pointer = await within(await waitFor(card)).findByTestId('server-site-moved');
+    expect(pointer).toHaveTextContent(SVT.siteMoved);
+    expect(SVT.siteMoved).toBe('The files of the Downloads page are now in the "Website" card.');
+    // It stands where the part was: after the archive, before the required-update part.
+    const archive = within(card()).getByRole('heading', { level: 3, name: SVT.archiveTitle });
+    expect(archive.compareDocumentPosition(pointer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await settle();
+    expect(within(card()).queryByRole('heading', { level: 3, name: DLT.title })).not.toBeInTheDocument();
+    expect(api.server.downloads.list).not.toHaveBeenCalled();
   });
 
   it('a lost connection shows the error in the card with Refresh', async () => {

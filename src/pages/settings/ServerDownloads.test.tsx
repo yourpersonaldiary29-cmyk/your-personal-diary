@@ -1,6 +1,8 @@
 /**
- * "Files on the Downloads page" in the owner's Server card (ServerDownloads.tsx, docs/server-tasks/
- * SERVER-CARD-V2.md A4): the files of each system with version, size, date and where each came from,
+ * "Files on the Downloads page" in the owner's Website card (ServerDownloads.tsx, docs/server-tasks/
+ * SERVER-CARD-V2.md A4; a part of the Server card until app version 1.3.0, docs/server-tasks/SITE-CARD.md):
+ * the last part of the card, after the "Contact us" part; the files of each system with version, size,
+ * date and where each came from,
  * each with Remove (a dialog with the password); "Publish a new version" - the system, the version
  * filled in with the app's own, a file input accepting the system's extension, "Remove the older
  * versions" ticked, the password - checked as the server checks it, then the intent and the upload with
@@ -20,11 +22,12 @@ import { T } from '@/constants/texts';
 import { LockContext } from '@/context/LockContext';
 import { trWith } from '@/i18n/runtime';
 import { pinLocaleForTests } from '@/i18n/test-utils';
-import { serverDiskFixture, serverDownloadRowFixture, serverDownloadsFixture, serverStatusFixture } from '@/test/api-mock';
+import { serverDownloadRowFixture, serverDownloadsFixture, serverSiteContactFixture } from '@/test/api-mock';
 import { assertiveRegion, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
 import { formatLongDate } from '@/utils/dates';
 import * as platform from '@/utils/platform';
-import { ServerSection } from './ServerSection';
+import { SiteSection } from './SiteSection';
+import { SITE } from './siteTexts';
 import {
   DOWNLOADS_CANCEL_ID,
   DOWNLOADS_FILE_ID,
@@ -38,7 +41,7 @@ import {
   publishErrors,
   publishedText,
 } from './ServerDownloads';
-import { DLT, DRT, SVT, emailOutcome, formatServerBytes } from './serverTexts';
+import { DLT, SVT, emailOutcome, formatServerBytes } from './serverTexts';
 import { ST } from './texts';
 
 vi.mock('@/api', async (importOriginal) => {
@@ -86,11 +89,14 @@ function StatefulLock({ children }: { children: ReactNode }) {
 function renderCard() {
   return renderWithProviders(
     <StatefulLock>
-      <ServerSection />
+      <SiteSection />
     </StatefulLock>,
     { auth: 'authenticated', user: sampleUser, locale: 'en' },
   );
 }
+
+/** The Website card (its h2 names it). */
+const websiteCard = () => screen.getByRole('heading', { level: 2, name: SITE.title }).closest('section') as HTMLElement;
 
 /** The downloads part of the card (its h3 names it). */
 async function part(): Promise<HTMLElement> {
@@ -153,7 +159,8 @@ beforeEach(() => {
   vi.mocked(platform.isTauri).mockReturnValue(false);
   vi.mocked(api.server.info).mockReset().mockResolvedValue({ ...hostedInfo });
   vi.mocked(api.server.getSettings).mockReset().mockResolvedValue({ ...ownerSettings });
-  vi.mocked(api.server.status).mockReset().mockResolvedValue(serverStatusFixture());
+  // The Website card's main read: the part mounts once it has answered.
+  vi.mocked(api.server.site.contact).mockReset().mockResolvedValue(serverSiteContactFixture());
   vi.mocked(api.server.downloads.list).mockReset().mockResolvedValue(serverDownloadsFixture());
   vi.mocked(api.server.downloads.intent).mockReset().mockResolvedValue(ticket);
   vi.mocked(api.server.downloads.upload)
@@ -170,7 +177,6 @@ beforeEach(() => {
         }),
     );
   vi.mocked(api.server.downloads.remove).mockReset();
-  vi.mocked(api.server.disk.get).mockReset().mockResolvedValue(serverDiskFixture());
   vi.mocked(api.auth.sessions).mockReset().mockResolvedValue([]);
 });
 
@@ -232,17 +238,22 @@ describe('helpers', () => {
 });
 
 describe('the files of the Downloads page', () => {
-  it('comes after the archive and before the deletion helper, and lists each system\'s files with version, size, date and where it came from', async () => {
+  it('is the last part of the Website card, after the "Contact us" part, and lists each system\'s files with version, size, date and where it came from', async () => {
     const uploaded = serverDownloadRowFixture({ version: '1.1.0', date: '2026-11-17', source: 'uploaded', bytes: 90 * MIB });
     const base = serverDownloadsFixture();
     vi.mocked(api.server.downloads.list).mockResolvedValue({ ...base, platforms: { ...base.platforms, windows: [uploaded, serverDownloadRowFixture()], mac: [] } });
     renderCard();
     const section = await part();
-    const card = screen.getByRole('heading', { level: 2, name: SVT.title }).closest('section') as HTMLElement;
-    const archive = within(card).getByRole('heading', { level: 3, name: SVT.archiveTitle });
-    const deletion = within(card).getByRole('heading', { level: 3, name: DRT.title });
-    expect(archive.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(section.compareDocumentPosition(deletion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const card = websiteCard();
+    expect(card).toHaveClass('server-card', 'site-card');
+    expect(card).toContainElement(section);
+    const contact = within(card).getByRole('heading', { level: 3, name: SITE.contactTitle });
+    expect(contact.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(card).getAllByRole('heading', { level: 3 }).at(-1)).toHaveTextContent(DLT.title);
+    // "Open the Downloads page" stands in the card's intro, before both parts - never inside this one.
+    const open = within(card).getByRole('link', { name: SITE.openDownloads });
+    expect(open.compareDocumentPosition(contact) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(section).not.toContainElement(open);
     expect(within(section).getByText(DLT.intro)).toBeInTheDocument();
 
     const windows = table('Windows');
@@ -269,8 +280,9 @@ describe('the files of the Downloads page', () => {
     const section = await part();
     expect(within(section).getByText(DLT.emailWarning('notConfigured'))).toHaveTextContent('sending e-mail is not set up');
     vi.mocked(api.server.downloads.list).mockResolvedValue(serverDownloadsFixture({ email: 'noAddress' }));
+    // The Refresh of the Website card reads the list again.
     await act(async () => {
-      screen.getByRole('button', { name: SVT.refresh }).click();
+      within(websiteCard()).getByRole('button', { name: SVT.refresh }).click();
     });
     expect(await within(section).findByText(DLT.emailWarning('noAddress'))).toHaveTextContent('your account has no e-mail address');
   });
@@ -278,7 +290,7 @@ describe('the files of the Downloads page', () => {
   it('a server from before this part shows nothing of it (404); one built without it shows its sentence (403)', async () => {
     vi.mocked(api.server.downloads.list).mockRejectedValue(new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found' }));
     const first = renderCard();
-    await screen.findByRole('heading', { level: 3, name: SVT.archiveTitle });
+    await screen.findByRole('heading', { level: 3, name: SITE.contactTitle });
     await waitFor(() => expect(api.server.downloads.list).toHaveBeenCalled());
     await act(async () => new Promise<void>((r) => setTimeout(r, 20)));
     expect(screen.queryByRole('heading', { level: 3, name: DLT.title })).not.toBeInTheDocument();
@@ -290,8 +302,8 @@ describe('the files of the Downloads page', () => {
     const section = heading.closest('section') as HTMLElement;
     expect(await within(section).findByText(en('server.downloads.unavailable'))).toBeInTheDocument();
     expect(within(section).queryByRole('button')).not.toBeInTheDocument();
-    // The card itself stays (only a 403 of the status hides it).
-    expect(screen.getByRole('heading', { level: 2, name: SVT.title })).toBeInTheDocument();
+    // The Website card itself stays (only a 403 of its "Contact us" read hides it).
+    expect(screen.getByRole('heading', { level: 2, name: SITE.title })).toBeInTheDocument();
   });
 });
 

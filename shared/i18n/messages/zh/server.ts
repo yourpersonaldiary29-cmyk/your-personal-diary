@@ -555,10 +555,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': '无法保存文件，因此没有发布任何内容。请稍后重试。',
   'server.email.downloads.published.subject': '“下载”页面上发布了一个文件 - Your Personal Diary',
   'server.email.downloads.published.body': '网站的“下载”页面已于 {when} 发布了一个安装文件。',
-  'server.email.downloads.published.notYou': '如果这不是您本人所为，请更改密码，并在“服务器”卡片中移除该文件。',
+  'server.email.downloads.published.notYou': '如果这不是您本人所为，请更改密码，并在“设置”中的“‘下载’页面上的文件”部分移除该文件。',
   'server.email.downloads.removed.subject': '“下载”页面上移除了一个文件 - Your Personal Diary',
   'server.email.downloads.removed.body': '网站的“下载”页面已于 {when} 移除了一个安装文件。',
-  'server.email.downloads.removed.notYou': '如果这不是您本人所为，请更改密码。您可以在“服务器”卡片中再次发布该文件。',
+  'server.email.downloads.removed.notYou': '如果这不是您本人所为，请更改密码。您可以在“设置”中的“‘下载’页面上的文件”部分再次发布该文件。',
   'server.email.downloads.platform': '系统：{platform}',
   'server.email.downloads.version': '版本：{version}',
   'server.email.downloads.file': '文件：{file}',
@@ -579,6 +579,51 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': '已关闭强制更新 - Your Personal Diary',
   'server.email.appUpdate.off.body': '已于 {when} 关闭 {platform} 的强制更新：所有版本都可以再次使用。',
   'server.email.appUpdate.notYou': '如果这不是您本人所为，请更改密码，并在“服务器”卡片中检查强制更新。',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
+  //   settings.account.title.
+  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
+  //   (settings.site.contact.change, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': '此服务器不提供更改“联系我们”表单地址的功能。',
+  'server.site.badBody': '无法读取请求。',
+  'server.site.addressInvalid': '这不是有效的电子邮件地址。',
+  'server.site.addressLatinOnly': '电子邮件地址只能包含英文字母、数字和少数符号。请检查输入法是否为英文。',
+  'server.site.notGmail': '这里只能使用 Gmail 地址：隐私政策写明此表单的留言会发送到 Gmail 邮箱。要使用其他服务商，必须先在新版网站中修改隐私政策。',
+  'server.site.sameAsNow': '此表单的留言已经发送到这个地址。',
+  'server.site.alreadyPublished': '此表单的留言已经发送到网站上公布的地址。',
+  'server.site.passwordRequired': '请输入您的账户密码。',
+  'server.site.wrongPassword': '密码不正确。',
+  'server.site.sendingOff': '无法发送验证码：尚未设置发送电子邮件（“设置 > 用于重置密码的电子邮件”）。',
+  'server.site.busy': '正在发送验证码。请稍等片刻，然后再试。',
+  'server.site.tooManyCodes': '每小时最多可发送 {max, plural, other {# 个验证码}}。请在 {minutes, plural, other {# 分钟}}后重试。',
+  'server.site.tooManyCodesDay': '24 小时内最多可发送 {max, plural, other {# 个验证码}}。请在 {hours, plural, other {# 小时}}后重试。',
+  'server.site.noPending': '没有等待验证码的更改：它已被取消或已过期，或者服务器已重新启动。没有任何更改。如需重试，请选择“更改地址”。',
+  'server.site.expired': '验证码已过期，因此此更改已取消。没有任何更改。如需重试，请选择“更改地址”。',
+  'server.site.codeMalformed': '验证码为 6 位数字。',
+  'server.site.codeWrong': '验证码不正确。还可以再试 {left, plural, other {# 次}}，之后此更改将被取消。',
+  'server.site.codeWrongLast': '验证码已输错 {max} 次，因此此更改已取消。没有任何更改。如需重试，请选择“更改地址”。',
+  'server.site.noResendsLeft': '此更改的验证码不能再重新发送。如果仍未收到邮件，请取消此更改并检查地址。',
+  'server.site.failed': '无法保存地址，因此没有任何更改。请稍后重试。',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': '“联系我们”表单的验证码 - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Your Personal Diary 网站（{url}）的所有者请求将该网站“联系我们”表单的留言发送到此电子邮件地址。',
+  'server.email.siteContact.code.codeIntro': '要确认此地址，请在“设置”中的“网站”卡片里输入此验证码：',
+  'server.email.siteContact.code.expiry': '验证码在 {minutes} 分钟内有效。',
+  'server.email.siteContact.code.ignore': '如果这不是您发起的请求，请忽略此邮件，不会有任何更改，也不会有留言发送到此地址。',
+  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
+  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  'server.email.siteContact.changed.subject': '“联系我们”表单的地址已更改 - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': '网站“联系我们”表单已于 {when} 设置了新地址。现在其留言发送至：',
+  'server.email.siteContact.changed.publishedBody': '网站“联系我们”表单已于 {when} 改回网站上公布的地址。现在其留言发送至：',
+  'server.email.siteContact.changed.notYou': '如果这不是您本人所为，请立即更改密码（“设置 > 账户”）。然后在“设置”中的“网站”卡片里检查地址，或在那里选择“改回网站上公布的地址”。',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': '此服务器不提供扩容磁盘的功能。',
   'server.disk.badBody': '无法读取磁盘请求。',

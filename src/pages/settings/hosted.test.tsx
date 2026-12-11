@@ -72,6 +72,8 @@ beforeEach(() => {
   vi.mocked(api.server.info).mockReset().mockResolvedValue({ ...hostedInfo });
   vi.mocked(api.server.getSettings).mockReset().mockResolvedValue({ port: 8080, lanEnabled: false, isRemoteOwner: false, isMailOwner: false, isLanOwner: false });
   vi.mocked(api.auth.sessions).mockReset().mockResolvedValue([]);
+  // The Website card's main read (its default answer stays): counted per test.
+  vi.mocked(api.server.site.contact).mockClear();
   vi.mocked(api.entries.list).mockReset().mockResolvedValue({ items: [], total: 3 } as never);
   vi.mocked(api.habits.list).mockReset().mockResolvedValue([]);
 });
@@ -103,12 +105,15 @@ describe('Settings with the Your Personal Diary server', () => {
     await screen.findByRole('heading', { level: 2, name: ST.reminders });
     expect(screen.queryByRole('heading', { level: 2, name: ST.diagnostics })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: ST.restartServer })).not.toBeInTheDocument();
-    // Remote access does not exist on the hosted server (the server flags say so); the mail card is for its owner only.
+    // Remote access does not exist on the hosted server (the server flags say so); the mail card and the Website
+    // card are for its owner only.
     await waitFor(() => expect(api.server.getSettings).toHaveBeenCalled());
     expect(screen.queryByRole('heading', { level: 2, name: en('settings.remote.title') })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: en('settings.mail.title') })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: en('settings.site.title') })).not.toBeInTheDocument();
     expect(api.server.remote.get).not.toHaveBeenCalled();
     expect(api.server.mail.get).not.toHaveBeenCalled();
+    expect(api.server.site.contact).not.toHaveBeenCalled();
     // The rest of the page is there: account, security, delete account.
     expect(screen.getByRole('heading', { level: 2, name: ST.account })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: ST.security })).toBeInTheDocument();
@@ -158,6 +163,9 @@ describe('Settings with the Your Personal Diary server', () => {
     await waitFor(() => expect(api.server.mail.get).toHaveBeenCalled());
     expect(screen.queryByRole('heading', { level: 2, name: en('settings.remote.title') })).not.toBeInTheDocument();
     expect(api.server.remote.get).not.toHaveBeenCalled();
+    // The Website card needs isServerOwner === true, which this answer does not carry (an older server).
+    expect(screen.queryByRole('heading', { level: 2, name: en('settings.site.title') })).not.toBeInTheDocument();
+    expect(api.server.site.contact).not.toHaveBeenCalled();
     // ...and the account ID row: the owner reads and copies his id here.
     expect(await within(accountCard()).findByTestId('account-id')).toHaveTextContent(sampleUser.id);
     expect(within(accountCard()).getByRole('button', { name: ST.copyAccountId })).toBeInTheDocument();
@@ -183,7 +191,7 @@ describe('Settings with the Your Personal Diary server', () => {
     renderWithProviders(<SettingsPage />, { auth: 'authenticated', user: guest, locale: 'en' });
     expect(screen.getByRole('heading', { level: 2, name: en('mobile.guest.settingsTitle') })).toBeInTheDocument();
     await screen.findByRole('heading', { level: 2, name: ST.reminders });
-    for (const title of [ST.account, ST.security, en('settings.deleteAccount.title'), en('settings.mail.title')]) {
+    for (const title of [ST.account, ST.security, en('settings.deleteAccount.title'), en('settings.mail.title'), en('settings.site.title')]) {
       expect(screen.queryByRole('heading', { level: 2, name: title })).not.toBeInTheDocument();
     }
   });

@@ -110,7 +110,7 @@ describe('import graph of the hosted composition', () => {
   });
 
   it('the hosted modules name no remote host and open no outbound connection', () => {
-    for (const file of ['src/hosted.ts', 'src/hosted-index.ts', 'src/hosted/policy.ts', 'src/hosted/owner.ts', 'src/hosted/types.ts', 'src/routes/server-status.ts', 'src/routes/debug.ts', 'src/middleware/hosted-host.ts', 'src/middleware/quota.ts']) {
+    for (const file of ['src/hosted.ts', 'src/hosted-index.ts', 'src/hosted/policy.ts', 'src/hosted/owner.ts', 'src/hosted/types.ts', 'src/hosted/site-contact.ts', 'src/hosted/site-errors.ts', 'src/routes/server-site.ts', 'src/routes/server-status.ts', 'src/routes/debug.ts', 'src/middleware/hosted-host.ts', 'src/middleware/quota.ts']) {
       const text = fs.readFileSync(path.join(SERVER_ROOT, file), 'utf8');
       expect({ file, clean: !/duckdns\.org|letsencrypt\.org|\bfetch\(|https\.request\(|net\.connect\(|tls\.connect\(|from ['"]node:(?:https|dns|dgram|tls)['"]/.test(text) }).toEqual({ file, clean: true });
     }
@@ -139,6 +139,9 @@ describe('the other direction: the portable app graph stays free of the hosted c
       'src/hosted/fly-volume.ts',
       'src/hosted/downloads.ts',
       '../scripts/site/downloads-shared.mjs',
+      // The Website card: the store of the "Contact us" address, its file and its code - hosted only, reached through
+      // hosted.ts; routes/server-site.ts imports only its error keys and the pure address check of shared/.
+      'src/hosted/site-contact.ts',
     ]) {
       const abs = path.join(SERVER_ROOT, forbidden);
       expect({ forbidden, chain: portable.has(abs) ? chainTo(portable, abs) : 'not reached' }).toEqual({ forbidden, chain: 'not reached' });
@@ -148,6 +151,19 @@ describe('the other direction: the portable app graph stays free of the hosted c
     expect(reached).toContain('src/hosted/owner.ts');
     expect(reached).toContain('src/hosted/disk-errors.ts');
     expect(reached).toContain('src/hosted/downloads-errors.ts');
+    expect(reached).toContain('src/hosted/site-errors.ts');
+    expect(reached).toContain('src/routes/server-site.ts');
+  });
+
+  it('the shared address check of the Website card imports nothing (the client and every bundle carry it)', () => {
+    const file = path.join(SHARED, 'contact-address.ts');
+    expect(importsOfSource(file, fs.readFileSync(file, 'utf8'))).toEqual([]);
+    // The keys module of the routes: the errors module and a type of the shared check, nothing of a controller.
+    const keys = path.join(SRC, 'hosted', 'site-errors.ts');
+    expect(importsOfSource(keys, fs.readFileSync(keys, 'utf8'))).toEqual([
+      { spec: '@shared/contact-address', typeOnly: true },
+      { spec: '../errors', typeOnly: false },
+    ]);
   });
 });
 

@@ -147,9 +147,12 @@ export async function pinUnownedSettings(deps: AppDeps): Promise<void> {
  * (HTTPS closed, router port removed) and forgotten - owner, DuckDNS token, name and certificate - and
  * so are its mail settings (password reset by e-mail); only then does the next-oldest account own them
  * on a computer (security/owner.ts). On a hosted server nobody inherits anything: the owner is
- * DIARY_OWNER_ID alone. Best effort, never throws: the account is already gone, and an owner without an
- * account is released on the next remote / mail request or server start (until then nobody else can
- * see or save over its settings).
+ * DIARY_OWNER_ID alone; there, the address it chose for the website's "Contact us" form in the Website
+ * card (`hosted.siteContact`, hosted/site-contact.ts) is forgotten as well, together with a change of it
+ * that waits for its code - and only when `userId` is that address's owner: registration is open on a
+ * public server, and any other account's deletion must change nothing. Best effort, never throws: the
+ * account is already gone, and an owner without an account is released on the next remote / mail
+ * request or server start (until then nobody else can see or save over its settings).
  */
 export async function releaseDeletedOwner(deps: AppDeps, userId: string): Promise<void> {
   const { remote, mail } = deps as ServerRouterDeps;
@@ -165,6 +168,15 @@ export async function releaseDeletedOwner(deps: AppDeps, userId: string): Promis
       mail.releaseOwner(userId);
     } catch (e) {
       console.error(`[diary-server] The mail settings could not be released after deleting their owner: ${(e as Error).message}`);
+    }
+  }
+  const siteContact = deps.hosted?.siteContact;
+  if (siteContact) {
+    try {
+      siteContact.releaseOwner(userId);
+    } catch {
+      // No value in this line: the privacy policy keeps e-mail addresses out of the technical log.
+      console.error('[diary-server] The address of the contact form could not be released after deleting its owner.');
     }
   }
 }

@@ -139,9 +139,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Il tuo account è il proprietario dell’accesso remoto e dell’e-mail per reimpostare la password su questo computer. Eliminandolo, entrambi vengono disattivati e le loro impostazioni (indirizzo e token DuckDNS, certificato, account di invio e password per le app) vengono cancellate; l’account più vecchio tra quelli rimasti ne diventa il proprietario e può configurarli di nuovo.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'Il tuo account è il proprietario del server del diario. Eliminandolo, le e-mail per reimpostare la password non vengono più inviate a nessun account e le impostazioni delle e-mail (account di invio e password per le app) vengono cancellate. Nessun altro account ne diventa il proprietario, quindi nessuno potrà aprire la scheda “Server” né preparare un archivio del server. Se ti registri di nuovo, il nuovo account avrà un nuovo ID account, che andrà impostato di nuovo come DIARY_OWNER_ID sul server.',
+    'Il tuo account è il proprietario del server del diario. Eliminandolo, le e-mail per reimpostare la password non vengono più inviate a nessun account, i messaggi del modulo “Contattaci” del sito non arrivano più, e le impostazioni delle e-mail (account di invio e password per le app) e l’indirizzo che hai scelto per il modulo vengono cancellati. Nessun altro account ne diventa il proprietario, quindi nessuno potrà aprire le schede “Sito web” e “Server” né preparare un archivio del server. Se ti registri di nuovo, il nuovo account avrà un nuovo ID account, che andrà impostato di nuovo come DIARY_OWNER_ID sul server.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnostica',
@@ -685,5 +687,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'La versione più vecchia che si può impostare qui è la {version}.',
   'settings.server.update.emailNotConfigured': 'Quando una regola viene modificata non viene inviata nessuna e-mail: l’invio di e-mail non è configurato (la scheda “E-mail per reimpostare la password”).',
   'settings.server.update.emailNoAddress': 'Quando una regola viene modificata non viene inviata nessuna e-mail: il tuo account non ha un indirizzo e-mail (la scheda “Account”).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'I file della pagina Download ora si trovano nella scheda “Sito web”.',
+  'settings.site.title': 'Sito web',
+  'settings.site.intro':
+    'Il sito web di Your Personal Diary: dove arrivano i messaggi del suo modulo “Contattaci” e i file della sua pagina Download. Solo tu, come proprietario, vedi questa scheda.',
+  'settings.site.refreshed': 'I dati del sito sono stati aggiornati.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Il modulo “Contattaci”',
+  'settings.site.contact.arrivesAt': 'I messaggi di questo modulo arrivano all’indirizzo: {address}',
+  'settings.site.contact.isPublished': 'È l’indirizzo indicato sul sito.',
+  'settings.site.contact.isOwn': 'Hai scelto questo indirizzo in data {date}.',
+  'settings.site.contact.none':
+    'Non è impostato nessun indirizzo, quindi il modulo non può recapitare i messaggi: chi ne invia uno vede una pagina che dice che non è stato inviato.',
+  'settings.site.contact.savedUnreadable':
+    'Non è stato possibile leggere sul server l’indirizzo che hai scelto, quindi i messaggi di questo modulo vanno all’indirizzo indicato sul sito. Per usare di nuovo il tuo indirizzo, cambialo qui.',
+  'settings.site.contact.onlyFormNow':
+    'Lì arrivano solo i messaggi di questo modulo. Il sito, l’informativa sulla privacy, le condizioni d’uso e le pagine negli store mostrano ancora l’indirizzo indicato sul sito: {published}',
+  'settings.site.contact.keepReading':
+    'I messaggi di chi scrive direttamente a quell’indirizzo (per esempio per eliminare un account, o con una domanda sulla privacy) arrivano ancora lì, quindi continua a leggere anche quella casella di posta.',
+  'settings.site.contact.sendingOff':
+    'Il modulo ora non può inviare messaggi: l’invio di e-mail non è configurato (la scheda “E-mail per reimpostare la password”). Finché non lo è, chi invia un messaggio vede una pagina che dice che non è stato inviato, e l’indirizzo non si può cambiare.',
+  'settings.site.contact.formOff':
+    'Il modulo è disattivato su questo server: chi invia un messaggio vede una pagina che dice che non è stato inviato, e non viene inviato nulla. Si riattiva sul server stesso (DIARY_CONTACT_FORM; vedi il manuale operativo).',
+  'settings.site.contact.olderServer': 'Per cambiare l’indirizzo di questo modulo serve una versione più recente del server.',
+  'settings.site.contact.noAddress':
+    'Il tuo account non ha un indirizzo e-mail (la scheda “Account”), quindi l’e-mail su una modifica va solo all’indirizzo indicato sul sito.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Cambia l’indirizzo',
+  'settings.site.contact.formTitle': 'Un nuovo indirizzo per il modulo',
+  'settings.site.contact.onlyFormNew':
+    'Al nuovo indirizzo andranno solo i messaggi di questo modulo. Il sito, l’informativa sulla privacy, le condizioni d’uso e le pagine negli store continueranno a mostrare l’indirizzo indicato sul sito: {published}',
+  'settings.site.contact.newAddress': 'Nuovo indirizzo',
+  'settings.site.contact.newAddressHint':
+    'Solo un indirizzo Gmail (che termina con @gmail.com). Riceverà un codice, e i messaggi cominceranno ad arrivarci solo dopo che avrai inserito il codice qui.',
+  'settings.site.contact.duty':
+    'Scegli una casella Gmail che leggi solo tu e non inoltrare la sua posta a un altro provider: l’informativa sulla privacy lo promette a chi scrive. I messaggi già arrivati restano dove sono; rispondi da lì.',
+  'settings.site.contact.repeat': 'Ripeti il nuovo indirizzo',
+  'settings.site.contact.mismatch': 'I due indirizzi non coincidono.',
+  'settings.site.contact.invalid': 'Inserisci un indirizzo e-mail valido, per esempio name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'Un indirizzo e-mail contiene solo lettere latine senza accenti, cifre e pochi simboli. Controlla che la tastiera sia impostata sull’inglese.',
+  'settings.site.contact.notGmail':
+    'Qui si può usare solo un indirizzo Gmail: l’informativa sulla privacy dice che i messaggi di questo modulo vanno a una casella Gmail. Per un altro provider bisogna prima cambiare l’informativa sulla privacy, in una nuova versione del sito.',
+  'settings.site.contact.sameAsNow': 'I messaggi di questo modulo arrivano già a questo indirizzo.',
+  'settings.site.contact.noticeHint':
+    'Dopo ogni modifica, un’e-mail al riguardo va all’indirizzo del tuo account e all’indirizzo indicato sul sito.',
+  'settings.site.contact.sendCode': 'Invia un codice al nuovo indirizzo',
+  'settings.site.contact.cancelled': 'Non è stata fatta nessuna modifica.',
+  'settings.site.contact.codeFailed': 'Non è stato possibile inviare il codice, quindi non è cambiato nulla. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Conferma il nuovo indirizzo',
+  'settings.site.contact.codeSent': 'È stato inviato un codice al nuovo indirizzo: {address}',
+  'settings.site.contact.codeUntil': 'Inseriscilo qui entro le {time}. Finché non lo fai, i messaggi continuano ad arrivare all’indirizzo qui sopra.',
+  'settings.site.contact.noMail':
+    'Nessuna e-mail dopo qualche minuto? Controlla anche la cartella dello spam. Se l’indirizzo è sbagliato, scegli “Annulla la modifica” e ricomincia.',
+  'settings.site.contact.pendingNotYou':
+    'Non hai chiesto tu questa modifica? Scegli “Annulla la modifica” e cambia la password (la scheda “Account”).',
+  'settings.site.contact.resend': 'Invia di nuovo il codice',
+  'settings.site.contact.resent': 'Lo stesso codice è stato inviato di nuovo. Vale fino alle {time}.',
+  'settings.site.contact.cancelChange': 'Annulla la modifica',
+  'settings.site.contact.changeCancelled': 'La modifica è stata annullata. I messaggi continuano ad arrivare all’indirizzo qui sopra.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'Fatto: i messaggi di questo modulo ora arrivano a {address}.',
+  'settings.site.contact.checkIt': 'Per vedere che funziona, invia un messaggio a te stesso con il modulo “Contattaci” del sito.',
+  'settings.site.contact.publishedTyped':
+    'È l’indirizzo indicato sul sito, quindi non è servito nessun codice: i messaggi di questo modulo arrivano di nuovo lì.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'Torna all’indirizzo del sito',
+  'settings.site.contact.backTitle': 'Tornare all’indirizzo del sito?',
+  'settings.site.contact.backMessage': 'I messaggi di questo modulo arriveranno di nuovo all’indirizzo indicato sul sito: {published}',
+  'settings.site.contact.backConfirm': 'Torna indietro',
+  'settings.site.contact.backDone': 'Fatto: i messaggi di questo modulo arrivano di nuovo all’indirizzo indicato sul sito: {published}',
 };
 export default messages;

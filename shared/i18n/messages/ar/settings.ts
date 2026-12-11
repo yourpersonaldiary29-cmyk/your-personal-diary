@@ -140,9 +140,11 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'حسابك هو مالك الوصول عن بُعد والبريد الإلكتروني لإعادة تعيين كلمة المرور على هذا الحاسوب. يؤدي حذفه إلى إيقاف كليهما ومسح إعداداتهما (عنوان DuckDNS ورمزه المميز، والشهادة، وحساب الإرسال وكلمة مرور التطبيق)؛ ويصبح أقدم حساب متبقٍّ هو مالكهما ويمكنه إعدادهما من جديد.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
+  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
+  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
   'settings.deleteAccount.ownerHosted':
-    'حسابك هو مالك خادم اليوميات. يؤدي حذفه إلى إيقاف رسائل إعادة تعيين كلمة المرور لجميع الحسابات ومسح إعدادات البريد (حساب الإرسال وكلمة مرور التطبيق). لن يصبح أي حساب آخر هو المالك، لذلك لن يتمكن أحد من فتح بطاقة «الخادم» أو إعداد أرشيف للخادم. إذا سجّلت من جديد فسيحصل حسابك الجديد على معرّف حساب جديد، ويجب تعيين DIARY_OWNER_ID عليه في الخادم مرة أخرى.',
+    'حسابك هو مالك خادم اليوميات. يؤدي حذفه إلى إيقاف رسائل إعادة تعيين كلمة المرور لجميع الحسابات ورسائل نموذج «اتصل بنا» في الموقع، ومسح إعدادات البريد (حساب الإرسال وكلمة مرور التطبيق) والعنوان الذي اخترته للنموذج. لن يصبح أي حساب آخر هو المالك، لذلك لن يتمكن أحد من فتح بطاقتَي «الموقع» و«الخادم» أو إعداد أرشيف للخادم. إذا سجّلت من جديد فسيحصل حسابك الجديد على معرّف حساب جديد، ويجب تعيين DIARY_OWNER_ID عليه في الخادم مرة أخرى.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'التشخيص',
@@ -684,5 +686,95 @@ const messages: Record<string, string> = {
   'settings.server.update.tooOld': 'أقدم إصدار يمكن تحديده هنا هو {version}.',
   'settings.server.update.emailNotConfigured': 'لا تُرسَل رسالة بريد إلكتروني عند تغيير قاعدة: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»).',
   'settings.server.update.emailNoAddress': 'لا تُرسَل رسالة بريد إلكتروني عند تغيير قاعدة: لا يوجد عنوان بريد إلكتروني في حسابك (بطاقة «الحساب»).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
+  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
+  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
+  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'ملفات صفحة التنزيلات موجودة الآن في بطاقة «الموقع».',
+  'settings.site.title': 'الموقع',
+  'settings.site.intro':
+    'موقع Your Personal Diary: المكان الذي تصل إليه رسائل نموذج «اتصل بنا» فيه، وملفات صفحة التنزيلات. أنت وحدك، بصفتك مالكه، ترى هذه البطاقة.',
+  'settings.site.refreshed': 'حُدِّثت بيانات الموقع.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'نموذج «اتصل بنا»',
+  'settings.site.contact.arrivesAt': 'تصل رسائل هذا النموذج إلى: {address}',
+  'settings.site.contact.isPublished': 'هذا هو العنوان المكتوب على الموقع.',
+  'settings.site.contact.isOwn': 'اخترت هذا العنوان في {date}.',
+  'settings.site.contact.none':
+    'لم يُحدَّد أي عنوان، لذلك لا يستطيع النموذج إيصال الرسائل: كل من يرسل رسالة يرى صفحة تقول إنها لم تُرسَل.',
+  'settings.site.contact.savedUnreadable':
+    'تعذّرت قراءة العنوان الذي اخترته على الخادم، لذلك تذهب رسائل هذا النموذج إلى العنوان المكتوب على الموقع. لاستخدام عنوانك مرة أخرى، غيّره هنا.',
+  'settings.site.contact.onlyFormNow':
+    'رسائل هذا النموذج فقط هي التي تذهب إلى هناك. لا يزال الموقع وسياسة الخصوصية وشروط الاستخدام وصفحات متاجر التطبيقات تعرض العنوان المكتوب على الموقع: {published}',
+  'settings.site.contact.keepReading':
+    'من يكتب إلى ذلك العنوان مباشرةً - مثلًا لحذف حساب، أو بسؤال عن الخصوصية - تظل رسائله تصل إليه، لذا واصل قراءة صندوق البريد ذلك أيضًا.',
+  'settings.site.contact.sendingOff':
+    'لا يستطيع النموذج إرسال الرسائل الآن: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»). وإلى أن يُعَدّ، يرى كل من يرسل رسالة صفحة تقول إنها لم تُرسَل، ولا يمكن تغيير العنوان.',
+  'settings.site.contact.formOff':
+    'النموذج متوقف على هذا الخادم: كل من يرسل رسالة يرى صفحة تقول إنها لم تُرسَل، ولا يُرسَل أي شيء. ويُعاد تشغيله على الخادم نفسه (DIARY_CONTACT_FORM؛ راجع دليل التشغيل).',
+  'settings.site.contact.olderServer': 'يتطلب تغيير عنوان هذا النموذج إصدارًا أحدث من الخادم.',
+  'settings.site.contact.noAddress':
+    'لا يوجد عنوان بريد إلكتروني في حسابك (بطاقة «الحساب»)، لذلك لا تُرسَل رسالة البريد الإلكتروني عن أي تغيير إلا إلى العنوان المكتوب على الموقع.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'تغيير العنوان',
+  'settings.site.contact.formTitle': 'عنوان جديد للنموذج',
+  'settings.site.contact.onlyFormNew':
+    'رسائل هذا النموذج فقط هي التي ستذهب إلى العنوان الجديد. سيواصل الموقع وسياسة الخصوصية وشروط الاستخدام وصفحات متاجر التطبيقات عرض العنوان المكتوب على الموقع: {published}',
+  'settings.site.contact.newAddress': 'العنوان الجديد',
+  'settings.site.contact.newAddressHint':
+    'عنوان Gmail فقط (ينتهي بـ gmail.com). يُرسَل إليه رمز، ولا تبدأ الرسائل بالوصول إليه إلا بعد أن تكتب الرمز هنا.',
+  'settings.site.contact.duty':
+    'اختر صندوق بريد Gmail لا يقرؤه أحد غيرك، ولا تحوّل بريده إلى مزوّد آخر: فهذا ما تَعِد به سياسة الخصوصية من يكتبون. الرسائل التي وصلت من قبل تبقى حيث هي؛ أجب عنها من هناك.',
+  'settings.site.contact.repeat': 'العنوان الجديد مرة أخرى',
+  'settings.site.contact.mismatch': 'العنوانان غير متطابقين.',
+  'settings.site.contact.invalid': 'يُرجى إدخال عنوان بريد إلكتروني صالح، مثل name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'يتكوّن عنوان البريد الإلكتروني من أحرف إنجليزية وأرقام وبعض العلامات فقط. تحقّق من أن لوحة المفاتيح مضبوطة على الإنجليزية.',
+  'settings.site.contact.notGmail':
+    'يمكن استخدام عنوان Gmail فقط هنا: فسياسة الخصوصية تقول إن رسائل هذا النموذج تذهب إلى صندوق بريد في Gmail. استخدام مزوّد آخر يتطلب أولًا تغيير سياسة الخصوصية، في إصدار جديد من الموقع.',
+  'settings.site.contact.sameAsNow': 'رسائل هذا النموذج تصل بالفعل إلى هذا العنوان.',
+  'settings.site.contact.noticeHint':
+    'بعد كل تغيير، تُرسَل رسالة بريد إلكتروني بشأنه إلى عنوان حسابك وإلى العنوان المكتوب على الموقع.',
+  'settings.site.contact.sendCode': 'إرسال رمز إلى العنوان الجديد',
+  'settings.site.contact.cancelled': 'لم يُجرَ أي تغيير.',
+  'settings.site.contact.codeFailed': 'تعذّر إرسال الرمز، لذلك لم يتغيّر أي شيء. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'تأكيد العنوان الجديد',
+  'settings.site.contact.codeSent': 'أُرسل رمز إلى العنوان الجديد: {address}',
+  'settings.site.contact.codeUntil': 'اكتبه هنا قبل الساعة {time}. وإلى أن تفعل، تظل الرسائل تصل إلى العنوان أعلاه.',
+  'settings.site.contact.noMail':
+    'لم تصل رسالة بعد بضع دقائق؟ ابحث في مجلد الرسائل غير المرغوب فيها أيضًا. إذا كان العنوان خاطئًا، فاختر «إلغاء التغيير» وابدأ من جديد.',
+  'settings.site.contact.pendingNotYou':
+    'لم تطلب هذا التغيير؟ اختر «إلغاء التغيير» وغيّر كلمة المرور (بطاقة «الحساب»).',
+  'settings.site.contact.resend': 'إرسال الرمز مرة أخرى',
+  'settings.site.contact.resent': 'أُرسل الرمز نفسه مرة أخرى. وهو صالح حتى الساعة {time}.',
+  'settings.site.contact.cancelChange': 'إلغاء التغيير',
+  'settings.site.contact.changeCancelled': 'أُلغي التغيير. لا تزال الرسائل تصل إلى العنوان أعلاه.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
+  // the website)
+  'settings.site.contact.changed': 'تم: تصل رسائل هذا النموذج الآن إلى: {address}',
+  'settings.site.contact.checkIt': 'للتأكد من أنه يعمل، أرسل إلى نفسك رسالة عبر نموذج «اتصل بنا» على الموقع.',
+  'settings.site.contact.publishedTyped':
+    'هذا هو العنوان المكتوب على الموقع، لذلك لم تكن هناك حاجة إلى رمز: تصل رسائل هذا النموذج إليه من جديد.',
+  // Back to the published address (a confirmation dialog with the account password)
+  'settings.site.contact.back': 'العودة إلى عنوان الموقع',
+  'settings.site.contact.backTitle': 'العودة إلى عنوان الموقع؟',
+  'settings.site.contact.backMessage': 'ستصل رسائل هذا النموذج من جديد إلى العنوان المكتوب على الموقع: {published}',
+  'settings.site.contact.backConfirm': 'العودة',
+  'settings.site.contact.backDone': 'تم: تصل رسائل هذا النموذج من جديد إلى العنوان المكتوب على الموقع: {published}',
 };
 export default messages;
