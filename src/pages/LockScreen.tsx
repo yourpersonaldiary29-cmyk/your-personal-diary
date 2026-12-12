@@ -23,7 +23,7 @@
  * 423 to an upload) asks for the password "to upload your changes" - online.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Dialog } from '@/components/a11y/Dialog';
+import { Dialog, sheetOrder } from '@/components/a11y/Dialog';
 import { LiveRegion } from '@/components/a11y/LiveRegion';
 import { APP_ROOT_ID, MAIN_ID } from '@/components/layout/AppShell';
 import { Button } from '@/components/ui/Button';
@@ -307,24 +307,28 @@ export default function LockScreen() {
         </Field>
         <LiveRegion politeness="assertive" message={error ?? ''} />
         <div className="form__actions">
-          <Button type="submit" loading={busy}>
-            {T.unlock}
-          </Button>
-          {showDeviceUnlock && (
-            <Button variant="secondary" disabled={busy} onClick={() => void onDeviceUnlock()}>
-              {tr('shell.sync.lock.deviceUnlock')}
-            </Button>
+          {sheetOrder(
+            <>
+              <Button type="submit" loading={busy}>
+                {T.unlock}
+              </Button>
+              {showDeviceUnlock && (
+                <Button variant="secondary" disabled={busy} onClick={() => void onDeviceUnlock()}>
+                  {tr('shell.sync.lock.deviceUnlock')}
+                </Button>
+              )}
+              {biometricReady && (
+                <Button variant="secondary" disabled={busy} onClick={() => void onBiometric()}>
+                  {tr('mobile.lock.biometric')}
+                </Button>
+              )}
+              {/* While a sign-out runs (one at a time, AuthContext `loggingOut`: for example the lock came up
+                  after "Delete them and sign out" while the server is asked) the button is busy and starts nothing. */}
+              <Button variant="ghost" loading={loggingOut} onClick={() => void logout()}>
+                {T.logout}
+              </Button>
+            </>
           )}
-          {biometricReady && (
-            <Button variant="secondary" disabled={busy} onClick={() => void onBiometric()}>
-              {tr('mobile.lock.biometric')}
-            </Button>
-          )}
-          {/* While a sign-out runs (one at a time, AuthContext `loggingOut`: for example the lock came up
-              after "Delete them and sign out" while the server is asked) the button is busy and starts nothing. */}
-          <Button variant="ghost" loading={loggingOut} onClick={() => void logout()}>
-            {T.logout}
-          </Button>
         </div>
       </form>
     </Dialog>

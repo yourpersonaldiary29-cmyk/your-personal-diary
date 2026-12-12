@@ -36,7 +36,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth as authApi, server as serverApi } from '@/api';
-import { Dialog } from '@/components/a11y/Dialog';
+import { Dialog, sheetOrder } from '@/components/a11y/Dialog';
 import { LiveRegion } from '@/components/a11y/LiveRegion';
 import { Alert } from '@/components/ui/Alert';
 import { NeedsConnectionHint } from '@/components/sync/NeedsConnection';
@@ -290,12 +290,16 @@ export function DeleteAccountSection() {
           <Checkbox id={understandId} label={ST.deleteAccountUnderstand} checked={understood} onChange={setUnderstood} />
           {/* Same order as every dialog (ConfirmDialog): Cancel, then the action. */}
           <div className="form__actions">
-            <Button variant="secondary" onClick={close}>
-              {T.cancel}
-            </Button>
-            <Button type="submit" variant="danger" disabled={!ready && !busy} loading={busy}>
-              {ST.deleteAccountConfirm}
-            </Button>
+            {sheetOrder(
+              <>
+                <Button variant="secondary" onClick={close}>
+                  {T.cancel}
+                </Button>
+                <Button type="submit" variant="danger" disabled={!ready && !busy} loading={busy}>
+                  {ST.deleteAccountConfirm}
+                </Button>
+              </>
+            )}
           </div>
         </form>
         <LiveRegion politeness="assertive" message={liveMessage} />

@@ -26,6 +26,7 @@ import { TextArea } from '@/components/ui/TextArea';
 import { TextInput } from '@/components/ui/TextInput';
 import { TimeInput } from '@/components/forms/TimeInput';
 import { T } from '@/constants/texts';
+import { useDialogSaveShortcut } from '@/hooks/useDialogSaveShortcut';
 import { askPhoneNotificationPermission, getPhoneReminders } from '@/hooks/useReminders';
 import { getCurrentLocale, tr } from '@/i18n/runtime';
 import { isValidTime } from '@/utils/dates';
@@ -280,6 +281,9 @@ export function HabitFormDialog({ open, habit, onClose, onSaved, remindersEnable
     e.preventDefault();
     void submit();
   };
+
+  // Ctrl+S / Cmd+S anywhere in the open dialog does what the Save button does.
+  useDialogSaveShortcut('habit-form-dialog', open, () => void submit());
 
   return (
     <Dialog

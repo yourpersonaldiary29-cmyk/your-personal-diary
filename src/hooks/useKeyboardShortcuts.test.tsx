@@ -187,6 +187,22 @@ describe('useKeyboardShortcuts: while a dialog is open', () => {
     expect(currentPath()).toBe('/diary');
   });
 
+  // A pin of "unchanged" (owner's decision 2 of 2026-12-04 adds Ctrl+S only to the event form and the habit
+  // form, through useDialogSaveShortcut): the global handler still knows no Ctrl+S, so in any other dialog the
+  // key is not prevented and nothing happens. Green before and after that change, by design.
+  it('Ctrl+S with another dialog open: not prevented, nothing happens', async () => {
+    const lock = vi.fn();
+    const onShowShortcuts = vi.fn();
+    renderHarness({ route: '/diary', lock: { lock } }, onShowShortcuts, openDialog);
+    const button = screen.getByRole('button', { name: 'button in the dialog' });
+    expect(fireEvent.keyDown(button, { key: 's', code: 'KeyS', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(button, { key: 's', code: 'KeyS', metaKey: true })).toBe(true);
+    await settle();
+    expect(currentPath()).toBe('/diary');
+    expect(lock).not.toHaveBeenCalled();
+    expect(onShowShortcuts).not.toHaveBeenCalled();
+  });
+
   it('once the dialog is closed the shortcuts work again', async () => {
     renderHarness({ route: '/diary' }, undefined, openDialog);
     fireEvent.keyDown(window, { key: '5', code: 'Digit5', altKey: true });

@@ -18,7 +18,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { UserProfile } from '@shared/types';
 import { auth as authApi, isApiClientError } from '@/api';
-import { Dialog } from '@/components/a11y/Dialog';
+import { Dialog, sheetOrder } from '@/components/a11y/Dialog';
 import { LiveRegion } from '@/components/a11y/LiveRegion';
 import { Alert } from '@/components/ui/Alert';
 import { NeedsConnectionHint } from '@/components/sync/NeedsConnection';
@@ -371,12 +371,16 @@ export function SetEmailDialog({ open, onClose, onSaved }: SetEmailDialogProps) 
         />
         {/* Same order as every dialog (ConfirmDialog): Cancel, then the action. */}
         <div className="form__actions">
-          <Button variant="secondary" onClick={close}>
-            {T.cancel}
-          </Button>
-          <Button type="submit" loading={busy} disabled={offlineNow} aria-describedby={offlineNow ? `${fieldId}-needs-connection` : undefined}>
-            {T.confirm}
-          </Button>
+          {sheetOrder(
+            <>
+              <Button variant="secondary" onClick={close}>
+                {T.cancel}
+              </Button>
+              <Button type="submit" loading={busy} disabled={offlineNow} aria-describedby={offlineNow ? `${fieldId}-needs-connection` : undefined}>
+                {T.confirm}
+              </Button>
+            </>
+          )}
         </div>
         <NeedsConnectionHint id={`${fieldId}-needs-connection`} />
       </form>

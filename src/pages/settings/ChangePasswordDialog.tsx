@@ -10,7 +10,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { passwordProblem } from '@shared/constants';
 import { getCurrentLocale } from '@/i18n/runtime';
 import { auth as authApi } from '@/api';
-import { Dialog } from '@/components/a11y/Dialog';
+import { Dialog, sheetOrder } from '@/components/a11y/Dialog';
 import { LiveRegion } from '@/components/a11y/LiveRegion';
 import { Alert } from '@/components/ui/Alert';
 import { NeedsConnectionHint } from '@/components/sync/NeedsConnection';
@@ -193,12 +193,16 @@ export function ChangePasswordDialog({ open, onClose, onChanged }: ChangePasswor
         {passwordField('confirmPassword', 'new-password')}
         {/* Same order as every dialog (ConfirmDialog): Cancel, then the action. */}
         <div className="form__actions">
-          <Button variant="secondary" onClick={close}>
-            {T.cancel}
-          </Button>
-          <Button type="submit" loading={busy} disabled={offlineNow} aria-describedby={offlineNow ? `${dialogId}-needs-connection` : undefined}>
-            {T.confirm}
-          </Button>
+          {sheetOrder(
+            <>
+              <Button variant="secondary" onClick={close}>
+                {T.cancel}
+              </Button>
+              <Button type="submit" loading={busy} disabled={offlineNow} aria-describedby={offlineNow ? `${dialogId}-needs-connection` : undefined}>
+                {T.confirm}
+              </Button>
+            </>
+          )}
         </div>
         <NeedsConnectionHint id={`${dialogId}-needs-connection`} />
       </form>

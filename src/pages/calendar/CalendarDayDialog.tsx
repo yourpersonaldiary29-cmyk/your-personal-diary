@@ -40,6 +40,7 @@ import { PATHS } from '@/constants/routes';
 import { T } from '@/constants/texts';
 import { useLocale } from '@/context/LanguageContext';
 import { useSettings } from '@/context/SettingsContext';
+import { useDialogSaveShortcut } from '@/hooks/useDialogSaveShortcut';
 import { windowShortcutAction } from '@/hooks/useKeyboardShortcuts';
 import { tr } from '@/i18n/runtime';
 import { offline } from '@/offline';
@@ -606,6 +607,12 @@ export function CalendarDayDialog({ date, onClose, system, day, eventsStatus, ev
       }
     }
   };
+
+  // Ctrl+S / Cmd+S: in the form view it does what the main button does; in the other views of the window it is
+  // only prevented (the browser's "Save page as" never opens from the window), nothing is saved.
+  useDialogSaveShortcut(CALENDAR_DAY_DIALOG_ID, open, () => {
+    if (state.view === 'form') void submit();
+  });
 
   /** The delete of the confirmation: back to the day view, the focus on "Add event". */
   const confirmDelete = async () => {

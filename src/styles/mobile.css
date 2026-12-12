@@ -432,10 +432,11 @@
   overflow-x: auto;
 }
 
-/* The action on top, "Cancel" under it, both across the sheet. */
+/* The action on top, "Cancel" under it, both across the sheet. The buttons are rendered in this order on the
+   phone (`sheetOrder`, src/components/a11y/Dialog.tsx), so a screen reader and Tab go from top to bottom. */
 .platform-mobile .dialog__footer,
 .platform-mobile .dialog .form__actions {
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: stretch;
   flex-wrap: nowrap;
 }

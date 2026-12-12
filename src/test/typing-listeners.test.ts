@@ -47,6 +47,8 @@ const KNOWN: Record<string, string> = {
   "/src/hooks/useAutoLock.ts: window.addEventListener(ev)":
     'ACTIVITY_EVENTS (keydown among them), passive bubble phase: restarts the idle timer only; the lock comes from the timer.',
   "/src/hooks/useAutoLock.ts: document.addEventListener('visibilitychange')": 'Not a typing event, never dispatched inside one.',
+  "/src/hooks/useDialogSaveShortcut.ts: window.addEventListener('keydown')":
+    'Bubble phase, after React, only while the event form or the habit form is open; Ctrl/Cmd+S only (not while an input method composes), with preventDefault (no text is inserted), then the main button\'s own save, as EntryForm.tsx does.',
   "/src/hooks/useKeyboardShortcuts.ts: window.addEventListener('keydown')":
     'Bubble phase, after React; a shortcut calls preventDefault, so no text is inserted and no input event follows.',
   "/src/hooks/useReminders.ts: window.addEventListener(LOCKED_EVENT)":

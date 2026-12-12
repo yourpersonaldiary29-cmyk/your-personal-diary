@@ -229,3 +229,119 @@ describe('Dialog: the browser closed it by itself (hygiene 2, W9)', () => {
     expect(showModal).toHaveBeenCalledTimes(2);
   });
 });
+
+/** The texts of the footer's buttons, in DOM order (= a screen reader's swipe and Tab). */
+function footerTexts(): string[] {
+  return [...document.querySelectorAll('.dialog__footer button')].map((b) => b.textContent ?? '');
+}
+
+/** A dialog with a footer written as every owner writes it: Cancel first, the action last. */
+function FooterDialog({ extra = false, middle = false }: { extra?: boolean; middle?: boolean }) {
+  return (
+    <Dialog
+      open
+      onClose={() => undefined}
+      title="Habit"
+      footer={
+        <>
+          {extra && <button type="button">Delete</button>}
+          <button type="button">Cancel</button>
+          {middle && <button type="button">Review</button>}
+          <button type="button">Save</button>
+        </>
+      }
+    >
+      <p>Body text</p>
+    </Dialog>
+  );
+}
+
+describe("Dialog: the buttons' row of a sheet on the phone (owner's decision 4 of 2026-12-04, W6)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('Phone: the footer\'s buttons are in the DOM in the order the sheet shows them (top first)', () => {
+    vi.stubGlobal('__MOBILE__', true);
+    const { unmount } = render(<FooterDialog />);
+    expect(footerTexts()).toEqual(['Save', 'Cancel']);
+    unmount();
+
+    // A `false` child is dropped; the two shown buttons come reversed.
+    const second = render(<FooterDialog extra={false} middle />);
+    expect(footerTexts()).toEqual(['Save', 'Review', 'Cancel']);
+    second.unmount();
+
+    // A single button (not even a Fragment) stays as it is.
+    render(
+      <Dialog open onClose={() => undefined} title="Keyboard shortcuts" footer={<button type="button">Close</button>}>
+        <p>List</p>
+      </Dialog>,
+    );
+    expect(footerTexts()).toEqual(['Close']);
+  });
+
+  it("Desktop: the footer's DOM order is the owner's", () => {
+    render(<FooterDialog middle />);
+    expect(footerTexts()).toEqual(['Cancel', 'Review', 'Save']);
+  });
+
+  it.each([
+    ['phone', true],
+    ['desktop', false],
+  ])('%s: a ConfirmDialog without a field opens with the focus on Cancel', (_frame, phone) => {
+    if (phone) vi.stubGlobal('__MOBILE__', true);
+    render(<ConfirmDialog open title="Delete the entry?" message="It cannot be undone." danger confirmLabel="Delete" onConfirm={() => undefined} onCancel={() => undefined} />);
+    expect(footerTexts()).toEqual(phone ? ['Delete', 'Cancel'] : ['Cancel', 'Delete']);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+  });
+
+  it.each([
+    ['phone', true],
+    ['desktop', false],
+  ])('%s: a link in the body wins the first focus over every footer button', (_frame, phone) => {
+    if (phone) vi.stubGlobal('__MOBILE__', true);
+    render(
+      <ConfirmDialog
+        open
+        title="Delete the entry?"
+        message={
+          <p>
+            It cannot be undone. <a href="#help">Read more</a>
+          </p>
+        }
+        danger
+        confirmLabel="Delete"
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Read more' }));
+  });
+
+  it('Phone: a button added while open is inserted at its visible place, and the focused button keeps the focus', () => {
+    vi.stubGlobal('__MOBILE__', true);
+    const { rerender } = render(<FooterDialog />);
+    const save = screen.getByRole('button', { name: 'Save' });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    act(() => cancel.focus());
+    rerender(<FooterDialog extra />);
+    expect(footerTexts()).toEqual(['Save', 'Cancel', 'Delete']);
+    // The same nodes (not remounted), and the focus stayed where it was.
+    expect(screen.getByRole('button', { name: 'Save' })).toBe(save);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBe(cancel);
+    expect(document.activeElement).toBe(cancel);
+    rerender(<FooterDialog />);
+    expect(footerTexts()).toEqual(['Save', 'Cancel']);
+    expect(document.activeElement).toBe(cancel);
+
+    // A button that appears in the MIDDLE (the log-out question's Review, the lock's device button): the
+    // buttons on both sides are the same nodes, so a screen reader stays on "Cancel", not on a node whose
+    // label has just changed.
+    rerender(<FooterDialog middle />);
+    expect(footerTexts()).toEqual(['Save', 'Review', 'Cancel']);
+    expect(screen.getByRole('button', { name: 'Save' })).toBe(save);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBe(cancel);
+    expect(document.activeElement).toBe(cancel);
+  });
+});

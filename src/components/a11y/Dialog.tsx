@@ -6,8 +6,20 @@
  *   returns to the element that opened the dialog on close.
  * - `aria-labelledby` points at the title; `aria-modal="true"`.
  */
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  type SyntheticEvent,
+} from 'react';
 import { T } from '@/constants/texts';
+import { isMobileUi } from '@/utils/mobile-ui';
 
 export interface DialogProps {
   open: boolean;
@@ -36,12 +48,38 @@ export interface DialogProps {
 
 const FIELD_SELECTOR =
   'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [data-autofocus]';
-const BUTTON_SELECTOR = '.dialog__body button:not([disabled]), .dialog__footer button:not([disabled]), .dialog__body a[href]';
+const BODY_BUTTON_SELECTOR = '.dialog__body button:not([disabled]), .dialog__body a[href]';
+const FOOTER_BUTTON_SELECTOR = '.dialog__footer button:not([disabled])';
 
+/**
+ * The buttons of a sheet's row in the order the phone shows them (top first); unchanged elsewhere.
+ *
+ * On the phone a dialog is a sheet whose button row is a column with the main button on top and "Cancel"
+ * under it, while the owners write their buttons Cancel first (the desktop's row order). The row is
+ * rendered reversed on the phone and src/styles/mobile.css shows it in DOM order, so a screen reader's
+ * swipe and Tab go from top to bottom, in the order a person sees. One level of Fragment is unwrapped
+ * (the owners write `<>...</>`); `Children.toArray` drops `false` / `null` children and keeps index-based
+ * keys, so a button that appears or disappears does not remount the others. On the desktop and in the
+ * browser the very same node is returned.
+ */
+export function sheetOrder(nodes: ReactNode): ReactNode {
+  if (!isMobileUi()) return nodes;
+  const items = isValidElement(nodes) && nodes.type === Fragment ? (nodes.props as { children?: ReactNode }).children : nodes;
+  return Children.toArray(items).reverse();
+}
+
+/**
+ * The first field, else the first button or link of the body, else the owner's first enabled footer button
+ * (the first in the DOM on the desktop, the last on the phone, where the row is rendered reversed -
+ * `sheetOrder`), else the title. So a confirmation opens on "Cancel" on both, never on its action.
+ */
 function findInitialFocus(dialog: HTMLDialogElement): HTMLElement | null {
+  const footerButtons = dialog.querySelectorAll<HTMLElement>(FOOTER_BUTTON_SELECTOR);
+  const firstOfOwner = footerButtons.length === 0 ? null : isMobileUi() ? footerButtons[footerButtons.length - 1] : footerButtons[0];
   return (
     dialog.querySelector<HTMLElement>(FIELD_SELECTOR) ??
-    dialog.querySelector<HTMLElement>(BUTTON_SELECTOR) ??
+    dialog.querySelector<HTMLElement>(BODY_BUTTON_SELECTOR) ??
+    firstOfOwner ??
     dialog.querySelector<HTMLElement>('.dialog__title')
   );
 }
@@ -176,7 +214,7 @@ export function Dialog({
             )}
           </div>
           <div className="dialog__body">{children}</div>
-          {footer && <div className="dialog__footer">{footer}</div>}
+          {footer && <div className="dialog__footer">{sheetOrder(footer)}</div>}
         </div>
       )}
     </dialog>

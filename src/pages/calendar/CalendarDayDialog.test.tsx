@@ -1014,12 +1014,32 @@ describe('the phone frame', () => {
     const dialog = await openAddForm(user);
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'תזכורת על האירוע' }), 'יום לפני');
     expect(document.getElementById(CALENDAR_EVENT_HINT_IDS.whileOpen)).toBeNull();
-    expect(footerButtons(dialog)).toEqual(['ביטול', 'הוספת אירוע']);
+    // The footer is rendered in the order the sheet shows it, top first (sheetOrder, owner's decision 4 of
+    // 2026-12-04): the main button, then Cancel - a screen reader and Tab go from top to bottom.
+    expect(footerButtons(dialog)).toEqual(['הוספת אירוע', 'ביטול']);
     // The phone's Back steps back one view as Escape does: a dirty form asks first.
     act(() => {
       expect(handleBack()).toBe('closed-dialog');
     });
     await waitFor(() => expect(dialog).toHaveAccessibleName('לבטל את השינויים?'));
+    expect(footerButtons(dialog)).toEqual(['לא לשמור', 'המשך עריכה']);
+    // The focus of the step is still the window's own choice, not the first button of the DOM.
+    expect(control(CALENDAR_EVENT_DISCARD_KEEP_ID)).toHaveFocus();
+  });
+
+  it('the edit form and the delete confirmation: the rows top first, the focus where it was', async () => {
+    const { user } = renderPage();
+    await grid();
+    await user.click(cell('2026-09-07'));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(await within(dialog).findByRole('button', { name: /^Choir rehearsal/ }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Choir rehearsal'));
+    expect(footerButtons(dialog)).toEqual(['שמירה', 'ביטול', 'מחיקת אירוע']);
+    expect(control(CALENDAR_EVENT_FIELD_IDS.name)).toHaveFocus();
+    await user.click(control(CALENDAR_EVENT_DELETE_BUTTON_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('למחוק את האירוע "Choir rehearsal"?'));
+    expect(footerButtons(dialog)).toEqual(['מחיקה', 'ביטול']);
+    expect(control(CALENDAR_EVENT_CONFIRM_CANCEL_ID)).toHaveFocus();
   });
 });
 
@@ -1602,5 +1622,187 @@ describe('the window of a day at midnight on the last day of a month (hygiene 2,
     pressEscape();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByText('ספטמבר 2026', { selector: 'caption' })).toBeInTheDocument();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Ctrl+S / Cmd+S (owner's decision 2 of 2026-12-04): in the form view it does what the main button does; in
+// the other views of the window it is only prevented (useDialogSaveShortcut).
+// ---------------------------------------------------------------------------------------------------------
+
+describe('Ctrl+S / Cmd+S in the window of a day', () => {
+  const CTRL_S = { key: 's', code: 'KeyS', ctrlKey: true } as const;
+  const CMD_S = { key: 's', code: 'KeyS', metaKey: true } as const;
+  let restoreLayer: () => void;
+  beforeEach(() => {
+    restoreLayer = emulateModalLayer();
+  });
+  afterEach(() => restoreLayer());
+
+  it('add form: Ctrl+S adds the event as the main button does - the day view, the polite message, the focus on the new row', async () => {
+    createAs(9);
+    const { user } = renderPage();
+    await grid();
+    const dialog = await openAddForm(user);
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Pilates');
+    setTime(CALENDAR_EVENT_FIELD_IDS.startTime, '07:00');
+    expect(fireEvent.keyDown(control(CALENDAR_EVENT_FIELD_IDS.name), CTRL_S)).toBe(false);
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(api.calendar.createEvent).toHaveBeenCalledTimes(1);
+    expect(api.calendar.createEvent).toHaveBeenCalledWith({ date: '2026-09-07', name: 'Pilates', description: '', startTime: '07:00', endTime: null, reminder: 'none' });
+    await waitFor(() => expect(document.getElementById(calendarEventRowId(9))).toHaveFocus());
+    expect(politeIn(dialog)).toHaveTextContent('האירוע "Pilates" נוסף.');
+  });
+
+  it('after a click on a part of the form that takes no focus (the key comes from <body>): Ctrl+S still adds', async () => {
+    createAs(9);
+    const { user } = renderPage();
+    await grid();
+    const dialog = await openAddForm(user);
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Pilates');
+    setTime(CALENDAR_EVENT_FIELD_IDS.startTime, '07:00');
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
+    expect(document.activeElement).toBe(document.body);
+    expect(fireEvent.keyDown(document.body, CTRL_S)).toBe(false);
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(api.calendar.createEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('edit form: Cmd+S saves with the shown version as the base', async () => {
+    vi.mocked(api.calendar.updateEvent).mockImplementation(async (id, input) => {
+      const i = stored.findIndex((e) => e.id === id);
+      stored[i] = { ...stored[i], ...input, description: input.description ?? '', endTime: input.endTime ?? null, reminder: input.reminder ?? 'none' };
+      return stored[i];
+    });
+    const opened = stored.find((e) => e.id === 5)!;
+    const { user } = renderPage();
+    await grid();
+    await user.click(cell('2026-09-07'));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(await within(dialog).findByRole('button', { name: /^Choir rehearsal/ }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Choir rehearsal'));
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    await user.clear(name);
+    await user.type(name, 'Choir concert');
+    // The focus on the reminder choice: anywhere inside the window counts.
+    const reminder = within(dialog).getByRole('combobox', { name: 'תזכורת על האירוע' });
+    act(() => reminder.focus());
+    expect(fireEvent.keyDown(reminder, CMD_S)).toBe(false);
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(api.calendar.updateEvent).toHaveBeenCalledTimes(1);
+    expect(api.calendar.updateEvent).toHaveBeenCalledWith(5, { date: '2026-09-07', name: 'Choir concert', description: '', startTime: '18:30', endTime: '20:00', reminder: '1d' }, opened);
+    expect(vi.mocked(api.calendar.updateEvent).mock.calls[0][2]).toBe(opened);
+    expect(politeIn(dialog)).toHaveTextContent('האירוע "Choir concert" נשמר.');
+  });
+
+  it('invalid form: Ctrl+S shows the errors, the count, and focuses the first invalid field; nothing is written', async () => {
+    const { user } = renderPage();
+    await grid();
+    const dialog = await openAddForm(user);
+    const description = control(CALENDAR_EVENT_FIELD_IDS.description);
+    act(() => description.focus());
+    expect(fireEvent.keyDown(description, CTRL_S)).toBe(false);
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    expect(name).toHaveFocus();
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(control(CALENDAR_EVENT_FIELD_IDS.startTime)).toHaveAttribute('aria-invalid', 'true');
+    expect(assertiveIn(dialog)).toHaveTextContent('יש 2 שגיאות בטופס.');
+    expect(dialog).toHaveAccessibleName('הוספת אירוע');
+    expect(api.calendar.createEvent).not.toHaveBeenCalled();
+  });
+
+  it('a save running: a second Ctrl+S writes nothing (both presses prevented)', async () => {
+    let answer: (ev: CalendarEvent) => void = () => undefined;
+    vi.mocked(api.calendar.createEvent).mockImplementation(
+      () =>
+        new Promise<CalendarEvent>((resolve) => {
+          answer = (ev) => {
+            stored.push(ev);
+            resolve(ev);
+          };
+        }),
+    );
+    const { user } = renderPage();
+    await grid();
+    const dialog = await openAddForm(user);
+    const name = control(CALENDAR_EVENT_FIELD_IDS.name);
+    await user.type(name, 'Pilates');
+    setTime(CALENDAR_EVENT_FIELD_IDS.startTime, '07:00');
+    expect(fireEvent.keyDown(name, CTRL_S)).toBe(false);
+    expect(within(dialog).getByRole('button', { name: 'הוספת אירוע' })).toHaveAttribute('aria-busy', 'true');
+    expect(fireEvent.keyDown(name, CTRL_S)).toBe(false);
+    expect(api.calendar.createEvent).toHaveBeenCalledTimes(1);
+    await act(async () => answer(calEvent(9, '2026-09-07', '07:00', 'Pilates')));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(api.calendar.createEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('the day view, the discard step and the delete confirmation: Ctrl+S is prevented, nothing is written, the view stays', async () => {
+    const { user } = renderPage();
+    await grid();
+    await user.click(cell('2026-09-07'));
+    const dialog = await screen.findByRole('dialog', { name: DAY_TITLE() });
+    const add = await within(dialog).findByRole('button', { name: 'הוספת אירוע' });
+    act(() => add.focus());
+    expect(fireEvent.keyDown(add, CTRL_S)).toBe(false);
+    expect(dialog).toHaveAccessibleName(DAY_TITLE());
+
+    // The discard step.
+    await user.click(add);
+    await waitFor(() => expect(dialog).toHaveAccessibleName('הוספת אירוע'));
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Draft');
+    pressEscape();
+    await waitFor(() => expect(dialog).toHaveAccessibleName('לבטל את השינויים?'));
+    expect(fireEvent.keyDown(control(CALENDAR_EVENT_DISCARD_KEEP_ID), CTRL_S)).toBe(false);
+    expect(dialog).toHaveAccessibleName('לבטל את השינויים?');
+    await user.click(within(dialog).getByRole('button', { name: 'לא לשמור' }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+
+    // The delete confirmation.
+    await user.click(await within(dialog).findByRole('button', { name: /^Choir rehearsal/ }));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('עריכת אירוע: Choir rehearsal'));
+    await user.click(control(CALENDAR_EVENT_DELETE_BUTTON_ID));
+    await waitFor(() => expect(dialog).toHaveAccessibleName('למחוק את האירוע "Choir rehearsal"?'));
+    expect(fireEvent.keyDown(control(CALENDAR_EVENT_CONFIRM_CANCEL_ID), CTRL_S)).toBe(false);
+    expect(dialog).toHaveAccessibleName('למחוק את האירוע "Choir rehearsal"?');
+
+    expect(api.calendar.createEvent).not.toHaveBeenCalled();
+    expect(api.calendar.updateEvent).not.toHaveBeenCalled();
+    expect(api.calendar.removeEvent).not.toHaveBeenCalled();
+  });
+
+  it('Ctrl+S never reaches the page: the route does not change, no other handler acts, and a window listener added after the hook still gets the key, already prevented', async () => {
+    createAs(9);
+    const onShow = vi.fn();
+    const seen: boolean[] = [];
+    const atWindow = (e: KeyboardEvent) => {
+      if (e.key === 's') seen.push(e.defaultPrevented);
+    };
+    const { user } = renderWithShortcuts(onShow);
+    await grid();
+    const dialog = await openAddForm(user);
+    // Added after the hook's window listener (it comes with the open window): it sees the key after it,
+    // already prevented - so the hook did not stop the key at window with stopImmediatePropagation. (A plain
+    // stopPropagation at window would change nothing here or for anyone. The auto-lock's activity listeners,
+    // useAutoLock.ts and LockContext.tsx, are added on window before the hook, so they get the key first.)
+    window.addEventListener('keydown', atWindow);
+    onTestFinished(() => window.removeEventListener('keydown', atWindow));
+    await user.type(control(CALENDAR_EVENT_FIELD_IDS.name), 'Pilates');
+    setTime(CALENDAR_EVENT_FIELD_IDS.startTime, '07:00');
+    seen.length = 0;
+    act(() => control(CALENDAR_EVENT_FIELD_IDS.name).focus());
+    await user.keyboard('{Control>}s{/Control}');
+    await waitFor(() => expect(dialog).toHaveAccessibleName(DAY_TITLE()));
+    expect(api.calendar.createEvent).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([true]);
+    expect(screen.queryByTestId('full-location')).toBeNull();
+    expect(onShow).not.toHaveBeenCalled();
+
+    // In the day view: prevented, nothing else happens.
+    await user.keyboard('{Control>}s{/Control}');
+    expect(seen).toEqual([true, true]);
+    expect(dialog).toHaveAccessibleName(DAY_TITLE());
+    expect(screen.queryByTestId('full-location')).toBeNull();
+    expect(api.calendar.createEvent).toHaveBeenCalledTimes(1);
   });
 });

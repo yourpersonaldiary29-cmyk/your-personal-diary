@@ -392,3 +392,17 @@ describe('mobile.css: the menu is a panel from the top; every other dialog stays
     }
   });
 });
+
+describe("mobile.css: the buttons' row of a sheet (owner's decision 4 of 2026-12-04, W6)", () => {
+  // The buttons are rendered in the order the sheet shows them (sheetOrder, src/components/a11y/Dialog.tsx), so
+  // the row is a plain column: the old picture was the reversed DOM, the new DOM is the old DOM reversed, shown
+  // in DOM order - the same picture, and a screen reader and Tab now go from top to bottom.
+  it('Sheets: the buttons\' row is a plain column on the phone, and no column-reverse is left', () => {
+    const row = rules(mobileCss.replace(/,\s+/g, ', '), '.platform-mobile .dialog__footer, .platform-mobile .dialog .form__actions');
+    expect(row).toHaveLength(1);
+    expect(row[0]['flex-direction']).toBe('column');
+    expect(row[0]['align-items']).toBe('stretch');
+    expect(row[0]['flex-wrap']).toBe('nowrap');
+    expect(mobileCss).not.toMatch(/column-reverse/);
+  });
+});
