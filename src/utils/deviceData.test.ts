@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { calEventFiredStorageKey, readCalEventFired, rememberCalEventFired } from '@/hooks/calendar-event-reminders';
+import { habitReminderStorageKey, readHabitRemindersShown, rememberHabitReminderShown } from '@/hooks/habit-reminders';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { readUserLocale, storeUserLocale } from '@/i18n/runtime';
 import { clearSignedOutAccountData, forgetAccountOnThisDevice, LEGACY_RECENT_QUESTIONS_KEY, recentQuestionsKey } from './deviceData';
@@ -34,6 +35,16 @@ describe('device data per account', () => {
     expect(window.localStorage.getItem(calEventFiredStorageKey('u_a'))).toBeNull();
     expect(readCalEventFired('u_a', '2026-12-03').size).toBe(0);
     expect(readCalEventFired('u_b', '2026-12-03').has('i:8:2026-12-03T11:00:1d')).toBe(true);
+  });
+
+  it('sign-out removes the account\'s shown habit reminders (habit ids and dates), also the copy in memory', () => {
+    rememberHabitReminderShown('u_a', ['3:2026-12-03'], '2026-12-03');
+    rememberHabitReminderShown('u_b', ['8:2026-12-03'], '2026-12-03');
+    expect(window.localStorage.getItem(habitReminderStorageKey('u_a'))).not.toBeNull();
+    clearSignedOutAccountData('u_a');
+    expect(window.localStorage.getItem(habitReminderStorageKey('u_a'))).toBeNull();
+    expect(readHabitRemindersShown('u_a', '2026-12-03').size).toBe(0);
+    expect(readHabitRemindersShown('u_b', '2026-12-03').has('8:2026-12-03')).toBe(true);
   });
 
   it('useLocalStorageState reads the new key when it changes and never copies the old value over', () => {

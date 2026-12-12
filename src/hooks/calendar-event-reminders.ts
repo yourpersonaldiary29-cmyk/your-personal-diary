@@ -261,12 +261,13 @@ function webLocks(): WebLocks | null {
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Runs `decide` (synchronous: read, check, write) under the account's Web Lock; when it wrote, the lock
- * is held CAL_EVENT_CLAIM_SETTLE_MS longer. Resolves with `decide`'s answer as soon as it is decided (not
- * after the hold), or null when the lock did not come within CAL_EVENT_CLAIM_WAIT_MS or `signal` ended
- * the wait. Without `navigator.locks` `decide` runs at once (no lock).
+ * Runs `decide` (synchronous: read, check, write) under the Web Lock `lockName` - the storage key of the
+ * set it guards: `calEventFiredStorageKey(userId)` here, the habits' set in ./habit-reminders.ts. When it
+ * wrote, the lock is held CAL_EVENT_CLAIM_SETTLE_MS longer. Resolves with `decide`'s answer as soon as it is
+ * decided (not after the hold), or null when the lock did not come within CAL_EVENT_CLAIM_WAIT_MS or
+ * `signal` ended the wait. Without `navigator.locks` `decide` runs at once (no lock).
  */
-function underLock<T>(userId: string, decide: () => { value: T; wrote: boolean }, signal?: AbortSignal): Promise<T | null> {
+export function underReminderLock<T>(lockName: string, decide: () => { value: T; wrote: boolean }, signal?: AbortSignal): Promise<T | null> {
   const locks = webLocks();
   if (!locks) return Promise.resolve(decide().value);
   if (signal?.aborted) return Promise.resolve(null);
@@ -280,7 +281,7 @@ function underLock<T>(userId: string, decide: () => { value: T; wrote: boolean }
       signal?.removeEventListener('abort', onAbort);
     };
     locks
-      .request(calEventFiredStorageKey(userId), { mode: 'exclusive', signal: giveUp.signal }, async () => {
+      .request(lockName, { mode: 'exclusive', signal: giveUp.signal }, async () => {
         done();
         let wrote = false;
         try {
@@ -331,8 +332,8 @@ export async function claimDueCalendarEventReminders<E extends CalEventReminderF
   // A key this tab took out whose removal still waits for the lock is on its way out: not shown.
   for (const key of pendingRemovals.get(userId) ?? []) seen.delete(key);
   if (dueCalendarEventReminders(events, now, seen, clientIdOf).length === 0 && missingCalEventFiredKeys(events, seen, clientIdOf).length === 0) return [];
-  return underLock<CalEventClaim<E>[]>(
-    userId,
+  return underReminderLock<CalEventClaim<E>[]>(
+    calEventFiredStorageKey(userId),
     () => {
       if (options.signal?.aborted || (options.stillWanted && !options.stillWanted())) return { value: [], wrote: false };
       const stored = readStorage(userId);
@@ -392,7 +393,7 @@ export function releaseCalEventFired(userId: string, keys: readonly string[], to
     writeRemovalsNow(userId, today);
     return;
   }
-  void underLock(userId, () => ({ value: true, wrote: writeRemovalsNow(userId, today) })).then((took) => {
+  void underReminderLock(calEventFiredStorageKey(userId), () => ({ value: true, wrote: writeRemovalsNow(userId, today) })).then((took) => {
     if (took === null) writeRemovalsNow(userId, today); // the lock did not come: better at once than never
   });
 }

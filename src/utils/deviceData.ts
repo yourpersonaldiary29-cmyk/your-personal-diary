@@ -1,11 +1,12 @@
 /**
  * Per-account data this device keeps in localStorage outside the encrypted diary: the recent
- * search questions (diary-derived text), the calendar-event reminders already shown on the computer
- * or in the browser, and the account's remembered UI language. Keyed by the
+ * search questions (diary-derived text), the calendar-event reminders and the habit reminders already
+ * shown on the computer or in the browser, and the account's remembered UI language. Keyed by the
  * account id, so the next account signed in on the same computer never sees another account's
  * questions; removed when the account signs out and when it is deleted.
  */
 import { forgetCalEventFired } from '@/hooks/calendar-event-reminders';
+import { forgetHabitRemindersShown } from '@/hooks/habit-reminders';
 import { forgetUserLocale } from '@/i18n/runtime';
 
 /** Recent search questions of one account: `mpd.search.recent.<userId>`. */
@@ -30,13 +31,15 @@ function remove(key: string): void {
 
 /**
  * Sign-out: the account's recent questions go (and the old device-wide list), and so do the calendar-event
- * reminders the computer or the browser already showed (their dates and times: `mpd.eventReminders.<id>`).
+ * reminders the computer or the browser already showed (their dates and times: `mpd.eventReminders.<id>`),
+ * and so do the habit reminders it already showed (habit ids and dates: `mpd.habitReminders.<id>`).
  */
 export function clearSignedOutAccountData(userId: string | null | undefined): void {
   remove(LEGACY_RECENT_QUESTIONS_KEY);
   if (userId) {
     remove(recentQuestionsKey(userId));
     forgetCalEventFired(userId);
+    forgetHabitRemindersShown(userId);
   }
 }
 

@@ -1,7 +1,9 @@
 /**
  * Reminders: while a session exists and reminders are enabled (the account's one switch, "Show
  * reminders"), once a minute
- *  - habits: asks the server for the reminders due at the current time;
+ *  - habits: asks the server for the reminders due at the current time, and shows a reminder missed by 10
+ *    minutes or more today (the diary closed, the computer asleep, the server unreachable) late, once
+ *    (./habit-reminders.ts);
  *  - calendar events: checks the coming events on the device (./calendar-event-reminders.ts) - each
  *    reminder once, at its moment or at the next opening while the event has not started;
  * and shows each one as a system notification (Tauri plugin / browser Notification API; in the
@@ -17,10 +19,12 @@
  * the reminder comes again (at once after the unlock, at the next opening, in another open tab) while the
  * event has not started. A message dropped by a change of the language was not closed by the person
  * either: it comes again at once, in the new language. A system notification the system took is final.
+ * A message whose event a fresh read shows moved, with another reminder choice, or deleted is closed
+ * (`closeMovedOrDeletedMessages`); its keys stay in the set, and the changed version comes when it is due.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@shared/i18n';
-import type { CalendarEvent } from '@shared/types';
+import type { CalendarEvent, HabitWithProgress } from '@shared/types';
 import { calendar as calendarApi, getServerInfo, habits as habitsApi, LOCKED_EVENT } from '@/api';
 import { T } from '@/constants/texts';
 import { isGuestUser, useAuth } from '@/context/AuthContext';
@@ -29,16 +33,25 @@ import { useLock } from '@/context/LockContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useToast } from '@/context/ToastContext';
 import { getCurrentLocale, tr } from '@/i18n/runtime';
-import { calEventsReminderWindow, getSyncStatus, offline } from '@/offline';
+import { calEventsReminderWindow, getSyncStatus, isPartialView, offline } from '@/offline';
 import { formatClock, formatLongDate, nowHHMM, todayIso } from '@/utils/dates';
 import { isTauri, showSystemNotification } from '@/utils/platform';
 import {
   CAL_EVENT_REMINDERS_REREAD_MS,
   calEventFiredKeys,
+  calEventIdentities,
   claimDueCalendarEventReminders,
   flushCalEventReleases,
   releaseCalEventFired,
 } from './calendar-event-reminders';
+import {
+  claimLateHabitReminders,
+  habitReminderBaseline,
+  habitReminderKey,
+  lateHabitReminders,
+  readHabitRemindersShown,
+  rememberHabitReminderShown,
+} from './habit-reminders';
 
 export const REMINDER_POLL_MS = 60_000;
 
@@ -302,6 +315,15 @@ export function useReminders(): void {
     let calEventsReadAt: number | null = null;
     let calEventsVersion = -1;
     let calEventsEngineActive = false;
+    // Decision 3, the missed habit reminders: today's progress as last read (whole answers only), the
+    // baseline (each habit's reminder in the first whole answer of the day in this run), and for which
+    // local day and account they were read. Read once per run, day and account - and once more right
+    // before a late reminder is shown - never on a rhythm.
+    let lateInFlight = false;
+    let lateList: HabitWithProgress[] | null = null;
+    let lateBaseline: Map<number, string> | null = null;
+    let lateDate: string | null = null;
+    let lateUser: string | null = null;
     // A 423 seen during this tick (the api client dispatches LOCKED_EVENT): another tab locked the
     // session, and this tab's lock state (lockedRef) follows only at its next render - the events part
     // of the tick must not show anything meanwhile. Cleared at the start of each tick: by then the lock
@@ -323,13 +345,89 @@ export function useReminders(): void {
       try {
         const due = await habitsApi.dueReminders(nowHHMM());
         if (cancelled) return;
+        const userId = userIdRef.current;
+        const today = todayIso();
         for (const reminder of due) {
+          if (userId !== null) {
+            // Decision 3: one set for the on-time and the late reminder of a habit's day. A key already
+            // there (shown late, or answered again by a server that restarted) is not shown again; otherwise
+            // it is written now, before the showing, so the late part never shows it a second time.
+            const key = habitReminderKey(reminder.habitId, today);
+            if (readHabitRemindersShown(userId, today).has(key)) continue;
+            rememberHabitReminderShown(userId, [key], today);
+          }
           const shown = await showReminderNotification(T.reminderTitle, reminder.message);
           if (cancelled) return;
-          if (!shown) toastRef.current.info(reminder.message);
+          // A lock that came while the system was asked: the habit's name never goes on top of the lock screen.
+          if (!shown && !isLocked()) toastRef.current.info(reminder.message);
         }
       } catch {
         /* the server may be busy or the session gone - try again next minute */
+      }
+    };
+
+    // Decision 3 (H3): a habit reminder missed by 10 minutes or more today (the diary closed, the computer
+    // asleep, the server unreachable) is shown late, once (./habit-reminders.ts), with the on-time words.
+    const habitLateTick = async () => {
+      const userId = userIdRef.current;
+      if (cancelled || isLocked() || userId === null) return;
+      const today = todayIso();
+      if (lateUser !== userId || lateDate !== today) {
+        lateList = null;
+        lateBaseline = null;
+      }
+      const readWhole = async (): Promise<HabitWithProgress[] | null> => {
+        const answer: unknown = await habitsApi.progress(today);
+        return Array.isArray(answer) && !isPartialView(answer) ? (answer as HabitWithProgress[]) : null;
+      };
+      let hasRead = false;
+      if (lateList === null || lateBaseline === null) {
+        const answer = await readWhole();
+        if (cancelled || answer === null) return;
+        lateList = answer;
+        lateBaseline = habitReminderBaseline(answer);
+        lateDate = today;
+        lateUser = userId;
+        hasRead = true;
+      }
+      const baseline = lateBaseline;
+      const dueNow = (list: readonly HabitWithProgress[]) => {
+        const now = new Date();
+        return todayIso(now) === today ? lateHabitReminders(list, now, readHabitRemindersShown(userId, today), baseline) : [];
+      };
+      let due = dueNow(lateList);
+      if (due.length === 0) return;
+      if (!hasRead) {
+        // A log made on another device or in another tab after the kept list was read must win.
+        const answer = await readWhole();
+        if (cancelled || answer === null) return;
+        if (lateUser === userId && lateDate === today) lateList = answer;
+        due = dueNow(answer);
+        if (due.length === 0) return;
+      }
+      const wanted = () => !cancelled && !isLocked() && userIdRef.current === userId;
+      const claimed = await claimLateHabitReminders(userId, due, today, { signal: claimsEnd.signal, stillWanted: wanted });
+      if (!claimed || claimed.length === 0) return;
+      for (const habit of claimed) {
+        // A lock that came during the claim never puts a habit's name on top of the lock screen.
+        if (!wanted()) return;
+        const message = tr('server.habits.reminder', { habitName: habit.name });
+        const shown = await showReminderNotification(T.reminderTitle, message);
+        if (cancelled) return;
+        // ... nor one that came while the system was asked (the claimed reminder then counts as shown).
+        if (!shown && wanted()) toastRef.current.info(message);
+      }
+    };
+    // Its own in-flight guard: a slow or hanging progress read never makes the on-time habits or the events skip a minute.
+    const habitLatePart = async () => {
+      if (cancelled || lateInFlight) return;
+      lateInFlight = true;
+      try {
+        await habitLateTick();
+      } catch {
+        /* offline without a cached answer, 423, a busy server: again next minute */
+      } finally {
+        lateInFlight = false;
       }
     };
 
@@ -356,6 +454,9 @@ export function useReminders(): void {
             version !== calEventsVersion ||
             (engineActive && !calEventsEngineActive);
           if (stale) {
+            // The first list from the engine after one read without it may be the engine's cached window of an
+            // earlier read, older than the list an open message came from: it closes nothing (the next fresh read does).
+            const engineJustStarted = engineActive && !calEventsEngineActive;
             const { from, to } = calEventsReminderWindow();
             const list = await calendarApi.events(from, to);
             if (cancelled) return;
@@ -363,6 +464,9 @@ export function useReminders(): void {
             calEventsReadAt = Date.now();
             calEventsVersion = version;
             calEventsEngineActive = engineActive;
+            // Decision 1: an open message whose event this fresh list shows moved, with another reminder,
+            // or no longer lists, closes now - before the empty list returns below and before a claim.
+            if (!engineJustStarted) closeMovedOrDeletedMessages(heldRef, list, from, userId, (id) => toastRef.current.dismiss(id));
           }
         }
       } catch {
@@ -415,6 +519,7 @@ export function useReminders(): void {
           inFlight = false;
         }
       }
+      void habitLatePart(); // not awaited: after the on-time habits, never holding up the events
       await calEventsPart();
     };
     const calEventsPart = async () => {
@@ -486,6 +591,55 @@ function keysNow(ev: CalendarEvent): string[] {
     if (serverId !== null && serverId > 0) keys.push(...calEventFiredKeys({ ...ev, id: serverId, clientId: null }, () => null));
   }
   return keys;
+}
+
+/**
+ * Every identity the device can give the event now (calEventIdentities) and, for a local id whose server id
+ * this device already knows, `i:<server id>` - the same widening as `keysNow`, without the date, start and choice.
+ */
+function identitiesNow(ev: CalendarEvent): string[] {
+  const ids = calEventIdentities(ev, clientIdOf);
+  if (ev.id < 0) {
+    const serverId = offline.serverIdOf(ev.id);
+    if (serverId !== null && serverId > 0) ids.push(`i:${serverId}`);
+  }
+  return ids;
+}
+
+/**
+ * Decision 1 (H14): closes the open in-app messages of events that this fresh list shows moved or no longer
+ * lists. The same event is found by a shared identity, never by name or time. It stays when the event is
+ * listed with the same date, start and reminder choice (a new name, description or end time does not close
+ * it); it closes when the date, the start or the choice differ, or when a whole list (not a partial view)
+ * no longer lists an event of the window's days (deleted, or moved out of the window). A message of an event
+ * whose day is before `from` (the first day this list was read for) stays: that list no longer reaches its
+ * day. The message leaves the held list first, then the toast is dismissed, so the toast list's effect never
+ * reads the close as one by the person or by a language change. The keys stay in the shown set: the old
+ * version was seen; a changed version has other keys and comes when calEventReminderIsDue says so.
+ */
+function closeMovedOrDeletedMessages(
+  heldRef: { current: HeldReminder[] },
+  list: readonly CalendarEvent[],
+  from: string,
+  userId: string,
+  dismiss: (id: number) => void,
+): void {
+  const partial = isPartialView(list);
+  for (const h of [...heldRef.current]) {
+    if (h.state !== 'message' || h.toastId === null || h.userId !== userId) continue;
+    const mine = new Set(identitiesNow(h.event));
+    const same = list.filter((ev) => identitiesNow(ev).some((id) => mine.has(id)));
+    let close: boolean;
+    if (same.length > 0) {
+      close = !same.some((ev) => ev.date === h.event.date && ev.startTime === h.event.startTime && ev.reminder === h.event.reminder);
+    } else {
+      close = !partial && h.event.date >= from;
+    }
+    if (!close) continue;
+    const toastId = h.toastId;
+    dropHeld(heldRef, h);
+    dismiss(toastId);
+  }
 }
 
 /** Takes a claimed reminder's keys out of the shown set: the claimed ones and every identity the device knows for that event. */

@@ -66,6 +66,17 @@ describe('useReminders on the phone', () => {
     expect(api.habits.dueReminders).not.toHaveBeenCalled();
   });
 
+  it('decision 3: the phone that delivers notifications never reads the progress for late reminders', async () => {
+    vi.mocked(api.habits.progress).mockClear();
+    const phone = fakePhone('granted');
+    setPhoneReminders(phone);
+    renderHook(() => useReminders(), { wrapper: wrapperFor({ auth: 'authenticated', settings: { remindersEnabled: true } }) });
+    await waitFor(() => expect(phone.sync).toHaveBeenCalledWith({ enabled: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(api.habits.dueReminders).not.toHaveBeenCalled();
+    expect(api.habits.progress).not.toHaveBeenCalled();
+  });
+
   it('polls as a fallback while notifications are not allowed, and stops once they are', async () => {
     const phone = fakePhone('denied');
     setPhoneReminders(phone);

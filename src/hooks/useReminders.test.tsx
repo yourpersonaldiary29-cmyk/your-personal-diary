@@ -9,19 +9,21 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { invoke } from '@tauri-apps/api/core';
-import type { CalendarEvent, DueReminder } from '@shared/types';
+import type { CalendarEvent, DueReminder, Habit, HabitLog, HabitWithProgress } from '@shared/types';
 import * as api from '@/api';
 import { __resetConnectionForTests, ApiClientError, setServerInfo } from '@/api';
 import { LOCKED_EVENT } from '@/api/client';
 import { T } from '@/constants/texts';
 import { setCurrentLocale, tr } from '@/i18n/runtime';
 import { calEventsReminderWindow, offline } from '@/offline';
+import { markPartial } from '@/offline/engine';
 import { __resetSyncStatusForTests, bumpDataVersion } from '@/offline/status';
 import { fakeServerInfo } from '@/offline/test-utils/fake-sync-server';
 import { Providers, sampleUser, type ProviderOptions } from '@/test/render';
 import { formatClock, formatLongDate } from '@/utils/dates';
 import * as platform from '@/utils/platform';
 import { __resetCalEventFiredMemoryForTests, calEventFiredStorageKey } from './calendar-event-reminders';
+import { __resetHabitReminderMemoryForTests, habitReminderStorageKey } from './habit-reminders';
 import {
   STORE_NOTIFICATION_COMMAND,
   __resetStorePackageForTests,
@@ -115,6 +117,7 @@ function wrapperFor(options: ProviderOptions) {
 
 beforeEach(() => {
   __resetStorePackageForTests();
+  __resetHabitReminderMemoryForTests();
   invokeMock.mockReset();
   pluginMock.mockReset().mockResolvedValue(false);
   vi.mocked(platform.isTauri).mockReset().mockReturnValue(false);
@@ -943,5 +946,580 @@ describe('useReminders: calendar events on the computer and in the browser', () 
       expect(messages()).toHaveLength(0);
       expect(storedKeys()).toEqual([]);
     });
+
+    // ---------------------------------------------------------------------------------------------
+    // Decision 1 (H14): an open message whose event was moved, whose reminder was changed, or that was
+    // deleted closes at the next fresh read of the list. (Clock 09:10, event 7 at 10:00 "an hour before".)
+    // ---------------------------------------------------------------------------------------------
+
+    const savedAt = (h: number, m: number) => new Date(2026, 11, 3, h, m).toISOString();
+    const toasts = () => screen.queryAllByTestId('toast');
+
+    it('decision 1: moved later - the open message closes at the next tick, and the reminder of the new time comes at its moment, once', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = [calEvent(7, { startTime: '10:40', updatedAt: savedAt(9, 11) })]; // new moment 09:40, after this save
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(messages()).toHaveLength(0);
+      expect(toasts()).toHaveLength(0);
+      expect(storedKeys()).toContain(KEY);
+      await minutes(29); // 09:40 and a little
+      expect(screen.getAllByText(namedBody(stored[0]))).toHaveLength(1);
+      expect(toasts()).toHaveLength(1);
+      await minutes(10);
+      expect(screen.getAllByText(namedBody(stored[0]))).toHaveLength(1);
+      expect(messages()).toHaveLength(0);
+    });
+
+    it('decision 1: moved earlier (its new moment had passed at the save) - closed, and nothing new', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = [calEvent(7, { startTime: '09:45', updatedAt: savedAt(9, 11) })]; // moment 08:45, before the save
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+      await minutes(30);
+      expect(toasts()).toHaveLength(0);
+    });
+
+    it.each([
+      ['switched off', { reminder: 'none' }],
+      ['an earlier choice whose moment had passed', { reminder: '1d' }],
+    ] as const)('decision 1: the reminder choice changed or switched off - closed (%s)', async (_label, change) => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = [calEvent(7, { ...change, updatedAt: savedAt(9, 11) })];
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+      await minutes(10);
+      expect(toasts()).toHaveLength(0);
+    });
+
+    it('decision 1: deleted - a whole answer without it closes the message; it is not shown again', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = [];
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+      await minutes(10);
+      expect(toasts()).toHaveLength(0);
+      expect(storedKeys()).toEqual([KEY]);
+    });
+
+    it('decision 1: a partial answer without it leaves the message', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      vi.mocked(api.calendar.events).mockImplementation(async () => markPartial([]));
+      act(() => bumpDataVersion());
+      await minutes(2);
+      expect(messages()).toHaveLength(1);
+      // The first whole answer without it closes it.
+      stored = [];
+      vi.mocked(api.calendar.events).mockImplementation(async () => stored.map((e) => ({ ...e })));
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+    });
+
+    it('decision 1: a rename, a new description or a new end time leaves the message as it is', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = [calEvent(7, { name: 'Other', description: 'x', endTime: '11:00', updatedAt: savedAt(9, 11) })];
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(messages()).toHaveLength(1);
+      expect(toasts()).toHaveLength(1);
+      await minutes(6);
+      expect(messages()).toHaveLength(1);
+      expect(toasts()).toHaveLength(1);
+    });
+
+    it('decision 1: the id that moved from -1 to 12 with the same fields keeps its message', async () => {
+      const X = '00000000-0000-4000-8000-0000000000aa';
+      const clientIdOf = vi.spyOn(offline, 'clientIdOf');
+      clientIdOf.mockImplementation((id: number) => (id === -1 ? X : null));
+      stored = [calEvent(-1, { name: 'Dentist' })];
+      const body = namedBody(stored[0]);
+      mount();
+      await settle();
+      expect(screen.getAllByText(body)).toHaveLength(1);
+      // The upload answered: the list shows the event under 12, with the client id of its create.
+      clientIdOf.mockImplementation((id: number) => (id === -1 || id === 12 ? X : null));
+      stored = [calEvent(12, { name: 'Dentist', clientId: X })];
+      act(() => bumpDataVersion());
+      await minutes(3);
+      expect(screen.getAllByText(body)).toHaveLength(1);
+      expect(toasts()).toHaveLength(1);
+    });
+
+    it('decision 1: a change from another device is learned by the five-minute read', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = []; // deleted elsewhere: no data version moves here
+      await minutes(1);
+      expect(messages()).toHaveLength(1);
+      await minutes(5);
+      expect(toasts()).toHaveLength(0);
+    });
+
+    it('decision 1: closed by the person before the change - nothing to close, the new version by the rule', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      closeByHand();
+      await settle();
+      stored = [calEvent(7, { startTime: '10:40', updatedAt: savedAt(9, 11) })]; // new moment 09:40
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+      await minutes(28); // 09:39
+      expect(toasts()).toHaveLength(0);
+      await minutes(1); // 09:40
+      expect(screen.getAllByText(namedBody(stored[0]))).toHaveLength(1);
+      expect(toasts()).toHaveLength(1);
+    });
+
+    it('decision 1: a message of an event of a day that has passed is not closed by the new day\'s list', async () => {
+      vi.setSystemTime(new Date(2026, 11, 3, 22, 55));
+      stored = [calEvent(7, { startTime: '23:50' })]; // moment 22:50: shown at the opening
+      const body = namedBody(stored[0]);
+      mount();
+      await settle();
+      expect(screen.getAllByText(body)).toHaveLength(1);
+      await minutes(66); // 4 December 00:01
+      // The api mock does not filter by the window: the list is emptied the way the new day's window would.
+      stored = [];
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(screen.getAllByText(body)).toHaveLength(1);
+    });
+
+    it('decision 1: moved to another day at the same time - closed, and the reminder of the new day comes at its moment, once', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      stored = [calEvent(7, { date: '2026-12-04', updatedAt: savedAt(9, 11) })]; // new moment 4 December 09:00
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+      expect(storedKeys()).toContain(KEY);
+      vi.setSystemTime(new Date(2026, 11, 4, 8, 59, 30)); // the next morning (the computer slept)
+      await minutes(1);
+      expect(screen.getAllByText(namedBody(stored[0]))).toHaveLength(1);
+      await minutes(10);
+      expect(screen.getAllByText(namedBody(stored[0]))).toHaveLength(1);
+      expect(toasts()).toHaveLength(1);
+    });
+
+    it('decision 1: a read that fails (no connection, 423) closes nothing; the next whole answer does', async () => {
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      vi.mocked(api.calendar.events).mockRejectedValue(new TypeError('Failed to fetch'));
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(messages()).toHaveLength(1);
+      vi.mocked(api.calendar.events).mockRejectedValue(new ApiClientError(423, { code: 'LOCKED', message: 'locked' }));
+      act(() => bumpDataVersion());
+      await minutes(1);
+      expect(messages()).toHaveLength(1);
+      stored = [];
+      vi.mocked(api.calendar.events).mockImplementation(async () => stored.map((e) => ({ ...e })));
+      await minutes(1);
+      expect(toasts()).toHaveLength(0);
+    });
+
+    it('decision 1: the first list of the engine after a list read without it closes nothing (it may be an older cached window); the next fresh read does', async () => {
+      const active = vi.spyOn(offline, 'isActive').mockReturnValue(false);
+      mount();
+      await settle();
+      expect(messages()).toHaveLength(1);
+      // The engine started; its first answer (here: the cached window of an earlier opening) lacks the event.
+      active.mockReturnValue(true);
+      stored = [];
+      await minutes(1);
+      expect(api.calendar.events).toHaveBeenCalledTimes(2);
+      expect(messages()).toHaveLength(1);
+      await minutes(5); // the five-minute read: the event is still not listed - closed
+      expect(toasts()).toHaveLength(0);
+      expect(storedKeys()).toContain(KEY);
+    });
+  });
+});
+
+// -------------------------------------------------------------------------------------------------
+// Decision 3 (H3): a habit reminder missed by 10 minutes or more today (the diary opened late, the
+// computer asleep, the server unreachable) is shown late, once, with the on-time title and words.
+// -------------------------------------------------------------------------------------------------
+
+describe('useReminders: a missed habit reminder on the computer (decision 3)', () => {
+  let progress: HabitWithProgress[];
+
+  const settle = async () => {
+    for (let i = 0; i < 10; i += 1) await act(async () => void (await vi.advanceTimersByTimeAsync(1)));
+  };
+  const minutes = async (n: number) => {
+    for (let i = 0; i < n; i += 1) {
+      await act(async () => void (await vi.advanceTimersByTimeAsync(MINUTE)));
+      await settle();
+    }
+  };
+  const mount = (options: ProviderOptions = { auth: 'authenticated' }) => renderHook(() => useReminders(), { wrapper: wrapperFor(options) });
+  const habitBody = (name: string) => tr('server.habits.reminder', { habitName: name });
+  /** The habit reminders handed to the system, in order (their bodies). */
+  const habitShown = () => pluginMock.mock.calls.filter(([title]) => title === T.reminderTitle).map(([, body]) => body);
+
+  function habit(id: number, overrides: Partial<Habit> = {}): Habit {
+    return {
+      id,
+      name: 'מים',
+      description: '',
+      target: 1,
+      unit: '',
+      frequency: 'daily',
+      reminderTime: '08:00',
+      reminderEnabled: true,
+      isArchived: false,
+      sortOrder: 0,
+      createdAt: '2026-11-01T08:00:00.000Z',
+      ...overrides,
+    };
+  }
+  function item(h: Habit, today: HabitLog | null = null): HabitWithProgress {
+    return { habit: h, today, currentStreak: 0, bestStreak: 0, weekTotal: 0, completedLast30: 0, completionRate30: 0, targetMet: false } as HabitWithProgress;
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    vi.setSystemTime(new Date(2026, 11, 3, 8, 15));
+    __resetCalEventFiredMemoryForTests();
+    localStorage.clear();
+    __resetSyncStatusForTests();
+    pluginMock.mockResolvedValue(true);
+    progress = [item(habit(3))];
+    vi.mocked(api.habits.progress).mockReset().mockImplementation(async () => progress.map((p) => ({ ...p })));
+  });
+  afterEach(() => {
+    vi.mocked(api.habits.progress).mockReset().mockResolvedValue([]);
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    act(() => __resetConnectionForTests());
+  });
+
+  it('opened 15 minutes after the time, not logged: shown once, with the on-time title and words', async () => {
+    mount();
+    await settle();
+    expect(pluginMock).toHaveBeenCalledWith(T.reminderTitle, habitBody('מים'));
+    expect(habitShown()).toEqual([habitBody('מים')]);
+    expect(api.habits.progress).toHaveBeenCalledWith('2026-12-03');
+    await minutes(10);
+    expect(habitShown()).toHaveLength(1);
+  });
+
+  it('a remount (a reload) and a second tab: not again', async () => {
+    const first = mount();
+    await settle();
+    expect(habitShown()).toHaveLength(1);
+    first.unmount();
+    __resetHabitReminderMemoryForTests(); // a reload: only the browser's storage remains
+    mount();
+    await settle();
+    await minutes(2);
+    __resetHabitReminderMemoryForTests(); // a second tab of the same storage
+    mount();
+    await settle();
+    await minutes(2);
+    expect(habitShown()).toHaveLength(1);
+  });
+
+  it('logged today: nothing', async () => {
+    progress = [item(habit(3), { id: 1, habitId: 3, date: '2026-12-03', value: 1, completed: true, note: '' })];
+    mount();
+    await settle();
+    await minutes(3);
+    expect(habitShown()).toEqual([]);
+  });
+
+  it('shown on time by the server at 08:00: not again late, also when the server answers it again after a restart', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 8, 0, 30));
+    const due: DueReminder = { habitId: 3, habitName: 'מים', reminderTime: '08:00', message: habitBody('מים') };
+    vi.mocked(api.habits.dueReminders).mockImplementation(async (now: string) => (now === '08:00' || now === '08:05' ? [due] : []));
+    mount();
+    await settle();
+    expect(habitShown()).toEqual([habitBody('מים')]);
+    await minutes(15); // 08:05 (the server answers again), 08:10 .. 08:15 (the late part)
+    expect(habitShown()).toHaveLength(1);
+  });
+
+  it('the in-app fallback is the 8-second message', async () => {
+    pluginMock.mockResolvedValue(false);
+    mount();
+    await settle();
+    expect(screen.getByText(habitBody('מים'))).toBeInTheDocument();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(8000)));
+    expect(screen.queryByText(habitBody('מים'))).not.toBeInTheDocument();
+    await minutes(5);
+    expect(screen.queryByText(habitBody('מים'))).not.toBeInTheDocument();
+  });
+
+  it('three missed habits: three messages in the order of their times', async () => {
+    progress = [item(habit(3, { name: 'c', reminderTime: '08:00' })), item(habit(4, { name: 'b', reminderTime: '07:30' })), item(habit(5, { name: 'a', reminderTime: '07:00' }))];
+    mount();
+    await settle();
+    expect(habitShown()).toEqual([habitBody('a'), habitBody('b'), habitBody('c')]);
+    await minutes(3);
+    expect(habitShown()).toHaveLength(3);
+  });
+
+  it('a partial progress answer: nothing', async () => {
+    vi.mocked(api.habits.progress).mockImplementation(async () => markPartial(progress.map((p) => ({ ...p }))));
+    mount();
+    await settle();
+    await minutes(3);
+    expect(api.habits.progress).toHaveBeenCalled();
+    expect(habitShown()).toEqual([]);
+  });
+
+  it('locked: nothing while locked, shown after the unlock; a lock that comes while the read waits shows nothing', async () => {
+    // (a) Mounted locked: no progress read, nothing shown; unlocked: shown at the next minute.
+    const options: ProviderOptions = { auth: 'authenticated', lock: { locked: true } };
+    const first = renderHook(() => useReminders(), { wrapper: wrapperFor(options) });
+    await settle();
+    await minutes(2);
+    expect(api.habits.progress).not.toHaveBeenCalled();
+    expect(habitShown()).toEqual([]);
+    options.lock = { locked: false };
+    first.rerender();
+    await minutes(1);
+    expect(habitShown()).toEqual([habitBody('מים')]);
+    first.unmount();
+
+    // (b) A fresh mount whose progress read is held open; the lock is rendered while it waits.
+    __resetHabitReminderMemoryForTests();
+    localStorage.clear();
+    pluginMock.mockClear();
+    let answer!: (list: HabitWithProgress[]) => void;
+    vi.mocked(api.habits.progress).mockImplementation(() => new Promise<HabitWithProgress[]>((resolve) => (answer = resolve)));
+    const live: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+    const second = renderHook(() => useReminders(), { wrapper: wrapperFor(live) });
+    await settle();
+    expect(api.habits.progress).toHaveBeenCalledTimes(2); // (a)'s read and this one, still open
+    live.lock = { locked: true };
+    second.rerender();
+    await settle();
+    act(() => answer([item(habit(3))]));
+    await settle();
+    expect(pluginMock).not.toHaveBeenCalled();
+    expect(screen.queryAllByTestId('toast')).toHaveLength(0);
+  });
+
+  it('a progress read that hangs never makes the on-time habit poll or the events skip a minute', async () => {
+    act(() => setServerInfo(fakeServerInfo({ calendarEvents: 1 })));
+    const event = calEvent(7, { startTime: '09:17' }); // moment 08:17
+    vi.mocked(api.calendar.events).mockReset().mockImplementation(async () => [{ ...event }]);
+    vi.mocked(api.habits.progress).mockImplementation(() => new Promise<HabitWithProgress[]>(() => undefined));
+    mount();
+    await settle();
+    expect(api.habits.dueReminders).toHaveBeenCalledTimes(1);
+    expect(api.calendar.events).toHaveBeenCalledTimes(1);
+    await minutes(3); // 08:18
+    expect(api.habits.dueReminders).toHaveBeenCalledTimes(4);
+    expect(api.habits.progress).toHaveBeenCalledTimes(1);
+    expect(pluginMock).toHaveBeenCalledWith(NAMED_TITLE(), namedBody(event));
+  });
+
+  it('the next day: yesterday\'s missed reminder is not shown', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 23, 59));
+    progress = [item(habit(3, { name: 'a', reminderTime: '08:00' })), item(habit(4, { name: 'b', reminderTime: '23:55' }))];
+    mount();
+    await settle();
+    expect(habitShown()).toEqual([habitBody('a')]); // 08:00 missed: still the same local day; 23:55 is the server's minutes
+    await minutes(2); // 4 December 00:01, a fresh progress of the new day
+    expect(api.habits.progress).toHaveBeenLastCalledWith('2026-12-04');
+    await minutes(15);
+    expect(habitShown()).toEqual([habitBody('a')]);
+  });
+
+  it('a habit created after its reminder time today: no late reminder', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 14, 5));
+    progress = [item(habit(3, { reminderTime: '09:00', createdAt: new Date(2026, 11, 3, 14, 0).toISOString() }))];
+    mount();
+    await settle();
+    await minutes(3);
+    expect(habitShown()).toEqual([]);
+  });
+
+  it('a reminder moved to a time that has passed, while the diary is open: no late reminder', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 7, 0));
+    mount();
+    await settle();
+    await minutes(30); // 07:30: the reminder is moved to 06:00
+    progress = [item(habit(3, { reminderTime: '06:00' }))];
+    await minutes(50); // 08:20
+    expect(habitShown()).toEqual([]);
+    expect(api.habits.progress).toHaveBeenCalledTimes(2); // the first read, and the one before the would-be showing
+  });
+
+  it('the progress is read once per opening and day while nothing is due', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 7, 0));
+    progress = [item(habit(3, { reminderTime: '20:00' }))];
+    mount();
+    await settle();
+    await minutes(60);
+    expect(api.habits.progress).toHaveBeenCalledTimes(1);
+    expect(habitShown()).toEqual([]);
+  });
+
+  it('open since 07:00, the on-time answer missed (the server unreachable 08:00 to 08:09): shown late at 08:10, once', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 7, 0));
+    vi.mocked(api.habits.dueReminders).mockRejectedValue(new Error('unreachable'));
+    mount();
+    await settle();
+    await minutes(69); // 08:09
+    expect(habitShown()).toEqual([]);
+    await minutes(1); // 08:10
+    expect(habitShown()).toEqual([habitBody('מים')]);
+    await minutes(5);
+    expect(habitShown()).toHaveLength(1);
+  });
+
+  it('a habit with a local id is never reminded late', async () => {
+    progress = [item(habit(-2))];
+    mount();
+    await settle();
+    await minutes(3);
+    expect(habitShown()).toEqual([]);
+  });
+
+  it('a rejected first progress read: shown at the next minute', async () => {
+    vi.mocked(api.habits.progress).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    mount();
+    await settle();
+    expect(habitShown()).toEqual([]);
+    await minutes(1);
+    expect(habitShown()).toEqual([habitBody('מים')]);
+    await minutes(3);
+    expect(habitShown()).toHaveLength(1);
+  });
+
+  /** The system is asked and has not answered yet: `answer(false)` = it did not take the reminder. */
+  function holdTheSystem() {
+    const answers: ((took: boolean) => void)[] = [];
+    pluginMock.mockImplementation(() => new Promise<boolean>((resolve) => answers.push(resolve)));
+    return answers;
+  }
+
+  it('a lock that comes while the system is asked about a late reminder: no in-app message over the lock screen, and not again after the unlock', async () => {
+    pluginMock.mockReset();
+    const answers = holdTheSystem();
+    const live: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+    const view = renderHook(() => useReminders(), { wrapper: wrapperFor(live) });
+    await settle();
+    expect(answers).toHaveLength(1);
+    live.lock = { locked: true };
+    view.rerender();
+    await settle();
+    act(() => answers[0](false));
+    await settle();
+    expect(screen.queryByText(habitBody('מים'))).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId('toast')).toHaveLength(0);
+    // The claimed reminder counts as shown (as a claimed event reminder the lock interrupts at its showing).
+    live.lock = { locked: false };
+    view.rerender();
+    await minutes(3);
+    expect(habitShown()).toHaveLength(1);
+  });
+
+  it('a lock that comes while the system is asked about an ON-TIME reminder: no in-app message over the lock screen', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 8, 0, 30));
+    const due: DueReminder = { habitId: 3, habitName: 'מים', reminderTime: '08:00', message: habitBody('מים') };
+    vi.mocked(api.habits.dueReminders).mockResolvedValueOnce([due]).mockResolvedValue([]);
+    pluginMock.mockReset();
+    const answers = holdTheSystem();
+    const live: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+    const view = renderHook(() => useReminders(), { wrapper: wrapperFor(live) });
+    await settle();
+    expect(answers).toHaveLength(1);
+    live.lock = { locked: true };
+    view.rerender();
+    await settle();
+    act(() => answers[0](false));
+    await settle();
+    expect(screen.queryByText(habitBody('מים'))).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId('toast')).toHaveLength(0);
+  });
+
+  it('two missed habits, a lock while the first is shown: the second is not shown at all', async () => {
+    progress = [item(habit(4, { name: 'b', reminderTime: '07:30' })), item(habit(5, { name: 'a', reminderTime: '07:00' }))];
+    pluginMock.mockReset();
+    const answers = holdTheSystem();
+    const live: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+    const view = renderHook(() => useReminders(), { wrapper: wrapperFor(live) });
+    await settle();
+    expect(habitShown()).toEqual([habitBody('a')]);
+    live.lock = { locked: true };
+    view.rerender();
+    await settle();
+    act(() => answers[0](true)); // the system took the first
+    await settle();
+    expect(habitShown()).toEqual([habitBody('a')]);
+  });
+
+  it('a lock that comes while the claim waits for the Web Lock: nothing is claimed, so it is shown after the unlock', async () => {
+    const locks = stubWebLocks();
+    locks.install();
+    try {
+      const release = await locks.holdElsewhere(habitReminderStorageKey(sampleUser.id));
+      const live: ProviderOptions = { auth: 'authenticated', lock: { locked: false } };
+      const view = renderHook(() => useReminders(), { wrapper: wrapperFor(live) });
+      await settle();
+      expect(api.habits.progress).toHaveBeenCalledTimes(1);
+      live.lock = { locked: true };
+      view.rerender();
+      await settle();
+      act(() => release());
+      await settle();
+      expect(habitShown()).toEqual([]);
+      expect(localStorage.getItem(habitReminderStorageKey(sampleUser.id))).toBeNull();
+      live.lock = { locked: false };
+      view.rerender();
+      await minutes(2);
+      expect(habitShown()).toEqual([habitBody('מים')]);
+    } finally {
+      locks.uninstall();
+    }
+  });
+
+  it('a re-read held open across midnight shows nothing with the old day; the new day judges it once', async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 23, 0));
+    // a: 23:40 (missed at 23:50); b: 00:00, created yesterday evening - not missed on 3 December, missed on the 4th.
+    progress = [item(habit(3, { name: 'a', reminderTime: '23:40' })), item(habit(4, { name: 'b', reminderTime: '00:00', createdAt: new Date(2026, 11, 3, 22, 0).toISOString() }))];
+    const normal = vi.mocked(api.habits.progress).getMockImplementation()!;
+    mount();
+    await settle();
+    await minutes(49); // 23:49
+    expect(habitShown()).toEqual([]);
+    let answer!: (list: HabitWithProgress[]) => void;
+    vi.mocked(api.habits.progress).mockImplementation(() => new Promise<HabitWithProgress[]>((resolve) => (answer = resolve)));
+    await minutes(1); // 23:50: 'a' is due; the read before the showing hangs
+    expect(api.habits.progress).toHaveBeenCalledTimes(2);
+    await minutes(21); // 4 December 00:11
+    vi.mocked(api.habits.progress).mockImplementation(normal);
+    act(() => answer(progress.map((p) => ({ ...p }))));
+    await settle();
+    expect(habitShown()).toEqual([]);
+    await minutes(3); // the new day's own read
+    expect(api.habits.progress).toHaveBeenLastCalledWith('2026-12-04');
+    expect(habitShown()).toEqual([habitBody('b')]);
   });
 });

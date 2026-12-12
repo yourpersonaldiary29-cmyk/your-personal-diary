@@ -835,7 +835,7 @@ That is about 55 keys. English wording as in §4.8, §4.9 and §6.1.
 | Mirror | `offline_mirror_put/list/read/delete/clear` | `@capacitor/filesystem` `Directory.Data` | none |
 | Offline unlock | Windows Hello | device credential or biometric | none |
 | Resume | `visibilitychange`, `focus` | `appStateChange` → `notifyResume()` | `visibilitychange` |
-| Reminders | the minute poll pauses offline, as today | planned natively, so they still fire; re-planned after replay (`changesHabits` plus `/api/sync/op`) | as today |
+| Reminders | the minute poll: the due-reminders answer is still never cached (above, "Never cached"), so the on-time habit reminder pauses offline, as today; a missed habit reminder (shown late, once - `src/hooks/habit-reminders.ts`) is decided from today's CACHED progress with this device's waiting logs on top, never from a synthesised (partial) one; event reminders from the cached events window | planned natively, so they still fire; re-planned after replay (`changesHabits` plus `/api/sync/op`) | same as Windows |
 | CSP and network | `connect-src` already has the server; no new host | same | same-origin |
 
 **Seams** (`src/offline/seams.ts`, frozen in WP-H10b's first commit):
