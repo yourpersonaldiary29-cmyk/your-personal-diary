@@ -148,11 +148,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Ο λογαριασμός σου είναι ο κάτοχος της απομακρυσμένης πρόσβασης και του e-mail για επαναφορά κωδικού σε αυτόν τον υπολογιστή. Με τη διαγραφή του απενεργοποιούνται και τα δύο και οι ρυθμίσεις τους (διεύθυνση και token DuckDNS, πιστοποιητικό, λογαριασμός αποστολής και κωδικός εφαρμογής) σβήνονται· κάτοχός τους γίνεται ο παλαιότερος από τους λογαριασμούς που απομένουν και μπορεί να τα ρυθμίσει ξανά.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'Ο λογαριασμός σου είναι ο κάτοχος του διακομιστή του ημερολογίου. Με τη διαγραφή του σταματούν τα e-mail επαναφοράς κωδικού για όλους τους λογαριασμούς και τα μηνύματα της φόρμας «Επικοινωνία» του ιστότοπου, και σβήνονται οι ρυθμίσεις του e-mail (λογαριασμός αποστολής και κωδικός εφαρμογής) και η διεύθυνση που επέλεξες για τη φόρμα. Κανένας άλλος λογαριασμός δεν γίνεται κάτοχος, οπότε κανείς δεν θα μπορεί να ανοίξει τις κάρτες «Ιστότοπος» και «Διακομιστής» ή να ετοιμάσει αρχειοθέτηση διακομιστή. Αν εγγραφείς ξανά, ο νέος λογαριασμός θα έχει νέο αναγνωριστικό λογαριασμού, που πρέπει να οριστεί ξανά ως DIARY_OWNER_ID στον διακομιστή.',
+    'Ο λογαριασμός σου είναι ο κάτοχος του διακομιστή του ημερολογίου. Με τη διαγραφή του σταματούν τα e-mail επαναφοράς κωδικού για όλους τους λογαριασμούς και τα μηνύματα της φόρμας «Επικοινωνία» του ιστότοπου, και σβήνονται οι ρυθμίσεις του e-mail (λογαριασμός αποστολής και κωδικός εφαρμογής) και οι διευθύνσεις που επέλεξες για τον ιστότοπο, ο οποίος δείχνει τότε ξανά την αρχική του διεύθυνση. Ένας συνδεδεμένος τομέας συνεχίζει να λειτουργεί. Κανένας άλλος λογαριασμός δεν γίνεται κάτοχος, οπότε κανείς δεν θα μπορεί να ανοίξει τη σελίδα «Ρυθμίσεις κατόχου» ή να ετοιμάσει αρχειοθέτηση διακομιστή. Αν εγγραφείς ξανά, ο νέος λογαριασμός θα έχει νέο αναγνωριστικό λογαριασμού, που πρέπει να οριστεί ξανά ως DIARY_OWNER_ID στον διακομιστή.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Διαγνωστικά',
@@ -409,6 +411,14 @@ const messages: Record<string, string> = {
     'Όταν κάποιος ξεχνά τον κωδικό του, το ημερολόγιο του στέλνει με e-mail έναν σύνδεσμο και έναν κωδικό για να επιλέξει νέο. Γι’ αυτό το ημερολόγιο χρειάζεται έναν λογαριασμό e-mail από τον οποίο θα στέλνει – για παράδειγμα τη διεύθυνση Gmail που δημιούργησες για το ημερολόγιο.',
   'settings.mail.ownerNote':
     'Μόνο ο λογαριασμός σου μπορεί να δει ή να αλλάξει αυτές τις ρυθμίσεις. Οι άλλοι λογαριασμοί σε αυτόν τον υπολογιστή δεν βλέπουν αυτή την κάρτα.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'Κάθε αλλαγή εδώ αναφέρεται με e-mail στη διεύθυνση του λογαριασμού σου και στην αρχική διεύθυνση του ιστότοπου. Σε αυτόν τον διακομιστή, τα e-mail στέλνονται μόνο μέσω Gmail και μόνο από την αρχική διεύθυνση του ιστότοπου: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'Σε αυτόν τον διακομιστή, τα e-mail στέλνονται μόνο μέσω Gmail. Κάθε αλλαγή εδώ αναφέρεται με e-mail στη διεύθυνση του λογαριασμού σου.',
   'settings.mail.setupOwnerNote':
     'Ο λογαριασμός που θα αποθηκεύσει αυτές τις ρυθμίσεις γίνεται ο μόνος λογαριασμός σε αυτόν τον υπολογιστή που μπορεί να τις δει ή να τις αλλάξει.',
   'settings.mail.switchLabel': 'Αποστολή e-mail επαναφοράς κωδικού',
@@ -469,7 +479,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Αποστολή δοκιμαστικού e-mail',
   'settings.mail.testHint': 'Στέλνει ένα σύντομο e-mail στη δική σου διεύθυνση: {email}.',
   'settings.mail.testNoEmail':
-    'Ο λογαριασμός σου δεν έχει ακόμη διεύθυνση e-mail. Πρόσθεσε μία στην κάρτα «Λογαριασμός» για να λάβεις το δοκιμαστικό e-mail.',
+    'Ο λογαριασμός σου δεν έχει ακόμη διεύθυνση e-mail. Πρόσθεσε μία στις Ρυθμίσεις > Λογαριασμός για να λάβεις το δοκιμαστικό e-mail.',
   'settings.mail.testSent':
     'Στάλθηκε δοκιμαστικό e-mail στη διεύθυνση {email}. Έλεγξε τα εισερχόμενα (και τον φάκελο ανεπιθύμητων).',
   'settings.mail.testFailed': 'Δεν ήταν δυνατή η αποστολή του δοκιμαστικού e-mail. {message}',
@@ -621,7 +631,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'Δεν στέλνεται e-mail όταν ένα αρχείο δημοσιεύεται ή αφαιρείται: η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»).',
   'settings.server.downloads.emailNoAddress':
-    'Δεν στέλνεται e-mail όταν ένα αρχείο δημοσιεύεται ή αφαιρείται: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (η κάρτα «Λογαριασμός»).',
+    'Δεν στέλνεται e-mail όταν ένα αρχείο δημοσιεύεται ή αφαιρείται: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (Ρυθμίσεις > Λογαριασμός).',
   'settings.server.downloads.publishTitle': 'Δημοσίευση νέας έκδοσης',
   'settings.server.downloads.publishIntro':
     'Ο διακομιστής δίνει στο αρχείο το δημόσιο όνομά του και ελέγχει ότι είναι πράγματι αρχείο εγκατάστασης για το σύστημα που επιλέχθηκε, πριν το προσφέρει η σελίδα Λήψεων.',
@@ -648,7 +658,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Αφαιρέθηκαν ταυτόχρονα από τη σελίδα: {versions}.',
   'settings.server.email.sent': 'Στάλθηκε σχετικό e-mail στη διεύθυνση του λογαριασμού σου.',
   'settings.server.email.notConfigured': 'Δεν στάλθηκε σχετικό e-mail: η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»).',
-  'settings.server.email.noAddress': 'Δεν στάλθηκε σχετικό e-mail: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (η κάρτα «Λογαριασμός»).',
+  'settings.server.email.noAddress': 'Δεν στάλθηκε σχετικό e-mail: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (Ρυθμίσεις > Λογαριασμός).',
   'settings.server.email.failed': 'Το σχετικό e-mail δεν μπόρεσε να σταλεί.',
   'settings.server.diskSize.title': 'Μέγεθος δίσκου',
   'settings.server.diskSize.intro':
@@ -730,17 +740,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Αυτή η έκδοση είναι νεότερη από την έκδοση του διακομιστή ({version}). Δεν την έχει ακόμη κανείς.',
   'settings.server.update.tooOld': 'Η παλαιότερη έκδοση που μπορεί να οριστεί εδώ είναι η {version}.',
   'settings.server.update.emailNotConfigured': 'Δεν στέλνεται e-mail όταν αλλάζει ένας κανόνας: η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»).',
-  'settings.server.update.emailNoAddress': 'Δεν στέλνεται e-mail όταν αλλάζει ένας κανόνας: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (η κάρτα «Λογαριασμός»).',
+  'settings.server.update.emailNoAddress': 'Δεν στέλνεται e-mail όταν αλλάζει ένας κανόνας: ο λογαριασμός σου δεν έχει διεύθυνση e-mail (Ρυθμίσεις > Λογαριασμός).',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -751,7 +764,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'Τα αρχεία της σελίδας Λήψεων βρίσκονται πλέον στην κάρτα «Ιστότοπος».',
   'settings.site.title': 'Ιστότοπος',
   'settings.site.intro':
-    'Ο ιστότοπος του Your Personal Diary: πού φτάνουν τα μηνύματα από τη φόρμα «Επικοινωνία» και τα αρχεία της σελίδας Λήψεων. Μόνο εσύ, ως κάτοχός του, βλέπεις αυτή την κάρτα.',
+    'Ο ιστότοπος του Your Personal Diary: η διεύθυνση e-mail που αναγράφεται σε αυτόν, πού φτάνουν τα μηνύματα από τη φόρμα «Επικοινωνία» και τα αρχεία της σελίδας Λήψεων. Μόνο εσύ, ως κάτοχός του, βλέπεις αυτή την κάρτα.',
   'settings.site.refreshed': 'Τα στοιχεία του ιστότοπου ενημερώθηκαν.',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': 'Η φόρμα «Επικοινωνία»',
@@ -763,7 +776,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'Η διεύθυνση που επέλεξες δεν ήταν δυνατό να διαβαστεί στον διακομιστή, οπότε τα μηνύματα αυτής της φόρμας πηγαίνουν στη διεύθυνση που αναγράφεται στον ιστότοπο. Για να χρησιμοποιήσεις ξανά τη δική σου διεύθυνση, άλλαξέ την εδώ.',
   'settings.site.contact.onlyFormNow':
-    'Εκεί πηγαίνουν μόνο τα μηνύματα αυτής της φόρμας. Ο ιστότοπος, η πολιτική απορρήτου, οι όροι χρήσης και οι σελίδες στα καταστήματα εφαρμογών εξακολουθούν να δείχνουν τη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
+    'Εκεί πηγαίνουν μόνο τα μηνύματα αυτής της φόρμας. Ο ιστότοπος, η πολιτική απορρήτου και οι όροι χρήσης εξακολουθούν να δείχνουν τη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
   'settings.site.contact.keepReading':
     'Όσοι γράφουν απευθείας σε εκείνη τη διεύθυνση (για παράδειγμα για να διαγράψουν έναν λογαριασμό ή με μια ερώτηση για το απόρρητο) εξακολουθούν να φτάνουν σε αυτήν, οπότε συνέχισε να διαβάζεις και εκείνο το γραμματοκιβώτιο.',
   'settings.site.contact.sendingOff':
@@ -772,12 +785,12 @@ const messages: Record<string, string> = {
     'Η φόρμα είναι απενεργοποιημένη σε αυτόν τον διακομιστή: όποιος στέλνει μήνυμα βλέπει μια σελίδα που λέει ότι δεν στάλθηκε, και δεν στέλνεται τίποτα. Ενεργοποιείται ξανά στον ίδιο τον διακομιστή (DIARY_CONTACT_FORM· δες το εγχειρίδιο λειτουργίας).',
   'settings.site.contact.olderServer': 'Για να αλλάξει η διεύθυνση αυτής της φόρμας, χρειάζεται νεότερη έκδοση του διακομιστή.',
   'settings.site.contact.noAddress':
-    'Ο λογαριασμός σου δεν έχει διεύθυνση e-mail (η κάρτα «Λογαριασμός»), οπότε το e-mail για μια αλλαγή πηγαίνει μόνο στη διεύθυνση που αναγράφεται στον ιστότοπο.',
+    'Ο λογαριασμός σου δεν έχει διεύθυνση e-mail (Ρυθμίσεις > Λογαριασμός), οπότε το e-mail για μια αλλαγή πηγαίνει μόνο στην αρχική διεύθυνση του ιστότοπου.',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'Αλλαγή διεύθυνσης',
+  'settings.site.contact.change': 'Αλλαγή διεύθυνσης της φόρμας',
   'settings.site.contact.formTitle': 'Νέα διεύθυνση για τη φόρμα',
   'settings.site.contact.onlyFormNew':
-    'Στη νέα διεύθυνση θα πηγαίνουν μόνο τα μηνύματα αυτής της φόρμας. Ο ιστότοπος, η πολιτική απορρήτου, οι όροι χρήσης και οι σελίδες στα καταστήματα εφαρμογών θα συνεχίσουν να δείχνουν τη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
+    'Στη νέα διεύθυνση θα πηγαίνουν μόνο τα μηνύματα αυτής της φόρμας. Ο ιστότοπος, η πολιτική απορρήτου και οι όροι χρήσης θα συνεχίσουν να δείχνουν τη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
   'settings.site.contact.newAddress': 'Νέα διεύθυνση',
   'settings.site.contact.newAddressHint':
     'Μόνο διεύθυνση Gmail (που τελειώνει σε @gmail.com). Σε αυτήν στέλνεται ένας κωδικός, και τα μηνύματα αρχίζουν να φτάνουν εκεί μόνο αφού πληκτρολογήσεις τον κωδικό εδώ.',
@@ -789,10 +802,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     'Μια διεύθυνση e-mail έχει μόνο αγγλικά γράμματα, ψηφία και λίγα σύμβολα. Έλεγξε ότι το πληκτρολόγιο είναι ρυθμισμένο στα αγγλικά.',
   'settings.site.contact.notGmail':
-    'Εδώ μπορεί να χρησιμοποιηθεί μόνο διεύθυνση Gmail: η πολιτική απορρήτου αναφέρει ότι τα μηνύματα αυτής της φόρμας πηγαίνουν σε γραμματοκιβώτιο Gmail. Για άλλον πάροχο πρέπει πρώτα να αλλάξει η πολιτική απορρήτου, σε νέα έκδοση του ιστότοπου.',
+    'Εδώ μπορεί να χρησιμοποιηθεί μόνο διεύθυνση Gmail: η πολιτική απορρήτου αναφέρει ότι το γραμματοκιβώτιο του ιστότοπου είναι γραμματοκιβώτιο Gmail. Για άλλον πάροχο πρέπει πρώτα να αλλάξει η πολιτική απορρήτου, σε νέα έκδοση του ιστότοπου.',
   'settings.site.contact.sameAsNow': 'Τα μηνύματα αυτής της φόρμας φτάνουν ήδη σε αυτή τη διεύθυνση.',
   'settings.site.contact.noticeHint':
-    'Μετά από κάθε αλλαγή, στέλνεται σχετικό e-mail στη διεύθυνση του λογαριασμού σου και στη διεύθυνση που αναγράφεται στον ιστότοπο.',
+    'Μετά από κάθε αλλαγή, στέλνεται σχετικό e-mail στη διεύθυνση του λογαριασμού σου και στην αρχική διεύθυνση του ιστότοπου.',
   'settings.site.contact.sendCode': 'Αποστολή κωδικού στη νέα διεύθυνση',
   'settings.site.contact.cancelled': 'Δεν έγινε καμία αλλαγή.',
   'settings.site.contact.codeFailed': 'Δεν ήταν δυνατή η αποστολή του κωδικού, οπότε δεν άλλαξε τίποτα. {message}',
@@ -803,23 +816,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     'Κανένα e-mail μετά από λίγα λεπτά; Έλεγξε και τον φάκελο ανεπιθύμητων. Αν η διεύθυνση είναι λάθος, επίλεξε «Ακύρωση αλλαγής» και ξεκίνα από την αρχή.',
   'settings.site.contact.pendingNotYou':
-    'Δεν ζήτησες εσύ αυτή την αλλαγή; Επίλεξε «Ακύρωση αλλαγής» και άλλαξε τον κωδικό πρόσβασής σου (η κάρτα «Λογαριασμός»).',
+    'Δεν ζήτησες εσύ αυτή την αλλαγή; Επίλεξε «Ακύρωση αλλαγής» και άλλαξε τον κωδικό πρόσβασής σου (Ρυθμίσεις > Λογαριασμός).',
   'settings.site.contact.resend': 'Αποστολή του κωδικού ξανά',
   'settings.site.contact.resent': 'Ο ίδιος κωδικός στάλθηκε ξανά. Μπορείς να τον πληκτρολογήσεις έως τις {time} το αργότερο.',
   'settings.site.contact.cancelChange': 'Ακύρωση αλλαγής',
   'settings.site.contact.changeCancelled': 'Η αλλαγή ακυρώθηκε. Τα μηνύματα συνεχίζουν να φτάνουν στη διεύθυνση παραπάνω.',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'Έγινε: τα μηνύματα αυτής της φόρμας φτάνουν πλέον στη διεύθυνση {address}.',
   'settings.site.contact.checkIt': 'Για να δεις ότι λειτουργεί, στείλε στον εαυτό σου ένα μήνυμα με τη φόρμα «Επικοινωνία» του ιστότοπου.',
   'settings.site.contact.publishedTyped':
     'Αυτή είναι η διεύθυνση που αναγράφεται στον ιστότοπο, οπότε δεν χρειάστηκε κωδικός: τα μηνύματα αυτής της φόρμας φτάνουν ξανά εκεί.',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'Επιστροφή στη διεύθυνση του ιστότοπου',
-  'settings.site.contact.backTitle': 'Επιστροφή στη διεύθυνση του ιστότοπου;',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Επαναφορά της φόρμας στη διεύθυνση του ιστότοπου',
+  'settings.site.contact.backTitle': 'Επαναφορά της φόρμας στη διεύθυνση του ιστότοπου;',
   'settings.site.contact.backMessage': 'Τα μηνύματα αυτής της φόρμας θα φτάνουν ξανά στη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
   'settings.site.contact.backConfirm': 'Επιστροφή',
   'settings.site.contact.backDone': 'Έγινε: τα μηνύματα αυτής της φόρμας φτάνουν ξανά στη διεύθυνση που αναγράφεται στον ιστότοπο: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'Οι ρυθμίσεις του διακομιστή του ημερολογίου και του ιστότοπού του. Μόνο εσύ, ως κάτοχος, βλέπεις αυτή τη σελίδα.',
+  'settings.owner.loadFailed': 'Δεν ήταν δυνατή η ανάγνωση των στοιχείων του διακομιστή του ημερολογίου.',
+  'settings.owner.notOwnerNow':
+    'Ο διακομιστής του ημερολογίου δεν θεωρεί αυτή τη στιγμή αυτόν τον λογαριασμό κάτοχό του, οπότε δεν υπάρχει τίποτα να εμφανιστεί εδώ. Ο κάτοχος ορίζεται στον ίδιο τον διακομιστή (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'Οι κάρτες «E-mail για επαναφορά κωδικού», «Ιστότοπος», «Τομέας» και «Διακομιστής» βρίσκονται στη σελίδα «Ρυθμίσεις κατόχου», που τη βλέπεις μόνο εσύ. Στο μενού, βρίσκεται ακριβώς μετά τις «Ρυθμίσεις».',
+  'settings.ownerPointer.open': 'Μετάβαση στις Ρυθμίσεις κατόχου',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'Η διεύθυνση που αναγράφεται στον ιστότοπο',
+  'settings.site.shown.now': 'Ο ιστότοπος δείχνει αυτή τη διεύθυνση: {published}',
+  'settings.site.shown.isOriginal': 'Αυτή είναι η αρχική διεύθυνση του ιστότοπου.',
+  'settings.site.shown.where':
+    'Αναγράφεται στις σελίδες του ιστότοπου, στη σελίδα που λέει ότι ένα μήνυμα δεν στάλθηκε, καθώς και στην πολιτική απορρήτου, στους όρους χρήσης, στη σελίδα υποστήριξης και στη σελίδα διαγραφής λογαριασμού, σε όλες τις 20 γλώσσες.',
+  'settings.site.shown.storesKeep':
+    'Οι σελίδες της εφαρμογής στο Google Play και στο Microsoft Store συνεχίζουν να δείχνουν την αρχική διεύθυνση, μέχρι να την αλλάξεις εσύ εκεί: {original}',
+  'settings.site.shown.keepReading':
+    'Συνέχισε να διαβάζεις και το αρχικό γραμματοκιβώτιο: όσοι έγραψαν εκεί παλιότερα μπορεί να γράψουν ξανά, και εκεί στέλνεται e-mail για κάθε αλλαγή αυτών των διευθύνσεων.',
+  'settings.site.shown.unreadable':
+    'Η διεύθυνση που επέλεξες για τον ιστότοπο δεν ήταν δυνατό να διαβαστεί στον διακομιστή, οπότε ο ιστότοπος δείχνει την αρχική του διεύθυνση. Για να εμφανιστεί ξανά η δική σου διεύθυνση, άλλαξέ την εδώ.',
+  'settings.site.shown.unavailable':
+    'Η διεύθυνση που αναγράφεται στον ιστότοπο δεν μπορεί να αλλάξει σε αυτόν τον διακομιστή: οι σελίδες του ιστότοπου δεν περιέχουν την αρχική διεύθυνση (δες το εγχειρίδιο λειτουργίας).',
+  'settings.site.shown.sendingOff':
+    'Μια νέα διεύθυνση χρειάζεται κωδικό μέσω e-mail, και η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»). Η «Επιστροφή στην αρχική διεύθυνση» εξακολουθεί να λειτουργεί.',
+  'settings.site.shown.otherWaiting':
+    'Μια αλλαγή της διεύθυνσης της φόρμας «Επικοινωνία» περιμένει τον κωδικό της. Για να αλλάξεις τη διεύθυνση που αναγράφεται στον ιστότοπο, επιβεβαίωσε ή ακύρωσε πρώτα εκείνη την αλλαγή.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'Μια αλλαγή της διεύθυνσης που αναγράφεται στον ιστότοπο περιμένει τον κωδικό της. Για να αλλάξεις τη διεύθυνση αυτής της φόρμας, επιβεβαίωσε ή ακύρωσε πρώτα εκείνη την αλλαγή.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'Σε αυτή την κάρτα είναι ανοιχτή μια άλλη αλλαγή. Ολοκλήρωσέ την ή ακύρωσέ την πρώτα.',
+  'settings.site.shown.change': 'Αλλαγή της διεύθυνσης που αναγράφεται στον ιστότοπο',
+  'settings.site.shown.formTitle': 'Νέα διεύθυνση για τον ιστότοπο',
+  'settings.site.shown.hint':
+    'Μόνο διεύθυνση Gmail, με μόνο αγγλικά γράμματα, ψηφία και τελείες πριν από το «@». Σε αυτήν στέλνεται ένας κωδικός, και ο ιστότοπος τη δείχνει μόνο αφού πληκτρολογήσεις τον κωδικό εδώ.',
+  'settings.site.shown.formFollows': 'Τα μηνύματα της φόρμας «Επικοινωνία» θα φτάνουν και αυτά στη νέα διεύθυνση.',
+  'settings.site.shown.formStays': 'Τα μηνύματα της φόρμας «Επικοινωνία» συνεχίζουν να φτάνουν στη διεύθυνση που επέλεξες για τη φόρμα: {address}',
+  'settings.site.shown.notGmailName':
+    'Πριν από το «@», μια διεύθυνση Gmail έχει μόνο αγγλικά γράμματα, ψηφία και τελείες, χωρίς δύο τελείες στη σειρά και χωρίς τελεία στην αρχή ή στο τέλος.',
+  'settings.site.shown.sameAsNow': 'Ο ιστότοπος δείχνει ήδη αυτή τη διεύθυνση.',
+  'settings.site.shown.codeUntil': 'Πληκτρολόγησέ τον εδώ έως τις {time} το αργότερο. Μέχρι να το κάνεις, ο ιστότοπος συνεχίζει να δείχνει τη διεύθυνση παραπάνω.',
+  'settings.site.shown.changeCancelled': 'Η αλλαγή ακυρώθηκε. Ο ιστότοπος συνεχίζει να δείχνει τη διεύθυνση παραπάνω.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Έγινε: ο ιστότοπος δείχνει πλέον αυτή τη διεύθυνση: {address}',
+  'settings.site.shown.changedForm': 'Τα μηνύματα της φόρμας «Επικοινωνία» φτάνουν και αυτά εκεί.',
+  'settings.site.shown.changedFormStays': 'Τα μηνύματα της φόρμας «Επικοινωνία» εξακολουθούν να φτάνουν στη διεύθυνση που επέλεξες για τη φόρμα: {address}',
+  'settings.site.shown.checkIt': 'Για να το δεις, άνοιξε ξανά μια σελίδα του ιστότοπου, για παράδειγμα την πολιτική απορρήτου: εκεί αναγράφεται η νέα διεύθυνση.',
+  'settings.site.shown.originalTyped': 'Αυτή είναι η αρχική διεύθυνση του ιστότοπου, οπότε δεν χρειάστηκε κωδικός: ο ιστότοπος τη δείχνει ξανά.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Επιστροφή στην αρχική διεύθυνση',
+  'settings.site.shown.backTitle': 'Επιστροφή στην αρχική διεύθυνση;',
+  'settings.site.shown.backMessage': 'Ο ιστότοπος θα δείχνει ξανά την αρχική του διεύθυνση: {original}',
+  'settings.site.shown.backFormFollows': 'Τα μηνύματα της φόρμας «Επικοινωνία» θα φτάνουν και αυτά ξανά εκεί.',
+  'settings.site.shown.backDone': 'Έγινε: ο ιστότοπος δείχνει ξανά την αρχική του διεύθυνση: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Τομέας',
+  'settings.domain.intro':
+    'Μια δική σου διεύθυνση για τον ιστότοπο, για παράδειγμα yourpersonaldiary.app. Οι εφαρμογές και τα e-mail συνεχίζουν να χρησιμοποιούν τη διεύθυνση του διακομιστή: {host}',
+  'settings.domain.olderServer': 'Η σύνδεση τομέα χρειάζεται νεότερη έκδοση του διακομιστή.',
+  'settings.domain.notOnFly': 'Αυτός ο διακομιστής δεν λειτουργεί στο Fly.io, οπότε δεν μπορεί να συνδεθεί τομέας από την εφαρμογή.',
+  'settings.domain.key.missing': 'Ο διακομιστής δεν έχει ακόμη κλειδί τομέα. Δημιούργησέ το με τη γραμμή παρακάτω· μετά αυτή η κάρτα δείχνει μόνη της το επόμενο βήμα.',
+  'settings.domain.key.invalid': 'Το κλειδί τομέα στον διακομιστή δεν είναι έγκυρο κλειδί Fly.io. Δημιούργησέ το ξανά με τη γραμμή παρακάτω.',
+  'settings.domain.key.refused': 'Το Fly.io απέρριψε το κλειδί τομέα: μπορεί να ανακλήθηκε ή να έληξε. Δημιούργησέ το ξανά με τη γραμμή παρακάτω.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'Γραμμή ρύθμισης για το κλειδί τομέα',
+  'settings.domain.key.copySetup': 'Αντιγραφή της γραμμής του κλειδιού τομέα',
+  'settings.domain.key.hint':
+    'Εκτέλεσέ τη μία φορά στο PowerShell στον δικό σου υπολογιστή. Μετά ο διακομιστής επανεκκινείται για περίπου ένα λεπτό, και αυτή η κάρτα δείχνει μόνη της το επόμενο βήμα.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'Η γραμμή δημιουργεί ένα κλειδί Fly.io, το περιορίζει, το ελέγχει και το αποθηκεύει στον διακομιστή. Το κλειδί μπορεί να διαβάσει την εφαρμογή και να προσθέσει, να ελέγξει και να διαγράψει τα πιστοποιητικά ασφαλείας της· σύμφωνα με τις δοκιμές στο Fly.io, δεν μπορεί να αλλάξει τίποτε άλλο. Όποιος το αποκτούσε θα μπορούσε να διαγράψει τα πιστοποιητικά του τομέα σου (ο τομέας σταματά τότε να λειτουργεί μέχρι να συνδεθεί ξανά) ή να προσθέσει πιστοποιητικά για άλλα ονόματα: τα δέκα πρώτα στον λογαριασμό σου στο Fly.io είναι δωρεάν· καθένα επιπλέον κοστίζει 0,10 δολάρια ΗΠΑ τον μήνα, και ένα πιστοποιητικό wildcard 1 δολάριο ΗΠΑ τον μήνα, χωρίς όριο στον αριθμό τους.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'Το κλειδί τομέα είναι έτοιμο.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Σύνδεση τομέα',
+  'settings.domain.before':
+    'Αγόρασε πρώτα τον τομέα στο Cloudflare (Domain Registration) και έλεγξε εκεί ότι η αυτόματη ανανέωση είναι ενεργή. Μετά γράψε εδώ το όνομά του.',
+  'settings.domain.name': 'Όνομα τομέα',
+  'settings.domain.nameHint': 'Χωρίς https:// και χωρίς www, για παράδειγμα yourpersonaldiary.app',
+  'settings.domain.www': 'Και με www μπροστά',
+  'settings.domain.connect': 'Σύνδεση του τομέα',
+  'settings.domain.error.empty': 'Γράψε το όνομα του τομέα.',
+  'settings.domain.error.latinOnly': 'Ένα όνομα τομέα έχει μόνο αγγλικά γράμματα, ψηφία, τελείες και παύλες. Έλεγξε ότι το πληκτρολόγιο είναι ρυθμισμένο στα αγγλικά.',
+  'settings.domain.error.bad': 'Αυτό δεν είναι έγκυρο όνομα τομέα. Σύγκρινέ το με το όνομα που αγόρασες.',
+  'settings.domain.error.oneWord': 'Ένα όνομα τομέα έχει τουλάχιστον δύο μέρη με μια τελεία ανάμεσά τους, για παράδειγμα yourpersonaldiary.app',
+  'settings.domain.error.ip': 'Γράψε το όνομα του τομέα, όχι αριθμητική διεύθυνση.',
+  'settings.domain.error.ours': 'Αυτό το όνομα ανήκει ήδη στον διακομιστή ή δεν μπορεί να αγοραστεί. Γράψε τον τομέα που αγόρασες.',
+  'settings.domain.error.wildcard': 'Ένα όνομα με * δεν μπορεί να συνδεθεί εδώ. Γράψε τον ίδιο τον τομέα.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Χρησιμοποιείται μόνο το όνομα του τομέα: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Το Fly.io γνωρίζει πλέον τον τομέα σου. Επόμενο βήμα: πρόσθεσε τις εγγραφές παρακάτω στο Cloudflare.',
+  'settings.domain.wwwFailed': 'Το Fly.io δεν δέχτηκε ακόμη το όνομα με www. Επίλεξε «Έλεγχος τώρα» σε λίγα λεπτά για να δοκιμάσεις ξανά.',
+  'settings.domain.step1Title': 'Βήμα 1: πρόσθεσε αυτές τις εγγραφές στο Cloudflare',
+  'settings.domain.step1Intro':
+    'Στο Cloudflare, άνοιξε τον τομέα σου, μετά DNS και μετά Records. Για κάθε εγγραφή παρακάτω, επίλεξε «Add record», συμπλήρωσε κάθε πεδίο όπως φαίνεται εδώ - στο Proxy status πρέπει να γράφει DNS only - και επίλεξε Save. Κάθε τιμή έχει το δικό της κουμπί αντιγραφής.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Το Fly.io δεν έχει δώσει ακόμη τις εγγραφές. Η κάρτα ρωτά ξανά μόνη της και τις εμφανίζει εδώ.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'Εγγραφή {n} από {count}',
+  'settings.domain.record.type': 'Τύπος (Type)',
+  'settings.domain.record.name': 'Όνομα (Name)',
+  'settings.domain.record.apex': 'Το @ σημαίνει τον ίδιο τον τομέα: γράψε @ ακριβώς έτσι.',
+  'settings.domain.record.ipv4': 'Διεύθυνση IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'Διεύθυνση IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'Προορισμός (Target)',
+  'settings.domain.record.copyName': 'Αντιγραφή του ονόματος της εγγραφής {n}',
+  'settings.domain.record.copyValue': 'Αντιγραφή της τιμής της εγγραφής {n}',
+  'settings.domain.record.proxy': 'Κατάσταση διακομιστή μεσολάβησης (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'Έλεγξε σε κάθε εγγραφή ότι το Proxy status γράφει DNS only, όχι Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'Αντιγραφή των εγγραφών ως αρχείο ζώνης (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'Βήμα 2: περίμενε το πιστοποιητικό ασφαλείας',
+  'settings.domain.step2Intro':
+    'Αφού αποθηκεύσεις τις εγγραφές, επίλεξε «Έλεγχος τώρα». Η έκδοση των πιστοποιητικών διαρκεί συνήθως λίγα λεπτά· όσο αυτή η κάρτα είναι ανοιχτή, την παρακολουθεί μόνη της και ανακοινώνει κάθε αλλαγή.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Αναμονή για τις εγγραφές. Αφού τις αποθηκεύσεις, επίλεξε «Έλεγχος τώρα».',
+  'settings.domain.state.proxied':
+    'Το όνομα δεν δείχνει ακόμη στον διακομιστή. Στο Cloudflare, όρισε το Proxy status κάθε εγγραφής αυτού του ονόματος σε DNS only, όχι Proxied, και σύγκρινε την τιμή της με την τιμή που φαίνεται εδώ.',
+  'settings.domain.state.wrongAddress': 'Το όνομα δείχνει σε άλλη διεύθυνση. Σύγκρινε κάθε εγγραφή αυτού του ονόματος με τις τιμές που φαίνονται εδώ.',
+  'settings.domain.state.missingAaaa': 'Λείπει η εγγραφή AAAA. Το Fly.io τη χρειάζεται για να δει ότι ο τομέας είναι δικός σου.',
+  'settings.domain.state.issuing': 'Οι εγγραφές είναι σωστές. Το Fly.io παίρνει το πιστοποιητικό ασφαλείας, συνήθως μέσα σε λίγα λεπτά.',
+  'settings.domain.state.ready': 'Έτοιμο: το όνομα λειτουργεί με HTTPS.',
+  'settings.domain.state.rateLimited': 'Το Let’s Encrypt, που εκδίδει το πιστοποιητικό, ζήτησε αναμονή έως τις {time}, και δεν χρειάζεται να κάνεις τίποτα: το Fly.io θα δοκιμάσει ξανά μόνο του.',
+  'settings.domain.state.stalled':
+    'Αυτό διαρκεί περισσότερο από το συνηθισμένο. Έλεγξε τις εγγραφές στο Cloudflare και ότι το Proxy status τους είναι DNS only· αν δεν είναι έτοιμο ούτε αύριο, δες το εγχειρίδιο λειτουργίας.',
+  'settings.domain.state.caa': 'Μια εγγραφή CAA στο Cloudflare δεν επιτρέπει το Let’s Encrypt. Διάγραψε εκείνη την εγγραφή ή πρόσθεσέ της το letsencrypt.org.',
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Το Fly.io αναφέρει πρόβλημα με αυτό το όνομα. Ακολουθούν τα δικά του λόγια, στα αγγλικά.',
+  'settings.domain.state.notApex':
+    'Αυτό το όνομα είναι μέρος ενός μεγαλύτερου τομέα, οπότε οι εγγραφές του θα χρειάζονταν άλλο όνομα αντί για @. Αυτή η κάρτα συνδέει μόνο ολόκληρους τομείς: αφαίρεσέ το και γράψε τον τομέα που αγόρασες.',
+  'settings.domain.state.notAtFly': 'Το Fly.io δεν γνωρίζει αυτό το όνομα. Επίλεξε «Έλεγχος τώρα» για να προστεθεί ξανά.',
+  'settings.domain.checkedAt': 'Στις {time} έγινε ο τελευταίος έλεγχος.',
+  'settings.domain.checkNow': 'Έλεγχος τώρα',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Από τις {time} μπορείς να ρωτήσεις ξανά το Fly.io για αυτόν τον τομέα.',
+  'settings.domain.noChange': 'Έγινε έλεγχος: δεν άλλαξε τίποτα.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'Ο τομέας σου λειτουργεί: {address}',
+  'settings.domain.copyAddress': 'Αντιγραφή της διεύθυνσης',
+  'settings.domain.reached': 'Στις {time} μια επίσκεψη μέσω του τομέα σου έφτασε στον διακομιστή.',
+  'settings.domain.rootNote': 'Η διεύθυνση ανοίγει τον ιστότοπο. Οι εφαρμογές και τα e-mail συνεχίζουν να χρησιμοποιούν τη διεύθυνση του διακομιστή.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'Αφαίρεση του τομέα',
+  'settings.domain.removeTitle': 'Αφαίρεση του τομέα;',
+  'settings.domain.removeMessage': 'Ο διακομιστής θα σταματήσει να εξυπηρετεί τον ιστότοπο σε αυτόν τον τομέα, και τα πιστοποιητικά του τομέα στο Fly.io θα διαγραφούν: {domain}',
+  'settings.domain.removeNote':
+    'Ο τομέας παραμένει δικός σου στο Cloudflare. Η σύνδεση του ίδιου ονόματος περισσότερες από πέντε φορές σε μία εβδομάδα μπορεί να καθυστερήσει το πιστοποιητικό του κατά μέρες.',
+  'settings.domain.removeConfirm': 'Αφαίρεση',
+  'settings.domain.removed':
+    'Έγινε: ο τομέας αφαιρέθηκε. Τώρα διάγραψε τις εγγραφές του στο Cloudflare (DNS > Records), ώστε το όνομα να μην μπορεί αργότερα να οδηγήσει σε μια διεύθυνση που ο διακομιστής δεν έχει πια.',
+  'settings.domain.removedFlyKept':
+    'Έγινε: ο διακομιστής δεν εξυπηρετεί πια τον ιστότοπο στον τομέα. Δεν ήταν δυνατή η επικοινωνία με το Fly.io για να διαγραφούν τα πιστοποιητικά του τομέα· δεν κοστίζουν τίποτα και μπορούν να διαγραφούν αργότερα από τον πίνακα ελέγχου του Fly.io. Τώρα διάγραψε τις εγγραφές του τομέα στο Cloudflare (DNS > Records), ώστε το όνομα να μην μπορεί αργότερα να οδηγήσει σε μια διεύθυνση που ο διακομιστής δεν έχει πια.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'Ο διακομιστής δεν απαντά αυτή τη στιγμή· η κάρτα συνεχίζει να ρωτά.',
+  'settings.domain.flyUnavailable': 'Το Fly.io δεν απάντησε, οπότε η κατάσταση παρακάτω μπορεί να είναι παλιά. Η κάρτα συνεχίζει να ρωτά.',
+  'settings.domain.flyChanged':
+    'Το Fly.io απάντησε με τρόπο που αυτός ο διακομιστής δεν γνωρίζει, οπότε η κάρτα δεν μπορεί να προσθέσει ή να διαγράψει πιστοποιητικά τώρα. Ένας τομέας που λειτουργεί συνεχίζει να λειτουργεί (δες το εγχειρίδιο λειτουργίας).',
 };
 export default messages;

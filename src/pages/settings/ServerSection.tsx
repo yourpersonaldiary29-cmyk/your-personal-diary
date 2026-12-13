@@ -1,7 +1,12 @@
 /**
- * "Server" card of the Settings page (docs/android-tasks/SERVER-CARD.md, docs/HOSTED-PLAN.md 2.5 / 3.3):
- * the state of the hosted Your Personal Diary server and its encrypted server archive, for the server's
- * owner only.
+ * "Server" card (docs/android-tasks/SERVER-CARD.md, docs/HOSTED-PLAN.md 2.5 / 3.3): the state of the
+ * hosted Your Personal Diary server and its encrypted server archive, for the server's owner only.
+ *
+ * Where it is: on the "Owner settings" page (src/pages/OwnerSettingsPage.tsx), the last card, when the
+ * owner's profile carries the owner flag (isOwnerUser - a 1.3.0 hosted server); on the Settings page,
+ * after the Website card, otherwise (an older server or a stale profile). The rule below decides in both
+ * places; on the Owner settings page the page itself shares the same read and makes the same decision
+ * first, so the card's own rule is a second safeguard there.
  *
  * Who sees it - the same owner rule as the Mail card, on the hosted server only:
  *   - `ServerInfo.mode === 'hosted'` and `ServerSettings.isServerOwner === true` (the configured owner,
@@ -219,6 +224,8 @@ function ServerCard({ publicUrl }: { publicUrl?: string }) {
   const stepsId = useId();
   const formTitleId = useId();
   const formId = useId();
+  const titleId = useId();
+  const refreshId = useId();
 
   const [formOpen, setFormOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -355,11 +362,13 @@ function ServerCard({ publicUrl }: { publicUrl?: string }) {
 
   if (refused) return null;
 
+  // Named with its card ("Refresh Server"): the Website card has a Refresh button of its own on the same page.
   const refreshButton = (
-    <Button variant="secondary" loading={load.loading && !!status} onClick={onRefresh}>
+    <Button id={refreshId} aria-labelledby={`${refreshId} ${titleId}`} variant="secondary" loading={load.loading && !!status} onClick={onRefresh}>
       {SVT.refresh}
     </Button>
   );
+  const title = <span id={titleId}>{SVT.title}</span>;
 
   // The deletion helper needs nothing from the status: it is there while the status loads or failed to
   // load too, and keeps what was typed when the status arrives (same key in both renders).
@@ -367,7 +376,7 @@ function ServerCard({ publicUrl }: { publicUrl?: string }) {
 
   if (!status) {
     return (
-      <Card title={SVT.title} className="server-card" actions={load.error ? refreshButton : undefined}>
+      <Card title={title} className="server-card" actions={load.error ? refreshButton : undefined}>
         <div className="stack">
           <p>{SVT.intro}</p>
           {load.error ? <Alert kind="error">{load.error}</Alert> : <Spinner />}
@@ -417,7 +426,7 @@ function ServerCard({ publicUrl }: { publicUrl?: string }) {
   ];
 
   return (
-    <Card title={SVT.title} className="server-card" actions={refreshButton}>
+    <Card title={title} className="server-card" actions={refreshButton}>
       <div className="stack">
         <p>{SVT.intro}</p>
         {load.error && <Alert kind="error">{load.error}</Alert>}

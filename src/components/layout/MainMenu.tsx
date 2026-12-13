@@ -7,7 +7,9 @@
  * trapped inside, Escape, its Close button and the system Back button close it
  * (src/utils/back-handler.ts), and the focus returns to the "Menu" button. Inside it:
  *   - one navigation landmark ("Main navigation") with every destination, in NAV_ITEMS order: Home,
- *     My diary, Calendar, Habits, Insights, Statistics, Search, Backup (not for a guest), Settings.
+ *     My diary, Calendar, Habits, Insights, Statistics, Search, Backup (not for a guest), Settings -
+ *     and, for the hosted server's owner only (isOwnerUser), "Owner settings" right after Settings, a
+ *     row of the same shape in the same list (OWNER_NAV_ITEM: 10 rows instead of 9).
  *     The row of the current section carries aria-current="page" - the section, not only the exact
  *     address: an entry page marks My diary;
  *   - "Keyboard shortcuts", listed only where a hardware keyboard and a pointer are in use (a tablet
@@ -25,9 +27,9 @@ import { useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Dialog } from '@/components/a11y/Dialog';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { navItemLabel } from '@/constants/routes';
+import { OWNER_NAV_ITEM, PATHS, navItemLabel } from '@/constants/routes';
 import { T } from '@/constants/texts';
-import { isGuestUser, useAuth } from '@/context/AuthContext';
+import { isGuestUser, isOwnerUser, useAuth } from '@/context/AuthContext';
 import { shortcutHintsAvailable } from '@/hooks/useKeyboardShortcuts';
 import { confirmNavigation, hasActiveLeaveGuard } from '@/hooks/useUnsavedChangesGuard';
 import { tr } from '@/i18n/runtime';
@@ -48,6 +50,8 @@ export function MainMenu({ open, onClose, onShowShortcuts }: MainMenuProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const guest = isGuestUser(user);
+  // Never a guest (isOwnerUser refuses one), so the guest's menu never gets the row.
+  const owner = isOwnerUser(user);
   const section = navSectionOf(location.pathname);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -108,6 +112,21 @@ export function MainMenu({ open, onClose, onShowShortcuts }: MainMenuProps) {
                 </Link>
               </li>
             ))}
+            {/* The hosted server's owner only: "Owner settings", right after Settings (the last destination). */}
+            {owner && (
+              <li>
+                <Link
+                  to={PATHS.ownerSettings}
+                  replace
+                  className="main-menu__item"
+                  aria-current={section === PATHS.ownerSettings ? 'page' : undefined}
+                  onClick={(e) => onItemClick(e, PATHS.ownerSettings)}
+                >
+                  <ShellIcon name="owner" />
+                  <span>{navItemLabel(OWNER_NAV_ITEM)}</span>
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
         <ul className="main-menu__list main-menu__actions">

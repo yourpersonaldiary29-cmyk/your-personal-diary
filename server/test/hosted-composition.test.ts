@@ -308,14 +308,16 @@ describe('the owner is DIARY_OWNER_ID and nothing else (finding 6)', () => {
     const sent: Array<{ to: string; data: string }> = [];
     const transport: SmtpTransport = { send: async (_opts, envelope, data) => void sent.push({ to: envelope.to, data }) };
     let ownerId = '';
-    const { srv, anon, as } = await boot({ start: { ownerId: () => ownerId, mailTransport: transport } });
+    // The release's original address is the one account the Mail card may send from on a hosted server (Owner
+    // settings, design B.13): the fictional one of this test.
+    const { srv, anon, as } = await boot({ start: { ownerId: () => ownerId, mailTransport: transport, release: 'diary@example.net' } });
     const first = (await anon().post('/api/auth/register', registerBody('ownertest'))).body as AuthResponse;
     const second = (await anon(true, '203.0.113.10').post('/api/auth/register', registerBody('othertest'))).body as AuthResponse;
     ownerId = first.user.id;
     const owner = as(first.token);
     const saved = await owner.put('/api/server/mail', {
       enabled: true,
-      host: 'smtp.example.net',
+      host: 'smtp.gmail.com',
       port: 465,
       security: 'tls',
       username: 'diary@example.net',
@@ -326,6 +328,9 @@ describe('the owner is DIARY_OWNER_ID and nothing else (finding 6)', () => {
     expect(saved.status).toBe(200);
     expect(saved.body).toMatchObject({ ready: true, smtpPasswordSet: true, hasOwner: true });
     expect(srv.mail.ownerId()).toBe(first.user.id);
+    // The Mail card's own notice of the change (hosted-mail-rule.test.ts) is not the e-mail this test looks at.
+    await srv.mail.idle();
+    sent.length = 0;
     expect((await anon().get('/api/server/info')).body.passwordResetAvailable).toBe(true);
     // Forgot-password from a stranger's network: the mail carries the public reset link.
     const forgot = await anon(true, '198.51.100.7').post('/api/auth/forgot-password', { email: 'othertest@example.com' });
@@ -356,11 +361,12 @@ describe('the owner is DIARY_OWNER_ID and nothing else (finding 6)', () => {
   it('mail settings stored by somebody who is not the configured owner are cleared at start', async () => {
     const dataDir = tempDataDir();
     let ownerId = '';
-    const first = await boot({ dataDir, start: { ownerId: () => ownerId } });
+    // (Gmail's server and the fictional original address: what a hosted server accepts, design B.13.)
+    const first = await boot({ dataDir, start: { ownerId: () => ownerId, release: 'diary@example.net' } });
     const a = (await first.anon().post('/api/auth/register', registerBody('ownertest'))).body as AuthResponse;
     const b = (await first.anon(true, '203.0.113.10').post('/api/auth/register', registerBody('othertest'))).body as AuthResponse;
     ownerId = a.user.id;
-    expect((await first.as(a.token).put('/api/server/mail', { enabled: false, host: 'smtp.example.net', username: 'diary@example.net', smtpPassword: 'fictional', password: PASSWORD })).status).toBe(200);
+    expect((await first.as(a.token).put('/api/server/mail', { enabled: false, host: 'smtp.gmail.com', username: 'diary@example.net', smtpPassword: 'fictional', password: PASSWORD })).status).toBe(200);
     expect(first.srv.mail.ownerId()).toBe(a.user.id);
     await stop(first.srv);
     // The variable now names the other account: the first account's mail settings must not follow.

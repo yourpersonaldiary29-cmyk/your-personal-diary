@@ -176,6 +176,14 @@ export interface HostedEnv {
   flyApiToken?: string;
   flyApiTokenInvalid?: boolean;
   /**
+   * `DIARY_FLY_DOMAIN_TOKEN`: the limited Fly.io key of the Domain card (docs/server-tasks/OWNER-PAGE.md C.2; secret;
+   * only the owner creates and stores it, with the card's set-up line). Parsed like the disk key
+   * (`parseFlyApiToken`). Unset = the card shows the set-up line; a value that cannot be a token does NOT stop the
+   * start but leaves the card without a key (`flyDomainTokenInvalid`; the card says so).
+   */
+  flyDomainToken?: string;
+  flyDomainTokenInvalid?: boolean;
+  /**
    * `FLY_APP_NAME` / `FLY_MACHINE_ID`: set by Fly.io in every machine (the app and this machine); absent
    * or malformed = not on Fly, the disk button is off. `DIARY_FLY_VOLUME_ID` (optional): the volume the
    * button enlarges, instead of the one attached to this machine; a malformed value stops the start.
@@ -340,6 +348,8 @@ export function loadHostedEnv(env: NodeJS.ProcessEnv = process.env): HostedEnv {
   // The disk button (docs/server-tasks/SERVER-CARD-V2.md Part B): the maximum, the secret and where Fly runs it.
   const diskMaxGb = parseDiskMaxGb(env.DIARY_DISK_MAX_GB);
   const flyToken = parseFlyApiToken(env.DIARY_FLY_API_TOKEN);
+  // The Domain card's own limited key (OWNER-PAGE.md C.2), parsed the same way: never thrown, never echoed.
+  const flyDomainToken = parseFlyApiToken(env.DIARY_FLY_DOMAIN_TOKEN);
   const flyAppName = (env.FLY_APP_NAME ?? '').trim();
   const flyMachineId = (env.FLY_MACHINE_ID ?? '').trim();
   const flyVolumeId = (env.DIARY_FLY_VOLUME_ID ?? '').trim();
@@ -374,6 +384,8 @@ export function loadHostedEnv(env: NodeJS.ProcessEnv = process.env): HostedEnv {
     diskMaxGb,
     ...(flyToken.token ? { flyApiToken: flyToken.token } : {}),
     ...(flyToken.invalid ? { flyApiTokenInvalid: true } : {}),
+    ...(flyDomainToken.token ? { flyDomainToken: flyDomainToken.token } : {}),
+    ...(flyDomainToken.invalid ? { flyDomainTokenInvalid: true } : {}),
     ...(FLY_APP_NAME_RE.test(flyAppName) ? { flyAppName } : {}),
     ...(FLY_ID_RE.test(flyMachineId) ? { flyMachineId } : {}),
     ...(flyVolumeId ? { flyVolumeId } : {}),

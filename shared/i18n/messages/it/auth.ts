@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Il link e il codice valgono 30 minuti e si possono usare una sola volta. Se l’e-mail non arriva entro qualche minuto, controlla anche la cartella dello spam.',
   'auth.forgot.notAvailable':
-    'La reimpostazione della password via e-mail non è ancora configurata in questo diario. L’account proprietario di questo computer può configurarla nelle Impostazioni, nella scheda “E-mail per reimpostare la password”.',
+    'La reimpostazione della password via e-mail non è ancora configurata in questo diario. Il suo proprietario può configurarla nella scheda “E-mail per reimpostare la password”.',
   'auth.forgot.haveCode': 'Inserisci il codice dell’e-mail',
   'auth.forgot.backToLogin': 'Torna all’accesso',
   'auth.reset.title': 'Reimposta password',

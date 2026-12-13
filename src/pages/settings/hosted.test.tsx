@@ -12,7 +12,7 @@ import { T } from '@/constants/texts';
 import { trWith } from '@/i18n/runtime';
 import SettingsPage from '@/pages/SettingsPage';
 import WelcomePage from '@/pages/WelcomePage';
-import { renderWithProviders, sampleUser } from '@/test/render';
+import { LocationDisplay, currentPath, renderWithProviders, sampleOwner, sampleUser } from '@/test/render';
 import * as platform from '@/utils/platform';
 import { MT } from './mailTexts';
 import { ST } from './texts';
@@ -192,6 +192,80 @@ describe('Settings with the Your Personal Diary server', () => {
     expect(screen.getByRole('heading', { level: 2, name: en('mobile.guest.settingsTitle') })).toBeInTheDocument();
     await screen.findByRole('heading', { level: 2, name: ST.reminders });
     for (const title of [ST.account, ST.security, en('settings.deleteAccount.title'), en('settings.mail.title'), en('settings.site.title')]) {
+      expect(screen.queryByRole('heading', { level: 2, name: title })).not.toBeInTheDocument();
+    }
+  });
+});
+
+describe('Settings for the owner of a 1.3.0 hosted server (the owner flag in his profile)', () => {
+  const ownerAnswer = { port: 8080, lanEnabled: false, isRemoteOwner: false, isMailOwner: true, isLanOwner: false, isServerOwner: true };
+  const h2Titles = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+
+  it('the pointer card stands where the Mail card stood; the Mail, Website and Server cards are not here, and nothing of theirs is asked', async () => {
+    setServerInfo({ ...hostedInfo });
+    vi.mocked(api.server.getSettings).mockResolvedValue({ ...ownerAnswer });
+    vi.mocked(api.server.mail.get).mockClear();
+    vi.mocked(api.server.status).mockClear();
+    const { user } = renderWithProviders(
+      <>
+        <SettingsPage />
+        <LocationDisplay />
+      </>,
+      { auth: 'authenticated', user: sampleOwner, locale: 'en', route: '/settings' },
+    );
+
+    // An h2 "Owner settings" (JAWS heading navigation), the sentence and the link.
+    const heading = screen.getByRole('heading', { level: 2, name: 'Owner settings' });
+    const pointer = heading.closest('section') as HTMLElement;
+    expect(within(pointer).getByText(en('settings.ownerPointer.text'))).toBeInTheDocument();
+    const open = within(pointer).getByRole('link', { name: en('settings.ownerPointer.open') });
+    expect(open).toHaveAttribute('href', '/owner-settings');
+    // Where the Mail card stood: after Privacy (Remote access is not offered on a hosted server), before Security.
+    const titles = h2Titles();
+    expect(titles.indexOf('Owner settings')).toBe(titles.indexOf(ST.privacy) + 1);
+    expect(titles.indexOf(ST.security)).toBe(titles.indexOf('Owner settings') + 1);
+
+    await screen.findByRole('heading', { level: 2, name: ST.reminders });
+    await waitFor(() => expect(api.server.getSettings).toHaveBeenCalledTimes(2));
+    await settle();
+    for (const title of [MT.title, en('settings.site.title'), en('settings.server.title')]) {
+      expect(screen.queryByRole('heading', { level: 2, name: title })).not.toBeInTheDocument();
+    }
+    expect(api.server.mail.get).not.toHaveBeenCalled();
+    expect(api.server.site.contact).not.toHaveBeenCalled();
+    expect(api.server.status).not.toHaveBeenCalled();
+    // What every account has stays here: the Account card with the owner's ID row, and Delete account.
+    expect(await within(accountCard()).findByTestId('account-id')).toHaveTextContent(sampleOwner.id);
+    expect(screen.getByRole('heading', { level: 2, name: en('settings.deleteAccount.title') })).toBeInTheDocument();
+    // The same two reads as without the flag (the Remote access card's and the one the Account card's ID row uses).
+    expect(api.server.info).toHaveBeenCalledTimes(2);
+    expect(api.server.getSettings).toHaveBeenCalledTimes(2);
+
+    // "Open Owner settings" opens the page.
+    await user.click(open);
+    expect(currentPath()).toBe('/owner-settings');
+  });
+
+  it('without the flag (an older server, a profile read before the flag existed) the owner keeps his cards here, as before', async () => {
+    setServerInfo({ ...hostedInfo });
+    vi.mocked(api.server.getSettings).mockResolvedValue({ ...ownerAnswer });
+    renderWithProviders(<SettingsPage />, { auth: 'authenticated', user: sampleUser, locale: 'en' });
+    expect(await screen.findByRole('heading', { level: 2, name: MT.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: en('settings.site.title') })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: en('settings.server.title') })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Owner settings' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: en('settings.ownerPointer.open') })).not.toBeInTheDocument();
+    const titles = h2Titles();
+    expect(titles.indexOf(en('settings.site.title'))).toBe(titles.indexOf(MT.title) + 1);
+    expect(titles.indexOf(en('settings.server.title'))).toBe(titles.indexOf(en('settings.site.title')) + 1);
+  });
+
+  it('a guest of the tour, even with the flag, gets neither the pointer card nor the owner cards', async () => {
+    setServerInfo({ ...hostedInfo });
+    const guest = { ...sampleOwner, id: 'g_1', username: '_guest_1', firstName: '', lastName: '', email: '', guest: true };
+    renderWithProviders(<SettingsPage />, { auth: 'authenticated', user: guest, locale: 'en' });
+    await screen.findByRole('heading', { level: 2, name: ST.reminders });
+    for (const title of ['Owner settings', MT.title, en('settings.site.title'), en('settings.server.title')]) {
       expect(screen.queryByRole('heading', { level: 2, name: title })).not.toBeInTheDocument();
     }
   });

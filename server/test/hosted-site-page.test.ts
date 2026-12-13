@@ -30,11 +30,16 @@
  *     - the site does not offer the web version (the owner's rule of 2026-11-23: "delete the option of opening
  *       the app in the browser. I want them to download."): the web client still answers at the root of the
  *       server, but no address in any of the 160 pages leads there, and the home page leads to Downloads;
- *     - another Host is refused before anything is served.
+ *     - another Host is refused before anything is served;
+ *     - on a live name of the Domain card (docs/server-tasks/OWNER-PAGE.md C.7, `domainSiteOnly`): the website
+ *       only - '/' goes to /about/, the site and the legal pages are served as on the public host, the form of
+ *       a page posts from the domain's origin; the web version, its files and every other API route are 404 with
+ *       the security headers; the public host and a DIARY_EXTRA_HOSTS name answer as before.
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import supertest from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
@@ -42,6 +47,7 @@ import { LOCALES, readSiteUrl } from '../../scripts/legal/build-pages.mjs';
 import { buildSite, CONTACT_ACTION, CSS_NAME, FILES_DIR, formatDownloads, IMAGE_LIST_FILE, pageFile, PLATFORMS, SCRIPT_NAME, SITE_ID, SITE_PAGES, siteDir, siteTreeProblems, STORE_LINKS_FILE, writeSite } from '../../scripts/site/build-site.mjs';
 import { loadConfig, loadHostedEnv } from '../src/config';
 import { startHosted, type RunningHosted } from '../src/hosted';
+import { HOSTED_HSTS_HEADER_VALUE } from '../src/middleware/access';
 import { cleanupTempDirs, tempDataDir } from './helpers';
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -588,5 +594,177 @@ describe('the public site on the hosted server', () => {
     for (const url of ['/about/', '/about/he/faq/', '/about/site.js', '/about/img/en/phone-home.png', `/about/${FILES_DIR}/${built.downloads.windows[0].file}`]) {
       expect((await get(url, 'evil.example')).status, url).toBe(421);
     }
+  });
+
+  describe('on a live name of the Domain card: the website only (docs/server-tasks/OWNER-PAGE.md C.7)', () => {
+    /** The connected domain (fictional) with its www name, and a DIARY_EXTRA_HOSTS name. */
+    const DOMAIN = 'example.net';
+    const WWW = `www.${DOMAIN}`;
+    const EXTRA = 'diary.example.org';
+    const ASSET = '/assets/index-AbCdEf12.js';
+
+    /** A UI folder like the image's ui/: the web client with a built file and the manifest, the legal pages of public/, the site. */
+    function liveUiDir(): string {
+      const dir = tempDataDir();
+      write(path.join(dir, 'index.html'), '<!doctype html><title>Your Personal Diary</title><div id="root"></div>');
+      write(path.join(dir, ...ASSET.slice(1).split('/')), 'console.log(1);');
+      for (const name of ['privacy', 'terms', 'support', 'delete-account', 'manifest.webmanifest']) fs.cpSync(path.join(PUBLIC_DIR, name), path.join(dir, name), { recursive: true });
+      writeSite(built, dir);
+      return dir;
+    }
+
+    /** A hosted server whose data folder holds a connected domain (domain.json, as the card writes it). */
+    async function liveBoot() {
+      const dataDir = tempDataDir();
+      write(path.join(dataDir, 'site', 'domain.json'), JSON.stringify({ version: 1, domain: DOMAIN, www: true, addedAt: '2026-12-11T09:00:00.000Z' }));
+      const logs: string[] = [];
+      const env = loadHostedEnv({ DIARY_MODE: 'hosted', DIARY_PUBLIC_URL: `https://${HOST}`, DIARY_BIND: '127.0.0.1', DIARY_EXTRA_HOSTS: EXTRA });
+      const config = loadConfig(['--data-dir', dataDir, '--static', liveUiDir()], { DIARY_MODE: 'hosted' });
+      const srv = await startHosted(config, env, { port: 0, quiet: true, auth: FAST, log: (line) => logs.push(line) });
+      running.push(srv);
+      expect(srv.domain.liveNames()).toEqual([DOMAIN, WWW]);
+      const agent = supertest(srv.localUrl);
+      const common = (r: supertest.Test, host: string) => r.set('Host', host).set('X-Forwarded-Proto', 'https').set('X-Forwarded-For', '203.0.113.9');
+      const get = (url: string, host = DOMAIN) => common(agent.get(url), host);
+      const head = (url: string, host = DOMAIN) => common(agent.head(url), host);
+      const post = (url: string, host = DOMAIN) => common(agent.post(url), host);
+      /** A GET with the path exactly as written: supertest's URL parser would resolve '..' and '%2e%2e' first. */
+      const raw = (rawPath: string, host = DOMAIN) =>
+        new Promise<{ status: number; headers: http.IncomingHttpHeaders; text: string }>((resolve, reject) => {
+          const request = http.request(
+            { host: '127.0.0.1', port: Number(new URL(srv.localUrl).port), method: 'GET', path: rawPath, headers: { Host: host, 'X-Forwarded-Proto': 'https', 'X-Forwarded-For': '203.0.113.9' } },
+            (res) => {
+              const chunks: Buffer[] = [];
+              res.on('data', (chunk: Buffer) => chunks.push(chunk));
+              res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, text: Buffer.concat(chunks).toString('utf8') }));
+            },
+          );
+          request.on('error', reject);
+          request.end();
+        });
+      return { get, head, post, raw, logs };
+    }
+
+    const bodyOf = (res: supertest.Response): Buffer => (Buffer.isBuffer(res.body) ? res.body : Buffer.from(res.text ?? '', 'utf8'));
+
+    /** The security headers every answer carries - the same as on the public host. */
+    function expectSecurityHeaders(what: string, headers: Record<string, unknown>, csp: unknown): void {
+      expect({
+        what,
+        nosniff: headers['x-content-type-options'],
+        csp: headers['content-security-policy'],
+        hsts: headers['strict-transport-security'],
+        frame: headers['x-frame-options'],
+        referrer: headers['referrer-policy'],
+      }).toEqual({ what, nosniff: 'nosniff', csp, hsts: HOSTED_HSTS_HEADER_VALUE, frame: 'DENY', referrer: 'no-referrer' });
+    }
+
+    it('GET and HEAD of / go to /about/ (302, no-cache) with the security headers; the site and the legal pages are served as on the public host', async () => {
+      const { get, head } = await liveBoot();
+      const csp = (await get('/about/', HOST)).headers['content-security-policy'];
+      expect(csp).toBeTruthy();
+      for (const host of [DOMAIN, WWW]) {
+        for (const [method, call] of [
+          ['GET', get],
+          ['HEAD', head],
+        ] as const) {
+          const res = await call('/', host);
+          const what = `${method} / on ${host}`;
+          expect({ what, status: res.status, location: res.headers.location, cache: res.headers['cache-control'] }).toEqual({ what, status: 302, location: '/about/', cache: 'no-cache' });
+          expectSecurityHeaders(what, res.headers, csp);
+        }
+      }
+      // Served as on the public host, byte for byte: the site's pages (the Downloads page comes from the Downloads
+      // controller), its style sheet and an image, and the four legal pages of public/.
+      for (const url of ['/about/', `/about/${siteDir('downloads', 'en')}`, `/about/${siteDir('downloads', 'he')}`, '/about/site.css', '/about/img/icon.svg', '/privacy/en/', '/terms/en/', '/support/en/', '/delete-account/en/', '/privacy/he/']) {
+        const onHost = await get(url, HOST);
+        expect([url, onHost.status]).toEqual([url, 200]);
+        for (const host of [DOMAIN, WWW]) {
+          const res = await get(url, host);
+          expect({ url, host, status: res.status, type: res.headers['content-type'], same: bodyOf(res).equals(bodyOf(onHost)) }).toEqual({ url, host, status: 200, type: onHost.headers['content-type'], same: true });
+          expectSecurityHeaders(`${url} on ${host}`, res.headers, onHost.headers['content-security-policy']);
+        }
+      }
+      // A folder without its slash still answers 301, as on the public host.
+      for (const url of ['/privacy', '/terms', '/support', '/delete-account', '/about', '/about/he']) {
+        const res = await get(url);
+        expect([url, res.status, res.headers.location]).toEqual([url, 301, `${url}/`]);
+      }
+    }, 60_000);
+
+    it('the form of a page posts from the domain\'s origin: the origin rule lets it through (OWNER-PAGE.md C.7)', async () => {
+      const { post, logs } = await liveBoot();
+      const message = { lang: 'en', website: '', firstName: 'Dana', lastName: 'Levi', email: 'dana@example.test', message: 'A question about the diary.' };
+      for (const origin of [`https://${DOMAIN}`, `https://${WWW}`]) {
+        const res = await post(CONTACT_ACTION, origin.slice('https://'.length)).set('Origin', origin).set('Referer', `${origin}/about/`).type('form').send(message);
+        // No mail is set up on this test server, so a message that passes the origin rule ends at the error page.
+        expect({ origin, status: res.status, location: res.headers.location }).toEqual({ origin, status: 303, location: `/about/${siteDir('error', 'en')}` });
+      }
+      // Both stopped after the origin rule (the same refusal is written once a minute), never at it.
+      const refusals = logs.filter((line) => line.startsWith('contact form: refused'));
+      expect(refusals.length).toBeGreaterThan(0);
+      expect(refusals.filter((line) => line.includes('another site'))).toEqual([]);
+      // The same post from another site is refused at the origin rule.
+      await post(CONTACT_ACTION).set('Origin', 'https://evil.example').type('form').send(message);
+      expect(logs).toContain('contact form: refused (another site)');
+    });
+
+    it('the web version, its files and every other API route are 404, with the security headers - also through ".." and its escapes', async () => {
+      const { get, post, raw } = await liveBoot();
+      const csp = (await get('/about/', HOST)).headers['content-security-policy'];
+      const refusedOn = async (what: string, res: { status: number; headers: Record<string, unknown>; text?: string }) => {
+        expect({ what, status: res.status, type: res.headers['content-type'] }).toEqual({ what, status: 404, type: 'text/plain; charset=utf-8' });
+        expect(res.text ?? '', what).not.toContain('<div id="root">');
+        expectSecurityHeaders(what, res.headers, csp);
+      };
+      for (const host of [DOMAIN, WWW]) {
+        for (const url of ['/index.html', '/x', ASSET, '/manifest.webmanifest', '/api/server/info', '/api/auth/me', '/api/server/domain', '/api/health', '/aboutx', '/privacyx/', '/about%2f..%2findex.html']) await refusedOn(`GET ${url} on ${host}`, await get(url, host));
+        await refusedOn(`POST /api/auth/login on ${host}`, await post('/api/auth/login', host).send({ username: 'someone', password: 'Wrong-pass1' }));
+        await refusedOn(`POST /api/server/domain/connect on ${host}`, await post('/api/server/domain/connect', host).send({}));
+        for (const rawPath of ['/about/../index.html', '/about/%2e%2e/index.html', '/about/%2E%2E/%2E%2E/index.html', '/privacy/..%2f..%2findex.html', '/about/..\\index.html']) await refusedOn(`raw GET ${rawPath} on ${host}`, await raw(rawPath, host));
+        // A backslash, as it is or as %5C: '/about/index.html' when it is read as '/', but on Linux, where the server
+        // runs, express.static reads it as a character of a name - and there the path below is the web client's
+        // /index.html. Refused on every system.
+        for (const rawPath of ['/about/a%5Cb%2F..%2F..%2Findex.html', '/about/a%5cb/../../index.html', '/about/a\\b/../../index.html', '/about/x%5C..%2Ffaq/']) {
+          await refusedOn(`raw GET ${rawPath} on ${host}`, await raw(rawPath, host));
+        }
+      }
+    });
+
+    it('a missing page under a site folder is the live name\'s 404 too, never the web client\'s empty shell; the public host still answers it with the web client', async () => {
+      const { get, head } = await liveBoot();
+      const csp = (await get('/about/', HOST)).headers['content-security-policy'];
+      for (const url of ['/about/nothing/', '/about/old-page/', '/privacy/xx/', '/terms/en/nothing.html', '/support/xx/', '/delete-account/xx/']) {
+        for (const host of [DOMAIN, WWW]) {
+          for (const [method, call] of [
+            ['GET', get],
+            ['HEAD', head],
+          ] as const) {
+            const res = await call(url, host);
+            const what = `${method} ${url} on ${host}`;
+            expect({ what, status: res.status, type: res.headers['content-type'], cache: res.headers['cache-control'] }).toEqual({ what, status: 404, type: 'text/plain; charset=utf-8', cache: 'no-store' });
+            expect(res.text ?? '', what).not.toContain('<div id="root">');
+            expectSecurityHeaders(what, res.headers, csp);
+          }
+        }
+        for (const host of [HOST, EXTRA]) {
+          const res = await get(url, host);
+          expect({ url, host, status: res.status, client: res.text.includes('<div id="root">') }).toEqual({ url, host, status: 200, client: true });
+        }
+      }
+    });
+
+    it('the public host and the DIARY_EXTRA_HOSTS name answer as before: the web client at the root, its files, the API', async () => {
+      const { get, post } = await liveBoot();
+      for (const host of [HOST, EXTRA]) {
+        const root = await get('/', host);
+        expect({ host, status: root.status, client: root.text.includes('<div id="root">') }).toEqual({ host, status: 200, client: true });
+        for (const url of ['/index.html', ASSET, '/manifest.webmanifest', '/api/server/info', '/about/']) expect({ host, url, status: (await get(url, host)).status }).toEqual({ host, url, status: 200 });
+        // An unknown path is the web client, as on any day.
+        expect((await get('/x', host)).text).toContain('<div id="root">');
+        expect((await get('/api/auth/me', host)).status).toBe(401);
+        expect((await post('/api/auth/login', host).send({ username: 'someone', password: 'Wrong-pass1' })).status).not.toBe(404);
+      }
+    });
   });
 });

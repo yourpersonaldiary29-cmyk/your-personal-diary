@@ -191,6 +191,10 @@ async function boot(o: BootOptions = {}) {
     auth: FAST,
     ownerId: () => ownerId,
     log: (line) => logs.push(line),
+    // No original address: a hosted server then demands only Gmail's server of the Mail card (Owner settings, design
+    // B.13), and the card's own notice of a change - set up below without naming an account - has nobody to go to,
+    // so `sent` holds only the disk's e-mails.
+    release: null,
     mailTransport: {
       send: async (_opts, envelope, data) => {
         await o.mailGate;
@@ -234,7 +238,7 @@ async function boot(o: BootOptions = {}) {
   const other = await enter(OTHER, !o.ownerId);
   if (!o.ownerId) {
     ownerId = owner.user.id;
-    if (o.mail !== false) srv.mail.update({ host: 'smtp.mail.test', port: 465, security: 'tls', username: 'diary@mail.test', smtpPassword: 'mock-app-secret-0042', enabled: true }, ownerId);
+    if (o.mail !== false) srv.mail.update({ host: 'smtp.gmail.com', port: 465, security: 'tls', username: 'diary@mail.test', smtpPassword: 'mock-app-secret-0042', enabled: true }, ownerId);
   }
   return {
     srv,

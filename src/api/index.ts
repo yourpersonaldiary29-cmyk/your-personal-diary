@@ -56,6 +56,10 @@ import type {
   ServerDiskExtendRequest,
   ServerDiskInfo,
   ServerDiskRestartRequest,
+  ServerDomain,
+  ServerDomainConnect,
+  ServerDomainRemove,
+  ServerDomainResult,
   ServerDownloadRemoveRequest,
   ServerDownloadResult,
   ServerDownloads,
@@ -70,6 +74,7 @@ import type {
   ServerSiteContactConfirm,
   ServerSiteContactReset,
   ServerSiteContactResult,
+  ServerSiteShownChange,
   ServerStatus,
   SessionInfo,
   StatsOverview,
@@ -190,15 +195,18 @@ export const server = {
     remove: (body: ServerDownloadRemoveRequest) => request<ServerDownloadResult>('/api/server/downloads/remove', { method: 'POST', body }),
   },
   /**
-   * Where the messages of the website's "Contact us" form arrive (the owner's "Website" card,
-   * src/pages/settings/SiteSection.tsx; docs/server-tasks/SITE-CARD.md), for the owner only and over HTTPS only,
-   * like the downloads (a hosted server built without it: 403 'server.site.unavailable'; a server from before it:
-   * 404). A new address takes effect only after the code e-mailed to it is typed here: `contactChange` (the new
-   * address and the account password) sends the code and answers the view with `pending` set, or - for the
-   * address written on the website - goes back to it at once. `contactConfirm` (the code), `contactResend` and
-   * `contactCancel` work from every sign-in of the owner; `contactReset` (the account password) goes back to the
-   * address written on the website. Every POST answers the view after the action and, when a change took effect,
-   * what happened to the e-mail about it (`email`, otherwise null).
+   * The two addresses of the owner's "Website" card (src/pages/settings/SiteSection.tsx; docs/server-tasks/SITE-CARD.md
+   * and OWNER-PAGE.md B.5): the address written on the website (`shown*`) and where the messages of its "Contact us"
+   * form arrive (`contact*`), for the owner only and over HTTPS only, like the downloads (a hosted server built
+   * without it: 403 'server.site.unavailable'; a server from before it: 404). One GET gives the view of both. A new
+   * address takes effect only after the code e-mailed to it is typed here: `shownChange` and `contactChange` (the new
+   * address and the account password) send the code and answer the view with `pending` set (of their kind) - or, for
+   * the original address of the website and for the address written on the website respectively, go back to it at
+   * once. One change waits at a time, of either kind: `contactConfirm` (the code), `contactResend` and
+   * `contactCancel` act on it, from every sign-in of the owner. `shownReset` ("Back to the original address") and
+   * `contactReset` ("Set the form back to the website's address") need the account password. Every POST answers the
+   * view after the action and, when a change took effect, what happened to the e-mail about it (`email`, otherwise
+   * null).
    */
   site: {
     /** The address in use, where it comes from, a change waiting for its code, sending and the form (GET /api/server/site/contact). */
@@ -216,6 +224,30 @@ export const server = {
     /** POST /api/server/site/contact/reset -> the address written on the website in use again. */
     contactReset: (body: ServerSiteContactReset) =>
       request<ServerSiteContactResult>('/api/server/site/contact/reset', { method: 'POST', body }),
+    /** POST /api/server/site/shown/change -> a code sent to the new address for the website (or the original address shown again). */
+    shownChange: (body: ServerSiteShownChange) =>
+      request<ServerSiteContactResult>('/api/server/site/shown/change', { method: 'POST', body }),
+    /** POST /api/server/site/shown/reset -> the website shows its original address again. */
+    shownReset: (body: ServerSiteContactReset) =>
+      request<ServerSiteContactResult>('/api/server/site/shown/reset', { method: 'POST', body }),
+  },
+  /**
+   * The owner's "Domain" card (docs/server-tasks/OWNER-PAGE.md part C): an address of his own for the website. The
+   * owner only, over HTTPS (a server without the card: 403 'server.domain.unavailable'; an older server: 404). `get`
+   * says whether the domain key is there, the connected domain and the state of each of its names, never a command
+   * (the card builds the key's set-up line itself, src/pages/settings/domainCommands.ts). `connect` and `remove` need
+   * the account password and answer the view with the outcome of the notice e-mail; `check` asks Fly.io about every
+   * name that is not ready (no password; `email` is null).
+   */
+  domain: {
+    /** The domain key, Fly.io, the connected domain and its names (GET /api/server/domain). */
+    get: (signal?: AbortSignal) => request<ServerDomain>('/api/server/domain', { signal }),
+    /** POST /api/server/domain/connect -> the domain added at Fly.io, with its records. */
+    connect: (body: ServerDomainConnect) => request<ServerDomainResult>('/api/server/domain/connect', { method: 'POST', body }),
+    /** POST /api/server/domain/check -> every name that is not ready checked again (the server reads a missing body as {}). */
+    check: () => request<ServerDomainResult>('/api/server/domain/check', { method: 'POST' }),
+    /** POST /api/server/domain/remove -> the domain removed (on the server always; at Fly.io when it answered). */
+    remove: (body: ServerDomainRemove) => request<ServerDomainResult>('/api/server/domain/remove', { method: 'POST', body }),
   },
   /**
    * The disk of the hosted server (Part B), for the owner only (a hosted server built without it: 403

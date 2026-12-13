@@ -62,6 +62,19 @@ describe('session snapshot', () => {
     expect(ArrayBuffer.isView(row?.value)).toBe(true);
   });
 
+  it('keeps the owner flag of the hosted server\'s owner (an offline start offers the "Owner settings" page as before)', async () => {
+    const store = new MemoryStore();
+    const keys = await testKeys(DANA, 1);
+    const owner: SessionSnapshot = { ...snapshot, user: { ...fakeUser(DANA), owner: true } };
+    await saveSnapshot(store, keys, owner);
+    const loaded = await loadSnapshot(store, keys);
+    expect(loaded).toEqual(owner);
+    expect(loaded?.user.owner).toBe(true);
+    // A profile without the flag stays without it (never "false" made up on the way).
+    await saveSnapshot(store, keys, snapshot);
+    expect('owner' in ((await loadSnapshot(store, keys))?.user ?? {})).toBe(false);
+  });
+
   it('locked at start: the snapshot was locked, or the auto-lock time passed', () => {
     const base = { locked: false, lastActivityAt: 1_000_000 };
     expect(lockedAtStart(base, 1_000_000 + 9 * 60_000, 10)).toBe(false);

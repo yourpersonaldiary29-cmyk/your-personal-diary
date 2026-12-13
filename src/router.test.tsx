@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
+import type { UserProfile } from '@shared/types';
 import { T } from '@/constants/texts';
 import { WELCOME_TITLE, findRoute } from '@/constants/routes';
 import { LANGUAGE_STORAGE_KEY } from '@/i18n/runtime';
-import { Providers, renderWithProviders } from '@/test/render';
+import { Providers, renderWithProviders, sampleOwner, sampleUser } from '@/test/render';
 import { AppRoutes } from './router';
 
 // Feature pages are owned by other agents; keep this test independent of them.
 vi.mock('@/pages/HomePage', () => ({ default: () => <h1>דף הבית (מחובר)</h1> }));
 vi.mock('@/pages/DiaryPage', () => ({ default: () => <h1>היומן שלי (מחובר)</h1> }));
 vi.mock('@/pages/SettingsPage', () => ({ default: () => <h1>הגדרות (ציבורי)</h1> }));
+vi.mock('@/pages/OwnerSettingsPage', () => ({ default: () => <h1>הגדרות בעלים (הבעלים בלבד)</h1> }));
 vi.mock('@/pages/ForgotPasswordPage', () => ({ default: () => <h1>שכחתי סיסמה (ציבורי)</h1> }));
 vi.mock('@/pages/ResetPasswordPage', () => ({ default: () => <h1>סיסמה חדשה (ציבורי)</h1> }));
 
@@ -99,5 +101,59 @@ describe('AppRoutes / RequireAuth', () => {
     }
     expect(findRoute('/forgot-password')).toMatchObject({ requiresAuth: false, title: T.forgotTitle });
     expect(findRoute('/reset-password')).toMatchObject({ requiresAuth: false, title: T.resetTitle });
+  });
+});
+
+describe('AppRoutes: "/owner-settings" (the hosted server\'s owner only)', () => {
+  const OWNER_PAGE = 'הגדרות בעלים (הבעלים בלבד)';
+
+  it('an anonymous visitor goes to the login page (with the "login required" toast), as on every guarded page', async () => {
+    renderWithProviders(<AppRoutes />, { auth: 'anonymous', route: '/owner-settings' });
+    expect(await screen.findByRole('heading', { level: 1, name: T.loginTitle })).toBeInTheDocument();
+    expect(await screen.findByText(T.loginRequired)).toBeInTheDocument();
+    expect(screen.queryByText(OWNER_PAGE)).not.toBeInTheDocument();
+  });
+
+  it('shows the session spinner while the session is being checked', () => {
+    renderWithProviders(<AppRoutes />, { auth: 'loading', route: '/owner-settings' });
+    expect(screen.getByText(T.loadingSession).closest('[role="status"]')).toHaveClass('spinner');
+    expect(screen.queryByText(OWNER_PAGE)).not.toBeInTheDocument();
+  });
+
+  it.each<[string, UserProfile]>([
+    ['an account without the flag', sampleUser],
+    ['an account the server marked as not the owner', { ...sampleUser, owner: false }],
+    ['a guest, even with the flag', { ...sampleOwner, id: 'g_1', username: '_guest_1', guest: true }],
+  ])('%s gets the 404 page ("Page not found")', (_name, user) => {
+    renderWithProviders(<AppRoutes />, { auth: 'authenticated', user, route: '/owner-settings' });
+    expect(screen.getByRole('heading', { level: 1, name: T.notFoundTitle })).toBeInTheDocument();
+    expect(screen.getByText(T.notFoundText)).toBeInTheDocument();
+    expect(screen.queryByText(OWNER_PAGE)).not.toBeInTheDocument();
+  });
+
+  it('the owner gets the page', () => {
+    renderWithProviders(<AppRoutes />, { auth: 'authenticated', user: sampleOwner, route: '/owner-settings' });
+    expect(screen.getByRole('heading', { level: 1, name: OWNER_PAGE })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: T.notFoundTitle })).not.toBeInTheDocument();
+  });
+
+  it('the page goes with the flag: a later /me without it shows "Page not found" at the same address, and back', () => {
+    const at = (user: UserProfile) => (
+      <Providers options={{ auth: 'authenticated', user, route: '/owner-settings' }}>
+        <AppRoutes />
+      </Providers>
+    );
+    const { rerender } = renderWithProviders(<AppRoutes />, { auth: 'authenticated', user: sampleOwner, route: '/owner-settings' });
+    expect(screen.getByRole('heading', { level: 1, name: OWNER_PAGE })).toBeInTheDocument();
+    rerender(at(sampleUser));
+    expect(screen.getByRole('heading', { level: 1, name: T.notFoundTitle })).toBeInTheDocument();
+    expect(screen.queryByText(OWNER_PAGE)).not.toBeInTheDocument();
+    rerender(at(sampleOwner));
+    expect(screen.getByRole('heading', { level: 1, name: OWNER_PAGE })).toBeInTheDocument();
+  });
+
+  it('not a page of Settings: "/settings/owner" is an unknown page', () => {
+    renderWithProviders(<AppRoutes />, { auth: 'authenticated', user: sampleOwner, route: '/settings/owner' });
+    expect(screen.getByRole('heading', { level: 1, name: T.notFoundTitle })).toBeInTheDocument();
   });
 });

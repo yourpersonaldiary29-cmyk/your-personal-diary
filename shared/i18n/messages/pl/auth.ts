@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Link i kod są ważne przez 30 minut i można ich użyć tylko raz. Jeśli wiadomość nie dotrze w ciągu kilku minut, sprawdź też folder spamu.',
   'auth.forgot.notAvailable':
-    'Resetowanie hasła przez e-mail nie jest jeszcze skonfigurowane w tym dzienniku. Konto właściciela tego komputera może je skonfigurować w Ustawieniach, na karcie „E-mail do resetowania hasła”.',
+    'Resetowanie hasła przez e-mail nie jest jeszcze skonfigurowane w tym dzienniku. Jego właściciel może je skonfigurować na karcie „E-mail do resetowania hasła”.',
   'auth.forgot.haveCode': 'Wpisz kod z wiadomości e-mail',
   'auth.forgot.backToLogin': 'Wróć do logowania',
   'auth.reset.title': 'Resetowanie hasła',

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { NAV_ITEMS } from '@shared/constants';
+import type { UserProfile } from '@shared/types';
 import { T } from '@/constants/texts';
-import { renderWithProviders, sampleUser } from '@/test/render';
+import { Providers, renderWithProviders, sampleOwner, sampleUser } from '@/test/render';
 import { NAV_AUTH_LIST_ID, NAV_LIST_ID, NavBar } from './NavBar';
 
 describe('NavBar', () => {
@@ -72,5 +73,82 @@ describe('NavBar', () => {
     renderWithProviders(<NavBar />, { auth: 'authenticated' });
     expect(screen.getByRole('button', { name: T.menu })).toHaveAttribute('aria-controls', NAV_LIST_ID);
     expect(document.getElementById(NAV_AUTH_LIST_ID)).toBeNull();
+  });
+});
+
+describe('NavBar: "Owner settings" (the hosted server\'s owner only)', () => {
+  const pageList = () => {
+    const list = document.getElementById(NAV_LIST_ID);
+    if (!list) throw new Error('the list of page links is missing');
+    return list;
+  };
+
+  it('the owner has 11 items: "Owner settings" is the last one, right after Settings, in the same list', () => {
+    renderWithProviders(<NavBar />, { auth: 'authenticated', user: sampleOwner, locale: 'en' });
+    const nav = screen.getByRole('navigation', { name: T.mainNavLabel });
+    expect(within(nav).getAllByRole('list')).toHaveLength(1);
+    const items = within(pageList()).getAllByRole('listitem');
+    expect(items).toHaveLength(11);
+    expect(items).toHaveLength(NAV_ITEMS.length + 1);
+    for (const item of items) expect(item).toHaveClass('nav__item');
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((l) => l.textContent).slice(-2)).toEqual(['Settings', 'Owner settings']);
+    const owner = within(nav).getByRole('link', { name: 'Owner settings' });
+    // MemoryRouter renders plain paths (the HashRouter in the app adds "#").
+    expect(owner).toHaveAttribute('href', '/owner-settings');
+    expect(owner).toHaveClass('nav__link');
+    expect(owner).not.toHaveAttribute('aria-current');
+  });
+
+  it('the label follows the UI language (Hebrew here)', () => {
+    renderWithProviders(<NavBar />, { auth: 'authenticated', user: sampleOwner });
+    const nav = screen.getByRole('navigation', { name: T.mainNavLabel });
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent).slice(-2)).toEqual(['הגדרות', 'הגדרות בעלים']);
+  });
+
+  it.each<[string, UserProfile]>([
+    ['an account without the flag', sampleUser],
+    ['an account the server marked as not the owner', { ...sampleUser, owner: false }],
+    ['a guest, even with the flag', { ...sampleOwner, id: 'g_1', username: '_guest_1', guest: true }],
+  ])('%s: 10 items and no "Owner settings" link', (_name, user) => {
+    renderWithProviders(<NavBar />, { auth: 'authenticated', user, locale: 'en' });
+    const nav = screen.getByRole('navigation', { name: T.mainNavLabel });
+    expect(within(pageList()).getAllByRole('listitem')).toHaveLength(10);
+    expect(within(nav).queryByRole('link', { name: 'Owner settings' })).not.toBeInTheDocument();
+    expect(nav.querySelector('a[href="/owner-settings"]')).toBeNull();
+  });
+
+  it('a visitor never gets it, also on its address', () => {
+    renderWithProviders(<NavBar />, { auth: 'anonymous', route: '/owner-settings', locale: 'en' });
+    expect(screen.queryByRole('link', { name: 'Owner settings' })).not.toBeInTheDocument();
+  });
+
+  it('on the page itself the item is the current page (aria-current="page"), and Settings is not', () => {
+    renderWithProviders(<NavBar />, { auth: 'authenticated', user: sampleOwner, route: '/owner-settings', locale: 'en' });
+    const nav = screen.getByRole('navigation', { name: T.mainNavLabel });
+    const current = within(nav)
+      .getAllByRole('link')
+      .filter((l) => l.getAttribute('aria-current') === 'page');
+    expect(current.map((l) => l.textContent)).toEqual(['Owner settings']);
+    expect(within(nav).getByRole('link', { name: 'Owner settings' })).toHaveClass('nav__link--active');
+    expect(within(nav).getByRole('link', { name: 'Settings' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('the item goes with the flag and with the session', () => {
+    const view = (options: Parameters<typeof renderWithProviders>[1]) => (
+      <Providers options={{ locale: 'en', ...options }}>
+        <NavBar />
+      </Providers>
+    );
+    const { rerender } = renderWithProviders(<NavBar />, { auth: 'authenticated', user: sampleOwner, locale: 'en' });
+    expect(screen.getByRole('link', { name: 'Owner settings' })).toBeInTheDocument();
+    // A later /me without the flag (the owner changed on the server).
+    rerender(view({ auth: 'authenticated', user: sampleUser }));
+    expect(screen.queryByRole('link', { name: 'Owner settings' })).not.toBeInTheDocument();
+    rerender(view({ auth: 'authenticated', user: sampleOwner }));
+    expect(screen.getByRole('link', { name: 'Owner settings' })).toBeInTheDocument();
+    // Signed out.
+    rerender(view({ auth: 'anonymous' }));
+    expect(screen.queryByRole('link', { name: 'Owner settings' })).not.toBeInTheDocument();
   });
 });

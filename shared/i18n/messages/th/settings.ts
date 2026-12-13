@@ -139,11 +139,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'บัญชีของคุณเป็นเจ้าของการเข้าถึงระยะไกลและอีเมลสำหรับรีเซ็ตรหัสผ่านบนคอมพิวเตอร์เครื่องนี้ เมื่อลบบัญชี ทั้งสองอย่างจะถูกปิดและการตั้งค่า (ที่อยู่และโทเค็น DuckDNS, ใบรับรอง, บัญชีผู้ส่งและรหัสผ่านสำหรับแอป) จะถูกลบ บัญชีที่เก่าที่สุดที่เหลืออยู่จะกลายเป็นเจ้าของและตั้งค่าใหม่ได้',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'บัญชีของคุณเป็นเจ้าของเซิร์ฟเวอร์ไดอารี่ เมื่อลบบัญชี อีเมลรีเซ็ตรหัสผ่านของทุกบัญชีและข้อความจากแบบฟอร์ม "ติดต่อเรา" ของเว็บไซต์จะหยุดส่ง และการตั้งค่าอีเมล (บัญชีผู้ส่งและรหัสผ่านสำหรับแอป) รวมถึงที่อยู่ที่คุณเลือกไว้สำหรับแบบฟอร์มจะถูกลบ จะไม่มีบัญชีอื่นกลายเป็นเจ้าของ จึงไม่มีใครเปิดการ์ด "เว็บไซต์" และ "เซิร์ฟเวอร์" หรือเตรียมไฟล์เก็บถาวรของเซิร์ฟเวอร์ได้ หากคุณสมัครใช้งานใหม่ บัญชีใหม่จะได้รหัสบัญชีใหม่ และต้องตั้งค่า DIARY_OWNER_ID บนเซิร์ฟเวอร์เป็นรหัสนั้นอีกครั้ง',
+    'บัญชีของคุณเป็นเจ้าของเซิร์ฟเวอร์ไดอารี่ เมื่อลบบัญชี อีเมลรีเซ็ตรหัสผ่านของทุกบัญชีและข้อความจากแบบฟอร์ม "ติดต่อเรา" ของเว็บไซต์จะหยุดส่ง และการตั้งค่าอีเมล (บัญชีผู้ส่งและรหัสผ่านสำหรับแอป) รวมถึงที่อยู่ที่คุณเลือกไว้สำหรับเว็บไซต์จะถูกลบ จากนั้นเว็บไซต์จะกลับไปแสดงที่อยู่ดั้งเดิม โดเมนที่เชื่อมต่อไว้จะยังใช้งานได้ต่อไป จะไม่มีบัญชีอื่นกลายเป็นเจ้าของ จึงไม่มีใครเปิดหน้า "การตั้งค่าสำหรับเจ้าของ" หรือเตรียมไฟล์เก็บถาวรของเซิร์ฟเวอร์ได้ หากคุณสมัครใช้งานใหม่ บัญชีใหม่จะได้รหัสบัญชีใหม่ และต้องตั้งค่า DIARY_OWNER_ID บนเซิร์ฟเวอร์เป็นรหัสนั้นอีกครั้ง',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'การวินิจฉัย',
@@ -372,6 +374,14 @@ const messages: Record<string, string> = {
     'เมื่อมีคนลืมรหัสผ่าน ไดอารี่จะส่งลิงก์และรหัสทางอีเมลเพื่อให้ตั้งรหัสผ่านใหม่ ไดอารี่จึงต้องมีบัญชีอีเมลสำหรับส่ง เช่น ที่อยู่ Gmail ที่คุณสร้างไว้สำหรับไดอารี่',
   'settings.mail.ownerNote':
     'มีเพียงบัญชีของคุณที่ดูหรือเปลี่ยนการตั้งค่าเหล่านี้ได้ บัญชีอื่นบนคอมพิวเตอร์เครื่องนี้จะไม่เห็นการ์ดนี้',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'การเปลี่ยนแปลงทุกครั้งที่นี่จะมีอีเมลแจ้งไปที่ที่อยู่ของบัญชีคุณและที่อยู่ดั้งเดิมของเว็บไซต์ บนเซิร์ฟเวอร์นี้ อีเมลจะส่งผ่าน Gmail เท่านั้น และส่งจากที่อยู่ดั้งเดิมของเว็บไซต์เท่านั้น: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'บนเซิร์ฟเวอร์นี้ อีเมลจะส่งผ่าน Gmail เท่านั้น การเปลี่ยนแปลงทุกครั้งที่นี่จะมีอีเมลแจ้งไปที่ที่อยู่ของบัญชีคุณ',
   'settings.mail.setupOwnerNote':
     'บัญชีที่บันทึกการตั้งค่าเหล่านี้จะเป็นบัญชีเดียวบนคอมพิวเตอร์เครื่องนี้ที่ดูหรือเปลี่ยนการตั้งค่าได้',
   'settings.mail.switchLabel': 'ส่งอีเมลรีเซ็ตรหัสผ่าน',
@@ -427,7 +437,7 @@ const messages: Record<string, string> = {
   'settings.mail.editCancelled': 'ไม่มีการเปลี่ยนแปลง การตั้งค่าถูกล็อกอีกครั้งแล้ว',
   'settings.mail.test': 'ส่งอีเมลทดสอบ',
   'settings.mail.testHint': 'ส่งอีเมลสั้น ๆ ไปยังที่อยู่ของคุณเอง: {email}',
-  'settings.mail.testNoEmail': 'บัญชีของคุณยังไม่มีที่อยู่อีเมล โปรดเพิ่มที่อยู่ในการ์ด "บัญชี" เพื่อรับอีเมลทดสอบ',
+  'settings.mail.testNoEmail': 'บัญชีของคุณยังไม่มีที่อยู่อีเมล โปรดเพิ่มที่อยู่ที่ การตั้งค่า > บัญชี เพื่อรับอีเมลทดสอบ',
   'settings.mail.testSent': 'ส่งอีเมลทดสอบไปที่ {email} แล้ว โปรดตรวจสอบกล่องจดหมาย (และโฟลเดอร์สแปม)',
   'settings.mail.testFailed': 'ส่งอีเมลทดสอบไม่สำเร็จ {message}',
   'settings.mail.instructionsTitle': 'วิธีรับรหัสผ่านสำหรับแอปของ Gmail',
@@ -569,7 +579,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'จะไม่มีการส่งอีเมลเมื่อเผยแพร่หรือนำไฟล์ออก: ยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน")',
   'settings.server.downloads.emailNoAddress':
-    'จะไม่มีการส่งอีเมลเมื่อเผยแพร่หรือนำไฟล์ออก: บัญชีของคุณไม่มีที่อยู่อีเมล (การ์ด "บัญชี")',
+    'จะไม่มีการส่งอีเมลเมื่อเผยแพร่หรือนำไฟล์ออก: บัญชีของคุณไม่มีที่อยู่อีเมล (การตั้งค่า > บัญชี)',
   'settings.server.downloads.publishTitle': 'เผยแพร่เวอร์ชันใหม่',
   'settings.server.downloads.publishIntro':
     'เซิร์ฟเวอร์จะตั้งชื่อสาธารณะให้ไฟล์ และตรวจสอบว่าเป็นไฟล์ติดตั้งสำหรับระบบที่เลือกจริง ก่อนที่หน้า "ดาวน์โหลด" จะมีไฟล์นั้นให้',
@@ -594,7 +604,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'นำออกจากหน้าในคราวเดียวกัน: {versions}',
   'settings.server.email.sent': 'ส่งอีเมลแจ้งเรื่องนี้ไปยังที่อยู่ของบัญชีคุณแล้ว',
   'settings.server.email.notConfigured': 'ไม่ได้ส่งอีเมลแจ้งเรื่องนี้: ยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน")',
-  'settings.server.email.noAddress': 'ไม่ได้ส่งอีเมลแจ้งเรื่องนี้: บัญชีของคุณไม่มีที่อยู่อีเมล (การ์ด "บัญชี")',
+  'settings.server.email.noAddress': 'ไม่ได้ส่งอีเมลแจ้งเรื่องนี้: บัญชีของคุณไม่มีที่อยู่อีเมล (การตั้งค่า > บัญชี)',
   'settings.server.email.failed': 'ส่งอีเมลแจ้งเรื่องนี้ไม่ได้',
   'settings.server.diskSize.title': 'ขนาดดิสก์',
   'settings.server.diskSize.intro':
@@ -675,17 +685,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'เวอร์ชันนี้ใหม่กว่าเวอร์ชันของเซิร์ฟเวอร์ ({version}) ยังไม่มีใครมีเวอร์ชันนี้',
   'settings.server.update.tooOld': 'เวอร์ชันเก่าที่สุดที่ตั้งค่าได้ที่นี่คือ {version}',
   'settings.server.update.emailNotConfigured': 'จะไม่มีการส่งอีเมลเมื่อเปลี่ยนกฎ: ยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน")',
-  'settings.server.update.emailNoAddress': 'จะไม่มีการส่งอีเมลเมื่อเปลี่ยนกฎ: บัญชีของคุณไม่มีที่อยู่อีเมล (การ์ด "บัญชี")',
+  'settings.server.update.emailNoAddress': 'จะไม่มีการส่งอีเมลเมื่อเปลี่ยนกฎ: บัญชีของคุณไม่มีที่อยู่อีเมล (การตั้งค่า > บัญชี)',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -696,7 +709,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'ไฟล์ของหน้า "ดาวน์โหลด" ย้ายไปอยู่ในการ์ด "เว็บไซต์" แล้ว',
   'settings.site.title': 'เว็บไซต์',
   'settings.site.intro':
-    'เว็บไซต์ของ Your Personal Diary: ที่อยู่ที่ข้อความจากแบบฟอร์ม "ติดต่อเรา" ส่งไปถึง และไฟล์ในหน้า "ดาวน์โหลด" มีเพียงคุณซึ่งเป็นเจ้าของเว็บไซต์เท่านั้นที่เห็นการ์ดนี้',
+    'เว็บไซต์ของ Your Personal Diary: ที่อยู่อีเมลที่ระบุไว้บนเว็บไซต์ ที่อยู่ที่ข้อความจากแบบฟอร์ม "ติดต่อเรา" ส่งไปถึง และไฟล์ในหน้า "ดาวน์โหลด" มีเพียงคุณซึ่งเป็นเจ้าของเว็บไซต์เท่านั้นที่เห็นการ์ดนี้',
   'settings.site.refreshed': 'อัปเดตข้อมูลของเว็บไซต์แล้ว',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': 'แบบฟอร์ม "ติดต่อเรา"',
@@ -708,7 +721,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'เซิร์ฟเวอร์อ่านที่อยู่ที่คุณเลือกไว้ไม่ได้ ข้อความจากแบบฟอร์มนี้จึงส่งไปที่ที่อยู่ที่ระบุไว้บนเว็บไซต์ หากต้องการใช้ที่อยู่ของคุณอีกครั้ง ให้เปลี่ยนที่อยู่ที่นี่',
   'settings.site.contact.onlyFormNow':
-    'เฉพาะข้อความจากแบบฟอร์มนี้เท่านั้นที่ส่งไปที่นั่น เว็บไซต์ นโยบายความเป็นส่วนตัว ข้อกำหนดการใช้งาน และหน้าร้านค้าแอปยังคงแสดงที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
+    'เฉพาะข้อความจากแบบฟอร์มนี้เท่านั้นที่ส่งไปที่นั่น เว็บไซต์ นโยบายความเป็นส่วนตัว และข้อกำหนดการใช้งานยังคงแสดงที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
   'settings.site.contact.keepReading':
     'ข้อความของผู้ที่เขียนถึงที่อยู่นั้นโดยตรง - เช่น เพื่อขอลบบัญชี หรือถามเรื่องความเป็นส่วนตัว - ยังคงส่งไปที่นั่น ดังนั้นโปรดอ่านกล่องจดหมายนั้นต่อไปด้วย',
   'settings.site.contact.sendingOff':
@@ -717,12 +730,12 @@ const messages: Record<string, string> = {
     'แบบฟอร์มถูกปิดบนเซิร์ฟเวอร์นี้: ทุกคนที่ส่งข้อความจะเห็นหน้าที่แจ้งว่าข้อความไม่ได้ถูกส่ง และไม่มีการส่งสิ่งใด การเปิดอีกครั้งต้องทำบนเซิร์ฟเวอร์เอง (DIARY_CONTACT_FORM; ดูคู่มือการดูแลระบบ)',
   'settings.site.contact.olderServer': 'การเปลี่ยนที่อยู่ของแบบฟอร์มนี้ต้องใช้เซิร์ฟเวอร์เวอร์ชันที่ใหม่กว่า',
   'settings.site.contact.noAddress':
-    'บัญชีของคุณไม่มีที่อยู่อีเมล (การ์ด "บัญชี") อีเมลแจ้งการเปลี่ยนแปลงจึงส่งไปที่ที่อยู่ที่ระบุไว้บนเว็บไซต์เท่านั้น',
+    'บัญชีของคุณไม่มีที่อยู่อีเมล (การตั้งค่า > บัญชี) อีเมลแจ้งการเปลี่ยนแปลงจึงส่งไปที่ที่อยู่ดั้งเดิมของเว็บไซต์เท่านั้น',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'เปลี่ยนที่อยู่',
+  'settings.site.contact.change': 'เปลี่ยนที่อยู่ของแบบฟอร์ม',
   'settings.site.contact.formTitle': 'ที่อยู่ใหม่สำหรับแบบฟอร์ม',
   'settings.site.contact.onlyFormNew':
-    'เฉพาะข้อความจากแบบฟอร์มนี้เท่านั้นที่จะส่งไปที่ที่อยู่ใหม่ เว็บไซต์ นโยบายความเป็นส่วนตัว ข้อกำหนดการใช้งาน และหน้าร้านค้าแอปจะยังคงแสดงที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
+    'เฉพาะข้อความจากแบบฟอร์มนี้เท่านั้นที่จะส่งไปที่ที่อยู่ใหม่ เว็บไซต์ นโยบายความเป็นส่วนตัว และข้อกำหนดการใช้งานจะยังคงแสดงที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
   'settings.site.contact.newAddress': 'ที่อยู่ใหม่',
   'settings.site.contact.newAddressHint':
     'ต้องเป็นที่อยู่ Gmail เท่านั้น (ลงท้ายด้วย @gmail.com) ระบบจะส่งรหัสไปที่ที่อยู่นั้น และข้อความจะเริ่มส่งไปที่นั่นหลังจากที่คุณพิมพ์รหัสที่นี่แล้วเท่านั้น',
@@ -734,10 +747,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     'ที่อยู่อีเมลมีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และเครื่องหมายบางตัวเท่านั้น โปรดตรวจสอบว่าแป้นพิมพ์เป็นภาษาอังกฤษ',
   'settings.site.contact.notGmail':
-    'ที่นี่ใช้ได้เฉพาะที่อยู่ Gmail: นโยบายความเป็นส่วนตัวระบุว่าข้อความจากแบบฟอร์มนี้ส่งไปที่กล่องจดหมาย Gmail หากต้องการใช้ผู้ให้บริการอื่น ต้องแก้ไขนโยบายความเป็นส่วนตัวก่อนในเว็บไซต์เวอร์ชันใหม่',
+    'ที่นี่ใช้ได้เฉพาะที่อยู่ Gmail: นโยบายความเป็นส่วนตัวระบุว่ากล่องจดหมายของเว็บไซต์เป็นกล่องจดหมาย Gmail หากต้องการใช้ผู้ให้บริการอื่น ต้องแก้ไขนโยบายความเป็นส่วนตัวก่อนในเว็บไซต์เวอร์ชันใหม่',
   'settings.site.contact.sameAsNow': 'ข้อความจากแบบฟอร์มนี้ส่งไปที่ที่อยู่นี้อยู่แล้ว',
   'settings.site.contact.noticeHint':
-    'หลังการเปลี่ยนแปลงทุกครั้ง จะมีอีเมลแจ้งเรื่องนี้ส่งไปที่ที่อยู่ของบัญชีคุณและที่อยู่ที่ระบุไว้บนเว็บไซต์',
+    'หลังการเปลี่ยนแปลงทุกครั้ง จะมีอีเมลแจ้งเรื่องนี้ส่งไปที่ที่อยู่ของบัญชีคุณและที่อยู่ดั้งเดิมของเว็บไซต์',
   'settings.site.contact.sendCode': 'ส่งรหัสไปที่ที่อยู่ใหม่',
   'settings.site.contact.cancelled': 'ไม่มีการเปลี่ยนแปลง',
   'settings.site.contact.codeFailed': 'ส่งรหัสไม่ได้ จึงไม่มีสิ่งใดเปลี่ยนแปลง {message}',
@@ -748,23 +761,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     'ผ่านไปสองสามนาทีแล้วยังไม่ได้รับอีเมลใช่ไหม? โปรดดูในโฟลเดอร์สแปมด้วย หากที่อยู่ไม่ถูกต้อง ให้เลือก "ยกเลิกการเปลี่ยนแปลง" แล้วเริ่มใหม่',
   'settings.site.contact.pendingNotYou':
-    'คุณไม่ได้ขอการเปลี่ยนแปลงนี้ใช่ไหม? ให้เลือก "ยกเลิกการเปลี่ยนแปลง" และเปลี่ยนรหัสผ่านของคุณ (การ์ด "บัญชี")',
+    'คุณไม่ได้ขอการเปลี่ยนแปลงนี้ใช่ไหม? ให้เลือก "ยกเลิกการเปลี่ยนแปลง" และเปลี่ยนรหัสผ่านของคุณ (การตั้งค่า > บัญชี)',
   'settings.site.contact.resend': 'ส่งรหัสอีกครั้ง',
   'settings.site.contact.resent': 'ส่งรหัสเดิมอีกครั้งแล้ว รหัสใช้ได้ถึงเวลา {time}',
   'settings.site.contact.cancelChange': 'ยกเลิกการเปลี่ยนแปลง',
   'settings.site.contact.changeCancelled': 'ยกเลิกการเปลี่ยนแปลงแล้ว ข้อความยังคงส่งไปที่ที่อยู่ด้านบน',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'เรียบร้อย: ตอนนี้ข้อความจากแบบฟอร์มนี้ส่งไปที่ {address}',
   'settings.site.contact.checkIt': 'หากต้องการดูว่าใช้งานได้ ให้ลองส่งข้อความถึงตัวเองด้วยแบบฟอร์ม "ติดต่อเรา" บนเว็บไซต์',
   'settings.site.contact.publishedTyped':
     'นี่คือที่อยู่ที่ระบุไว้บนเว็บไซต์ จึงไม่ต้องใช้รหัส: ข้อความจากแบบฟอร์มนี้จะส่งไปที่นั่นอีกครั้ง',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'กลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์',
-  'settings.site.contact.backTitle': 'กลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์หรือไม่?',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'ให้แบบฟอร์มกลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์',
+  'settings.site.contact.backTitle': 'ให้แบบฟอร์มกลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์หรือไม่?',
   'settings.site.contact.backMessage': 'ข้อความจากแบบฟอร์มนี้จะกลับไปส่งที่ที่อยู่ที่ระบุไว้บนเว็บไซต์: {published}',
   'settings.site.contact.backConfirm': 'กลับไปใช้',
   'settings.site.contact.backDone': 'เรียบร้อย: ข้อความจากแบบฟอร์มนี้กลับไปส่งที่ที่อยู่ที่ระบุไว้บนเว็บไซต์แล้ว: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'การตั้งค่าของเซิร์ฟเวอร์ไดอารี่และเว็บไซต์ของเซิร์ฟเวอร์ มีเพียงคุณซึ่งเป็นเจ้าของเท่านั้นที่เห็นหน้านี้',
+  'settings.owner.loadFailed': 'อ่านรายละเอียดของเซิร์ฟเวอร์ไดอารี่ไม่ได้',
+  'settings.owner.notOwnerNow':
+    'ขณะนี้เซิร์ฟเวอร์ไดอารี่ไม่ได้ถือว่าบัญชีนี้เป็นเจ้าของ จึงไม่มีอะไรจะแสดงที่นี่ เจ้าของจะกำหนดบนเซิร์ฟเวอร์เอง (DIARY_OWNER_ID)',
+  'settings.ownerPointer.text':
+    'การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน" "เว็บไซต์" "โดเมน" และ "เซิร์ฟเวอร์" อยู่ในหน้า "การตั้งค่าสำหรับเจ้าของ" ซึ่งมีเพียงคุณที่เห็น หน้านี้อยู่ถัดจาก "การตั้งค่า" ในเมนู',
+  'settings.ownerPointer.open': 'เปิดการตั้งค่าสำหรับเจ้าของ',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'ที่อยู่ที่ระบุไว้บนเว็บไซต์',
+  'settings.site.shown.now': 'เว็บไซต์แสดงที่อยู่นี้: {published}',
+  'settings.site.shown.isOriginal': 'นี่คือที่อยู่ดั้งเดิมของเว็บไซต์',
+  'settings.site.shown.where':
+    'ที่อยู่นี้ระบุไว้ในหน้าต่างๆ ของเว็บไซต์ ในหน้าที่แจ้งว่าข้อความไม่ได้ถูกส่ง และในนโยบายความเป็นส่วนตัว ข้อกำหนดการใช้งาน หน้าความช่วยเหลือ และหน้าการลบบัญชี ครบทั้ง 20 ภาษา',
+  'settings.site.shown.storesKeep':
+    'หน้าแอปใน Google Play และ Microsoft Store จะยังคงแสดงที่อยู่ดั้งเดิมจนกว่าคุณจะเปลี่ยนที่นั่นด้วยตัวเอง: {original}',
+  'settings.site.shown.keepReading':
+    'โปรดอ่านกล่องจดหมายดั้งเดิมต่อไปด้วย: ผู้ที่เคยเขียนถึงกล่องจดหมายนั้นอาจเขียนมาอีก และอีเมลแจ้งการเปลี่ยนแปลงที่อยู่เหล่านี้ทุกครั้งจะส่งไปที่นั่น',
+  'settings.site.shown.unreadable':
+    'เซิร์ฟเวอร์อ่านที่อยู่ที่คุณเลือกไว้สำหรับเว็บไซต์ไม่ได้ เว็บไซต์จึงแสดงที่อยู่ดั้งเดิม หากต้องการแสดงที่อยู่ของคุณอีกครั้ง ให้เปลี่ยนที่อยู่ที่นี่',
+  'settings.site.shown.unavailable':
+    'เปลี่ยนที่อยู่ที่ระบุไว้บนเว็บไซต์บนเซิร์ฟเวอร์นี้ไม่ได้: หน้าเว็บของเซิร์ฟเวอร์นี้ไม่มีที่อยู่ดั้งเดิม (ดูคู่มือการดูแลระบบ)',
+  'settings.site.shown.sendingOff':
+    'ที่อยู่ใหม่ต้องใช้รหัสทางอีเมล และยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน") ปุ่ม "กลับไปใช้ที่อยู่ดั้งเดิม" ยังใช้งานได้',
+  'settings.site.shown.otherWaiting':
+    'การเปลี่ยนที่อยู่ของแบบฟอร์ม "ติดต่อเรา" กำลังรอรหัสอยู่ หากต้องการเปลี่ยนที่อยู่ที่ระบุไว้บนเว็บไซต์ โปรดยืนยันหรือยกเลิกการเปลี่ยนแปลงนั้นก่อน',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'การเปลี่ยนที่อยู่ที่ระบุไว้บนเว็บไซต์กำลังรอรหัสอยู่ หากต้องการเปลี่ยนที่อยู่ของแบบฟอร์มนี้ โปรดยืนยันหรือยกเลิกการเปลี่ยนแปลงนั้นก่อน',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'มีการเปลี่ยนแปลงอื่นเปิดอยู่ในการ์ดนี้ โปรดทำให้เสร็จหรือยกเลิกก่อน',
+  'settings.site.shown.change': 'เปลี่ยนที่อยู่ที่ระบุไว้บนเว็บไซต์',
+  'settings.site.shown.formTitle': 'ที่อยู่ใหม่สำหรับเว็บไซต์',
+  'settings.site.shown.hint':
+    'ต้องเป็นที่อยู่ Gmail เท่านั้น และก่อน "@" มีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และจุด ระบบจะส่งรหัสไปที่ที่อยู่นั้น และเว็บไซต์จะแสดงที่อยู่นั้นหลังจากที่คุณพิมพ์รหัสที่นี่แล้วเท่านั้น',
+  'settings.site.shown.formFollows': 'ข้อความจากแบบฟอร์ม "ติดต่อเรา" จะส่งไปที่ที่อยู่ใหม่ด้วย',
+  'settings.site.shown.formStays': 'ข้อความจากแบบฟอร์ม "ติดต่อเรา" จะยังคงส่งไปที่ที่อยู่ที่คุณเลือกไว้สำหรับแบบฟอร์ม: {address}',
+  'settings.site.shown.notGmailName':
+    'ก่อน "@" ที่อยู่ Gmail มีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และจุด โดยไม่มีจุดสองจุดติดกัน และไม่มีจุดที่ต้นหรือท้าย',
+  'settings.site.shown.sameAsNow': 'เว็บไซต์แสดงที่อยู่นี้อยู่แล้ว',
+  'settings.site.shown.codeUntil': 'โปรดพิมพ์รหัสที่นี่ภายในเวลา {time} จนกว่าคุณจะพิมพ์รหัส เว็บไซต์จะยังคงแสดงที่อยู่ด้านบน',
+  'settings.site.shown.changeCancelled': 'ยกเลิกการเปลี่ยนแปลงแล้ว เว็บไซต์ยังคงแสดงที่อยู่ด้านบน',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'เรียบร้อย: ตอนนี้เว็บไซต์แสดงที่อยู่นี้: {address}',
+  'settings.site.shown.changedForm': 'ข้อความจากแบบฟอร์ม "ติดต่อเรา" ก็ส่งไปที่นั่นด้วย',
+  'settings.site.shown.changedFormStays': 'ข้อความจากแบบฟอร์ม "ติดต่อเรา" ยังคงส่งไปที่ที่อยู่ที่คุณเลือกไว้สำหรับแบบฟอร์ม: {address}',
+  'settings.site.shown.checkIt': 'หากต้องการดู ให้เปิดหน้าใดหน้าหนึ่งของเว็บไซต์อีกครั้ง เช่น นโยบายความเป็นส่วนตัว: ที่อยู่ใหม่ระบุไว้ที่นั่น',
+  'settings.site.shown.originalTyped': 'นี่คือที่อยู่ดั้งเดิมของเว็บไซต์ จึงไม่ต้องใช้รหัส: เว็บไซต์จะแสดงที่อยู่นี้อีกครั้ง',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'กลับไปใช้ที่อยู่ดั้งเดิม',
+  'settings.site.shown.backTitle': 'กลับไปใช้ที่อยู่ดั้งเดิมหรือไม่?',
+  'settings.site.shown.backMessage': 'เว็บไซต์จะกลับไปแสดงที่อยู่ดั้งเดิม: {original}',
+  'settings.site.shown.backFormFollows': 'ข้อความจากแบบฟอร์ม "ติดต่อเรา" ก็จะกลับไปส่งที่นั่นด้วย',
+  'settings.site.shown.backDone': 'เรียบร้อย: เว็บไซต์กลับไปแสดงที่อยู่ดั้งเดิมแล้ว: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'โดเมน',
+  'settings.domain.intro':
+    'ที่อยู่ของคุณเองสำหรับเว็บไซต์ เช่น yourpersonaldiary.app แอปและอีเมลจะยังคงใช้ที่อยู่ของเซิร์ฟเวอร์: {host}',
+  'settings.domain.olderServer': 'การเชื่อมต่อโดเมนต้องใช้เซิร์ฟเวอร์เวอร์ชันที่ใหม่กว่า',
+  'settings.domain.notOnFly': 'เซิร์ฟเวอร์นี้ไม่ได้ทำงานบน Fly.io จึงเชื่อมต่อโดเมนจากแอปไม่ได้',
+  'settings.domain.key.missing': 'เซิร์ฟเวอร์ยังไม่มีคีย์โดเมน โปรดสร้างคีย์ด้วยคำสั่งด้านล่าง จากนั้นการ์ดนี้จะแสดงขั้นตอนถัดไปเอง',
+  'settings.domain.key.invalid': 'คีย์โดเมนบนเซิร์ฟเวอร์ไม่ใช่คีย์ Fly.io ที่ถูกต้อง โปรดสร้างคีย์อีกครั้งด้วยคำสั่งด้านล่าง',
+  'settings.domain.key.refused': 'Fly.io ปฏิเสธคีย์โดเมน: คีย์อาจถูกเพิกถอนหรือหมดอายุแล้ว โปรดสร้างคีย์อีกครั้งด้วยคำสั่งด้านล่าง',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'คำสั่งตั้งค่าคีย์โดเมน',
+  'settings.domain.key.copySetup': 'คัดลอกคำสั่งของคีย์โดเมน',
+  'settings.domain.key.hint':
+    'เรียกใช้หนึ่งครั้งใน PowerShell บนคอมพิวเตอร์ของคุณเอง จากนั้นเซิร์ฟเวอร์จะรีสตาร์ตประมาณหนึ่งนาที และการ์ดนี้จะแสดงขั้นตอนถัดไปเอง',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'คำสั่งนี้จะสร้างคีย์ Fly.io จำกัดขอบเขตของคีย์ ตรวจสอบ และเก็บไว้บนเซิร์ฟเวอร์ คีย์นี้อ่านแอปได้ และเพิ่ม ตรวจสอบ และลบใบรับรองความปลอดภัยของแอปได้ ตามการทดสอบที่ Fly.io คีย์นี้เปลี่ยนแปลงสิ่งอื่นไม่ได้ ผู้ที่ได้คีย์นี้ไปอาจลบใบรับรองของโดเมนคุณ (จากนั้นโดเมนจะใช้งานไม่ได้จนกว่าจะเชื่อมต่ออีกครั้ง) หรือเพิ่มใบรับรองสำหรับชื่ออื่น: สิบใบแรกในบัญชี Fly.io ของคุณไม่มีค่าใช้จ่าย ใบต่อไปแต่ละใบมีค่าใช้จ่าย 0.10 ดอลลาร์สหรัฐต่อเดือน และใบรับรองแบบ wildcard 1 ดอลลาร์สหรัฐต่อเดือน โดยไม่จำกัดจำนวน',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'คีย์โดเมนพร้อมแล้ว',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'การเชื่อมต่อโดเมน',
+  'settings.domain.before':
+    'ก่อนอื่นให้ซื้อโดเมนที่ Cloudflare (Domain Registration) และตรวจสอบที่นั่นว่าเปิดการต่ออายุอัตโนมัติไว้ จากนั้นพิมพ์ชื่อโดเมนที่นี่',
+  'settings.domain.name': 'ชื่อโดเมน',
+  'settings.domain.nameHint': 'ไม่ต้องมี https:// และไม่ต้องมี www เช่น yourpersonaldiary.app',
+  'settings.domain.www': 'รวมชื่อที่มี www นำหน้าด้วย',
+  'settings.domain.connect': 'เชื่อมต่อโดเมน',
+  'settings.domain.error.empty': 'โปรดพิมพ์ชื่อโดเมน',
+  'settings.domain.error.latinOnly': 'ชื่อโดเมนมีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข จุด และขีดกลางเท่านั้น โปรดตรวจสอบว่าแป้นพิมพ์เป็นภาษาอังกฤษ',
+  'settings.domain.error.bad': 'นี่ไม่ใช่ชื่อโดเมนที่ถูกต้อง โปรดเทียบกับชื่อที่คุณซื้อ',
+  'settings.domain.error.oneWord': 'ชื่อโดเมนมีอย่างน้อยสองส่วนโดยมีจุดคั่นกลาง เช่น yourpersonaldiary.app',
+  'settings.domain.error.ip': 'โปรดพิมพ์ชื่อโดเมน ไม่ใช่ที่อยู่แบบตัวเลข',
+  'settings.domain.error.ours': 'ชื่อนี้เป็นของเซิร์ฟเวอร์อยู่แล้ว หรือไม่สามารถซื้อได้ โปรดพิมพ์โดเมนที่คุณซื้อ',
+  'settings.domain.error.wildcard': 'เชื่อมต่อชื่อที่มี * ที่นี่ไม่ได้ โปรดพิมพ์ตัวโดเมนเอง',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'ใช้เฉพาะชื่อโดเมน: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'ตอนนี้ Fly.io รู้จักโดเมนของคุณแล้ว ขั้นต่อไป ให้เพิ่มระเบียนด้านล่างที่ Cloudflare',
+  'settings.domain.wwwFailed': 'Fly.io ยังไม่รับชื่อที่มี www หากต้องการลองอีกครั้ง ให้เลือก "ตรวจสอบตอนนี้" ในอีกไม่กี่นาที',
+  'settings.domain.step1Title': 'ขั้นตอนที่ 1: เพิ่มระเบียนเหล่านี้ที่ Cloudflare',
+  'settings.domain.step1Intro':
+    'ใน Cloudflare ให้เปิดโดเมนของคุณ แล้วเปิด DNS แล้วเปิด Records สำหรับแต่ละระเบียนด้านล่าง ให้เลือก "Add record" กรอกทุกช่องตามที่แสดงที่นี่ - ที่ Proxy status ต้องเป็น DNS only - แล้วเลือก Save ทุกค่ามีปุ่มคัดลอกของตัวเอง',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io ยังไม่ได้ให้ระเบียน การ์ดจะถามอีกครั้งเองและแสดงระเบียนที่นี่',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'ระเบียนที่ {n} จาก {count}',
+  'settings.domain.record.type': 'ประเภท (Type)',
+  'settings.domain.record.name': 'ชื่อ (Name)',
+  'settings.domain.record.apex': '@ หมายถึงตัวโดเมนเอง: พิมพ์ @ ตามนั้นเลย',
+  'settings.domain.record.ipv4': 'ที่อยู่ IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'ที่อยู่ IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'ปลายทาง (Target)',
+  'settings.domain.record.copyName': 'คัดลอกชื่อของระเบียนที่ {n}',
+  'settings.domain.record.copyValue': 'คัดลอกค่าของระเบียนที่ {n}',
+  'settings.domain.record.proxy': 'สถานะพร็อกซี (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'โปรดตรวจสอบในทุกระเบียนว่า Proxy status เป็น DNS only ไม่ใช่ Proxied',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'คัดลอกระเบียนเป็นไฟล์โซน (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'ขั้นตอนที่ 2: รอใบรับรองความปลอดภัย',
+  'settings.domain.step2Intro':
+    'หลังจากบันทึกระเบียนแล้ว ให้เลือก "ตรวจสอบตอนนี้" การได้รับใบรับรองมักใช้เวลาไม่กี่นาที ขณะที่การ์ดนี้เปิดอยู่ การ์ดจะติดตามใบรับรองเองและแจ้งทุกการเปลี่ยนแปลง',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'กำลังรอระเบียน หลังจากบันทึกระเบียนแล้ว ให้เลือก "ตรวจสอบตอนนี้"',
+  'settings.domain.state.proxied':
+    'ชื่อนี้ยังไม่ชี้ไปที่เซิร์ฟเวอร์ ใน Cloudflare ให้ตั้ง Proxy status ของทุกระเบียนของชื่อนี้เป็น DNS only ไม่ใช่ Proxied และเทียบค่าของระเบียนกับค่าที่แสดงที่นี่',
+  'settings.domain.state.wrongAddress': 'ชื่อนี้ชี้ไปที่ที่อยู่อื่น โปรดเทียบทุกระเบียนของชื่อนี้กับค่าที่แสดงที่นี่',
+  'settings.domain.state.missingAaaa': 'ไม่มีระเบียน AAAA ซึ่ง Fly.io ต้องใช้เพื่อดูว่าโดเมนเป็นของคุณ',
+  'settings.domain.state.issuing': 'ระเบียนถูกต้องแล้ว Fly.io กำลังขอใบรับรองความปลอดภัย ซึ่งมักใช้เวลาไม่กี่นาที',
+  'settings.domain.state.ready': 'พร้อมแล้ว: ชื่อนี้ใช้งานกับ HTTPS ได้',
+  'settings.domain.state.rateLimited': "Let's Encrypt ซึ่งเป็นผู้ออกใบรับรอง ขอให้รอจนถึง {time} คุณไม่ต้องทำอะไร: Fly.io จะลองอีกครั้งเอง",
+  'settings.domain.state.stalled':
+    'ขั้นตอนนี้ใช้เวลานานกว่าปกติ โปรดตรวจสอบระเบียนที่ Cloudflare และตรวจสอบว่า Proxy status ของระเบียนเป็น DNS only หากพรุ่งนี้ยังไม่พร้อม โปรดดูคู่มือการดูแลระบบ',
+  'settings.domain.state.caa': "ระเบียน CAA ที่ Cloudflare ไม่อนุญาต Let's Encrypt โปรดลบระเบียนนั้น หรือเพิ่ม letsencrypt.org ลงในระเบียน",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io รายงานปัญหาเกี่ยวกับชื่อนี้ ถ้อยคำของ Fly.io เองซึ่งเป็นภาษาอังกฤษแสดงต่อจากนี้',
+  'settings.domain.state.notApex':
+    'ชื่อนี้เป็นส่วนหนึ่งของโดเมนที่ใหญ่กว่า ระเบียนของชื่อนี้จึงต้องใช้ชื่ออื่นที่ไม่ใช่ @ การ์ดนี้เชื่อมต่อได้เฉพาะโดเมนทั้งโดเมนเท่านั้น: โปรดนำชื่อนี้ออก แล้วพิมพ์โดเมนที่คุณซื้อ',
+  'settings.domain.state.notAtFly': 'Fly.io ไม่รู้จักชื่อนี้ หากต้องการเพิ่มอีกครั้ง ให้เลือก "ตรวจสอบตอนนี้"',
+  'settings.domain.checkedAt': 'ตรวจสอบล่าสุด: {time}',
+  'settings.domain.checkNow': 'ตรวจสอบตอนนี้',
+  // Announced (politely)
+  'settings.domain.checkWait': 'ถาม Fly.io เกี่ยวกับโดเมนนี้อีกครั้งได้ตั้งแต่ {time}',
+  'settings.domain.noChange': 'ตรวจสอบแล้ว: ไม่มีอะไรเปลี่ยนแปลง',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'โดเมนของคุณใช้งานได้: {address}',
+  'settings.domain.copyAddress': 'คัดลอกที่อยู่',
+  'settings.domain.reached': 'มีการเข้าชมผ่านโดเมนของคุณมาถึงเซิร์ฟเวอร์เมื่อ {time}',
+  'settings.domain.rootNote': 'ที่อยู่นี้เปิดเว็บไซต์ แอปและอีเมลจะยังคงใช้ที่อยู่ของเซิร์ฟเวอร์',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'นำโดเมนออก',
+  'settings.domain.removeTitle': 'นำโดเมนออกหรือไม่?',
+  'settings.domain.removeMessage': 'เซิร์ฟเวอร์จะหยุดตอบที่โดเมนนี้ และใบรับรองของโดเมนที่ Fly.io จะถูกลบ: {domain}',
+  'settings.domain.removeNote':
+    'โดเมนยังคงเป็นของคุณที่ Cloudflare การเชื่อมต่อชื่อเดิมเกินห้าครั้งในหนึ่งสัปดาห์อาจทำให้ใบรับรองของชื่อนั้นล่าช้าหลายวัน',
+  'settings.domain.removeConfirm': 'นำออก',
+  'settings.domain.removed':
+    'เรียบร้อย: นำโดเมนออกแล้ว ตอนนี้โปรดลบระเบียนของโดเมนที่ Cloudflare (DNS > Records) เพื่อไม่ให้ชื่อนี้พาไปยังที่อยู่ที่เซิร์ฟเวอร์ไม่มีแล้วในภายหลัง',
+  'settings.domain.removedFlyKept':
+    'เรียบร้อย: เซิร์ฟเวอร์ไม่ตอบที่โดเมนนี้แล้ว ติดต่อ Fly.io เพื่อลบใบรับรองของโดเมนไม่ได้ ใบรับรองเหล่านี้ไม่มีค่าใช้จ่าย และลบภายหลังได้ในแดชบอร์ดของ Fly.io ตอนนี้โปรดลบระเบียนของโดเมนที่ Cloudflare (DNS > Records) เพื่อไม่ให้ชื่อนี้พาไปยังที่อยู่ที่เซิร์ฟเวอร์ไม่มีแล้วในภายหลัง',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'ขณะนี้เซิร์ฟเวอร์ไม่ตอบ การ์ดจะถามต่อไปเรื่อยๆ',
+  'settings.domain.flyUnavailable': 'Fly.io ไม่ตอบ สถานะด้านล่างจึงอาจไม่เป็นปัจจุบัน การ์ดจะถามต่อไปเรื่อยๆ',
+  'settings.domain.flyChanged':
+    'Fly.io ตอบกลับในรูปแบบที่เซิร์ฟเวอร์นี้ไม่รู้จัก การ์ดจึงเพิ่มหรือลบใบรับรองไม่ได้ในตอนนี้ โดเมนที่ใช้งานได้จะยังใช้งานได้ต่อไป (ดูคู่มือการดูแลระบบ)',
 };
 export default messages;

@@ -3,6 +3,8 @@
  * (left-to-right inside right-to-left pages, wrapping at phone width), the passphrase warning, and the
  * disk size with the steps of a change. "Website" card (SiteSection.tsx, classes "server-card site-card"):
  * the "Contact us" form's address with its forms, and the files of the Downloads page with the upload form.
+ * "Domain" card (DomainSection.tsx, classes "server-card domain-card"): the records to add at Cloudflare and
+ * the state of each name (at the end of this file).
  * State is told by text and icon, never by colour alone.
  */
 
@@ -284,4 +286,112 @@
 
 .server-card__update-state--on {
   font-weight: 600;
+}
+
+/*
+ * "Domain" card (DomainSection.tsx). The trouble lines at the top sit in the card's one live region, which is always
+ * in the page (a line that comes is then said) but takes no room while it is empty: hidden the way .visually-hidden
+ * hides, never with display: none, so it stays a live region.
+ */
+.domain-card__trouble:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.domain-card__trouble > p {
+  margin: 0;
+}
+
+/* A domain, a record's name or value, an address: left to right, wrapping anywhere at phone width. */
+.domain-card__value {
+  overflow-wrap: anywhere;
+}
+
+.domain-card__records,
+.domain-card__names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* One record to add at Cloudflare: a framed group, its fields in the order of Cloudflare's form. */
+.domain-card__record {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.domain-card__record h4 {
+  margin: 0 0 var(--space-2);
+}
+
+.domain-card__fields {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.domain-card__fields dt {
+  font-weight: 600;
+}
+
+/* The value and its Copy button: the button goes under the value when the line is too short. */
+.domain-card__fields dd {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.domain-card__name {
+  min-width: 0;
+}
+
+/* The state of a name is its sentence, on its own line; the mark before the name only repeats it. */
+.domain-card__state,
+.domain-card__fly-text {
+  margin: var(--space-1) 0 0;
+}
+
+.domain-card__mark {
+  display: inline-block;
+  min-inline-size: 1.5em;
+  font-weight: 700;
+}
+
+.domain-card__name--ready .domain-card__mark {
+  color: var(--color-success);
+}
+
+.domain-card__works {
+  font-weight: 600;
+}
+
+/* On a phone each field of a record goes under its label. */
+@media (max-width: 30rem) {
+  .domain-card__fields {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .domain-card__fields dd {
+    margin-block-end: var(--space-2);
+  }
+}
+
+@media (forced-colors: active) {
+  .domain-card__record {
+    border: 1px solid CanvasText;
+  }
 }

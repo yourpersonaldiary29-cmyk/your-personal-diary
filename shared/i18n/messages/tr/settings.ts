@@ -143,11 +143,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Hesabınız bu bilgisayardaki uzaktan erişimin ve parola sıfırlama e-postasının sahibidir. Silindiğinde ikisi de kapatılır ve ayarları (DuckDNS adresi ve belirteci, sertifika, gönderen hesap ve uygulama şifresi) silinir; kalan hesaplardan en eskisi bunların sahibi olur ve onları yeniden kurabilir.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'Hesabınız günlük sunucusunun sahibidir. Silindiğinde tüm hesaplar için parola sıfırlama e-postaları ve web sitesindeki "Bize ulaşın" formunun mesajları durur; e-posta ayarları (gönderen hesap ve uygulama şifresi) ve form için seçtiğiniz adres silinir. Başka hiçbir hesap sahip olmaz; bu yüzden kimse "Web sitesi" ve "Sunucu" kartlarını açamaz ve sunucu arşivi hazırlayamaz. Yeniden hesap oluşturursanız yeni hesabınız yeni bir hesap kimliği alır ve sunucudaki DIARY_OWNER_ID değerinin yeniden bu kimliğe ayarlanması gerekir.',
+    'Hesabınız günlük sunucusunun sahibidir. Silindiğinde tüm hesaplar için parola sıfırlama e-postaları ve web sitesindeki "Bize ulaşın" formunun mesajları durur; e-posta ayarları (gönderen hesap ve uygulama şifresi) ve web sitesi için seçtiğiniz adresler silinir, web sitesi de yeniden orijinal adresini gösterir. Bağlı bir alan adı çalışmaya devam eder. Başka hiçbir hesap sunucunun sahibi olmaz; bu yüzden kimse "Sahip ayarları" sayfasını açamaz ve sunucu arşivi hazırlayamaz. Yeniden hesap oluşturursanız yeni hesabınız yeni bir hesap kimliği alır ve sunucudaki DIARY_OWNER_ID değerinin yeniden bu kimliğe ayarlanması gerekir.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Tanılama',
@@ -385,6 +387,14 @@ const messages: Record<string, string> = {
     'Biri parolasını unuttuğunda günlük, yeni bir parola seçmesi için ona e-postayla bir bağlantı ve bir kod gönderir. Bunun için günlüğün, gönderim yapacağı bir e-posta hesabına ihtiyacı vardır; örneğin günlük için oluşturduğunuz Gmail adresi.',
   'settings.mail.ownerNote':
     'Bu ayarları yalnızca sizin hesabınız görüntüleyebilir veya değiştirebilir. Bu bilgisayardaki diğer hesaplar bu kartı görmez.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'Buradaki her değişiklik, hesap adresinize ve web sitesinin orijinal adresine e-postayla bildirilir. Bu sunucuda e-posta yalnızca Gmail üzerinden ve yalnızca web sitesinin orijinal adresinden gönderilir: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'Bu sunucuda e-posta yalnızca Gmail üzerinden gönderilir. Buradaki her değişiklik hesap adresinize e-postayla bildirilir.',
   'settings.mail.setupOwnerNote':
     'Bu ayarları kaydeden hesap, bu bilgisayarda onları görüntüleyebilen veya değiştirebilen tek hesap olur.',
   'settings.mail.switchLabel': 'Parola sıfırlama e-postaları gönder',
@@ -440,7 +450,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Test e-postası gönder',
   'settings.mail.testHint': 'Kendi adresinize kısa bir e-posta gönderir: {email}.',
   'settings.mail.testNoEmail':
-    'Hesabınızın henüz bir e-posta adresi yok. Test e-postasını almak için "Hesap" kartından bir adres ekleyin.',
+    'Hesabınızın henüz bir e-posta adresi yok. Test e-postasını almak için Ayarlar > Hesap bölümünden bir adres ekleyin.',
   'settings.mail.testSent':
     'Test e-postası gönderildi: {email}. Gelen kutusunu (ve istenmeyen posta klasörünü) kontrol edin.',
   'settings.mail.testFailed': 'Test e-postası gönderilemedi. {message}',
@@ -587,7 +597,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'Bir dosya yayımlandığında veya kaldırıldığında e-posta gönderilmez: e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı).',
   'settings.server.downloads.emailNoAddress':
-    'Bir dosya yayımlandığında veya kaldırıldığında e-posta gönderilmez: hesabınızda e-posta adresi yok (Hesap kartı).',
+    'Bir dosya yayımlandığında veya kaldırıldığında e-posta gönderilmez: hesabınızda e-posta adresi yok (Ayarlar > Hesap).',
   'settings.server.downloads.publishTitle': 'Yeni sürüm yayımla',
   'settings.server.downloads.publishIntro':
     'Sunucu dosyaya herkese açık adını verir ve İndirmeler sayfası onu sunmadan önce dosyanın gerçekten seçilen sistem için bir kurulum dosyası olduğunu denetler.',
@@ -612,7 +622,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Aynı anda sayfadan kaldırılanlar: {versions}.',
   'settings.server.email.sent': 'Bununla ilgili hesap adresinize bir e-posta gönderildi.',
   'settings.server.email.notConfigured': 'Bununla ilgili e-posta gönderilmedi: e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı).',
-  'settings.server.email.noAddress': 'Bununla ilgili e-posta gönderilmedi: hesabınızda e-posta adresi yok (Hesap kartı).',
+  'settings.server.email.noAddress': 'Bununla ilgili e-posta gönderilmedi: hesabınızda e-posta adresi yok (Ayarlar > Hesap).',
   'settings.server.email.failed': 'Bununla ilgili e-posta gönderilemedi.',
   'settings.server.diskSize.title': 'Disk boyutu',
   'settings.server.diskSize.intro':
@@ -694,17 +704,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Bu sürüm, sunucunun kendi sürümünden ({version}) daha yeni. Henüz kimsede yok.',
   'settings.server.update.tooOld': 'Burada ayarlanabilecek en eski sürüm {version}.',
   'settings.server.update.emailNotConfigured': 'Bir kural değiştirildiğinde e-posta gönderilmez: e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı).',
-  'settings.server.update.emailNoAddress': 'Bir kural değiştirildiğinde e-posta gönderilmez: hesabınızda e-posta adresi yok (Hesap kartı).',
+  'settings.server.update.emailNoAddress': 'Bir kural değiştirildiğinde e-posta gönderilmez: hesabınızda e-posta adresi yok (Ayarlar > Hesap).',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -715,7 +728,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'İndirmeler sayfasının dosyaları artık "Web sitesi" kartında.',
   'settings.site.title': 'Web sitesi',
   'settings.site.intro':
-    'Your Personal Diary web sitesi: "Bize ulaşın" formunun mesajlarının geldiği adres ve İndirmeler sayfasının dosyaları. Bu kartı yalnızca sitenin sahibi olarak siz görürsünüz.',
+    'Your Personal Diary web sitesi: sitede yazan e-posta adresi, "Bize ulaşın" formunun mesajlarının geldiği adres ve İndirmeler sayfasının dosyaları. Bu kartı yalnızca sitenin sahibi olarak siz görürsünüz.',
   'settings.site.refreshed': 'Web sitesinin bilgileri güncellendi.',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': '"Bize ulaşın" formu',
@@ -727,7 +740,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'Seçtiğiniz adres sunucuda okunamadı, bu yüzden bu formun mesajları web sitesinde yazan adrese gidiyor. Kendi adresinizi yeniden kullanmak için adresi burada değiştirin.',
   'settings.site.contact.onlyFormNow':
-    'Oraya yalnızca bu formun mesajları gider. Web sitesi, gizlilik politikası, kullanım koşulları ve mağaza sayfaları hâlâ web sitesinde yazan adresi gösteriyor: {published}',
+    'Oraya yalnızca bu formun mesajları gider. Web sitesi, gizlilik politikası ve kullanım koşulları hâlâ web sitesinde yazan adresi gösteriyor: {published}',
   'settings.site.contact.keepReading':
     'O adrese doğrudan yazanların mesajları - örneğin bir hesabı silmek için ya da gizlilikle ilgili bir soruyla - hâlâ oraya ulaşıyor, bu yüzden o posta kutusunu da okumaya devam edin.',
   'settings.site.contact.sendingOff':
@@ -736,12 +749,12 @@ const messages: Record<string, string> = {
     'Form bu sunucuda kapalı: mesaj gönderen herkes, mesajın gönderilmediğini söyleyen bir sayfa görür ve hiçbir şey gönderilmez. Form ancak sunucunun kendisinde yeniden açılır (DIARY_CONTACT_FORM; işletim kılavuzuna bakın).',
   'settings.site.contact.olderServer': 'Bu formun adresini değiştirmek için sunucunun daha yeni bir sürümü gerekir.',
   'settings.site.contact.noAddress':
-    'Hesabınızda e-posta adresi yok (Hesap kartı), bu yüzden bir değişiklikle ilgili e-posta yalnızca web sitesinde yazan adrese gider.',
+    'Hesabınızda e-posta adresi yok (Ayarlar > Hesap), bu yüzden bir değişiklikle ilgili e-posta yalnızca web sitesinin orijinal adresine gider.',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'Adresi değiştir',
+  'settings.site.contact.change': 'Formun adresini değiştir',
   'settings.site.contact.formTitle': 'Form için yeni bir adres',
   'settings.site.contact.onlyFormNew':
-    'Yeni adrese yalnızca bu formun mesajları gidecek. Web sitesi, gizlilik politikası, kullanım koşulları ve mağaza sayfaları web sitesinde yazan adresi göstermeye devam eder: {published}',
+    'Yeni adrese yalnızca bu formun mesajları gidecek. Web sitesi, gizlilik politikası ve kullanım koşulları web sitesinde yazan adresi göstermeye devam eder: {published}',
   'settings.site.contact.newAddress': 'Yeni adres',
   'settings.site.contact.newAddressHint':
     'Yalnızca bir Gmail adresi (@gmail.com ile biten). Bu adrese bir kod gönderilir ve mesajlar oraya ancak kodu buraya yazdıktan sonra gelmeye başlar.',
@@ -753,10 +766,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     'Bir e-posta adresinde yalnızca İngilizce harfler, rakamlar ve birkaç işaret bulunur. Klavyenin İngilizce olarak ayarlı olduğunu ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanmadığınızı kontrol edin.',
   'settings.site.contact.notGmail':
-    'Burada yalnızca bir Gmail adresi kullanılabilir: gizlilik politikası bu formun mesajlarının bir Gmail posta kutusuna gittiğini söylüyor. Başka bir sağlayıcı için önce gizlilik politikasının web sitesinin yeni bir sürümünde değiştirilmesi gerekir.',
+    'Burada yalnızca bir Gmail adresi kullanılabilir: gizlilik politikası web sitesinin posta kutusunun bir Gmail posta kutusu olduğunu söylüyor. Başka bir sağlayıcı için önce gizlilik politikasının web sitesinin yeni bir sürümünde değiştirilmesi gerekir.',
   'settings.site.contact.sameAsNow': 'Bu formun mesajları zaten bu adrese geliyor.',
   'settings.site.contact.noticeHint':
-    'Her değişiklikten sonra, bununla ilgili bir e-posta hesap adresinize ve web sitesinde yazan adrese gönderilir.',
+    'Her değişiklikten sonra, bununla ilgili bir e-posta hesap adresinize ve web sitesinin orijinal adresine gönderilir.',
   'settings.site.contact.sendCode': 'Yeni adrese kod gönder',
   'settings.site.contact.cancelled': 'Hiçbir değişiklik yapılmadı.',
   'settings.site.contact.codeFailed': 'Kod gönderilemedi, bu yüzden hiçbir şey değişmedi. {message}',
@@ -767,23 +780,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     'Birkaç dakika sonra e-posta gelmedi mi? İstenmeyen posta klasörüne de bakın. Adres yanlışsa "Değişikliği iptal et"i seçin ve yeniden başlayın.',
   'settings.site.contact.pendingNotYou':
-    'Bu değişikliği siz istemediniz mi? "Değişikliği iptal et"i seçin ve parolanızı değiştirin (Hesap kartı).',
+    'Bu değişikliği siz istemediniz mi? "Değişikliği iptal et"i seçin ve parolanızı değiştirin (Ayarlar > Hesap).',
   'settings.site.contact.resend': 'Kodu yeniden gönder',
   'settings.site.contact.resent': 'Aynı kod yeniden gönderildi. Şu saate kadar geçerli: {time}.',
   'settings.site.contact.cancelChange': 'Değişikliği iptal et',
   'settings.site.contact.changeCancelled': 'Değişiklik iptal edildi. Mesajlar yukarıdaki adrese gelmeye devam ediyor.',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'Tamamlandı: bu formun mesajları artık şu adrese geliyor: {address}.',
   'settings.site.contact.checkIt': 'Çalıştığını görmek için web sitesindeki "Bize ulaşın" formuyla kendinize bir mesaj gönderin.',
   'settings.site.contact.publishedTyped':
     'Bu, web sitesinde yazan adres, bu yüzden kod gerekmedi: bu formun mesajları yeniden oraya geliyor.',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'Web sitesinde yazan adrese dön',
-  'settings.site.contact.backTitle': 'Web sitesinde yazan adrese dönülsün mü?',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Formu web sitesinde yazan adrese geri döndür',
+  'settings.site.contact.backTitle': 'Form web sitesinde yazan adrese geri döndürülsün mü?',
   'settings.site.contact.backMessage': 'Bu formun mesajları yeniden web sitesinde yazan adrese gelecek: {published}',
   'settings.site.contact.backConfirm': 'Geri dön',
   'settings.site.contact.backDone': 'Tamamlandı: bu formun mesajları yeniden web sitesinde yazan adrese geliyor: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'Günlük sunucusunun ve web sitesinin ayarları. Bu sayfayı yalnızca sahibi olarak siz görürsünüz.',
+  'settings.owner.loadFailed': 'Günlük sunucusunun bilgileri okunamadı.',
+  'settings.owner.notOwnerNow':
+    'Günlük sunucusu şu anda bu hesabı sahibi olarak görmüyor, bu yüzden burada gösterilecek bir şey yok. Sahip, sunucunun kendisinde belirlenir (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    '"Parola sıfırlama e-postası", "Web sitesi", "Alan adı" ve "Sunucu" kartları, yalnızca sizin gördüğünüz "Sahip ayarları" sayfasındadır. Bu sayfa menüde "Ayarlar"ın hemen ardından gelir.',
+  'settings.ownerPointer.open': 'Sahip ayarlarını aç',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'Web sitesinde yazan adres',
+  'settings.site.shown.now': 'Web sitesi şu adresi gösteriyor: {published}',
+  'settings.site.shown.isOriginal': 'Bu, web sitesinin orijinal adresi.',
+  'settings.site.shown.where':
+    'Bu adres web sitesinin sayfalarında, bir mesajın gönderilmediğini söyleyen sayfada, ayrıca gizlilik politikasında, kullanım koşullarında, destek sayfasında ve hesap silme sayfasında, 20 dilin hepsinde yazar.',
+  'settings.site.shown.storesKeep':
+    'Google Play ve Microsoft Store’daki uygulama sayfaları, siz orada adresi kendiniz değiştirene kadar orijinal adresi göstermeye devam eder: {original}',
+  'settings.site.shown.keepReading':
+    'Orijinal posta kutusunu da okumaya devam edin: daha önce oraya yazanlar yeniden yazabilir ve bu adreslerin her değişikliğiyle ilgili bir e-posta oraya gider.',
+  'settings.site.shown.unreadable':
+    'Web sitesi için seçtiğiniz adres sunucuda okunamadı, bu yüzden web sitesi orijinal adresini gösteriyor. Kendi adresinizi yeniden göstermek için adresi burada değiştirin.',
+  'settings.site.shown.unavailable':
+    'Web sitesinde yazan adres bu sunucuda değiştirilemez: sitenin sayfalarında orijinal adres yok (işletim kılavuzuna bakın).',
+  'settings.site.shown.sendingOff':
+    'Yeni bir adres için e-postayla kod gerekir ve e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı). "Orijinal adrese dön" yine de çalışır.',
+  'settings.site.shown.otherWaiting':
+    '"Bize ulaşın" formunun adresiyle ilgili bir değişiklik kodunu bekliyor. Web sitesinde yazan adresi değiştirmek için önce o değişikliği onaylayın veya iptal edin.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'Web sitesinde yazan adresle ilgili bir değişiklik kodunu bekliyor. Bu formun adresini değiştirmek için önce o değişikliği onaylayın veya iptal edin.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'Bu kartta başka bir değişiklik açık. Önce onu tamamlayın veya iptal edin.',
+  'settings.site.shown.change': 'Web sitesinde yazan adresi değiştir',
+  'settings.site.shown.formTitle': 'Web sitesi için yeni bir adres',
+  'settings.site.shown.hint':
+    'Yalnızca bir Gmail adresi; "@" işaretinden önce yalnızca İngilizce harfler, rakamlar ve noktalar bulunur. Bu adrese bir kod gönderilir ve web sitesi adresi ancak kodu buraya yazdıktan sonra gösterir.',
+  'settings.site.shown.formFollows': '"Bize ulaşın" formunun mesajları da yeni adrese gelecek.',
+  'settings.site.shown.formStays': '"Bize ulaşın" formunun mesajları, form için seçtiğiniz adrese gelmeye devam eder: {address}',
+  'settings.site.shown.notGmailName':
+    '"@" işaretinden önce bir Gmail adresinde yalnızca İngilizce harfler, rakamlar ve noktalar bulunur; art arda iki nokta, başta veya sonda nokta olamaz.',
+  'settings.site.shown.sameAsNow': 'Web sitesi zaten bu adresi gösteriyor.',
+  'settings.site.shown.codeUntil': 'Kodu şu saate kadar buraya yazın: {time}. Siz yazana kadar web sitesi yukarıdaki adresi göstermeye devam eder.',
+  'settings.site.shown.changeCancelled': 'Değişiklik iptal edildi. Web sitesi yukarıdaki adresi göstermeye devam ediyor.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Tamamlandı: web sitesi artık şu adresi gösteriyor: {address}',
+  'settings.site.shown.changedForm': '"Bize ulaşın" formunun mesajları da oraya geliyor.',
+  'settings.site.shown.changedFormStays': '"Bize ulaşın" formunun mesajları hâlâ form için seçtiğiniz adrese geliyor: {address}',
+  'settings.site.shown.checkIt': 'Görmek için web sitesinin bir sayfasını, örneğin gizlilik politikasını yeniden açın: yeni adres orada yazıyor.',
+  'settings.site.shown.originalTyped': 'Bu, web sitesinin orijinal adresi, bu yüzden kod gerekmedi: web sitesi bu adresi yeniden gösteriyor.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Orijinal adrese dön',
+  'settings.site.shown.backTitle': 'Orijinal adrese dönülsün mü?',
+  'settings.site.shown.backMessage': 'Web sitesi yeniden orijinal adresini gösterecek: {original}',
+  'settings.site.shown.backFormFollows': '"Bize ulaşın" formunun mesajları da yeniden oraya gelecek.',
+  'settings.site.shown.backDone': 'Tamamlandı: web sitesi yeniden orijinal adresini gösteriyor: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Alan adı',
+  'settings.domain.intro':
+    'Web sitesi için size ait bir adres, örneğin yourpersonaldiary.app. Uygulamalar ve e-postalar sunucunun adresini kullanmaya devam eder: {host}',
+  'settings.domain.olderServer': 'Alan adı bağlamak için sunucunun daha yeni bir sürümü gerekir.',
+  'settings.domain.notOnFly': 'Bu sunucu Fly.io’da çalışmıyor, bu yüzden uygulamadan alan adı bağlanamaz.',
+  'settings.domain.key.missing': 'Sunucunun henüz bir alan adı anahtarı yok. Anahtarı aşağıdaki satırla oluşturun; ardından bu kart bir sonraki adımı kendiliğinden gösterir.',
+  'settings.domain.key.invalid': 'Sunucudaki alan adı anahtarı geçerli bir Fly.io anahtarı değil. Anahtarı aşağıdaki satırla yeniden oluşturun.',
+  'settings.domain.key.refused': 'Fly.io alan adı anahtarını reddetti: anahtar iptal edilmiş veya süresi dolmuş olabilir. Anahtarı aşağıdaki satırla yeniden oluşturun.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'Alan adı anahtarı için kurulum satırı',
+  'settings.domain.key.copySetup': 'Alan adı anahtarı satırını kopyala',
+  'settings.domain.key.hint':
+    'Bunu kendi bilgisayarınızda PowerShell’de bir kez çalıştırın. Ardından sunucu yaklaşık bir dakikalığına yeniden başlar ve bu kart bir sonraki adımı kendiliğinden gösterir.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'Satır bir Fly.io anahtarı oluşturur, sınırlar, denetler ve sunucuda saklar. Anahtar uygulamayı okuyabilir ve uygulamanın güvenlik sertifikalarını ekleyebilir, denetleyebilir ve silebilir; Fly.io’daki testlere göre başka hiçbir şeyi değiştiremez. Onu ele geçiren biri alan adınızın sertifikalarını silebilir (alan adı yeniden bağlanana kadar çalışmaz) veya başka adlar için sertifika ekleyebilir: Fly.io hesabınızdaki ilk on sertifika ücretsizdir; sonraki her biri ayda 0,10 ABD doları, joker karakterli (wildcard) bir sertifika ise ayda 1 ABD doları tutar ve sayılarında bir sınır yoktur.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'Alan adı anahtarı hazır.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Alan adı bağlama',
+  'settings.domain.before':
+    'Önce alan adını Cloudflare’den (Domain Registration) satın alın ve orada otomatik yenilemenin açık olduğunu kontrol edin. Sonra alan adını buraya yazın.',
+  'settings.domain.name': 'Alan adınız',
+  'settings.domain.nameHint': 'https:// ve www olmadan, örneğin yourpersonaldiary.app',
+  'settings.domain.www': 'Başında www olan hâliyle de',
+  'settings.domain.connect': 'Alan adını bağla',
+  'settings.domain.error.empty': 'Alan adını yazın.',
+  'settings.domain.error.latinOnly': 'Bir alan adında yalnızca İngilizce harfler, rakamlar, noktalar ve kısa çizgiler bulunur. Klavyenin İngilizce olarak ayarlı olduğunu ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanmadığınızı kontrol edin.',
+  'settings.domain.error.bad': 'Bu geçerli bir alan adı değil. Satın aldığınız adla karşılaştırın.',
+  'settings.domain.error.oneWord': 'Bir alan adı, aralarında nokta bulunan en az iki bölümden oluşur, örneğin yourpersonaldiary.app',
+  'settings.domain.error.ip': 'Sayısal bir adres değil, alan adını yazın.',
+  'settings.domain.error.ours': 'Bu ad zaten sunucuya ait veya satın alınamaz. Satın aldığınız alan adını yazın.',
+  'settings.domain.error.wildcard': '* içeren bir ad burada bağlanamaz. Alan adının kendisini yazın.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Yalnızca alan adı kullanılıyor: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io artık alan adınızı tanıyor. Sıradaki adım: aşağıdaki kayıtları Cloudflare’de ekleyin.',
+  'settings.domain.wwwFailed': 'Fly.io başında www olan adı henüz kabul etmedi. Yeniden denemek için birkaç dakika sonra "Şimdi kontrol et"i seçin.',
+  'settings.domain.step1Title': '1. adım: bu kayıtları Cloudflare’de ekleyin',
+  'settings.domain.step1Intro':
+    'Cloudflare’de alan adınızı açın, sonra DNS bölümüne, ardından Records bölümüne gidin. Aşağıdaki her kayıt için "Add record" düğmesini seçin, her alanı burada gösterildiği gibi doldurun - Proxy status DNS only olmalıdır - ve Save düğmesini seçin. Her değerin kendi kopyalama düğmesi vardır.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io kayıtları henüz vermedi. Kart kendiliğinden yeniden soracak ve kayıtları burada gösterecek.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'Kayıt {n} / {count}',
+  'settings.domain.record.type': 'Tür (Type)',
+  'settings.domain.record.name': 'Ad (Name)',
+  'settings.domain.record.apex': '@ alan adının kendisi demektir: @ işaretini olduğu gibi yazın.',
+  'settings.domain.record.ipv4': 'IPv4 adresi (IPv4 address)',
+  'settings.domain.record.ipv6': 'IPv6 adresi (IPv6 address)',
+  'settings.domain.record.target': 'Hedef (Target)',
+  'settings.domain.record.copyName': '{n}. kaydın adını kopyala',
+  'settings.domain.record.copyValue': '{n}. kaydın değerini kopyala',
+  'settings.domain.record.proxy': 'Proxy durumu (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'Her kayıtta Proxy status değerinin Proxied değil, DNS only olduğunu kontrol edin.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'Kayıtları bölge dosyası (zone file) olarak kopyala',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': '2. adım: güvenlik sertifikasını bekleyin',
+  'settings.domain.step2Intro':
+    'Kayıtları kaydettikten sonra "Şimdi kontrol et"i seçin. Sertifikaların alınması genellikle birkaç dakika sürer; bu kart açık olduğu sürece sertifikaları kendiliğinden izler ve her değişikliği bildirir.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Kayıtlar bekleniyor. Kayıtları kaydettikten sonra "Şimdi kontrol et"i seçin.',
+  'settings.domain.state.proxied':
+    'Ad henüz sunucuyu göstermiyor. Cloudflare’de bu adın her kaydının Proxy status değerini Proxied değil, DNS only olarak ayarlayın ve kaydın değerini burada gösterilen değerle karşılaştırın.',
+  'settings.domain.state.wrongAddress': 'Ad başka bir adresi gösteriyor. Bu adın her kaydını burada gösterilen değerlerle karşılaştırın.',
+  'settings.domain.state.missingAaaa': 'AAAA kaydı eksik. Fly.io’nun alan adının size ait olduğunu görmesi için bu kayıt gereklidir.',
+  'settings.domain.state.issuing': 'Kayıtlar doğru. Fly.io güvenlik sertifikasını alıyor; bu genellikle birkaç dakika sürer.',
+  'settings.domain.state.ready': 'Hazır: ad HTTPS ile çalışıyor.',
+  'settings.domain.state.rateLimited': 'Sertifikayı veren Let’s Encrypt şu zamana kadar beklenmesini istedi: {time}. Bir şey yapmanız gerekmez: Fly.io kendiliğinden yeniden dener.',
+  'settings.domain.state.stalled':
+    'Bu, her zamankinden uzun sürüyor. Cloudflare’deki kayıtları ve Proxy status değerlerinin DNS only olduğunu kontrol edin; yarın hâlâ hazır değilse işletim kılavuzuna bakın.',
+  'settings.domain.state.caa': 'Cloudflare’deki bir CAA kaydı Let’s Encrypt’e izin vermiyor. O kaydı silin veya kayda letsencrypt.org ekleyin.',
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io bu adla ilgili bir sorun bildiriyor. Fly.io’nun kendi İngilizce ifadesi aşağıdadır.',
+  'settings.domain.state.notApex':
+    'Bu ad daha büyük bir alan adının bir parçası, bu yüzden kayıtları için @ dışında bir ad gerekirdi. Bu kart yalnızca tam alan adlarını bağlar: bu adı kaldırın ve satın aldığınız alan adını yazın.',
+  'settings.domain.state.notAtFly': 'Fly.io bu adı tanımıyor. Adı yeniden eklemek için "Şimdi kontrol et"i seçin.',
+  'settings.domain.checkedAt': 'Son kontrol: {time}.',
+  'settings.domain.checkNow': 'Şimdi kontrol et',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Fly.io’ya bu alan adı şu zamandan itibaren yeniden sorulabilir: {time}.',
+  'settings.domain.noChange': 'Kontrol edildi: hiçbir şey değişmedi.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'Alan adınız çalışıyor: {address}',
+  'settings.domain.copyAddress': 'Adresi kopyala',
+  'settings.domain.reached': 'Alan adınız üzerinden gelen bir ziyaret sunucuya şu zamanda ulaştı: {time}.',
+  'settings.domain.rootNote': 'Bu adres web sitesini açar. Uygulamalar ve e-postalar sunucunun adresini kullanmaya devam eder.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'Alan adını kaldır',
+  'settings.domain.removeTitle': 'Alan adı kaldırılsın mı?',
+  'settings.domain.removeMessage': 'Sunucu bu alan adında yanıt vermeyi bırakacak ve alan adının Fly.io’daki sertifikaları silinecek: {domain}',
+  'settings.domain.removeNote':
+    'Alan adı Cloudflare’de sizin olmaya devam eder. Aynı adı bir hafta içinde beş kereden fazla bağlamak, sertifikasını günlerce geciktirebilir.',
+  'settings.domain.removeConfirm': 'Kaldır',
+  'settings.domain.removed':
+    'Tamamlandı: alan adı kaldırıldı. Şimdi kayıtlarını Cloudflare’de (DNS > Records) silin; böylece ad daha sonra sunucunun artık sahip olmadığı bir adrese yönlendiremez.',
+  'settings.domain.removedFlyKept':
+    'Tamamlandı: sunucu artık alan adında yanıt vermiyor. Sertifikalarını silmek için Fly.io’ya ulaşılamadı; sertifikaların ücreti yoktur ve daha sonra Fly.io panelinden silinebilirler. Şimdi alan adının kayıtlarını Cloudflare’de (DNS > Records) silin; böylece ad daha sonra sunucunun artık sahip olmadığı bir adrese yönlendiremez.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'Sunucu şu anda yanıt vermiyor; kart sormaya devam ediyor.',
+  'settings.domain.flyUnavailable': 'Fly.io yanıt vermedi, bu yüzden aşağıdaki durum eski olabilir. Kart sormaya devam ediyor.',
+  'settings.domain.flyChanged':
+    'Fly.io bu sunucunun tanımadığı bir biçimde yanıt verdi, bu yüzden kart şu anda sertifika ekleyemez veya silemez. Çalışan bir alan adı çalışmaya devam eder (işletim kılavuzuna bakın).',
 };
 export default messages;

@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Odkaz i kód platí 30 minut a dají se použít jen jednou. Pokud e-mail do několika minut nedorazí, podívej se i do složky se spamem.',
   'auth.forgot.notAvailable':
-    'Obnovení hesla e-mailem zatím v tomto deníku není nastavené. Účet, kterému tento počítač patří, ho může nastavit v Nastavení na kartě „E-mail pro obnovení hesla“.',
+    'Obnovení hesla e-mailem zatím v tomto deníku není nastavené. Jeho vlastník ho může nastavit na kartě „E-mail pro obnovení hesla“.',
   'auth.forgot.haveCode': 'Zadat kód z e-mailu',
   'auth.forgot.backToLogin': 'Zpět na přihlášení',
   'auth.reset.title': 'Obnovení hesla',

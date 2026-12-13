@@ -138,11 +138,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'החשבון שלך הוא הבעלים של הגישה מרחוק ושל הדואר האלקטרוני לאיפוס סיסמה במחשב הזה. מחיקתו מכבה את שניהם ומוחקת את ההגדרות שלהם (כתובת ואסימון DuckDNS, תעודה, חשבון השליחה וסיסמת האפליקציה); החשבון הוותיק ביותר שיישאר יהפוך לבעלים שלהם ויוכל להגדיר אותם מחדש.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'החשבון שלך הוא הבעלים של שרת היומן. מחיקתו מפסיקה את שליחת המיילים לאיפוס סיסמה לכל החשבונות ואת הפניות מהטופס "צרו קשר" באתר, ומוחקת את הגדרות הדואר (חשבון השליחה וסיסמת האפליקציה) ואת הכתובת שבחרת לטופס. אף חשבון אחר לא הופך לבעלים, ולכן איש לא יוכל לפתוח את הכרטיסים "אתר" ו"שרת" או להכין ארכיון שרת. בהרשמה מחדש לחשבון החדש יהיה מזהה חשבון חדש, וצריך להגדיר אותו שוב בשרת ב-DIARY_OWNER_ID.',
+    'החשבון שלך הוא הבעלים של שרת היומן. מחיקתו מפסיקה את שליחת המיילים לאיפוס סיסמה לכל החשבונות ואת הפניות מהטופס "צרו קשר" באתר, ומוחקת את הגדרות הדואר (חשבון השליחה וסיסמת האפליקציה) ואת הכתובות שבחרת לאתר, ואז כתובה בו שוב הכתובת המקורית שלו. דומיין שחובר ממשיך לעבוד. אף חשבון אחר לא הופך לבעלים, ולכן איש לא יוכל לפתוח את הדף "הגדרות בעלים" או להכין ארכיון שרת. בהרשמה מחדש לחשבון החדש יהיה מזהה חשבון חדש, וצריך להגדיר אותו שוב בשרת ב-DIARY_OWNER_ID.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'אבחון',
@@ -367,6 +369,13 @@ const messages: Record<string, string> = {
   'settings.mail.intro':
     'כשמישהו שוכח את הסיסמה, היומן שולח אליו במייל קישור וקוד לבחירת סיסמה חדשה. לשם כך היומן צריך חשבון דואר לשלוח ממנו - למשל כתובת ה-Gmail שיצרת בשביל היומן.',
   'settings.mail.ownerNote': 'רק החשבון שלך יכול לראות או לשנות את ההגדרות האלה. חשבונות אחרים במחשב הזה לא רואים את הכרטיס.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'על כל שינוי כאן נשלח מייל לכתובת של החשבון שלך ולכתובת המקורית של האתר. בשרת הזה מיילים נשלחים רק דרך Gmail, ורק מהכתובת המקורית של האתר: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail': 'בשרת הזה מיילים נשלחים רק דרך Gmail. על כל שינוי כאן נשלח מייל לכתובת של החשבון שלך.',
   'settings.mail.setupOwnerNote': 'החשבון ששומר את ההגדרות האלה יהיה החשבון היחיד במחשב הזה שיכול לראות או לשנות אותן.',
   'settings.mail.switchLabel': 'שליחת מיילים לאיפוס סיסמה',
   'settings.mail.switchHint': 'כל עוד האפשרות מופעלת, היומן מתחבר לשרת הדואר רק כדי לשלוח מיילים לאיפוס סיסמה ומיילי בדיקה.',
@@ -416,7 +425,7 @@ const messages: Record<string, string> = {
   'settings.mail.editCancelled': 'לא בוצעו שינויים. ההגדרות ננעלו שוב.',
   'settings.mail.test': 'שליחת מייל בדיקה',
   'settings.mail.testHint': 'נשלח מייל קצר לכתובת שלך: {email}.',
-  'settings.mail.testNoEmail': 'לחשבון שלך עדיין אין כתובת דוא״ל. כדי לקבל את מייל הבדיקה אפשר להוסיף כתובת בכרטיס "חשבון".',
+  'settings.mail.testNoEmail': 'לחשבון שלך עדיין אין כתובת דוא״ל. כדי לקבל את מייל הבדיקה אפשר להוסיף כתובת בהגדרות > חשבון.',
   'settings.mail.testSent': 'מייל בדיקה נשלח אל {email}. כדאי לבדוק את תיבת הדואר הנכנס (וגם את תיקיית הספאם).',
   'settings.mail.testFailed': 'לא ניתן היה לשלוח את מייל הבדיקה. {message}',
   'settings.mail.instructionsTitle': 'איך מקבלים סיסמת אפליקציה של Gmail',
@@ -555,7 +564,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'כשקובץ מתפרסם או מוסר לא נשלח מייל: שליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה").',
   'settings.server.downloads.emailNoAddress':
-    'כשקובץ מתפרסם או מוסר לא נשלח מייל: בחשבון שלך אין כתובת מייל (הכרטיס "חשבון").',
+    'כשקובץ מתפרסם או מוסר לא נשלח מייל: בחשבון שלך אין כתובת מייל (הגדרות > חשבון).',
   'settings.server.downloads.publishTitle': 'פרסום גרסה חדשה',
   'settings.server.downloads.publishIntro':
     'השרת נותן לקובץ את השם הציבורי שלו ובודק שהוא באמת קובץ התקנה של המערכת שנבחרה, לפני שדף ההורדות מציע אותו.',
@@ -580,7 +589,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'באותו זמן הוסרו מהדף: {versions}.',
   'settings.server.email.sent': 'נשלח על כך מייל לכתובת של החשבון שלך.',
   'settings.server.email.notConfigured': 'לא נשלח על כך מייל: שליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה").',
-  'settings.server.email.noAddress': 'לא נשלח על כך מייל: בחשבון שלך אין כתובת מייל (הכרטיס "חשבון").',
+  'settings.server.email.noAddress': 'לא נשלח על כך מייל: בחשבון שלך אין כתובת מייל (הגדרות > חשבון).',
   'settings.server.email.failed': 'לא ניתן היה לשלוח את המייל על כך.',
   'settings.server.diskSize.title': 'גודל הדיסק',
   'settings.server.diskSize.intro':
@@ -662,17 +671,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'הגרסה הזאת חדשה יותר מהגרסה של השרת ({version}). לאף אחד אין אותה עדיין.',
   'settings.server.update.tooOld': 'הגרסה הישנה ביותר שאפשר לקבוע כאן היא {version}.',
   'settings.server.update.emailNotConfigured': 'כשכלל משתנה לא נשלח מייל: שליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה").',
-  'settings.server.update.emailNoAddress': 'כשכלל משתנה לא נשלח מייל: בחשבון שלך אין כתובת מייל (הכרטיס "חשבון").',
+  'settings.server.update.emailNoAddress': 'כשכלל משתנה לא נשלח מייל: בחשבון שלך אין כתובת מייל (הגדרות > חשבון).',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -683,7 +695,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'הקבצים שבדף ההורדות נמצאים עכשיו בכרטיס "אתר".',
   'settings.site.title': 'אתר',
   'settings.site.intro':
-    'האתר של Your Personal Diary: לאן מגיעות הפניות מהטופס "צרו קשר", והקבצים שבדף ההורדות. רק אתה, בעל האתר, רואה את הכרטיס הזה.',
+    'האתר של Your Personal Diary: כתובת המייל שכתובה בו, לאן מגיעות הפניות מהטופס "צרו קשר", והקבצים שבדף ההורדות. רק אתה, בעל האתר, רואה את הכרטיס הזה.',
   'settings.site.refreshed': 'פרטי האתר עודכנו.',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': 'הטופס "צרו קשר"',
@@ -695,7 +707,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'לא ניתן היה לקרוא בשרת את הכתובת שבחרת, ולכן הפניות מהטופס הזה מגיעות לכתובת שכתובה באתר. כדי להשתמש שוב בכתובת שלך, יש לשנות אותה כאן.',
   'settings.site.contact.onlyFormNow':
-    'רק הפניות מהטופס הזה מגיעות לשם. האתר, מדיניות הפרטיות, תנאי השימוש ודפי החנויות עדיין מציגים את הכתובת שכתובה באתר: {published}',
+    'רק הפניות מהטופס הזה מגיעות לשם. האתר, מדיניות הפרטיות ותנאי השימוש עדיין מציגים את הכתובת שכתובה באתר: {published}',
   'settings.site.contact.keepReading':
     'הפניות של מי שכותב לכתובת הזו ישירות - למשל כדי למחוק חשבון, או עם שאלה על פרטיות - ממשיכות להגיע אליה, ולכן צריך להמשיך לקרוא גם את תיבת הדואר הזו.',
   'settings.site.contact.sendingOff':
@@ -704,12 +716,12 @@ const messages: Record<string, string> = {
     'הטופס כבוי בשרת הזה: כל מי ששולח פנייה רואה דף שאומר שהיא לא נשלחה, ושום דבר לא נשלח. מדליקים אותו שוב בשרת עצמו (DIARY_CONTACT_FORM; הפרטים בספר התפעול).',
   'settings.site.contact.olderServer': 'כדי לשנות את הכתובת של הטופס הזה צריך גרסה חדשה יותר של השרת.',
   'settings.site.contact.noAddress':
-    'בחשבון שלך אין כתובת מייל (הכרטיס "חשבון"), ולכן המייל על שינוי נשלח רק לכתובת שכתובה באתר.',
+    'בחשבון שלך אין כתובת מייל (הגדרות > חשבון), ולכן המייל על שינוי נשלח רק לכתובת המקורית של האתר.',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'שינוי הכתובת',
+  'settings.site.contact.change': 'שינוי הכתובת של הטופס',
   'settings.site.contact.formTitle': 'כתובת חדשה לטופס',
   'settings.site.contact.onlyFormNew':
-    'רק הפניות מהטופס הזה יגיעו לכתובת החדשה. האתר, מדיניות הפרטיות, תנאי השימוש ודפי החנויות ממשיכים להציג את הכתובת שכתובה באתר: {published}',
+    'רק הפניות מהטופס הזה יגיעו לכתובת החדשה. האתר, מדיניות הפרטיות ותנאי השימוש ממשיכים להציג את הכתובת שכתובה באתר: {published}',
   'settings.site.contact.newAddress': 'הכתובת החדשה',
   'settings.site.contact.newAddressHint':
     'רק כתובת Gmail (שמסתיימת ב-gmail.com). נשלח אליה קוד, והפניות מתחילות להגיע אליה רק אחרי שמקלידים את הקוד כאן.',
@@ -720,9 +732,9 @@ const messages: Record<string, string> = {
   'settings.site.contact.invalid': 'יש להזין כתובת מייל תקינה, למשל name@gmail.com.',
   'settings.site.contact.latinOnly': 'בכתובת מייל יש רק אותיות באנגלית, ספרות וכמה סימנים. כדאי לבדוק שהמקלדת באנגלית.',
   'settings.site.contact.notGmail':
-    'אפשר להשתמש כאן רק בכתובת Gmail: במדיניות הפרטיות כתוב שהפניות מהטופס הזה מגיעות לתיבת דואר של Gmail. ספק אחר מחייב קודם שינוי של מדיניות הפרטיות, בגרסה חדשה של האתר.',
+    'אפשר להשתמש כאן רק בכתובת Gmail: במדיניות הפרטיות כתוב שתיבת הדואר של האתר היא תיבה של Gmail. ספק אחר מחייב קודם שינוי של מדיניות הפרטיות, בגרסה חדשה של האתר.',
   'settings.site.contact.sameAsNow': 'הפניות מהטופס הזה כבר מגיעות לכתובת הזו.',
-  'settings.site.contact.noticeHint': 'אחרי כל שינוי נשלח על כך מייל לכתובת של החשבון שלך ולכתובת שכתובה באתר.',
+  'settings.site.contact.noticeHint': 'אחרי כל שינוי נשלח על כך מייל לכתובת של החשבון שלך ולכתובת המקורית של האתר.',
   'settings.site.contact.sendCode': 'שליחת קוד לכתובת החדשה',
   'settings.site.contact.cancelled': 'לא בוצע שינוי.',
   'settings.site.contact.codeFailed': 'לא ניתן היה לשלוח את הקוד, ולכן שום דבר לא השתנה. {message}',
@@ -732,22 +744,224 @@ const messages: Record<string, string> = {
   'settings.site.contact.codeUntil': 'יש להקליד אותו כאן עד {time}. עד שמקלידים אותו, הפניות ממשיכות להגיע לכתובת שלמעלה.',
   'settings.site.contact.noMail':
     'המייל לא הגיע אחרי כמה דקות? כדאי לחפש גם בתיקיית הספאם. אם הכתובת שגויה, יש לבחור "ביטול השינוי" ולהתחיל מחדש.',
-  'settings.site.contact.pendingNotYou': 'לא ביקשת את השינוי הזה? יש לבחור "ביטול השינוי" ולהחליף את הסיסמה (הכרטיס "חשבון").',
+  'settings.site.contact.pendingNotYou': 'לא ביקשת את השינוי הזה? יש לבחור "ביטול השינוי" ולהחליף את הסיסמה (הגדרות > חשבון).',
   'settings.site.contact.resend': 'שליחת הקוד שוב',
   'settings.site.contact.resent': 'אותו קוד נשלח שוב. הוא עובד עד {time}.',
   'settings.site.contact.cancelChange': 'ביטול השינוי',
   'settings.site.contact.changeCancelled': 'השינוי בוטל. הפניות ממשיכות להגיע לכתובת שלמעלה.',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'בוצע: הפניות מהטופס הזה מגיעות עכשיו אל {address}.',
   'settings.site.contact.checkIt': 'כדי לראות שזה עובד, אפשר לשלוח לעצמך פנייה בטופס "צרו קשר" שבאתר.',
   'settings.site.contact.publishedTyped': 'זו הכתובת שכתובה באתר, ולכן לא היה צורך בקוד: הפניות מהטופס הזה מגיעות אליה שוב.',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'חזרה לכתובת שכתובה באתר',
-  'settings.site.contact.backTitle': 'לחזור לכתובת שכתובה באתר?',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'החזרת הטופס לכתובת שכתובה באתר',
+  'settings.site.contact.backTitle': 'להחזיר את הטופס לכתובת שכתובה באתר?',
   'settings.site.contact.backMessage': 'הפניות מהטופס הזה יגיעו שוב לכתובת שכתובה באתר: {published}',
   'settings.site.contact.backConfirm': 'חזרה',
   'settings.site.contact.backDone': 'בוצע: הפניות מהטופס הזה מגיעות שוב לכתובת שכתובה באתר: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'ההגדרות של שרת היומן ושל האתר שלו. רק אתה, הבעלים, רואה את הדף הזה.',
+  'settings.owner.loadFailed': 'לא ניתן היה לקרוא את הפרטים של שרת היומן.',
+  'settings.owner.notOwnerNow':
+    'שרת היומן לא מחשיב כרגע את החשבון הזה כבעלים שלו, ולכן אין כאן מה להציג. את הבעלים מגדירים בשרת עצמו (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'הכרטיסים "דואר אלקטרוני לאיפוס סיסמה", "אתר", "דומיין" ו"שרת" נמצאים בדף "הגדרות בעלים", שרק אתה רואה. הוא מופיע מיד אחרי "הגדרות" בתפריט.',
+  'settings.ownerPointer.open': 'פתיחת הגדרות בעלים',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'הכתובת שכתובה באתר',
+  'settings.site.shown.now': 'באתר כתובה הכתובת הזו: {published}',
+  'settings.site.shown.isOriginal': 'זו הכתובת המקורית של האתר.',
+  'settings.site.shown.where':
+    'היא כתובה בדפי האתר, בדף שאומר שפנייה לא נשלחה, ובמדיניות הפרטיות, בתנאי השימוש, בדף התמיכה ובדף מחיקת החשבון, בכל 20 השפות.',
+  'settings.site.shown.storesKeep':
+    'דפי האפליקציה ב-Google Play וב-Microsoft Store ממשיכים להציג את הכתובת המקורית עד שתשנה אותה שם בעצמך: {original}',
+  'settings.site.shown.keepReading':
+    'כדאי להמשיך לקרוא גם את תיבת הדואר המקורית: מי שכתב אליה בעבר עשוי לכתוב אליה שוב, ועל כל שינוי של הכתובות האלה נשלח אליה מייל.',
+  'settings.site.shown.unreadable':
+    'לא ניתן היה לקרוא בשרת את הכתובת שבחרת לאתר, ולכן באתר כתובה הכתובת המקורית שלו. כדי להציג שוב את הכתובת שלך, יש לשנות אותה כאן.',
+  'settings.site.shown.unavailable':
+    'אי אפשר לשנות בשרת הזה את הכתובת שכתובה באתר: הדפים שלו לא מכילים את הכתובת המקורית (הפרטים בספר התפעול).',
+  'settings.site.shown.sendingOff':
+    'כתובת חדשה מחייבת קוד במייל, ושליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה"). "חזרה לכתובת המקורית" עדיין עובדת.',
+  'settings.site.shown.otherWaiting':
+    'שינוי של הכתובת של הטופס "צרו קשר" ממתין לקוד. כדי לשנות את הכתובת שכתובה באתר, יש קודם לאשר את השינוי הזה או לבטל אותו.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'שינוי של הכתובת שכתובה באתר ממתין לקוד. כדי לשנות את הכתובת של הטופס הזה, יש קודם לאשר את השינוי הזה או לבטל אותו.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'בכרטיס הזה כבר פתוח שינוי אחר. יש לסיים אותו או לבטל אותו קודם.',
+  'settings.site.shown.change': 'שינוי הכתובת שכתובה באתר',
+  'settings.site.shown.formTitle': 'כתובת חדשה לאתר',
+  'settings.site.shown.hint':
+    'רק כתובת Gmail, ולפני הסימן @ יש בה רק אותיות באנגלית, ספרות ונקודות. נשלח אליה קוד, והאתר מציג אותה רק אחרי שמקלידים את הקוד כאן.',
+  'settings.site.shown.formFollows': 'גם הפניות מהטופס "צרו קשר" יגיעו לכתובת החדשה.',
+  'settings.site.shown.formStays': 'הפניות מהטופס "צרו קשר" ממשיכות להגיע לכתובת שבחרת לטופס: {address}',
+  'settings.site.shown.notGmailName':
+    'בכתובת Gmail יש לפני הסימן @ רק אותיות באנגלית, ספרות ונקודות, בלי שתי נקודות ברצף ובלי נקודה בהתחלה או בסוף.',
+  'settings.site.shown.sameAsNow': 'האתר כבר מציג את הכתובת הזו.',
+  'settings.site.shown.codeUntil': 'יש להקליד אותו כאן עד {time}. עד שמקלידים אותו, האתר ממשיך להציג את הכתובת שלמעלה.',
+  'settings.site.shown.changeCancelled': 'השינוי בוטל. האתר ממשיך להציג את הכתובת שלמעלה.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'בוצע: מעכשיו כתובה באתר הכתובת הזו: {address}',
+  'settings.site.shown.changedForm': 'גם הפניות מהטופס "צרו קשר" מגיעות אליה.',
+  'settings.site.shown.changedFormStays': 'הפניות מהטופס "צרו קשר" עדיין מגיעות לכתובת שבחרת לטופס: {address}',
+  'settings.site.shown.checkIt': 'כדי לראות את זה, אפשר לפתוח שוב דף באתר, למשל את מדיניות הפרטיות: הכתובת החדשה כתובה שם.',
+  'settings.site.shown.originalTyped': 'זו הכתובת המקורית של האתר, ולכן לא היה צורך בקוד: האתר מציג אותה שוב.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'חזרה לכתובת המקורית',
+  'settings.site.shown.backTitle': 'לחזור לכתובת המקורית?',
+  'settings.site.shown.backMessage': 'באתר תיכתב שוב הכתובת המקורית שלו: {original}',
+  'settings.site.shown.backFormFollows': 'גם הפניות מהטופס "צרו קשר" יגיעו אליה שוב.',
+  'settings.site.shown.backDone': 'בוצע: באתר כתובה שוב הכתובת המקורית שלו: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'דומיין',
+  'settings.domain.intro': 'כתובת משלך לאתר, למשל yourpersonaldiary.app. האפליקציות והמיילים ממשיכים להשתמש בכתובת של השרת: {host}',
+  'settings.domain.olderServer': 'כדי לחבר דומיין צריך גרסה חדשה יותר של השרת.',
+  'settings.domain.notOnFly': 'השרת הזה לא רץ ב-Fly.io, ולכן אי אפשר לחבר דומיין מהאפליקציה.',
+  'settings.domain.key.missing': 'לשרת עדיין אין מפתח דומיין. יוצרים אותו עם השורה שלמטה, ואז הכרטיס הזה מציג את השלב הבא בעצמו.',
+  'settings.domain.key.invalid': 'מפתח הדומיין שבשרת אינו מפתח תקין של Fly.io. יש ליצור אותו שוב עם השורה שלמטה.',
+  'settings.domain.key.refused': 'Fly.io סירב למפתח הדומיין: ייתכן שהוא בוטל או שפג תוקפו. יש ליצור אותו שוב עם השורה שלמטה.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'שורת ההגדרה של מפתח הדומיין',
+  'settings.domain.key.copySetup': 'העתקת השורה של מפתח הדומיין',
+  'settings.domain.key.hint':
+    'מריצים אותה פעם אחת ב-PowerShell במחשב שלך. אחר כך השרת מופעל מחדש לכדקה, והכרטיס הזה מציג בעצמו את השלב הבא.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'השורה יוצרת מפתח של Fly.io, מגבילה אותו, בודקת אותו ושומרת אותו בשרת. המפתח יכול לקרוא את האפליקציה ולהוסיף, לבדוק ולמחוק את תעודות האבטחה שלה; לפי הבדיקות ב-Fly.io, הוא לא יכול לשנות שום דבר אחר. מי שישיג אותו יוכל למחוק את התעודות של הדומיין שלך (אז הדומיין מפסיק לעבוד עד שמחברים אותו שוב) או להוסיף תעודות לשמות אחרים: עשר הראשונות בחשבון Fly.io שלך בחינם; כל אחת נוספת עולה 0.10 דולר לחודש, ותעודה לכל תת-השמות (wildcard) עולה 1 דולר לחודש, בלי הגבלה על המספר שלהן.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'מפתח הדומיין מוכן.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'חיבור דומיין',
+  'settings.domain.before':
+    'קודם קונים את הדומיין ב-Cloudflare (Domain Registration), ובודקים שם שהחידוש האוטומטי מופעל. אחר כך מקלידים כאן את השם שלו.',
+  'settings.domain.name': 'שם הדומיין',
+  'settings.domain.nameHint': 'בלי https://\u200E ובלי www, למשל yourpersonaldiary.app',
+  'settings.domain.www': 'גם עם www בהתחלה',
+  'settings.domain.connect': 'חיבור הדומיין',
+  'settings.domain.error.empty': 'יש להקליד את שם הדומיין.',
+  'settings.domain.error.latinOnly': 'בשם דומיין יש רק אותיות באנגלית, ספרות, נקודות ומקפים. כדאי לבדוק שהמקלדת באנגלית.',
+  'settings.domain.error.bad': 'זה לא שם דומיין תקין. כדאי להשוות אותו לשם שקנית.',
+  'settings.domain.error.oneWord': 'בשם דומיין יש לפחות שני חלקים עם נקודה ביניהם, למשל yourpersonaldiary.app',
+  'settings.domain.error.ip': 'יש להקליד את שם הדומיין, לא כתובת מספרית.',
+  'settings.domain.error.ours': 'השם הזה כבר שייך לשרת או שאי אפשר לקנות אותו. יש להקליד את הדומיין שקנית.',
+  'settings.domain.error.wildcard': 'אי אפשר לחבר כאן שם עם *. יש להקליד את הדומיין עצמו.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'משתמשים רק בשם הדומיין: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io מכיר עכשיו את הדומיין שלך. השלב הבא: להוסיף ב-Cloudflare את הרשומות שלמטה.',
+  'settings.domain.wwwFailed': 'Fly.io עדיין לא קיבל את השם עם www. כדי לנסות שוב, יש לבחור "בדיקה עכשיו" בעוד כמה דקות.',
+  'settings.domain.step1Title': 'שלב 1: הוספת הרשומות האלה ב-Cloudflare',
+  'settings.domain.step1Intro':
+    'ב-Cloudflare פותחים את הדומיין, אחר כך DNS ואחר כך Records. לכל רשומה שלמטה בוחרים "Add record", ממלאים את כל השדות כמו שמופיע כאן - ב-Proxy status צריך להיות DNS only - ובוחרים Save. לכל ערך יש כפתור העתקה משלו.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io עדיין לא מסר את הרשומות. הכרטיס שואל שוב בעצמו ומציג אותן כאן.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'רשומה {n} מתוך {count}',
+  'settings.domain.record.type': 'סוג (Type)',
+  'settings.domain.record.name': 'שם (Name)',
+  'settings.domain.record.apex': 'הסימן @ פירושו הדומיין עצמו: מקלידים @ כמו שהוא.',
+  'settings.domain.record.ipv4': 'כתובת IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'כתובת IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'יעד (Target)',
+  'settings.domain.record.copyName': 'העתקת השם של רשומה {n}',
+  'settings.domain.record.copyValue': 'העתקת הערך של רשומה {n}',
+  'settings.domain.record.proxy': 'מצב פרוקסי (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'כדאי לבדוק בכל רשומה ש-Proxy status הוא DNS only ולא Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'העתקת הרשומות כקובץ אזור (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'שלב 2: המתנה לתעודת האבטחה',
+  'settings.domain.step2Intro':
+    'אחרי שמירת הרשומות בוחרים "בדיקה עכשיו". הוצאת התעודות לוקחת בדרך כלל כמה דקות; כל עוד הכרטיס הזה פתוח, הוא עוקב אחריהן בעצמו ומודיע על כל שינוי.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'מחכה לרשומות. אחרי ששומרים אותן, בוחרים "בדיקה עכשיו".',
+  'settings.domain.state.proxied':
+    'השם עדיין לא מפנה לשרת. ב-Cloudflare יש להעביר את Proxy status של כל רשומה של השם הזה ל-DNS only, לא Proxied, ולהשוות את הערך שלה לערך שמופיע כאן.',
+  'settings.domain.state.wrongAddress': 'השם מפנה לכתובת אחרת. כדאי להשוות כל רשומה של השם הזה לערכים שמופיעים כאן.',
+  'settings.domain.state.missingAaaa': 'חסרה רשומת AAAA. Fly.io צריך אותה כדי לוודא שהדומיין שייך לך.',
+  'settings.domain.state.issuing': 'הרשומות נכונות. Fly.io מוציא את תעודת האבטחה, בדרך כלל תוך כמה דקות.',
+  'settings.domain.state.ready': 'מוכן: השם עובד עם HTTPS.',
+  'settings.domain.state.rateLimited': "Let's Encrypt, שמנפיקה את התעודה, ביקשה לחכות עד {time}. אין צורך לעשות דבר: Fly.io ינסה שוב בעצמו.",
+  'settings.domain.state.stalled':
+    'זה לוקח יותר מהרגיל. כדאי לבדוק ב-Cloudflare את הרשומות, ושה-Proxy status שלהן הוא DNS only; אם מחר זה עדיין לא מוכן, הפרטים בספר התפעול.',
+  'settings.domain.state.caa': "רשומת CAA ב-Cloudflare לא מרשה את Let's Encrypt. יש למחוק את הרשומה הזו, או להוסיף לה את letsencrypt.org.",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io מדווח על בעיה בשם הזה. המילים שלו, באנגלית, מופיעות מיד אחרי זה.',
+  'settings.domain.state.notApex':
+    'השם הזה הוא חלק מדומיין גדול יותר, ולכן הרשומות שלו היו צריכות שם אחר מ-@. הכרטיס הזה מחבר רק דומיין שלם: יש להסיר אותו ולהקליד את הדומיין שקנית.',
+  'settings.domain.state.notAtFly': 'Fly.io לא מכיר את השם הזה. כדי להוסיף אותו שוב, יש לבחור "בדיקה עכשיו".',
+  'settings.domain.checkedAt': 'נבדק לאחרונה ב-{time}.',
+  'settings.domain.checkNow': 'בדיקה עכשיו',
+  // Announced (politely)
+  'settings.domain.checkWait': 'אפשר לשאול שוב את Fly.io על הדומיין הזה ב-{time}.',
+  'settings.domain.noChange': 'נבדק: שום דבר לא השתנה.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'הדומיין שלך עובד: {address}',
+  'settings.domain.copyAddress': 'העתקת הכתובת',
+  'settings.domain.reached': 'ביקור דרך הדומיין שלך הגיע לשרת ב-{time}.',
+  'settings.domain.rootNote': 'הכתובת פותחת את האתר. האפליקציות והמיילים ממשיכים להשתמש בכתובת של השרת.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'הסרת הדומיין',
+  'settings.domain.removeTitle': 'להסיר את הדומיין?',
+  'settings.domain.removeMessage': 'השרת יפסיק לענות בדומיין הזה, והתעודות שלו ב-Fly.io יימחקו: {domain}',
+  'settings.domain.removeNote': 'הדומיין נשאר שלך ב-Cloudflare. חיבור של אותו שם יותר מחמש פעמים בשבוע אחד עלול לעכב את התעודה שלו בכמה ימים.',
+  'settings.domain.removeConfirm': 'הסרה',
+  'settings.domain.removed':
+    'בוצע: הדומיין הוסר. עכשיו כדאי למחוק את הרשומות שלו ב-Cloudflare (DNS > Records), כדי שהשם לא יוביל בעתיד לכתובת שכבר לא שייכת לשרת.',
+  'settings.domain.removedFlyKept':
+    'בוצע: השרת כבר לא עונה בדומיין. לא ניתן היה להגיע ל-Fly.io כדי למחוק את התעודות שלו; הן לא עולות כסף, ואפשר למחוק אותן מאוחר יותר בלוח הבקרה של Fly.io. עכשיו כדאי למחוק את הרשומות של הדומיין ב-Cloudflare (DNS > Records), כדי שהשם לא יוביל בעתיד לכתובת שכבר לא שייכת לשרת.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'השרת לא עונה כרגע; הכרטיס ממשיך לשאול.',
+  'settings.domain.flyUnavailable': 'Fly.io לא ענה, ולכן ייתכן שהמצב שלמטה ישן. הכרטיס ממשיך לשאול.',
+  'settings.domain.flyChanged':
+    'Fly.io ענה בצורה שהשרת הזה לא מכיר, ולכן הכרטיס לא יכול עכשיו להוסיף או למחוק תעודות. דומיין שעובד ממשיך לעבוד (הפרטים בספר התפעול).',
 };
 export default messages;

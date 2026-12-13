@@ -9,10 +9,11 @@ import { T } from '@/constants/texts';
 import { __resetLocaleForTests, setCurrentLocale } from '@/i18n/runtime';
 import { AuthContext } from '@/context/AuthContext';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
-import { assertiveRegion, fakeAuth, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
+import { assertiveRegion, fakeAuth, politeRegion, renderWithProviders, sampleOwner, sampleUser } from '@/test/render';
 import * as platform from '@/utils/platform';
 import SettingsPage from './SettingsPage';
 import { MT } from './settings/mailTexts';
+import { OWT } from './settings/ownerTexts';
 import { RT } from './settings/remoteTexts';
 import { ST } from './settings/texts';
 
@@ -776,6 +777,25 @@ describe('SettingsPage', () => {
       expect(api.server.mail.get).not.toHaveBeenCalled();
       // The rest of the page is there.
       expect(privacyCard()).toBeInTheDocument();
+    });
+
+    it('with the owner flag in the profile the e-mail card is on the "Owner settings" page: its pointer card stands where it stood, after Remote access and before Security', async () => {
+      lan = { ...lan, isRemoteOwner: true, isMailOwner: true };
+      vi.mocked(api.server.mail.get).mockClear();
+      renderWithProviders(<SettingsPage />, { auth: 'authenticated', user: sampleOwner });
+      expect(await screen.findByRole('heading', { level: 2, name: RT.title })).toBeInTheDocument();
+      const pointer = screen.getByRole('heading', { level: 2, name: OWT.title });
+      expect(within(pointer.closest('section') as HTMLElement).getByRole('link', { name: OWT.pointerOpen })).toHaveAttribute('href', '/owner-settings');
+      const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+      expect(titles.indexOf(OWT.title)).toBe(titles.indexOf(RT.title) + 1);
+      expect(titles.indexOf(ST.security)).toBe(titles.indexOf(OWT.title) + 1);
+      await waitFor(() => expect(api.server.getSettings).toHaveBeenCalled());
+      await new Promise((r) => setTimeout(r, 20));
+      expect(screen.queryByRole('heading', { name: MT.title })).not.toBeInTheDocument();
+      expect(api.server.mail.get).not.toHaveBeenCalled();
+      // Only the Remote access card asks on this local server now: the pointer card reads nothing.
+      expect(api.server.info).toHaveBeenCalledTimes(1);
+      expect(api.server.getSettings).toHaveBeenCalledTimes(1);
     });
   });
 

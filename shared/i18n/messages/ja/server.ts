@@ -444,7 +444,7 @@ const messages: Record<string, string> = {
   'server.reset.unavailable': 'このアカウントのパスワードは、このパソコンではまだ再設定できません。有効にするには、一度パスワードでログインしてください。',
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
-  'server.mail.notConfigured': 'このパソコンでは、メールによるパスワードの再設定が設定されていません。アプリの所有者が「設定 > パスワード再設定用のメール」で設定できます。',
+  'server.mail.notConfigured': 'この日記サーバーでは、メールによるパスワードの再設定が設定されていません。サーバーの所有者が「パスワード再設定用のメール」カードで設定できます。',
   'server.mail.unavailable': 'このバージョンではメールを送信できません',
   'server.mail.localOnly': 'メール送信はパソコン本体でのみ設定できます',
   'server.mail.notOwner': 'メール送信を表示・変更できるのは、それを設定したアカウントだけです。',
@@ -452,6 +452,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'パスワードが正しくありません。',
   'server.mail.badBody': 'メールの設定を読み取れませんでした',
   'server.mail.hostInvalid': 'SMTPサーバー名が正しくありません（Gmailの場合：smtp.gmail.com）',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'このサーバーでは、メールはGmail経由でのみ送信されます。送信メールサーバー（SMTP）は smtp.gmail.com です。',
+  'server.mail.accountFixed': 'このサーバーでは、メールはウェブサイトの元のアドレスからのみ送信されます：{address}',
   'server.mail.portInvalid': 'ポートは{min}～{max}の整数で指定してください',
   'server.mail.securityInvalid': '接続のセキュリティはSSL/TLSかSTARTTLSにしてください',
   'server.mail.usernameInvalid': 'ユーザー名が正しくありません（Gmailの場合：Gmailアドレス全体）',
@@ -499,6 +504,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'メールアドレスが変更されました - Your Personal Diary',
   'server.email.emailChanged.body': '日記のアカウント「{username}」のメールアドレスが{when}に変更されました。今後、パスワード再設定メールはこのアドレスではなく新しいアドレスに送られます。',
   'server.email.emailChanged.notYou': '心当たりがない場合は、すぐに日記にログインしてパスワードを変更し、「設定 > アカウント」でご自身のメールアドレスを入力し直してください。',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': '日記サーバーのメール設定が変更されました - Your Personal Diary',
+  'server.email.mailChanged.body':
+    '{when}に、「パスワード再設定用のメール」カードの設定が変更されました。日記サーバーのメールはすべてこの設定で送信されます。',
+  'server.email.mailChanged.notYou':
+    'お心当たりがない場合は、すぐにパスワードを変更し（「設定 > アカウント」）、「パスワード再設定用のメール」カードの設定を確認してください。',
   'server.email.test.subject': 'テストメール - Your Personal Diary',
   'server.email.test.body': 'これはテストメールです。送信は正常に動作しています。パスワード再設定メールは{from}から送信されます。',
 
@@ -556,10 +570,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'ファイルを保存できなかったため、何も公開されませんでした。しばらくしてからもう一度お試しください。',
   'server.email.downloads.published.subject': '「ダウンロード」ページでファイルが公開されました - Your Personal Diary',
   'server.email.downloads.published.body': 'ウェブサイトの「ダウンロード」ページで、{when}にインストール用ファイルが公開されました。',
-  'server.email.downloads.published.notYou': 'お心当たりがない場合は、パスワードを変更し、設定の「ダウンロード」ページのファイルの欄でそのファイルを削除してください。',
+  'server.email.downloads.published.notYou': 'お心当たりがない場合は、パスワードを変更し、アプリの「ダウンロード」ページのファイルの欄でそのファイルを削除してください。',
   'server.email.downloads.removed.subject': '「ダウンロード」ページからファイルが削除されました - Your Personal Diary',
   'server.email.downloads.removed.body': 'ウェブサイトの「ダウンロード」ページから、{when}にインストール用ファイルが削除されました。',
-  'server.email.downloads.removed.notYou': 'お心当たりがない場合は、パスワードを変更してください。ファイルは、設定の「ダウンロード」ページのファイルの欄でもう一度公開できます。',
+  'server.email.downloads.removed.notYou': 'お心当たりがない場合は、パスワードを変更してください。ファイルは、アプリの「ダウンロード」ページのファイルの欄でもう一度公開できます。',
   'server.email.downloads.platform': 'システム：{platform}',
   'server.email.downloads.version': 'バージョン：{version}',
   'server.email.downloads.file': 'ファイル：{file}',
@@ -582,12 +596,14 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.notYou': 'お心当たりがない場合は、パスワードを変更し、「サーバー」カードで必須の更新を確認してください。',
   // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
   // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
-  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
   // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
-  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
-  //   settings.account.title.
-  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
-  //   (settings.site.contact.change, settings.site.contact.back).
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
   // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
   //   settings.server.downloads.title.
   // - Address the person as the rest of this catalogue does (the informal form).
@@ -597,34 +613,97 @@ const messages: Record<string, string> = {
   'server.site.badBody': '要求を読み取れませんでした。',
   'server.site.addressInvalid': '有効なメールアドレスではありません。',
   'server.site.addressLatinOnly': 'メールアドレスに使えるのは、半角英字、数字、いくつかの記号だけです。キーボードが英語入力になっているか確認してください。',
-  'server.site.notGmail': 'ここではGmailのアドレスしか使えません。プライバシーポリシーに、このフォームのメッセージはGmailのメールボックスに届くと書かれているためです。ほかのメールサービスを使うには、まずウェブサイトの新しいバージョンでプライバシーポリシーを変更する必要があります。',
+  'server.site.notGmail': 'ここではGmailのアドレスしか使えません。プライバシーポリシーに、ウェブサイトのメールボックスはGmailのメールボックスだと書かれているためです。ほかのメールサービスを使うには、まずウェブサイトの新しいバージョンでプライバシーポリシーを変更する必要があります。',
   'server.site.sameAsNow': 'このフォームのメッセージは、すでにこのアドレスに届いています。',
   'server.site.alreadyPublished': 'このフォームのメッセージは、すでにウェブサイトに記載されているアドレスに届いています。',
   'server.site.passwordRequired': 'アカウントのパスワードを入力してください。',
   'server.site.wrongPassword': 'パスワードが正しくありません。',
-  'server.site.sendingOff': 'コードを送信できません。メールの送信が設定されていません（「設定 > パスワード再設定用のメール」）。',
+  'server.site.sendingOff': 'コードを送信できません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。',
   'server.site.busy': '現在コードを送信中です。少し待ってから、もう一度お試しください。',
   'server.site.tooManyCodes': '1時間にコードを送信できるのは{max, plural, other {#回}}までです。{minutes, plural, other {#分}}後にもう一度お試しください。',
   'server.site.tooManyCodesDay': '24時間にコードを送信できるのは{max, plural, other {#回}}までです。{hours, plural, other {#時間}}後にもう一度お試しください。',
-  'server.site.noPending': 'コードを待っている変更はありません。取り消されたか、期限が切れたか、サーバーが再起動されました。何も変更されていません。もう一度行うには、「アドレスを変更」を選んでください。',
-  'server.site.expired': 'コードの期限が切れたため、変更は取り消されました。何も変更されていません。もう一度行うには、「アドレスを変更」を選んでください。',
+  'server.site.noPending': 'コードを待っている変更はありません。取り消されたか、期限が切れたか、サーバーが再起動されました。何も変更されていません。もう一度行うには、変更を最初からやり直してください。',
+  'server.site.expired': 'コードの期限が切れたため、変更は取り消されました。何も変更されていません。もう一度行うには、変更を最初からやり直してください。',
   'server.site.codeMalformed': 'コードは6桁の数字です。',
   'server.site.codeWrong': 'コードが正しくありません。あと{left, plural, other {#回}}入力できます。それでも正しくない場合、変更は取り消されます。',
-  'server.site.codeWrongLast': 'コードを{max}回間違えたため、変更は取り消されました。何も変更されていません。もう一度行うには、「アドレスを変更」を選んでください。',
+  'server.site.codeWrongLast': 'コードを{max}回間違えたため、変更は取り消されました。何も変更されていません。もう一度行うには、変更を最初からやり直してください。',
   'server.site.noResendsLeft': 'この変更では、これ以上コードを再送信できません。メールが届かない場合は、変更を取り消してアドレスを確認してください。',
   'server.site.failed': 'アドレスを保存できなかったため、何も変更されませんでした。しばらくしてからもう一度お試しください。',
   // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
   'server.email.siteContact.code.subject': '「お問い合わせ」フォームのコード - Your Personal Diary',
   'server.email.siteContact.code.intro': 'Your Personal Diaryのウェブサイト（{url}）の所有者が、「お問い合わせ」フォームのメッセージをこのメールアドレスに届けるよう依頼しました。',
-  'server.email.siteContact.code.codeIntro': 'このアドレスを確認するには、設定の「ウェブサイト」カードで次のコードを入力してください：',
+  'server.email.siteContact.code.codeIntro': 'このアドレスを確認するには、アプリの「所有者の設定」の「ウェブサイト」カードで次のコードを入力してください：',
   'server.email.siteContact.code.expiry': 'コードの有効期限は{minutes}分です。',
   'server.email.siteContact.code.ignore': 'お心当たりがない場合は、このメールを無視してください。何も変更されず、このアドレスにメッセージが送られることもありません。',
-  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
-  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
   'server.email.siteContact.changed.subject': '「お問い合わせ」フォームのアドレスが変更されました - Your Personal Diary',
   'server.email.siteContact.changed.ownBody': '{when}に、ウェブサイトの「お問い合わせ」フォームに新しいアドレスが設定されました。今後、メッセージは次のアドレスに届きます：',
   'server.email.siteContact.changed.publishedBody': '{when}に、ウェブサイトの「お問い合わせ」フォームがウェブサイトに記載されているアドレスに戻されました。今後、メッセージは次のアドレスに届きます：',
-  'server.email.siteContact.changed.notYou': 'お心当たりがない場合は、すぐにパスワードを変更してください（「設定 > アカウント」）。そのうえで、設定の「ウェブサイト」カードでアドレスを確認するか、そこで「ウェブサイトのアドレスに戻す」を選んでください。',
+  'server.email.siteContact.changed.notYou': 'お心当たりがない場合は、すぐにパスワードを変更してください（「設定 > アカウント」）。そのうえで、アプリの「所有者の設定」の「ウェブサイト」カードでアドレスを確認するか、そこで「元のアドレスに戻す」と「フォームをウェブサイトのアドレスに戻す」を選んでください。',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'Gmailのアドレスの「@」の前に使えるのは、半角英字、数字、ピリオドだけです。アドレスを確認してください。',
+  'server.site.shownSameAsNow': 'ウェブサイトにはすでにこのアドレスが表示されています。',
+  'server.site.alreadyOriginal': 'ウェブサイトにはすでに元のアドレスが表示されています。',
+  'server.site.shownUnavailable': 'このサーバーでは、ウェブサイトに記載されているアドレスを変更できません。',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'ウェブサイトのメールアドレスのコード - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Your Personal Diaryのウェブサイト（{url}）の所有者が、このメールアドレスを連絡先としてウェブサイトに記載するよう依頼しました。',
+  'server.email.siteContact.code.shownIgnore':
+    'お心当たりがない場合は、このメールを無視してください。何も変更されず、このアドレスがウェブサイトに記載されることもありません。',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'ウェブサイトのメールアドレスが変更されました - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': '{when}に、ウェブサイトに新しいメールアドレスが設定されました。現在、ウェブサイトには次のアドレスが表示されています：',
+  'server.email.siteContact.changed.shownBackBody': '{when}に、ウェブサイトのメールアドレスが元のアドレスに戻されました。現在、ウェブサイトには次のアドレスが表示されています：',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'このサーバーでは、ドメインを接続できません。',
+  'server.domain.badBody': 'ドメインに関する要求を読み取れませんでした。',
+  'server.domain.name.empty': 'ドメイン名を入力してください。',
+  'server.domain.name.latinOnly': 'ドメイン名に使えるのは、半角英字、数字、ピリオド、ハイフンだけです。キーボードが英語入力になっているか確認してください。',
+  'server.domain.name.bad': '有効なドメイン名ではありません。',
+  'server.domain.name.oneWord': 'ドメイン名は、ピリオドで区切られた2つ以上の部分からなります。',
+  'server.domain.name.ip': '数字のアドレスではなく、ドメイン名を入力してください。',
+  'server.domain.name.ours': 'この名前はすでにサーバーのものか、購入できない名前です。',
+  'server.domain.name.wildcard': '* を含む名前は接続できません。',
+  'server.domain.noKey': 'サーバーに有効なドメインキーがありません。「ドメイン」カードの設定コマンドで作成してください。',
+  'server.domain.keyRefused': 'Fly.io がドメインキーを拒否しました。「ドメイン」カードの設定コマンドでもう一度作成してください。',
+  'server.domain.notOnFly': 'このサーバーは Fly.io で動作していないため、アプリからドメインを接続することはできません。',
+  'server.domain.already': 'すでにドメインが接続されています。別のドメインを接続するには、先にそれを削除してください。',
+  'server.domain.none': '接続されているドメインはありません。',
+  'server.domain.busy': '現在ドメインを変更中です。少し待ってから、もう一度お試しください。',
+  'server.domain.flyUnavailable': 'Fly.io から応答がなかったため、何も変更されませんでした。数分後にもう一度お試しください。',
+  'server.domain.flyRefused': 'Fly.io がこの名前を拒否したため、何も変更されませんでした。Fly.io のほかのアプリにすでに接続されている可能性があります。',
+  'server.domain.flyChanged': 'Fly.io がこのサーバーの知らない形式で応答したため、何も変更されませんでした。',
+  'server.domain.failed': 'ドメインをサーバーに保存できなかったため、接続されませんでした。しばらくしてからもう一度お試しください。',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'ウェブサイトにドメインが接続されました - Your Personal Diary',
+  'server.email.domain.connected.body':
+    '{when}に、アプリでこのドメインがウェブサイトに接続されました。セキュリティ証明書の準備ができ次第、ウェブサイトはこのドメインで開くようになります：',
+  'server.email.domain.removed.subject': 'ウェブサイトのドメインが削除されました - Your Personal Diary',
+  'server.email.domain.removed.body': '{when}に、アプリでこのドメインがウェブサイトから削除されました。ウェブサイトはこのドメインでは開かなくなりました：',
+  'server.email.domain.notYou':
+    'お心当たりがない場合は、すぐにパスワードを変更してください（「設定 > アカウント」）。そのうえで、アプリの「所有者の設定」の「ドメイン」カードでドメインを確認してください。',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'このサーバーではディスクの拡張を利用できません。',
   'server.disk.badBody': 'ディスクの要求を読み取れませんでした。',
@@ -655,7 +734,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'サーバーのディスクが拡張されました - Your Personal Diary',
   'server.email.disk.done.body': '日記サーバーのディスクが、{when}に {fromGb} GB から {toGb} GB に拡張されました。先にディスクのバックアップコピー（スナップショット）が作成され、サーバーはすでに新しい容量を使用しています。',
   'server.email.disk.restart.subject': 'サーバーのディスクが拡張されました - 再起動が必要です - Your Personal Diary',
-  'server.email.disk.restart.body': '日記サーバーのディスクが、{when}に {fromGb} GB から {toGb} GB に拡張されました。先にディスクのバックアップコピー（スナップショット）が作成されました。サーバーが新しい容量を使うのは再起動したあとです。アプリで「設定 > サーバー」を開き、「今すぐサーバーを再起動」を押してください。',
+  'server.email.disk.restart.body': '日記サーバーのディスクが、{when}に {fromGb} GB から {toGb} GB に拡張されました。先にディスクのバックアップコピー（スナップショット）が作成されました。サーバーが新しい容量を使うのは再起動したあとです。アプリで「サーバー」カードを開き、「今すぐサーバーを再起動」を押してください。',
   'server.email.disk.failed.subject': 'サーバーのディスクを拡張できませんでした - Your Personal Diary',
   'server.email.disk.failed.body': '日記サーバーのディスクを {fromGb} GB から {toGb} GB に拡張する処理が、{when}に失敗しました。',
   'server.email.disk.cost': 'ディスクは現在 {sizeGb} GB で、月額約 {cost} 米ドルです。',

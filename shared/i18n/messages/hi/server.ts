@@ -446,7 +446,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'इस कंप्यूटर पर ई-मेल से पासवर्ड रीसेट सेट नहीं है। ऐप का स्वामी इसे सेटिंग्स > पासवर्ड रीसेट के लिए ई-मेल में सेट कर सकता है।',
+    'इस डायरी सर्वर पर ई-मेल से पासवर्ड रीसेट सेट नहीं है। इसका मालिक इसे "पासवर्ड रीसेट के लिए ई-मेल" कार्ड में सेट कर सकता है।',
   'server.mail.unavailable': 'इस संस्करण में ई-मेल भेजना उपलब्ध नहीं है',
   'server.mail.localOnly': 'ई-मेल भेजना केवल उसी कंप्यूटर पर सेट किया जा सकता है',
   'server.mail.notOwner': 'ई-मेल भेजने की सेटिंग को केवल वही खाता देख या बदल सकता है जिसने इसे सेट किया था।',
@@ -454,6 +454,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'पासवर्ड गलत है।',
   'server.mail.badBody': 'ई-मेल सेटिंग्स पढ़ी नहीं जा सकीं',
   'server.mail.hostInvalid': 'SMTP सर्वर का नाम मान्य नहीं है (Gmail के लिए: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'इस सर्वर पर ई-मेल सिर्फ़ Gmail से भेजा जाता है: आउटगोइंग मेल सर्वर (SMTP) smtp.gmail.com है।',
+  'server.mail.accountFixed': 'इस सर्वर पर ई-मेल सिर्फ़ वेबसाइट के मूल पते से भेजा जाता है: {address}',
   'server.mail.portInvalid': 'पोर्ट {min} से {max} तक की पूर्ण संख्या होना चाहिए',
   'server.mail.securityInvalid': 'कनेक्शन सुरक्षा SSL/TLS या STARTTLS होनी चाहिए',
   'server.mail.usernameInvalid': 'यूज़रनेम मान्य नहीं है (Gmail के लिए: पूरा Gmail पता)',
@@ -505,6 +510,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'आपका ई-मेल पता बदल दिया गया - Your Personal Diary',
   'server.email.emailChanged.body': 'आपके डायरी खाते "{username}" का ई-मेल पता {when} को बदल दिया गया। अब पासवर्ड रीसेट के ई-मेल नए पते पर जाएँगे, इस पते पर नहीं।',
   'server.email.emailChanged.notYou': 'अगर यह आपने नहीं किया, तो तुरंत डायरी में लॉग इन करें, अपना पासवर्ड बदलें और सेटिंग्स > खाता में अपना ई-मेल पता फिर से डालें।',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'डायरी सर्वर की ई-मेल सेटिंग्स बदली गईं - Your Personal Diary',
+  'server.email.mailChanged.body':
+    '{when} को "पासवर्ड रीसेट के लिए ई-मेल" कार्ड की सेटिंग्स बदली गईं। डायरी सर्वर का हर ई-मेल इन्हीं सेटिंग्स से भेजा जाता है।',
+  'server.email.mailChanged.notYou':
+    'अगर यह आपने नहीं किया, तो तुरंत अपना पासवर्ड बदलें (सेटिंग्स > खाता), फिर "पासवर्ड रीसेट के लिए ई-मेल" कार्ड में सेटिंग्स जाँचें।',
   'server.email.test.subject': 'टेस्ट ई-मेल - Your Personal Diary',
   'server.email.test.body': 'यह एक टेस्ट ई-मेल है। भेजना काम कर रहा है: पासवर्ड रीसेट ई-मेल {from} से भेजे जाएँगे।',
 
@@ -562,10 +576,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'फ़ाइल सहेजी नहीं जा सकी, इसलिए कुछ भी प्रकाशित नहीं हुआ। कृपया बाद में फिर से कोशिश करें।',
   'server.email.downloads.published.subject': '"डाउनलोड" पेज पर एक फ़ाइल प्रकाशित की गई - Your Personal Diary',
   'server.email.downloads.published.body': 'वेबसाइट के "डाउनलोड" पेज पर {when} को एक इंस्टॉलेशन फ़ाइल प्रकाशित की गई।',
-  'server.email.downloads.published.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें और सेटिंग्स में, "डाउनलोड" पेज की फ़ाइलें वाले हिस्से में फ़ाइल हटाएँ।',
+  'server.email.downloads.published.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें और ऐप में, "डाउनलोड" पेज की फ़ाइलें वाले हिस्से में फ़ाइल हटाएँ।',
   'server.email.downloads.removed.subject': '"डाउनलोड" पेज से एक फ़ाइल हटाई गई - Your Personal Diary',
   'server.email.downloads.removed.body': 'वेबसाइट के "डाउनलोड" पेज से {when} को एक इंस्टॉलेशन फ़ाइल हटाई गई।',
-  'server.email.downloads.removed.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें। आप सेटिंग्स में, "डाउनलोड" पेज की फ़ाइलें वाले हिस्से में फ़ाइल फिर से प्रकाशित कर सकते हैं।',
+  'server.email.downloads.removed.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें। आप ऐप में, "डाउनलोड" पेज की फ़ाइलें वाले हिस्से में फ़ाइल फिर से प्रकाशित कर सकते हैं।',
   'server.email.downloads.platform': 'सिस्टम: {platform}',
   'server.email.downloads.version': 'संस्करण: {version}',
   'server.email.downloads.file': 'फ़ाइल: {file}',
@@ -588,12 +602,14 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.notYou': 'अगर यह आपने नहीं किया, तो अपना पासवर्ड बदलें और "सर्वर" कार्ड में "ज़रूरी अपडेट" जाँचें।',
   // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
   // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
-  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
   // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
-  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
-  //   settings.account.title.
-  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
-  //   (settings.site.contact.change, settings.site.contact.back).
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
   // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
   //   settings.server.downloads.title.
   // - Address the person as the rest of this catalogue does (the informal form).
@@ -603,34 +619,97 @@ const messages: Record<string, string> = {
   'server.site.badBody': 'अनुरोध पढ़ा नहीं जा सका।',
   'server.site.addressInvalid': 'यह मान्य ई-मेल पता नहीं है।',
   'server.site.addressLatinOnly': 'ई-मेल पते में सिर्फ़ अंग्रेज़ी अक्षर, अंक और कुछ चिह्न होते हैं। जाँचें कि कीबोर्ड अंग्रेज़ी पर सेट है।',
-  'server.site.notGmail': 'यहाँ सिर्फ़ Gmail पता इस्तेमाल किया जा सकता है: गोपनीयता नीति में लिखा है कि इस फ़ॉर्म के संदेश एक Gmail मेलबॉक्स में जाते हैं। किसी दूसरी ई-मेल सेवा के लिए पहले गोपनीयता नीति बदलनी होगी, वेबसाइट के नए संस्करण में।',
+  'server.site.notGmail': 'यहाँ सिर्फ़ Gmail पता इस्तेमाल किया जा सकता है: गोपनीयता नीति में लिखा है कि वेबसाइट का मेलबॉक्स एक Gmail मेलबॉक्स है। किसी दूसरी ई-मेल सेवा के लिए पहले गोपनीयता नीति बदलनी होगी, वेबसाइट के नए संस्करण में।',
   'server.site.sameAsNow': 'इस फ़ॉर्म के संदेश पहले से इसी पते पर पहुँचते हैं।',
   'server.site.alreadyPublished': 'इस फ़ॉर्म के संदेश पहले से वेबसाइट पर लिखे पते पर पहुँचते हैं।',
   'server.site.passwordRequired': 'अपने खाते का पासवर्ड दर्ज करें।',
   'server.site.wrongPassword': 'पासवर्ड गलत है।',
-  'server.site.sendingOff': 'कोड नहीं भेजा जा सकता: ई-मेल भेजना सेट नहीं है (सेटिंग्स > पासवर्ड रीसेट के लिए ई-मेल)।',
+  'server.site.sendingOff': 'कोड नहीं भेजा जा सकता: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)।',
   'server.site.busy': 'अभी एक कोड भेजा जा रहा है। थोड़ा रुकें, फिर दोबारा कोशिश करें।',
   'server.site.tooManyCodes': 'एक घंटे में ज़्यादा से ज़्यादा {max, plural, one {# कोड भेजा जा सकता है} other {# कोड भेजे जा सकते हैं}}। {minutes, plural, one {# मिनट} other {# मिनट}} बाद फिर से कोशिश करें।',
   'server.site.tooManyCodesDay': '24 घंटों में ज़्यादा से ज़्यादा {max, plural, one {# कोड भेजा जा सकता है} other {# कोड भेजे जा सकते हैं}}। {hours, plural, one {# घंटे} other {# घंटे}} बाद फिर से कोशिश करें।',
-  'server.site.noPending': 'कोई बदलाव कोड का इंतज़ार नहीं कर रहा: उसे रद्द कर दिया गया, उसकी समय-सीमा खत्म हो गई, या सर्वर फिर से शुरू हुआ। कुछ नहीं बदला। फिर से कोशिश करने के लिए, "पता बदलें" चुनें।',
-  'server.site.expired': 'कोड की समय-सीमा खत्म हो गई, इसलिए बदलाव रद्द कर दिया गया। कुछ नहीं बदला। फिर से कोशिश करने के लिए, "पता बदलें" चुनें।',
+  'server.site.noPending': 'कोई बदलाव कोड का इंतज़ार नहीं कर रहा: उसे रद्द कर दिया गया, उसकी समय-सीमा खत्म हो गई, या सर्वर फिर से शुरू हुआ। कुछ नहीं बदला। फिर से कोशिश करने के लिए, बदलाव फिर से शुरू करें।',
+  'server.site.expired': 'कोड की समय-सीमा खत्म हो गई, इसलिए बदलाव रद्द कर दिया गया। कुछ नहीं बदला। फिर से कोशिश करने के लिए, बदलाव फिर से शुरू करें।',
   'server.site.codeMalformed': 'कोड 6 अंकों का होता है।',
   'server.site.codeWrong': 'कोड सही नहीं है। बदलाव रद्द होने से पहले {left, plural, one {# और कोशिश बाकी है} other {# और कोशिशें बाकी हैं}}।',
-  'server.site.codeWrongLast': 'कोड {max} बार गलत लिखा गया, इसलिए बदलाव रद्द कर दिया गया। कुछ नहीं बदला। फिर से कोशिश करने के लिए, "पता बदलें" चुनें।',
+  'server.site.codeWrongLast': 'कोड {max} बार गलत लिखा गया, इसलिए बदलाव रद्द कर दिया गया। कुछ नहीं बदला। फिर से कोशिश करने के लिए, बदलाव फिर से शुरू करें।',
   'server.site.noResendsLeft': 'इस बदलाव के लिए कोड फिर से नहीं भेजा जा सकता। अगर ई-मेल नहीं आता, तो बदलाव रद्द करें और पता जाँचें।',
   'server.site.failed': 'पता सहेजा नहीं जा सका, इसलिए कुछ नहीं बदला। कृपया बाद में फिर से कोशिश करें।',
   // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
   'server.email.siteContact.code.subject': '"संपर्क करें" फ़ॉर्म के लिए कोड - Your Personal Diary',
   'server.email.siteContact.code.intro': 'Your Personal Diary वेबसाइट ({url}) के मालिक ने अनुरोध किया है कि इसके "संपर्क करें" फ़ॉर्म के संदेश इस ई-मेल पते पर पहुँचें।',
-  'server.email.siteContact.code.codeIntro': 'इस पते की पुष्टि करने के लिए, यह कोड सेटिंग्स में "वेबसाइट" कार्ड में लिखें:',
+  'server.email.siteContact.code.codeIntro': 'इस पते की पुष्टि करने के लिए, यह कोड ऐप में, "मालिक की सेटिंग्स" में, "वेबसाइट" कार्ड में लिखें:',
   'server.email.siteContact.code.expiry': 'कोड {minutes} मिनट तक मान्य है।',
   'server.email.siteContact.code.ignore': 'अगर यह अनुरोध आपने नहीं किया, तो इस ई-मेल को अनदेखा करें - कुछ नहीं बदलेगा, और इस पते पर कोई संदेश नहीं भेजा जाएगा।',
-  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
-  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
   'server.email.siteContact.changed.subject': '"संपर्क करें" फ़ॉर्म का पता बदला गया - Your Personal Diary',
   'server.email.siteContact.changed.ownBody': '{when} को वेबसाइट के "संपर्क करें" फ़ॉर्म के लिए नया पता सेट किया गया। अब इसके संदेश यहाँ पहुँचते हैं:',
   'server.email.siteContact.changed.publishedBody': '{when} को वेबसाइट का "संपर्क करें" फ़ॉर्म फिर से वेबसाइट पर लिखे पते पर सेट किया गया। अब इसके संदेश यहाँ पहुँचते हैं:',
-  'server.email.siteContact.changed.notYou': 'अगर यह आपने नहीं किया, तो तुरंत अपना पासवर्ड बदलें (सेटिंग्स > खाता)। फिर सेटिंग्स में "वेबसाइट" कार्ड में पता जाँचें, या वहाँ "वेबसाइट के पते पर लौटें" चुनें।',
+  'server.email.siteContact.changed.notYou': 'अगर यह आपने नहीं किया, तो तुरंत अपना पासवर्ड बदलें (सेटिंग्स > खाता)। फिर ऐप में, "मालिक की सेटिंग्स" में, "वेबसाइट" कार्ड में पते जाँचें, या वहाँ "मूल पते पर लौटें" और "फ़ॉर्म को फिर से वेबसाइट के पते पर सेट करें" चुनें।',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': '"@" से पहले, Gmail पते में सिर्फ़ अंग्रेज़ी अक्षर, अंक और बिंदु होते हैं। पता जाँचें।',
+  'server.site.shownSameAsNow': 'वेबसाइट पहले से यही पता दिखाती है।',
+  'server.site.alreadyOriginal': 'वेबसाइट पहले से अपना मूल पता दिखाती है।',
+  'server.site.shownUnavailable': 'इस सर्वर पर वेबसाइट पर लिखा पता नहीं बदला जा सकता।',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'वेबसाइट के ई-मेल पते के लिए कोड - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Your Personal Diary वेबसाइट ({url}) के मालिक ने अनुरोध किया है कि यह ई-मेल पता वेबसाइट पर उसके संपर्क पते के रूप में लिखा जाए।',
+  'server.email.siteContact.code.shownIgnore':
+    'अगर यह अनुरोध आपने नहीं किया, तो इस ई-मेल को अनदेखा करें - कुछ नहीं बदलेगा, और यह पता वेबसाइट पर नहीं लिखा जाएगा।',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'वेबसाइट पर लिखा ई-मेल पता बदला गया - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': '{when} को वेबसाइट के लिए नया ई-मेल पता सेट किया गया। अब वेबसाइट यह पता दिखाती है:',
+  'server.email.siteContact.changed.shownBackBody': '{when} को वेबसाइट फिर से अपने मूल ई-मेल पते पर सेट की गई। अब वेबसाइट यह पता दिखाती है:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'इस सर्वर पर डोमेन जोड़ना उपलब्ध नहीं है।',
+  'server.domain.badBody': 'डोमेन से जुड़ा अनुरोध पढ़ा नहीं जा सका।',
+  'server.domain.name.empty': 'डोमेन का नाम लिखें।',
+  'server.domain.name.latinOnly': 'डोमेन के नाम में सिर्फ़ अंग्रेज़ी अक्षर, अंक, बिंदु और हाइफ़न होते हैं। जाँचें कि कीबोर्ड अंग्रेज़ी पर सेट है।',
+  'server.domain.name.bad': 'यह मान्य डोमेन नाम नहीं है।',
+  'server.domain.name.oneWord': 'डोमेन के नाम में कम से कम दो हिस्से होते हैं जिनके बीच बिंदु होता है।',
+  'server.domain.name.ip': 'डोमेन का नाम लिखें, कोई संख्या वाला पता नहीं।',
+  'server.domain.name.ours': 'यह नाम पहले से सर्वर का है या इसे ख़रीदा नहीं जा सकता।',
+  'server.domain.name.wildcard': '* वाला नाम नहीं जोड़ा जा सकता।',
+  'server.domain.noKey': 'सर्वर के पास कोई मान्य डोमेन कुंजी नहीं है। इसे "डोमेन" कार्ड की सेट-अप कमांड से बनाएँ।',
+  'server.domain.keyRefused': 'Fly.io ने डोमेन कुंजी को अस्वीकार कर दिया। इसे "डोमेन" कार्ड की सेट-अप कमांड से फिर से बनाएँ।',
+  'server.domain.notOnFly': 'यह सर्वर Fly.io पर नहीं चलता, इसलिए ऐप से डोमेन नहीं जोड़ा जा सकता।',
+  'server.domain.already': 'एक डोमेन पहले से जुड़ा है। दूसरा जोड़ने के लिए, पहले इसे हटाएँ।',
+  'server.domain.none': 'कोई डोमेन जुड़ा नहीं है।',
+  'server.domain.busy': 'डोमेन अभी बदला जा रहा है। थोड़ा रुकें, फिर दोबारा कोशिश करें।',
+  'server.domain.flyUnavailable': 'Fly.io ने जवाब नहीं दिया, इसलिए कुछ नहीं बदला। कुछ मिनट बाद फिर से कोशिश करें।',
+  'server.domain.flyRefused': 'Fly.io ने इस नाम को अस्वीकार कर दिया, इसलिए कुछ नहीं बदला। हो सकता है यह पहले से Fly.io पर किसी दूसरे ऐप से जुड़ा हो।',
+  'server.domain.flyChanged': 'Fly.io ने इस तरह जवाब दिया जिसे यह सर्वर नहीं जानता, इसलिए कुछ नहीं बदला।',
+  'server.domain.failed': 'डोमेन सर्वर पर सहेजा नहीं जा सका, इसलिए उसे जोड़ा नहीं गया। कृपया बाद में फिर से कोशिश करें।',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'वेबसाइट से एक डोमेन जोड़ा गया - Your Personal Diary',
+  'server.email.domain.connected.body':
+    '{when} को ऐप में यह डोमेन वेबसाइट से जोड़ा गया। इसका सुरक्षा प्रमाणपत्र तैयार होते ही वेबसाइट इस पते पर खुलेगी:',
+  'server.email.domain.removed.subject': 'वेबसाइट का डोमेन हटाया गया - Your Personal Diary',
+  'server.email.domain.removed.body': '{when} को ऐप में यह डोमेन वेबसाइट से हटाया गया। वेबसाइट अब इस पते पर नहीं खुलती:',
+  'server.email.domain.notYou':
+    'अगर यह आपने नहीं किया, तो तुरंत अपना पासवर्ड बदलें (सेटिंग्स > खाता)। फिर ऐप में, "मालिक की सेटिंग्स" में, "डोमेन" कार्ड में डोमेन जाँचें।',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'इस सर्वर पर डिस्क बड़ी करना उपलब्ध नहीं है।',
   'server.disk.badBody': 'डिस्क का अनुरोध पढ़ा नहीं जा सका।',
@@ -661,7 +740,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'आपके सर्वर की डिस्क बड़ी कर दी गई - Your Personal Diary',
   'server.email.disk.done.body': 'आपके डायरी सर्वर की डिस्क {when} को {fromGb} GB से {toGb} GB तक बड़ी कर दी गई। पहले डिस्क की बैकअप कॉपी (स्नैपशॉट) बनाई गई, और सर्वर पहले से नई जगह का इस्तेमाल कर रहा है।',
   'server.email.disk.restart.subject': 'आपके सर्वर की डिस्क बड़ी कर दी गई - रीस्टार्ट ज़रूरी है - Your Personal Diary',
-  'server.email.disk.restart.body': 'आपके डायरी सर्वर की डिस्क {when} को {fromGb} GB से {toGb} GB तक बड़ी कर दी गई। पहले डिस्क की बैकअप कॉपी (स्नैपशॉट) बनाई गई। सर्वर नई जगह का इस्तेमाल रीस्टार्ट के बाद करेगा: ऐप में सेटिंग्स > सर्वर खोलें और "सर्वर अभी रीस्टार्ट करें" दबाएँ।',
+  'server.email.disk.restart.body': 'आपके डायरी सर्वर की डिस्क {when} को {fromGb} GB से {toGb} GB तक बड़ी कर दी गई। पहले डिस्क की बैकअप कॉपी (स्नैपशॉट) बनाई गई। सर्वर नई जगह का इस्तेमाल रीस्टार्ट के बाद करेगा: ऐप में "सर्वर" कार्ड खोलें और "सर्वर अभी रीस्टार्ट करें" दबाएँ।',
   'server.email.disk.failed.subject': 'आपके सर्वर की डिस्क बड़ी नहीं हो सकी - Your Personal Diary',
   'server.email.disk.failed.body': 'आपके डायरी सर्वर की डिस्क को {fromGb} GB से {toGb} GB तक बड़ा करना {when} को सफल नहीं हुआ।',
   'server.email.disk.cost': 'डिस्क अब {sizeGb} GB की है और इसका ख़र्च लगभग {cost} अमेरिकी डॉलर प्रति माह है।',

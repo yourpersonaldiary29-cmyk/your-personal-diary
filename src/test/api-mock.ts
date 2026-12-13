@@ -19,6 +19,9 @@ import type {
   ServerArchiveInfo,
   ServerDiskChange,
   ServerDiskInfo,
+  ServerDomain,
+  ServerDomainName,
+  ServerDomainRecord,
   ServerDownloadRow,
   ServerDownloads,
   ServerSiteContact,
@@ -166,15 +169,21 @@ export function serverDownloadsFixture(overrides: Partial<ServerDownloads> = {})
 export const SITE_PUBLISHED_FIXTURE = 'site.contact.example@gmail.com';
 
 /**
- * GET /api/server/site/contact of a server whose "Contact us" form delivers to the address written on the website
- * (fictional), with nothing waiting for a code, sending e-mail set up, an address on the owner's account and the form
- * switched on.
+ * GET /api/server/site/contact of a server whose website shows its original address and whose "Contact us" form
+ * delivers to it (fictional), with nothing waiting for a code, sending e-mail set up, an address on the owner's
+ * account, the form switched on and the address written on the website changeable.
  */
 export function serverSiteContactFixture(overrides: Partial<ServerSiteContact> = {}): ServerSiteContact {
   return {
     inUse: SITE_PUBLISHED_FIXTURE,
     source: 'published',
     published: SITE_PUBLISHED_FIXTURE,
+    // The fields of the address written on the website (owner page, design B.7; CONTRACT.md section 4).
+    original: SITE_PUBLISHED_FIXTURE,
+    shownSource: 'original',
+    shownChangedAt: null,
+    shownUnreadable: false,
+    shownAvailable: true,
     changedAt: null,
     savedUnreadable: false,
     pending: null,
@@ -183,6 +192,67 @@ export function serverSiteContactFixture(overrides: Partial<ServerSiteContact> =
     domains: ['gmail.com', 'googlemail.com'],
     ...overrides,
   };
+}
+
+/** The domain connected in the Domain card's fixtures (the design's example name). */
+export const DOMAIN_NAME_FIXTURE = 'yourpersonaldiary.app';
+
+/**
+ * What a name needs at Cloudflare in the fixtures: the domain itself one A and one AAAA record (addresses of the
+ * ranges kept for documentation), the www name one CNAME to a fictional fly.dev host.
+ */
+export function serverDomainRecordsFixture(name: '@' | 'www' = '@'): ServerDomainRecord[] {
+  if (name === 'www') return [{ type: 'CNAME', name: 'www', value: 'diary-example.fly.dev' }];
+  return [
+    { type: 'A', name: '@', value: '203.0.113.7' },
+    { type: 'AAAA', name: '@', value: '2001:db8::7' },
+  ];
+}
+
+/** One name of the connected domain (the domain itself unless `name` says otherwise), waiting for its records. */
+export function serverDomainNameFixture(overrides: Partial<ServerDomainName> = {}): ServerDomainName {
+  const name = overrides.name ?? DOMAIN_NAME_FIXTURE;
+  return {
+    name,
+    state: 'waitingDns',
+    records: serverDomainRecordsFixture(name.startsWith('www.') ? 'www' : '@'),
+    checkedAt: null,
+    nextCheckAt: null,
+    until: null,
+    problem: null,
+    flyText: null,
+    reachedAt: null,
+    ...overrides,
+  };
+}
+
+/**
+ * GET /api/server/domain of a server on Fly.io whose domain key is ready, with no domain connected (the Domain card
+ * shows its form and reads nothing more: the default of every owner-page test).
+ */
+export function serverDomainFixture(overrides: Partial<ServerDomain> = {}): ServerDomain {
+  return {
+    key: 'ready',
+    onFly: true,
+    fly: 'ok',
+    domain: null,
+    www: false,
+    addedAt: null,
+    names: [],
+    email: 'ready',
+    ...overrides,
+  };
+}
+
+/** The same server with DOMAIN_NAME_FIXTURE connected with www: both names wait for their records unless `names` says otherwise. */
+export function serverDomainConnectedFixture(overrides: Partial<ServerDomain> = {}): ServerDomain {
+  return serverDomainFixture({
+    domain: DOMAIN_NAME_FIXTURE,
+    www: true,
+    addedAt: '2026-12-12T08:00:00.000Z',
+    names: [serverDomainNameFixture(), serverDomainNameFixture({ name: `www.${DOMAIN_NAME_FIXTURE}` })],
+    ...overrides,
+  });
 }
 
 /** GET /api/server/app-update of a server of version 1.1.0 with no rule on and the files of the Downloads page of 1.0.1. */
@@ -338,11 +408,16 @@ export function createApiMock(actual: ApiModule): ApiModule {
   // The required-update part reads the rules on open (no rule on); the change is set up by each test.
   const appUpdate = fnGroup(['get', 'set'] as const);
   appUpdate.get.mockImplementation(async () => serverAppUpdateFixture());
-  // The Website card reads where the "Contact us" form delivers on open (without it every hosted-owner test of the
-  // Settings page would show an error); the actions are set up by each test.
-  const site = fnGroup(['contact', 'contactChange', 'contactResend', 'contactConfirm', 'contactCancel', 'contactReset'] as const);
+  // The Website card reads its two addresses on open - the address written on the website and where the "Contact us"
+  // form delivers (without it every hosted-owner test of the Settings page would show an error); the actions of both
+  // parts are set up by each test.
+  const site = fnGroup(['contact', 'contactChange', 'contactResend', 'contactConfirm', 'contactCancel', 'contactReset', 'shownChange', 'shownReset'] as const);
   site.contact.mockImplementation(async () => serverSiteContactFixture());
-  const server = { ...serverCalls, remote, mail, downloads, disk, appUpdate, site };
+  // The Domain card (Owner settings page) reads its view on open: a server on Fly.io with the key ready and no domain,
+  // so the card shows its form and reads nothing more; the actions are set up by each test.
+  const domain = fnGroup(['get', 'connect', 'check', 'remove'] as const);
+  domain.get.mockImplementation(async () => serverDomainFixture());
+  const server = { ...serverCalls, remote, mail, downloads, disk, appUpdate, site, domain };
 
   return {
     ...actual,

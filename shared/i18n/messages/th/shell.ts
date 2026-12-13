@@ -52,6 +52,10 @@ const messages: Record<string, string> = {
   'shell.nav.search': 'ค้นหา',
   'shell.nav.backup': 'สำรองข้อมูล',
   'shell.nav.settings': 'การตั้งค่า',
+  // Owner settings (src/pages/OwnerSettingsPage.tsx; docs/server-tasks/OWNER-PAGE.md): the menu item of the page of
+  // settings that only the hosted server's owner sees (not one of NAV_ITEMS: no keyboard shortcut). Translator note:
+  // this is the owner's own name for that page; use the same words here and in shell.route.ownerSettings.
+  'shell.nav.ownerSettings': 'การตั้งค่าสำหรับเจ้าของ',
 
   // Periods (shared/constants.ts PERIODS -> periodLabel / localizedPeriods) --------------
   'shell.period.7d': '7 วัน',
@@ -152,6 +156,9 @@ const messages: Record<string, string> = {
   'shell.route.search': 'ค้นหา',
   'shell.route.backup': 'สำรองข้อมูล',
   'shell.route.settings': 'การตั้งค่า',
+  // The title of the Owner settings page: its heading, the window title, the phone's app bar and the announcement of
+  // the page. Translator note: the same words as shell.nav.ownerSettings.
+  'shell.route.ownerSettings': 'การตั้งค่าสำหรับเจ้าของ',
   'shell.route.welcome': 'ยินดีต้อนรับ',
 
   // Keyboard shortcuts (src/constants/shortcuts.ts, src/pages/ShortcutsDialog.tsx)

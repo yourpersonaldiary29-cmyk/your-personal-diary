@@ -1,12 +1,18 @@
 /**
- * The check of an address that the owner of the hosted server chooses for the "Contact us" form of the website
- * (Settings, the "Website" card; docs/server-tasks/SITE-CARD.md). Three places use it:
- *   - the route that starts a change (server/src/routes/server-site.ts): the server's answer is the real check, with
- *     the field 'address' (a reason becomes its key through SITE_ADDRESS_KEYS, server/src/hosted/site-errors.ts);
- *   - the store when it reads the saved address back at start (server/src/hosted/site-contact.ts): an address that
+ * The checks of the two addresses that the owner of the hosted server chooses in the "Website" card (the Owner
+ * settings page; docs/server-tasks/SITE-CARD.md, docs/server-tasks/OWNER-PAGE.md part B):
+ *   - `checkContactAddress`: where the messages of the website's "Contact us" form arrive;
+ *   - `checkShownAddress`: the address written on the website - the same check, plus Gmail's username rule before
+ *     the "@", so that the address is safe as it is in HTML text, in a quoted attribute and in a `mailto:` link.
+ * Three places use each of them:
+ *   - the routes that start a change (server/src/routes/server-site.ts): the server's answer is the real check, with
+ *     the field 'address' (a reason becomes its key through SITE_ADDRESS_KEYS or SITE_SHOWN_ADDRESS_KEYS,
+ *     server/src/hosted/site-errors.ts);
+ *   - the store when it reads a saved address back at start (server/src/hosted/site-contact.ts): an address that
  *     fails here is a damaged file, kept but not used;
- *   - the card, before it sends what the owner typed (src/pages/settings/SiteSection.tsx), with the domains the
- *     server reports (`ServerSiteContact.domains`), so that an older app never refuses what a newer server accepts.
+ *   - the card, before it sends what the owner typed (src/pages/settings/SiteSection.tsx, SiteShown.tsx), with the
+ *     domains the server reports (`ServerSiteContact.domains`), so that an older app never refuses what a newer
+ *     server accepts.
  *
  * Pure and without imports: the route files are bundled into the desktop sidecar and the Android core, and the
  * client never imports server/src (its only shared alias is @shared). The shape check is a copy of the private
@@ -74,6 +80,40 @@ export function checkContactAddress(raw: unknown, domains: readonly string[] = C
   if (address.includes(' ') || address.length > CONTACT_ADDRESS_MAX || !ADDRESS_PATTERN.test(address)) return { ok: false, reason: 'bad' };
   const domain = address.slice(address.lastIndexOf('@') + 1).toLowerCase();
   return domains.some((allowed) => allowed.toLowerCase() === domain) ? { ok: true, address } : { ok: false, reason: 'notGmail' };
+}
+
+/**
+ * Why an address for the website was refused: the three reasons of `checkContactAddress`, or
+ *   'gmailName'  a valid Gmail address whose part before the "@" breaks Gmail's username rule (only letters, digits
+ *                and periods; no two periods in a row and none at the start or the end).
+ */
+export type ShownAddressProblem = ContactAddressProblem | 'gmailName';
+
+/** The result of `checkShownAddress`: the address to use (trimmed, as typed), or why it was refused. */
+export type ShownAddressCheck = { ok: true; address: string } | { ok: false; reason: ShownAddressProblem };
+
+/**
+ * Gmail's own username rule (support.google.com/mail/answer/9211434, read 2026-12-11): letters, digits and periods,
+ * with no two periods in a row and none at the start or the end. Upper case is accepted, as Gmail ignores case.
+ */
+const GMAIL_NAME_PATTERN = /^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/;
+
+/**
+ * Checks an address typed for the website (the address written on its pages, the privacy policy, the terms, the
+ * support page and the account-deletion page), in two steps:
+ *   1. `checkContactAddress(raw, domains)`, with its reasons 'bad', 'notLatin' and 'notGmail' unchanged;
+ *   2. the part before the "@" must match Gmail's username rule (else 'gmailName').
+ * Why the second step: RFC 6068 section 2 says that % / ? # [ ] & ; = must be percent-encoded in a `mailto:` address,
+ * and `checkContactAddress` alone lets "a?cc=x@gmail.com" through, which a `mailto:` link would read as "to a, Cc
+ * x@gmail.com". An address that passes this check is safe as it is in HTML text, in a quoted attribute and in a
+ * `mailto:` link. Nothing real is lost: no gmail.com mailbox has other characters. (A "+tag" address is refused too.)
+ * The address of the form keeps `checkContactAddress` alone.
+ */
+export function checkShownAddress(raw: unknown, domains: readonly string[] = CONTACT_ADDRESS_DOMAINS): ShownAddressCheck {
+  const first = checkContactAddress(raw, domains);
+  if (!first.ok) return first;
+  const name = first.address.slice(0, first.address.lastIndexOf('@'));
+  return GMAIL_NAME_PATTERN.test(name) ? first : { ok: false, reason: 'gmailName' };
 }
 
 /**

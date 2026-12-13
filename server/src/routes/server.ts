@@ -1,6 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { APP_VERSION } from '@shared/constants';
-import { t, type Locale } from '@shared/i18n';
+import { isLocale, t, type Locale } from '@shared/i18n';
 import type {
   MailSettingsView,
   MailTestResult,
@@ -14,6 +14,7 @@ import type { AppDeps } from '../app';
 import { ApiError } from '../errors';
 import { hostedOwnerGate } from '../hosted/owner';
 import { mailApiError, MAIL_NOT_CONFIGURED_KEY } from '../mail/errors';
+import type { MailChangeNotice } from '../mail/settings';
 import { isSecureRequest, rateLimit } from '../middleware/access';
 import { ctxOf, requireAuth } from '../middleware/auth';
 import { localeOf } from '../middleware/locale';
@@ -110,8 +111,13 @@ export interface MailController {
   ownerId(): string;
   /** True while password-reset e-mails can be sent. */
   ready(): boolean;
-  /** Saves a settings patch for `actorId`, who must be the owner (checked again at write time; stored as the owner). */
-  update(body: unknown, actorId: string): MailSettingsView;
+  /**
+   * Saves a settings patch for `actorId`, who must be the owner (checked again at write time; stored as the owner).
+   * `notice` names the account that made the change: on a hosted server (Owner settings, design B.13) every accepted
+   * change is logged and reported by e-mail to that account's address and to the website's original address; every
+   * other server ignores it.
+   */
+  update(body: unknown, actorId: string, notice?: MailChangeNotice): MailSettingsView;
   /** The owner account is gone: mail off and the settings forgotten. False when `userId` is not the stored owner. */
   releaseOwner(userId: string): boolean;
   /** Like `RemoteController.pinOwner`: unowned settings with something set up become the first account's. */
@@ -473,9 +479,13 @@ export function serverRouter(deps: AppDeps): Router {
       const { password, ...patch } = raw as Record<string, unknown>;
       // Always required - also for the first setup - and checked before anything is validated or saved.
       if (typeof password !== 'string' || password === '') throw ApiError.validation(MAIL_PASSWORD_REQUIRED_KEY, 'password');
-      const ok = await deps.auth.verifyPassword(ctxOf(req).account, password);
+      const account = ctxOf(req).account;
+      const ok = await deps.auth.verifyPassword(account, password);
       if (!ok) throw ApiError.localized(400, 'WRONG_PASSWORD', MAIL_WRONG_PASSWORD_KEY, undefined, 'password');
-      const view: MailSettingsView = mail.update(patch, userId);
+      // The account's own address and language: on a hosted server the notice of the change goes there (B.13 rule 5),
+      // after this answer; a local server ignores it.
+      const notice: MailChangeNotice = { to: account.email ?? '', firstName: account.firstName, locale: isLocale(account.language) ? account.language : localeOf(req) };
+      const view: MailSettingsView = mail.update(patch, userId, notice);
       res.json(view);
     }),
   );

@@ -2,7 +2,9 @@
  * Route table: path patterns, page titles (in the current language) and
  * whether a session is required. Used by the router (guards), the
  * RouteAnnouncer (document.title + announcement), the navigation bar and by
- * pages that want to build links.
+ * pages that want to build links. An owner-only route ("Owner settings") is
+ * unknown to everyone but the hosted server's owner: the title and the
+ * announcement read it through `visibleRoute`.
  */
 import { matchPath } from 'react-router-dom';
 import type { NavItem } from '@shared/constants';
@@ -17,6 +19,11 @@ export interface RouteDef {
   readonly title: string;
   /** Redirect to /login when there is no session. */
   requiresAuth: boolean;
+  /**
+   * Shown only to the hosted server's owner (isOwnerUser); for everyone else the route counts as unknown
+   * (`visibleRoute`: "Page not found" in the title, the announcement and the phone's app bar).
+   */
+  ownerOnly?: boolean;
 }
 
 export const PATHS = {
@@ -37,10 +44,16 @@ export const PATHS = {
   search: '/search',
   backup: '/backup',
   settings: '/settings',
+  /**
+   * The "Owner settings" page of the hosted server's owner (the Mail, Website, Domain and Server cards). Not
+   * "/settings/owner": everything under "/settings/" belongs to Settings in both menus (the NavBar link of Settings has
+   * no `end`, and `navSectionOf` maps it there), which would mark Settings as the current page.
+   */
+  ownerSettings: '/owner-settings',
 } as const;
 
-function route(path: string, titleKey: string, requiresAuth: boolean): RouteDef {
-  return {
+function route(path: string, titleKey: string, requiresAuth: boolean, ownerOnly = false): RouteDef {
+  const def: RouteDef = {
     path,
     titleKey,
     requiresAuth,
@@ -48,6 +61,10 @@ function route(path: string, titleKey: string, requiresAuth: boolean): RouteDef 
       return tr(titleKey);
     },
   };
+  // Set on the object itself, never as `{ ...route(...), ownerOnly: true }`: a spread would copy the value of the
+  // `title` getter once, in the language that was active when this module loaded.
+  if (ownerOnly) def.ownerOnly = true;
+  return def;
 }
 
 export const ROUTE_DEFS: RouteDef[] = [
@@ -69,6 +86,8 @@ export const ROUTE_DEFS: RouteDef[] = [
   route('/search', 'shell.route.search', true),
   route('/backup', 'shell.route.backup', true),
   route('/settings', 'shell.route.settings', false),
+  // The hosted server's owner only (UserProfile.owner, isOwnerUser); everyone else gets "Page not found" there.
+  route('/owner-settings', 'shell.route.ownerSettings', true, true),
 ];
 
 /** Title shown for "/" when nobody is logged in. */
@@ -100,7 +119,13 @@ export function findRoute(pathname: string): RouteDef | null {
   return null;
 }
 
-/** Catalogue keys of the navigation labels (shared/constants.ts NAV_ITEMS), by path. */
+/** findRoute, except that an owner-only route counts as unknown for anyone but the owner. */
+export function visibleRoute(pathname: string, owner: boolean): RouteDef | null {
+  const def = findRoute(pathname);
+  return def?.ownerOnly && !owner ? null : def;
+}
+
+/** Catalogue keys of the navigation labels (shared/constants.ts NAV_ITEMS, and OWNER_NAV_ITEM), by path. */
 const NAV_LABEL_KEYS: Record<string, string> = {
   '/': 'shell.nav.home',
   '/new': 'shell.nav.newEntry',
@@ -112,7 +137,16 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   '/search': 'shell.nav.search',
   '/backup': 'shell.nav.backup',
   '/settings': 'shell.nav.settings',
+  '/owner-settings': 'shell.nav.ownerSettings',
 };
+
+/**
+ * The menu item of the "Owner settings" page, right after Settings in every menu, for the hosted server's owner only
+ * (NavBar on the computer, MainMenu on the phones). Deliberately NOT a `NavItem`: it is not in NAV_SEEDS / NAV_ITEMS
+ * (shared/constants.ts) or in the phone's MENU_PATHS, which also feed the Alt+digit shortcuts (every digit is taken),
+ * the shortcuts dialog and the tests that pin those lists. Its label comes through `navItemLabel` like the others.
+ */
+export const OWNER_NAV_ITEM: Pick<NavItem, 'path' | 'label'> = { path: PATHS.ownerSettings, label: 'Owner settings' };
 
 /**
  * Label of a navigation item in the current language: its 'shell.nav.*' key,

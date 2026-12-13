@@ -444,7 +444,7 @@ const messages: Record<string, string> = {
   'server.reset.unavailable': '此账户的密码暂时无法在这台电脑上重置。请先用密码登录一次以启用此功能。',
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
-  'server.mail.notConfigured': '这台电脑尚未设置通过电子邮件重置密码。应用的所有者可以在“设置 > 用于重置密码的电子邮件”中进行设置。',
+  'server.mail.notConfigured': '此日记服务器尚未设置通过电子邮件重置密码。服务器的所有者可以在“用于重置密码的电子邮件”卡片中进行设置。',
   'server.mail.unavailable': '此版本不支持发送电子邮件',
   'server.mail.localOnly': '电子邮件发送只能在电脑本机上设置',
   'server.mail.notOwner': '只有设置电子邮件发送的账户才能查看或更改它。',
@@ -452,6 +452,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': '密码不正确。',
   'server.mail.badBody': '无法读取电子邮件设置',
   'server.mail.hostInvalid': 'SMTP 服务器名称无效（Gmail：smtp.gmail.com）',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': '在此服务器上，邮件只能通过 Gmail 发送：发件服务器（SMTP）为 smtp.gmail.com。',
+  'server.mail.accountFixed': '在此服务器上，邮件只能从网站的原始地址发送：{address}',
   'server.mail.portInvalid': '端口必须是 {min} 到 {max} 之间的整数',
   'server.mail.securityInvalid': '连接安全方式必须为 SSL/TLS 或 STARTTLS',
   'server.mail.usernameInvalid': '用户名无效（Gmail：完整的 Gmail 地址）',
@@ -498,6 +503,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': '您的电子邮件地址已更改 - Your Personal Diary',
   'server.email.emailChanged.body': '您的日记账户“{username}”的电子邮件地址已于 {when} 更改。今后重置密码的邮件将发送到新地址，而不是这个地址。',
   'server.email.emailChanged.notYou': '如果这不是您本人所为，请立即登录日记，修改密码，并在“设置 > 账户”中重新填写您自己的电子邮件地址。',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': '日记服务器的邮件设置已更改 - Your Personal Diary',
+  'server.email.mailChanged.body':
+    '“用于重置密码的电子邮件”卡片的设置已于 {when} 更改。日记服务器的所有邮件都按这些设置发送。',
+  'server.email.mailChanged.notYou':
+    '如果这不是您本人所为，请立即更改密码（“设置 > 账户”），然后检查“用于重置密码的电子邮件”卡片中的设置。',
   'server.email.test.subject': '测试邮件 - Your Personal Diary',
   'server.email.test.body': '这是一封测试邮件。发送功能正常：重置密码邮件将从 {from} 发出。',
 
@@ -555,10 +569,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': '无法保存文件，因此没有发布任何内容。请稍后重试。',
   'server.email.downloads.published.subject': '“下载”页面上发布了一个文件 - Your Personal Diary',
   'server.email.downloads.published.body': '网站的“下载”页面已于 {when} 发布了一个安装文件。',
-  'server.email.downloads.published.notYou': '如果这不是您本人所为，请更改密码，并在“设置”中的“‘下载’页面上的文件”部分移除该文件。',
+  'server.email.downloads.published.notYou': '如果这不是您本人所为，请更改密码，并在应用中的“‘下载’页面上的文件”部分移除该文件。',
   'server.email.downloads.removed.subject': '“下载”页面上移除了一个文件 - Your Personal Diary',
   'server.email.downloads.removed.body': '网站的“下载”页面已于 {when} 移除了一个安装文件。',
-  'server.email.downloads.removed.notYou': '如果这不是您本人所为，请更改密码。您可以在“设置”中的“‘下载’页面上的文件”部分再次发布该文件。',
+  'server.email.downloads.removed.notYou': '如果这不是您本人所为，请更改密码。您可以在应用中的“‘下载’页面上的文件”部分再次发布该文件。',
   'server.email.downloads.platform': '系统：{platform}',
   'server.email.downloads.version': '版本：{version}',
   'server.email.downloads.file': '文件：{file}',
@@ -581,12 +595,14 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.notYou': '如果这不是您本人所为，请更改密码，并在“服务器”卡片中检查强制更新。',
   // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
   // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
-  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
   // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
-  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
-  //   settings.account.title.
-  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
-  //   (settings.site.contact.change, settings.site.contact.back).
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
   // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
   //   settings.server.downloads.title.
   // - Address the person as the rest of this catalogue does (the informal form).
@@ -596,34 +612,98 @@ const messages: Record<string, string> = {
   'server.site.badBody': '无法读取请求。',
   'server.site.addressInvalid': '这不是有效的电子邮件地址。',
   'server.site.addressLatinOnly': '电子邮件地址只能包含英文字母、数字和少数符号。请检查输入法是否为英文。',
-  'server.site.notGmail': '这里只能使用 Gmail 地址：隐私政策写明此表单的留言会发送到 Gmail 邮箱。要使用其他服务商，必须先在新版网站中修改隐私政策。',
+  'server.site.notGmail': '这里只能使用 Gmail 地址：隐私政策写明网站的邮箱是 Gmail 邮箱。要使用其他服务商，必须先在新版网站中修改隐私政策。',
   'server.site.sameAsNow': '此表单的留言已经发送到这个地址。',
   'server.site.alreadyPublished': '此表单的留言已经发送到网站上公布的地址。',
   'server.site.passwordRequired': '请输入您的账户密码。',
   'server.site.wrongPassword': '密码不正确。',
-  'server.site.sendingOff': '无法发送验证码：尚未设置发送电子邮件（“设置 > 用于重置密码的电子邮件”）。',
+  'server.site.sendingOff': '无法发送验证码：尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。',
   'server.site.busy': '正在发送验证码。请稍等片刻，然后再试。',
   'server.site.tooManyCodes': '每小时最多可发送 {max, plural, other {# 个验证码}}。请在 {minutes, plural, other {# 分钟}}后重试。',
   'server.site.tooManyCodesDay': '24 小时内最多可发送 {max, plural, other {# 个验证码}}。请在 {hours, plural, other {# 小时}}后重试。',
-  'server.site.noPending': '没有等待验证码的更改：它已被取消或已过期，或者服务器已重新启动。没有任何更改。如需重试，请选择“更改地址”。',
-  'server.site.expired': '验证码已过期，因此此更改已取消。没有任何更改。如需重试，请选择“更改地址”。',
+  'server.site.noPending': '没有等待验证码的更改：它已被取消或已过期，或者服务器已重新启动。没有任何更改。如需重试，请重新开始此更改。',
+  'server.site.expired': '验证码已过期，因此此更改已取消。没有任何更改。如需重试，请重新开始此更改。',
   'server.site.codeMalformed': '验证码为 6 位数字。',
   'server.site.codeWrong': '验证码不正确。还可以再试 {left, plural, other {# 次}}，之后此更改将被取消。',
-  'server.site.codeWrongLast': '验证码已输错 {max} 次，因此此更改已取消。没有任何更改。如需重试，请选择“更改地址”。',
+  'server.site.codeWrongLast': '验证码已输错 {max} 次，因此此更改已取消。没有任何更改。如需重试，请重新开始此更改。',
   'server.site.noResendsLeft': '此更改的验证码不能再重新发送。如果仍未收到邮件，请取消此更改并检查地址。',
   'server.site.failed': '无法保存地址，因此没有任何更改。请稍后重试。',
   // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
   'server.email.siteContact.code.subject': '“联系我们”表单的验证码 - Your Personal Diary',
   'server.email.siteContact.code.intro': 'Your Personal Diary 网站（{url}）的所有者请求将该网站“联系我们”表单的留言发送到此电子邮件地址。',
-  'server.email.siteContact.code.codeIntro': '要确认此地址，请在“设置”中的“网站”卡片里输入此验证码：',
+  'server.email.siteContact.code.codeIntro': '要确认此地址，请在应用的“所有者设置”中的“网站”卡片里输入此验证码：',
   'server.email.siteContact.code.expiry': '验证码在 {minutes} 分钟内有效。',
   'server.email.siteContact.code.ignore': '如果这不是您发起的请求，请忽略此邮件，不会有任何更改，也不会有留言发送到此地址。',
-  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
-  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
   'server.email.siteContact.changed.subject': '“联系我们”表单的地址已更改 - Your Personal Diary',
   'server.email.siteContact.changed.ownBody': '网站“联系我们”表单已于 {when} 设置了新地址。现在其留言发送至：',
   'server.email.siteContact.changed.publishedBody': '网站“联系我们”表单已于 {when} 改回网站上公布的地址。现在其留言发送至：',
-  'server.email.siteContact.changed.notYou': '如果这不是您本人所为，请立即更改密码（“设置 > 账户”）。然后在“设置”中的“网站”卡片里检查地址，或在那里选择“改回网站上公布的地址”。',
+  'server.email.siteContact.changed.notYou': '如果这不是您本人所为，请立即更改密码（“设置 > 账户”）。然后在应用的“所有者设置”中的“网站”卡片里检查这些地址，或在那里选择“改回原始地址”和“将表单改回网站上公布的地址”。',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'Gmail 地址在“@”之前只能包含英文字母、数字和点。请检查地址。',
+  'server.site.shownSameAsNow': '网站已经显示此地址。',
+  'server.site.alreadyOriginal': '网站已经显示其原始地址。',
+  'server.site.shownUnavailable': '无法在此服务器上更改网站上公布的地址。',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': '网站电子邮件地址的验证码 - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Your Personal Diary 网站（{url}）的所有者请求将此电子邮件地址作为联系地址公布在网站上。',
+  'server.email.siteContact.code.shownIgnore':
+    '如果这不是您发起的请求，请忽略此邮件，不会有任何更改，此地址也不会公布在网站上。',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': '网站上的电子邮件地址已更改 - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': '网站已于 {when} 设置了新的电子邮件地址。网站现在显示：',
+  'server.email.siteContact.changed.shownBackBody': '网站已于 {when} 改回其原始电子邮件地址。网站现在显示：',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': '此服务器不提供连接域名的功能。',
+  'server.domain.badBody': '无法读取域名请求。',
+  'server.domain.name.empty': '请输入域名。',
+  'server.domain.name.latinOnly': '域名只能包含英文字母、数字、点和连字符。请检查输入法是否为英文。',
+  'server.domain.name.bad': '这不是有效的域名。',
+  'server.domain.name.oneWord': '域名至少由两部分组成，中间用点隔开。',
+  'server.domain.name.ip': '请输入域名，而不是数字地址。',
+  'server.domain.name.ours': '此名称已属于服务器，或者无法购买。',
+  'server.domain.name.wildcard': '无法连接带 * 的名称。',
+  'server.domain.noKey': '服务器没有有效的域名密钥。请用“域名”卡片中的设置命令创建。',
+  'server.domain.keyRefused': 'Fly.io 拒绝了域名密钥。请用“域名”卡片中的设置命令重新创建。',
+  'server.domain.notOnFly': '此服务器不在 Fly.io 上运行，因此无法从应用连接域名。',
+  'server.domain.already': '已经连接了一个域名。要连接其他域名，请先将其移除。',
+  'server.domain.none': '没有连接任何域名。',
+  'server.domain.busy': '域名正在更改中。请稍等片刻，然后再试。',
+  'server.domain.flyUnavailable': 'Fly.io 没有响应，因此没有任何更改。请过几分钟再试。',
+  'server.domain.flyRefused': 'Fly.io 拒绝了此名称，因此没有任何更改。它可能已经连接到 Fly.io 上的另一个应用。',
+  'server.domain.flyChanged': 'Fly.io 以此服务器无法识别的方式作出了响应，因此没有任何更改。',
+  'server.domain.failed': '无法在服务器上保存域名，因此未连接。请稍后重试。',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': '网站已连接一个域名 - Your Personal Diary',
+  'server.email.domain.connected.body':
+    '已于 {when} 在应用中将此域名连接到网站。其安全证书就绪后，即可通过此域名打开网站：',
+  'server.email.domain.removed.subject': '网站的域名已移除 - Your Personal Diary',
+  'server.email.domain.removed.body': '已于 {when} 在应用中从网站移除此域名。网站将不再通过此域名打开：',
+  'server.email.domain.notYou':
+    '如果这不是您本人所为，请立即更改密码（“设置 > 账户”）。然后在应用的“所有者设置”中的“域名”卡片里检查域名。',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': '此服务器不提供扩容磁盘的功能。',
   'server.disk.badBody': '无法读取磁盘请求。',
@@ -654,7 +734,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': '您服务器的磁盘已扩容 - Your Personal Diary',
   'server.email.disk.done.body': '您的日记服务器的磁盘已于 {when} 从 {fromGb} GB 扩容到 {toGb} GB。扩容前先为磁盘创建了备份副本（快照），服务器已经在使用新空间。',
   'server.email.disk.restart.subject': '您服务器的磁盘已扩容 - 需要重启 - Your Personal Diary',
-  'server.email.disk.restart.body': '您的日记服务器的磁盘已于 {when} 从 {fromGb} GB 扩容到 {toGb} GB。扩容前先为磁盘创建了备份副本（快照）。服务器要在重启后才会使用新空间：请在应用中打开“设置 > 服务器”，然后点击“立即重启服务器”。',
+  'server.email.disk.restart.body': '您的日记服务器的磁盘已于 {when} 从 {fromGb} GB 扩容到 {toGb} GB。扩容前先为磁盘创建了备份副本（快照）。服务器要在重启后才会使用新空间：请在应用中打开“服务器”卡片，然后点击“立即重启服务器”。',
   'server.email.disk.failed.subject': '您服务器的磁盘扩容失败 - Your Personal Diary',
   'server.email.disk.failed.body': '您的日记服务器的磁盘于 {when} 从 {fromGb} GB 扩容到 {toGb} GB 未成功。',
   'server.email.disk.cost': '磁盘现在为 {sizeGb} GB，每月费用约 {cost} 美元。',

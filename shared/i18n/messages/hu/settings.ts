@@ -145,11 +145,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'A fiókod a távoli hozzáférés és a jelszó-visszaállító e-mail tulajdonosa ezen a számítógépen. Törlésekor mindkettő kikapcsol, a beállításaik (DuckDNS-cím és -token, tanúsítvány, küldő fiók és alkalmazásjelszó) pedig törlődnek; a megmaradt fiókok közül a legrégebbi lesz a tulajdonosuk, és újra beállíthatja őket.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'A fiókod a napló szerverének tulajdonosa. Törlésekor leáll a jelszó-visszaállító e-mailek küldése minden fiók számára, és a weboldal „Írj nekünk” űrlapjának üzenetei sem érkeznek meg többé, az e-mail beállításai (küldő fiók és alkalmazásjelszó) és az űrlaphoz választott címed pedig törlődnek. Egyetlen másik fiók sem lesz tulajdonos, így senki sem tudja majd megnyitni a „Weboldal” és a „Szerver” kártyát, és szerverarchívumot sem lehet készíteni. Ha újra regisztrálsz, az új fiókod új fiókazonosítót kap, és a szerveren újra erre kell állítani a DIARY_OWNER_ID értékét.',
+    'A fiókod a napló szerverének tulajdonosa. Törlésekor leáll a jelszó-visszaállító e-mailek küldése minden fiók számára, és a weboldal „Írj nekünk” űrlapjának üzenetei sem érkeznek meg többé; az e-mail beállításai (küldő fiók és alkalmazásjelszó) és a weboldalhoz választott címeid törlődnek, így a weboldal újra az eredeti címét mutatja. A csatlakoztatott domain tovább működik. Egyetlen másik fiók sem lesz tulajdonos, így senki sem tudja majd megnyitni a „Tulajdonosi beállítások” oldalt, és szerverarchívumot sem lehet készíteni. Ha újra regisztrálsz, az új fiókod új fiókazonosítót kap, és a szerveren újra erre kell állítani a DIARY_OWNER_ID értékét.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnosztika',
@@ -394,6 +396,14 @@ const messages: Record<string, string> = {
     'Ha valaki elfelejti a jelszavát, a napló e-mailben küld neki egy linket és egy kódot, amellyel újat választhat. Ehhez a naplónak szüksége van egy e-mail-fiókra, amelyről küldhet – például arra a Gmail-címre, amelyet a naplóhoz hoztál létre.',
   'settings.mail.ownerNote':
     'Ezeket a beállításokat csak a te fiókod láthatja és módosíthatja. A számítógép többi fiókja nem látja ezt a kártyát.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'Minden itt végzett módosításról e-mail megy a fiókod címére és a weboldal eredeti címére. Ezen a szerveren e-mail csak a Gmailen keresztül küldhető, és csak a weboldal eredeti címéről: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'Ezen a szerveren e-mail csak a Gmailen keresztül küldhető. Minden itt végzett módosításról e-mail megy a fiókod címére.',
   'settings.mail.setupOwnerNote':
     'Az a fiók, amelyik elmenti ezeket a beállításokat, lesz az egyetlen fiók ezen a számítógépen, amely láthatja és módosíthatja őket.',
   'settings.mail.switchLabel': 'Jelszó-visszaállító e-mailek küldése',
@@ -453,7 +463,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Teszt e-mail küldése',
   'settings.mail.testHint': 'Rövid e-mailt küld a saját címedre: {email}.',
   'settings.mail.testNoEmail':
-    'A fiókodnak még nincs e-mail-címe. A teszt e-mail fogadásához adj meg egyet a „Fiók” kártyán.',
+    'A fiókodnak még nincs e-mail-címe. A teszt e-mail fogadásához adj meg egyet itt: Beállítások > Fiók.',
   'settings.mail.testSent':
     'Teszt e-mail elküldve ide: {email}. Nézd meg a beérkezett leveleket (és a levélszemét mappát is).',
   'settings.mail.testFailed': 'Nem sikerült elküldeni a teszt e-mailt. {message}',
@@ -602,7 +612,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'Fájl közzétételekor vagy eltávolításakor nem megy e-mail: az e-mail-küldés nincs beállítva („A jelszó visszaállításához használt e-mail” kártya).',
   'settings.server.downloads.emailNoAddress':
-    'Fájl közzétételekor vagy eltávolításakor nem megy e-mail: a fiókodhoz nincs e-mail-cím (a Fiók kártya).',
+    'Fájl közzétételekor vagy eltávolításakor nem megy e-mail: a fiókodhoz nincs e-mail-cím (Beállítások > Fiók).',
   'settings.server.downloads.publishTitle': 'Új verzió közzététele',
   'settings.server.downloads.publishIntro':
     'A szerver megadja a fájl nyilvános nevét, és ellenőrzi, hogy valóban a választott rendszer telepítőfájlja-e, mielőtt a Letöltések oldal felkínálja.',
@@ -627,7 +637,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Ezzel egy időben lekerült az oldalról: {versions}.',
   'settings.server.email.sent': 'Erről e-mailt küldtünk a fiókod címére.',
   'settings.server.email.notConfigured': 'Erről nem ment e-mail: az e-mail-küldés nincs beállítva („A jelszó visszaállításához használt e-mail” kártya).',
-  'settings.server.email.noAddress': 'Erről nem ment e-mail: a fiókodhoz nincs e-mail-cím (a Fiók kártya).',
+  'settings.server.email.noAddress': 'Erről nem ment e-mail: a fiókodhoz nincs e-mail-cím (Beállítások > Fiók).',
   'settings.server.email.failed': 'Az erről szóló e-mailt nem sikerült elküldeni.',
   'settings.server.diskSize.title': 'Lemezméret',
   'settings.server.diskSize.intro':
@@ -708,17 +718,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Ez a verzió újabb, mint a szerver saját verziója ({version}). Még senkinek sincs meg.',
   'settings.server.update.tooOld': 'Az itt beállítható legrégebbi verzió: {version}.',
   'settings.server.update.emailNotConfigured': 'Szabály módosításakor nem megy e-mail: az e-mail-küldés nincs beállítva („A jelszó visszaállításához használt e-mail” kártya).',
-  'settings.server.update.emailNoAddress': 'Szabály módosításakor nem megy e-mail: a fiókodhoz nincs e-mail-cím (a Fiók kártya).',
+  'settings.server.update.emailNoAddress': 'Szabály módosításakor nem megy e-mail: a fiókodhoz nincs e-mail-cím (Beállítások > Fiók).',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -729,7 +742,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'A Letöltések oldal fájljai mostantól a „Weboldal” kártyán vannak.',
   'settings.site.title': 'Weboldal',
   'settings.site.intro':
-    'A Your Personal Diary weboldala: hová érkeznek az „Írj nekünk” űrlap üzenetei, és milyen fájlok vannak a Letöltések oldalon. Ezt a kártyát csak te látod, a weboldal tulajdonosa.',
+    'A Your Personal Diary weboldala: a rajta szereplő e-mail-cím, az, hogy hová érkeznek az „Írj nekünk” űrlap üzenetei, és a Letöltések oldal fájljai. Ezt a kártyát csak te látod, a weboldal tulajdonosa.',
   'settings.site.refreshed': 'A weboldal adatai frissültek.',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': 'Az „Írj nekünk” űrlap',
@@ -741,7 +754,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'Az általad választott címet nem sikerült beolvasni a szerveren, ezért az űrlap üzenetei a weboldalon szereplő címre mennek. Ha újra a saját címedet szeretnéd használni, módosítsd itt.',
   'settings.site.contact.onlyFormNow':
-    'Csak ennek az űrlapnak az üzenetei mennek oda. A weboldal, az adatvédelmi irányelvek, a felhasználási feltételek és az alkalmazásáruházak oldalai továbbra is a weboldalon szereplő címet mutatják: {published}',
+    'Csak ennek az űrlapnak az üzenetei mennek oda. A weboldal, az adatvédelmi irányelvek és a felhasználási feltételek továbbra is a weboldalon szereplő címet mutatják: {published}',
   'settings.site.contact.keepReading':
     'Aki közvetlenül arra a címre ír (például egy fiók törlése miatt vagy adatvédelmi kérdéssel), annak az üzenetei továbbra is oda érkeznek, ezért azt a postafiókot is olvasd tovább.',
   'settings.site.contact.sendingOff':
@@ -750,12 +763,12 @@ const messages: Record<string, string> = {
     'Az űrlap ki van kapcsolva ezen a szerveren: aki üzenetet küld, egy oldalt lát arról, hogy az üzenet nem ment el, és semmi sem megy el. Visszakapcsolni magán a szerveren lehet (DIARY_CONTACT_FORM; lásd az üzemeltetési kézikönyvet).',
   'settings.site.contact.olderServer': 'Az űrlap címének módosításához a szerver újabb verziója szükséges.',
   'settings.site.contact.noAddress':
-    'A fiókodhoz nincs e-mail-cím (a Fiók kártya), ezért a módosításról szóló e-mail csak a weboldalon szereplő címre megy el.',
+    'A fiókodhoz nincs e-mail-cím (Beállítások > Fiók), ezért a módosításról szóló e-mail csak a weboldal eredeti címére megy el.',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'Cím módosítása',
+  'settings.site.contact.change': 'Az űrlap címének módosítása',
   'settings.site.contact.formTitle': 'Új cím az űrlaphoz',
   'settings.site.contact.onlyFormNew':
-    'Az új címre csak ennek az űrlapnak az üzenetei mennek. A weboldal, az adatvédelmi irányelvek, a felhasználási feltételek és az alkalmazásáruházak oldalai továbbra is a weboldalon szereplő címet mutatják: {published}',
+    'Az új címre csak ennek az űrlapnak az üzenetei mennek. A weboldal, az adatvédelmi irányelvek és a felhasználási feltételek továbbra is a weboldalon szereplő címet mutatják: {published}',
   'settings.site.contact.newAddress': 'Új cím',
   'settings.site.contact.newAddressHint':
     'Csak Gmail-cím (amely @gmail.com végződésű). Kódot küldünk rá, és az üzenetek csak azután kezdenek oda érkezni, hogy itt beírtad a kódot.',
@@ -767,10 +780,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     'Az e-mail-cím csak angol betűket, számjegyeket és néhány jelet tartalmazhat. Ellenőrizd, hogy a billentyűzet angolra van-e állítva.',
   'settings.site.contact.notGmail':
-    'Itt csak Gmail-cím használható: az adatvédelmi irányelvek szerint ennek az űrlapnak az üzenetei egy Gmail-postafiókba érkeznek. Más szolgáltatóhoz előbb az adatvédelmi irányelveket kell módosítani, a weboldal egy új verziójában.',
+    'Itt csak Gmail-cím használható: az adatvédelmi irányelvek szerint a weboldal postafiókja egy Gmail-postafiók. Más szolgáltatóhoz előbb az adatvédelmi irányelveket kell módosítani, a weboldal egy új verziójában.',
   'settings.site.contact.sameAsNow': 'Az űrlap üzenetei már erre a címre érkeznek.',
   'settings.site.contact.noticeHint':
-    'Minden módosítás után e-mail megy erről a fiókod címére és a weboldalon szereplő címre.',
+    'Minden módosítás után e-mail megy erről a fiókod címére és a weboldal eredeti címére.',
   'settings.site.contact.sendCode': 'Kód küldése az új címre',
   'settings.site.contact.cancelled': 'Nem történt módosítás.',
   'settings.site.contact.codeFailed': 'A kódot nem sikerült elküldeni, ezért semmi sem változott. {message}',
@@ -781,23 +794,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     'Néhány perc múlva sem jött e-mail? Nézd meg a levélszemét mappát is. Ha a cím hibás, válaszd a „Módosítás visszavonása” lehetőséget, és kezdd újra.',
   'settings.site.contact.pendingNotYou':
-    'Nem te kérted ezt a módosítást? Válaszd a „Módosítás visszavonása” lehetőséget, és változtasd meg a jelszavad (a Fiók kártya).',
+    'Nem te kérted ezt a módosítást? Válaszd a „Módosítás visszavonása” lehetőséget, és változtasd meg a jelszavad (Beállítások > Fiók).',
   'settings.site.contact.resend': 'Kód újraküldése',
   'settings.site.contact.resent': 'Ugyanazt a kódot újra elküldtük. Eddig érvényes: {time}.',
   'settings.site.contact.cancelChange': 'Módosítás visszavonása',
   'settings.site.contact.changeCancelled': 'A módosítás visszavonva. Az üzenetek továbbra is a fenti címre érkeznek.',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'Kész: az űrlap üzenetei mostantól erre a címre érkeznek: {address}',
   'settings.site.contact.checkIt': 'Ha látni szeretnéd, hogy működik, küldj magadnak egy üzenetet a weboldal „Írj nekünk” űrlapjával.',
   'settings.site.contact.publishedTyped':
     'Ez a weboldalon szereplő cím, ezért nem kellett kód: az űrlap üzenetei újra oda érkeznek.',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'Vissza a weboldal címére',
-  'settings.site.contact.backTitle': 'Visszatérsz a weboldal címére?',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Az űrlap visszaállítása a weboldal címére',
+  'settings.site.contact.backTitle': 'Visszaállítod az űrlapot a weboldal címére?',
   'settings.site.contact.backMessage': 'Az űrlap üzenetei újra a weboldalon szereplő címre fognak érkezni: {published}',
   'settings.site.contact.backConfirm': 'Visszatérés',
   'settings.site.contact.backDone': 'Kész: az űrlap üzenetei újra a weboldalon szereplő címre érkeznek: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'A naplószerver és a weboldala beállításai. Ezt az oldalt csak te látod, a tulajdonos.',
+  'settings.owner.loadFailed': 'A naplószerver adatait nem sikerült beolvasni.',
+  'settings.owner.notOwnerNow':
+    'A naplószerver jelenleg nem tekinti ezt a fiókot a tulajdonosának, ezért itt nincs mit megjeleníteni. A tulajdonost magán a szerveren lehet beállítani (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    '„A jelszó visszaállításához használt e-mail”, a „Weboldal”, a „Domain” és a „Szerver” kártya a „Tulajdonosi beállítások” oldalon található, amelyet csak te látsz. A menüben közvetlenül a „Beállítások” után következik.',
+  'settings.ownerPointer.open': 'Tulajdonosi beállítások megnyitása',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'A weboldalon szereplő cím',
+  'settings.site.shown.now': 'A weboldal ezt a címet mutatja: {published}',
+  'settings.site.shown.isOriginal': 'Ez a weboldal eredeti címe.',
+  'settings.site.shown.where':
+    'Szerepel a weboldal oldalain, azon az oldalon, amely jelzi, hogy egy üzenet nem ment el, valamint az adatvédelmi irányelvekben, a felhasználási feltételekben, a támogatási oldalon és a fióktörlési oldalon, mind a 20 nyelven.',
+  'settings.site.shown.storesKeep':
+    'Az alkalmazás oldalai a Google Playen és a Microsoft Store-ban továbbra is az eredeti címet mutatják, amíg ott saját magad meg nem változtatod: {original}',
+  'settings.site.shown.keepReading':
+    'Az eredeti postafiókot is olvasd tovább: akik korábban oda írtak, újra írhatnak oda, és ezeknek a címeknek minden módosításáról oda is megy egy e-mail.',
+  'settings.site.shown.unreadable':
+    'A weboldalhoz választott címedet nem sikerült beolvasni a szerveren, ezért a weboldal az eredeti címét mutatja. Ha újra a saját címedet szeretnéd mutatni, módosítsd itt.',
+  'settings.site.shown.unavailable':
+    'A weboldalon szereplő cím ezen a szerveren nem módosítható: az oldalai nem tartalmazzák az eredeti címet (lásd az üzemeltetési kézikönyvet).',
+  'settings.site.shown.sendingOff':
+    'Az új címhez e-mailben küldött kód kell, az e-mail-küldés pedig nincs beállítva („A jelszó visszaállításához használt e-mail” kártya). A „Vissza az eredeti címre” továbbra is működik.',
+  'settings.site.shown.otherWaiting':
+    'Az „Írj nekünk” űrlap címének módosítása a kódjára vár. A weboldalon szereplő cím módosításához előbb erősítsd meg vagy vond vissza azt a módosítást.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'A weboldalon szereplő cím módosítása a kódjára vár. Az űrlap címének módosításához előbb erősítsd meg vagy vond vissza azt a módosítást.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'Ezen a kártyán egy másik módosítás van nyitva. Előbb fejezd be vagy vond vissza.',
+  'settings.site.shown.change': 'A weboldalon szereplő cím módosítása',
+  'settings.site.shown.formTitle': 'Új cím a weboldalhoz',
+  'settings.site.shown.hint':
+    'Csak Gmail-cím, a „@” előtt csak angol betűkkel, számjegyekkel és pontokkal. Kódot küldünk rá, és a weboldal csak azután mutatja, hogy itt beírtad a kódot.',
+  'settings.site.shown.formFollows': 'Az „Írj nekünk” űrlap üzenetei is az új címre fognak érkezni.',
+  'settings.site.shown.formStays': 'Az „Írj nekünk” űrlap üzenetei továbbra is az űrlaphoz választott címre érkeznek: {address}',
+  'settings.site.shown.notGmailName':
+    'A „@” előtt a Gmail-cím csak angol betűket, számjegyeket és pontokat tartalmaz, két pont nem állhat egymás után, és pont nem lehet az elején vagy a végén.',
+  'settings.site.shown.sameAsNow': 'A weboldal már ezt a címet mutatja.',
+  'settings.site.shown.codeUntil': 'Írd be ide, legkésőbb ekkor: {time}. Amíg nem írod be, a weboldal továbbra is a fenti címet mutatja.',
+  'settings.site.shown.changeCancelled': 'A módosítás visszavonva. A weboldal továbbra is a fenti címet mutatja.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Kész: a weboldal mostantól ezt a címet mutatja: {address}',
+  'settings.site.shown.changedForm': 'Az „Írj nekünk” űrlap üzenetei is oda érkeznek.',
+  'settings.site.shown.changedFormStays': 'Az „Írj nekünk” űrlap üzenetei továbbra is az űrlaphoz választott címre érkeznek: {address}',
+  'settings.site.shown.checkIt': 'Ha látni szeretnéd, nyisd meg újra a weboldal egyik oldalát, például az adatvédelmi irányelveket: ott szerepel az új cím.',
+  'settings.site.shown.originalTyped': 'Ez a weboldal eredeti címe, ezért nem kellett kód: a weboldal újra ezt mutatja.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Vissza az eredeti címre',
+  'settings.site.shown.backTitle': 'Visszatérsz az eredeti címre?',
+  'settings.site.shown.backMessage': 'A weboldal újra az eredeti címét fogja mutatni: {original}',
+  'settings.site.shown.backFormFollows': 'Az „Írj nekünk” űrlap üzenetei is újra oda fognak érkezni.',
+  'settings.site.shown.backDone': 'Kész: a weboldal újra az eredeti címét mutatja: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Domain',
+  'settings.domain.intro':
+    'Saját cím a weboldalhoz, például yourpersonaldiary.app. Az alkalmazások és az e-mailek továbbra is a szerver címét használják: {host}',
+  'settings.domain.olderServer': 'Domain csatlakoztatásához a szerver újabb verziója szükséges.',
+  'settings.domain.notOnFly': 'Ez a szerver nem a Fly.io-n fut, ezért domain nem csatlakoztatható az alkalmazásból.',
+  'settings.domain.key.missing': 'A szerveren még nincs domainkulcs. Hozd létre az alábbi paranccsal; utána ez a kártya magától megmutatja a következő lépést.',
+  'settings.domain.key.invalid': 'A szerveren tárolt domainkulcs nem érvényes Fly.io-kulcs. Hozd létre újra az alábbi paranccsal.',
+  'settings.domain.key.refused': 'A Fly.io elutasította a domainkulcsot: lehet, hogy visszavonták, vagy lejárt. Hozd létre újra az alábbi paranccsal.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'A domainkulcs beállító parancsa',
+  'settings.domain.key.copySetup': 'A domainkulcs parancsának másolása',
+  'settings.domain.key.hint':
+    'Futtasd egyszer a PowerShellben a saját számítógépeden. A szerver ezután körülbelül egy percre újraindul, és ez a kártya magától megmutatja a következő lépést.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'A parancs létrehoz egy Fly.io-kulcsot, korlátozza, ellenőrzi és eltárolja a szerveren. A kulcs olvashatja az alkalmazást, valamint hozzáadhatja, ellenőrizheti és törölheti a biztonsági tanúsítványait; a Fly.io-nál végzett tesztek szerint mást nem tud módosítani. Aki megszerezné, törölhetné a domained tanúsítványait (a domain ilyenkor addig nem működik, amíg újra nem csatlakoztatják), vagy tanúsítványokat adhatna hozzá más nevekhez: az első tíz a Fly.io-fiókodban ingyenes; minden további havonta 0,10 amerikai dollárba kerül, egy helyettesítő karakteres (wildcard) tanúsítvány pedig havonta 1 amerikai dollárba, a számuk korlátozása nélkül.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'A domainkulcs elkészült.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Domain csatlakoztatása',
+  'settings.domain.before':
+    'Előbb vásárold meg a domaint a Cloudflare-nél (Domain Registration), és ellenőrizd ott, hogy az automatikus megújítás be van-e kapcsolva. Utána írd be ide a nevét.',
+  'settings.domain.name': 'Domainnév',
+  'settings.domain.nameHint': 'https:// és www nélkül, például yourpersonaldiary.app',
+  'settings.domain.www': 'www előtaggal is',
+  'settings.domain.connect': 'A domain csatlakoztatása',
+  'settings.domain.error.empty': 'Írd be a domainnevet.',
+  'settings.domain.error.latinOnly': 'A domainnév csak angol betűket, számjegyeket, pontokat és kötőjeleket tartalmazhat. Ellenőrizd, hogy a billentyűzet angolra van-e állítva.',
+  'settings.domain.error.bad': 'Ez nem érvényes domainnév. Hasonlítsd össze a megvásárolt névvel.',
+  'settings.domain.error.oneWord': 'A domainnév legalább két, ponttal elválasztott részből áll, például yourpersonaldiary.app',
+  'settings.domain.error.ip': 'A domainnevet írd be, ne egy számokból álló címet.',
+  'settings.domain.error.ours': 'Ez a név már a szerveré, vagy nem vásárolható meg. Írd be a megvásárolt domaint.',
+  'settings.domain.error.wildcard': 'Csillagot (*) tartalmazó név itt nem csatlakoztatható. Írd be magát a domaint.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Csak a domainnevet használjuk: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'A Fly.io már ismeri a domainedet. Következő lépés: add hozzá az alábbi rekordokat a Cloudflare-nél.',
+  'settings.domain.wwwFailed': 'A Fly.io még nem fogadta el a www-s nevet. Néhány perc múlva válaszd az „Ellenőrzés most” lehetőséget az újrapróbáláshoz.',
+  'settings.domain.step1Title': '1. lépés: add hozzá ezeket a rekordokat a Cloudflare-nél',
+  'settings.domain.step1Intro':
+    'A Cloudflare-ben nyisd meg a domainedet, aztán a DNS, majd a Records részt. Az alábbi rekordok mindegyikénél válaszd az „Add record” lehetőséget, töltsd ki az összes mezőt az itt látható módon - a Proxy status értéke DNS only legyen -, és válaszd a Save gombot. Minden értéknek saját másolás gombja van.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'A Fly.io még nem adta meg a rekordokat. A kártya magától újra lekéri, és itt megjeleníti őket.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': '{n}. rekord ({count} közül)',
+  'settings.domain.record.type': 'Típus (Type)',
+  'settings.domain.record.name': 'Név (Name)',
+  'settings.domain.record.apex': 'A @ magát a domaint jelenti: írd be a @ jelet úgy, ahogy van.',
+  'settings.domain.record.ipv4': 'IPv4-cím (IPv4 address)',
+  'settings.domain.record.ipv6': 'IPv6-cím (IPv6 address)',
+  'settings.domain.record.target': 'Cél (Target)',
+  'settings.domain.record.copyName': 'A(z) {n}. rekord nevének másolása',
+  'settings.domain.record.copyValue': 'A(z) {n}. rekord értékének másolása',
+  'settings.domain.record.proxy': 'Proxyállapot (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'Ellenőrizd minden rekordnál, hogy a Proxy status értéke DNS only legyen, ne Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'A rekordok másolása zónafájlként',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': '2. lépés: várd meg a biztonsági tanúsítványt',
+  'settings.domain.step2Intro':
+    'Miután elmentetted a rekordokat, válaszd az „Ellenőrzés most” lehetőséget. A tanúsítványok megszerzése általában néhány percig tart; amíg ez a kártya nyitva van, magától követi őket, és minden változást bejelent.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Várakozás a rekordokra. Miután elmentetted őket, válaszd az „Ellenőrzés most” lehetőséget.',
+  'settings.domain.state.proxied':
+    'A név még nem a szerverre mutat. A Cloudflare-ben állítsd a név minden rekordjánál a Proxy status értékét DNS only értékre (ne Proxied értékre), és hasonlítsd össze a rekord értékét az itt láthatóval.',
+  'settings.domain.state.wrongAddress': 'A név egy másik címre mutat. Hasonlítsd össze a név minden rekordját az itt látható értékekkel.',
+  'settings.domain.state.missingAaaa': 'Hiányzik az AAAA rekord. A Fly.io-nak szüksége van rá, hogy lássa: a domain a tiéd.',
+  'settings.domain.state.issuing': 'A rekordok rendben vannak. A Fly.io most szerzi be a biztonsági tanúsítványt, általában néhány percen belül.',
+  'settings.domain.state.ready': 'Kész: a név működik HTTPS-sel.',
+  'settings.domain.state.rateLimited': "A Let's Encrypt, amely a tanúsítványt kiállítja, várakozást kért. A várakozás vége: {time}. Nincs teendőd: a Fly.io magától újrapróbálja.",
+  'settings.domain.state.stalled':
+    'Ez a szokásosnál tovább tart. Ellenőrizd a rekordokat a Cloudflare-nél, és azt, hogy a Proxy status értékük DNS only; ha holnap sincs kész, lásd az üzemeltetési kézikönyvet.',
+  'settings.domain.state.caa': "A Cloudflare-nél egy CAA rekord nem engedélyezi a Let's Encryptet. Töröld azt a rekordot, vagy add hozzá a letsencrypt.org-ot.",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'A Fly.io problémát jelez ezzel a névvel. Az alábbiakban a saját szavai következnek, angolul.',
+  'settings.domain.state.notApex':
+    'Ez a név egy nagyobb domain része, ezért a rekordjainak @ helyett más név kellene. Ez a kártya csak teljes domaineket csatlakoztat: távolítsd el, és írd be a megvásárolt domaint.',
+  'settings.domain.state.notAtFly': 'A Fly.io nem ismeri ezt a nevet. Válaszd az „Ellenőrzés most” lehetőséget az újbóli hozzáadáshoz.',
+  'settings.domain.checkedAt': 'Utolsó ellenőrzés: {time}.',
+  'settings.domain.checkNow': 'Ellenőrzés most',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Erről a domainről legközelebb ekkor lehet újra megkérdezni a Fly.io-t: {time}.',
+  'settings.domain.noChange': 'Ellenőrizve: semmi sem változott.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'A domained működik: {address}',
+  'settings.domain.copyAddress': 'A cím másolása',
+  'settings.domain.reached': 'Egy látogatás a domaineden keresztül elérte a szervert. Időpont: {time}.',
+  'settings.domain.rootNote': 'A cím a weboldalt nyitja meg. Az alkalmazások és az e-mailek továbbra is a szerver címét használják.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'A domain eltávolítása',
+  'settings.domain.removeTitle': 'Eltávolítod a domaint?',
+  'settings.domain.removeMessage': 'A szerver nem válaszol többé ezen a domainen, és a Fly.io-nál lévő tanúsítványai törlődnek: {domain}',
+  'settings.domain.removeNote':
+    'A domain a Cloudflare-nél továbbra is a tiéd marad. Ha ugyanazt a nevet egy héten belül ötnél többször csatlakoztatod, a tanúsítványa napokkal késhet.',
+  'settings.domain.removeConfirm': 'Eltávolítás',
+  'settings.domain.removed':
+    'Kész: a domain eltávolítva. Most töröld a rekordjait a Cloudflare-nél (DNS > Records), hogy a név később ne vezethessen olyan címre, amely már nem a szerveré.',
+  'settings.domain.removedFlyKept':
+    'Kész: a szerver már nem válaszol a domainen. A Fly.io nem volt elérhető a tanúsítványai törléséhez; ezek semmibe sem kerülnek, és később törölhetők a Fly.io irányítópultján. Most töröld a domain rekordjait a Cloudflare-nél (DNS > Records), hogy a név később ne vezethessen olyan címre, amely már nem a szerveré.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'A szerver most nem válaszol; a kártya tovább kérdezi.',
+  'settings.domain.flyUnavailable': 'A Fly.io nem válaszolt, ezért az alábbi állapot elavult lehet. A kártya tovább kérdezi.',
+  'settings.domain.flyChanged':
+    'A Fly.io olyan módon válaszolt, amelyet ez a szerver nem ismer, ezért a kártya most nem tud tanúsítványokat hozzáadni vagy törölni. A működő domain tovább működik (lásd az üzemeltetési kézikönyvet).',
 };
 export default messages;

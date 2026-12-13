@@ -686,6 +686,16 @@ export function isGuestUser(user: Pick<UserProfile, 'guest'> | null | undefined)
 }
 
 /**
+ * The hosted server's owner (UserProfile.owner, set by the server only). Never a guest. The menus, the route guard,
+ * the route title and the Settings page offer the "Owner settings" page only when it is true. The flag comes with
+ * the profile (sign-in, registration, /me, the encrypted session snapshot of an offline start), so nothing waits for
+ * a request of its own and nothing flashes; a local server or an older hosted server never sets it.
+ */
+export function isOwnerUser(user: UserProfile | null | undefined): boolean {
+  return user?.owner === true && !isGuestUser(user);
+}
+
+/**
  * The profile as the UI shows it: the guest of the tour mode has no name of its own (the server
  * gives it an empty first name), so wherever a first name is expected - "Hello {firstName}" on the
  * home page - it is called "Guest" in the given language (mobile.guest.name). Other profiles, and a

@@ -57,7 +57,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sendAgain': '重新发送',
   'auth.forgot.sent': '如果该地址已注册，我们已向其发送了一个链接和一个验证码。',
   'auth.forgot.sentNext': '链接和验证码在 30 分钟内有效，且只能使用一次。如果几分钟内仍未收到邮件，请同时查看垃圾邮件文件夹。',
-  'auth.forgot.notAvailable': '此日记尚未设置通过电子邮件重置密码。这台电脑的所有者账户可以在“设置”的“用于重置密码的电子邮件”卡片中进行设置。',
+  'auth.forgot.notAvailable': '此日记尚未设置通过电子邮件重置密码。日记的所有者可以在“用于重置密码的电子邮件”卡片中进行设置。',
   'auth.forgot.haveCode': '输入邮件中的验证码',
   'auth.forgot.backToLogin': '返回登录',
   'auth.reset.title': '重置密码',

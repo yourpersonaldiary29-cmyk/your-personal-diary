@@ -147,11 +147,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Вашият профил е собственик на отдалечения достъп и на имейла за нулиране на паролата на този компютър. При изтриването му и двете се изключват, а настройките им (адрес и токен за DuckDNS, сертификат, акаунт за изпращане и парола за приложение) се изтриват; техен собственик става най-старият от останалите профили и може да ги настрои отново.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'Вашият профил е собственик на сървъра на дневника. При изтриването му спират имейлите за нулиране на паролата за всички профили и съобщенията от формата „Свържете се с нас“ на сайта, а настройките на имейла (акаунт за изпращане и парола за приложение) и адресът, който сте избрали за формата, се изтриват. Никой друг профил не става собственик, затова никой няма да може да отвори картите „Сайт“ и „Сървър“ или да подготви архив на сървъра. Ако се регистрирате отново, новият профил ще получи нов идентификатор на профила, който трябва отново да бъде зададен като DIARY_OWNER_ID на сървъра.',
+    'Вашият профил е собственик на сървъра на дневника. При изтриването му спират имейлите за нулиране на паролата за всички профили и съобщенията от формата „Свържете се с нас“ на сайта, а настройките на имейла (акаунт за изпращане и парола за приложение) и адресите, които сте избрали за сайта, се изтриват и сайтът отново показва оригиналния си адрес. Свързаният домейн продължава да работи. Никой друг профил не става собственик, затова никой няма да може да отвори страницата „Настройки на собственика“ или да подготви архив на сървъра. Ако се регистрирате отново, новият профил ще получи нов идентификатор на профила, който трябва отново да бъде зададен като DIARY_OWNER_ID на сървъра.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Диагностика',
@@ -406,6 +408,14 @@ const messages: Record<string, string> = {
     'Когато някой забрави паролата си, дневникът му изпраща по имейл линк и код, с които да избере нова. За целта дневникът се нуждае от имейл акаунт, от който да изпраща – например Gmail адреса, който сте създали за дневника.',
   'settings.mail.ownerNote':
     'Само вашият профил може да вижда и променя тези настройки. Другите профили на този компютър не виждат този раздел.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'За всяка промяна тук се изпраща имейл до адреса на профила ви и до оригиналния адрес на сайта. На този сървър имейлите се изпращат само чрез Gmail и само от оригиналния адрес на сайта: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'На този сървър имейлите се изпращат само чрез Gmail. За всяка промяна тук се изпраща имейл до адреса на профила ви.',
   'settings.mail.setupOwnerNote':
     'Профилът, който запази тези настройки, става единственият профил на този компютър, който може да ги вижда и променя.',
   'settings.mail.switchLabel': 'Изпращане на имейли за нулиране на паролата',
@@ -465,7 +475,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Изпрати тестов имейл',
   'settings.mail.testHint': 'Изпраща кратък имейл до вашия собствен адрес: {email}.',
   'settings.mail.testNoEmail':
-    'Профилът ви все още няма имейл адрес. Добавете такъв в картата „Профил“, за да получите тестовия имейл.',
+    'Профилът ви все още няма имейл адрес. Добавете такъв в Настройки > Профил, за да получите тестовия имейл.',
   'settings.mail.testSent': 'Изпратен е тестов имейл до {email}. Проверете входящата поща (и папката за спам).',
   'settings.mail.testFailed': 'Тестовият имейл не можа да бъде изпратен. {message}',
   'settings.mail.instructionsTitle': 'Как да получите парола за приложение на Gmail',
@@ -611,7 +621,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'При публикуване или премахване на файл не се изпраща имейл: изпращането на имейли не е настроено (картата „Имейл за нулиране на паролата“).',
   'settings.server.downloads.emailNoAddress':
-    'При публикуване или премахване на файл не се изпраща имейл: профилът ви няма имейл адрес (картата „Профил“).',
+    'При публикуване или премахване на файл не се изпраща имейл: профилът ви няма имейл адрес (Настройки > Профил).',
   'settings.server.downloads.publishTitle': 'Публикуване на нова версия',
   'settings.server.downloads.publishIntro':
     'Сървърът дава на файла публичното му име и проверява дали той наистина е инсталационен файл за избраната система, преди страницата „Изтегляния“ да го предложи.',
@@ -638,7 +648,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Едновременно с това от страницата са премахнати: {versions}.',
   'settings.server.email.sent': 'За това е изпратен имейл до адреса на профила ви.',
   'settings.server.email.notConfigured': 'За това не е изпратен имейл: изпращането на имейли не е настроено (картата „Имейл за нулиране на паролата“).',
-  'settings.server.email.noAddress': 'За това не е изпратен имейл: профилът ви няма имейл адрес (картата „Профил“).',
+  'settings.server.email.noAddress': 'За това не е изпратен имейл: профилът ви няма имейл адрес (Настройки > Профил).',
   'settings.server.email.failed': 'Имейлът за това не можа да бъде изпратен.',
   'settings.server.diskSize.title': 'Размер на диска',
   'settings.server.diskSize.intro':
@@ -720,17 +730,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Тази версия е по-нова от версията на сървъра ({version}). Още никой я няма.',
   'settings.server.update.tooOld': 'Най-старата версия, която може да се зададе тук, е {version}.',
   'settings.server.update.emailNotConfigured': 'При промяна на правило не се изпраща имейл: изпращането на имейли не е настроено (картата „Имейл за нулиране на паролата“).',
-  'settings.server.update.emailNoAddress': 'При промяна на правило не се изпраща имейл: профилът ви няма имейл адрес (картата „Профил“).',
+  'settings.server.update.emailNoAddress': 'При промяна на правило не се изпраща имейл: профилът ви няма имейл адрес (Настройки > Профил).',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -741,7 +754,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'Файловете от страницата „Изтегляния“ вече са в картата „Сайт“.',
   'settings.site.title': 'Сайт',
   'settings.site.intro':
-    'Сайтът на Your Personal Diary: къде пристигат съобщенията от формата му „Свържете се с нас“, както и файловете на страницата му „Изтегляния“. Само вие, като негов собственик, виждате тази карта.',
+    'Сайтът на Your Personal Diary: имейл адресът, посочен на него, къде пристигат съобщенията от формата му „Свържете се с нас“, както и файловете на страницата му „Изтегляния“. Само вие, като негов собственик, виждате тази карта.',
   'settings.site.refreshed': 'Данните за сайта са обновени.',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': 'Формата „Свържете се с нас“',
@@ -753,7 +766,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'Избраният от вас адрес не можа да бъде прочетен на сървъра, затова съобщенията от тази форма отиват на адреса, посочен на сайта. За да използвате отново своя адрес, сменете го тук.',
   'settings.site.contact.onlyFormNow':
-    'Там отиват само съобщенията от тази форма. Сайтът, политиката за поверителност, условията за ползване и страниците в магазините за приложения все още показват адреса, посочен на сайта: {published}',
+    'Там отиват само съобщенията от тази форма. Сайтът, политиката за поверителност и условията за ползване все още показват адреса, посочен на сайта: {published}',
   'settings.site.contact.keepReading':
     'Хората, които пишат директно на този адрес (например за да изтрият профил или с въпрос за поверителността), продължават да стигат до него, затова продължете да четете и тази пощенска кутия.',
   'settings.site.contact.sendingOff':
@@ -762,12 +775,12 @@ const messages: Record<string, string> = {
     'Формата е изключена на този сървър: всеки, който изпрати съобщение, вижда страница, която казва, че то не е изпратено, и нищо не се изпраща. Тя се включва отново на самия сървър (DIARY_CONTACT_FORM; вижте наръчника за поддръжка).',
   'settings.site.contact.olderServer': 'За смяна на адреса на тази форма е нужна по-нова версия на сървъра.',
   'settings.site.contact.noAddress':
-    'Профилът ви няма имейл адрес (картата „Профил“), затова имейлът за промяна се изпраща само до адреса, посочен на сайта.',
+    'Профилът ви няма имейл адрес (Настройки > Профил), затова имейлът за промяна се изпраща само до оригиналния адрес на сайта.',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'Промени адреса',
+  'settings.site.contact.change': 'Промени адреса на формата',
   'settings.site.contact.formTitle': 'Нов адрес за формата',
   'settings.site.contact.onlyFormNew':
-    'На новия адрес ще отиват само съобщенията от тази форма. Сайтът, политиката за поверителност, условията за ползване и страниците в магазините за приложения ще продължат да показват адреса, посочен на сайта: {published}',
+    'На новия адрес ще отиват само съобщенията от тази форма. Сайтът, политиката за поверителност и условията за ползване ще продължат да показват адреса, посочен на сайта: {published}',
   'settings.site.contact.newAddress': 'Нов адрес',
   'settings.site.contact.newAddressHint':
     'Само Gmail адрес (завършващ на @gmail.com). До него се изпраща код и съобщенията започват да пристигат там едва след като въведете кода тук.',
@@ -779,10 +792,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     'Имейл адресът съдържа само английски букви, цифри и няколко знака. Проверете дали клавиатурата е на английски.',
   'settings.site.contact.notGmail':
-    'Тук може да се използва само Gmail адрес: политиката за поверителност посочва, че съобщенията от тази форма отиват в пощенска кутия в Gmail. За друг доставчик първо трябва да се промени политиката за поверителност, в нова версия на сайта.',
+    'Тук може да се използва само Gmail адрес: политиката за поверителност посочва, че пощенската кутия на сайта е в Gmail. За друг доставчик първо трябва да се промени политиката за поверителност, в нова версия на сайта.',
   'settings.site.contact.sameAsNow': 'Съобщенията от тази форма вече пристигат на този адрес.',
   'settings.site.contact.noticeHint':
-    'След всяка промяна се изпраща имейл за нея до адреса на профила ви и до адреса, посочен на сайта.',
+    'След всяка промяна се изпраща имейл за нея до адреса на профила ви и до оригиналния адрес на сайта.',
   'settings.site.contact.sendCode': 'Изпрати код до новия адрес',
   'settings.site.contact.cancelled': 'Не е направена промяна.',
   'settings.site.contact.codeFailed': 'Кодът не можа да бъде изпратен, затова нищо не е променено. {message}',
@@ -793,23 +806,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     'Няма имейл след няколко минути? Проверете и папката за спам. Ако адресът е грешен, изберете „Отмени промяната“ и започнете отначало.',
   'settings.site.contact.pendingNotYou':
-    'Не сте поискали тази промяна? Изберете „Отмени промяната“ и сменете паролата си (картата „Профил“).',
+    'Не сте поискали тази промяна? Изберете „Отмени промяната“ и сменете паролата си (Настройки > Профил).',
   'settings.site.contact.resend': 'Изпрати кода отново',
   'settings.site.contact.resent': 'Същият код е изпратен отново. Валиден е до {time}.',
   'settings.site.contact.cancelChange': 'Отмени промяната',
   'settings.site.contact.changeCancelled': 'Промяната е отменена. Съобщенията продължават да пристигат на адреса по-горе.',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'Готово: съобщенията от тази форма вече пристигат на {address}.',
   'settings.site.contact.checkIt': 'За да видите, че работи, изпратете си съобщение чрез формата „Свържете се с нас“ на сайта.',
   'settings.site.contact.publishedTyped':
     'Това е адресът, посочен на сайта, затова не беше нужен код: съобщенията от тази форма отново пристигат там.',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'Обратно към адреса на сайта',
-  'settings.site.contact.backTitle': 'Да се върнем ли към адреса на сайта?',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Върни формата към адреса на сайта',
+  'settings.site.contact.backTitle': 'Да се върне ли формата към адреса на сайта?',
   'settings.site.contact.backMessage': 'Съобщенията от тази форма отново ще пристигат на адреса, посочен на сайта: {published}',
   'settings.site.contact.backConfirm': 'Върни',
   'settings.site.contact.backDone': 'Готово: съобщенията от тази форма отново пристигат на адреса, посочен на сайта: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'Настройките на сървъра на дневника и на неговия сайт. Само вие, като собственик, виждате тази страница.',
+  'settings.owner.loadFailed': 'Данните на сървъра на дневника не можаха да бъдат прочетени.',
+  'settings.owner.notOwnerNow':
+    'В момента сървърът на дневника не смята този профил за свой собственик, затова тук няма какво да се покаже. Собственикът се задава на самия сървър (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'Картите „Имейл за нулиране на паролата“, „Сайт“, „Домейн“ и „Сървър“ са на страницата „Настройки на собственика“, която виждате само вие. Тя е веднага след „Настройки“ в менюто.',
+  'settings.ownerPointer.open': 'Отвори Настройки на собственика',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'Адресът, посочен на сайта',
+  'settings.site.shown.now': 'Сайтът показва този адрес: {published}',
+  'settings.site.shown.isOriginal': 'Това е оригиналният адрес на сайта.',
+  'settings.site.shown.where':
+    'Той е посочен на страниците на сайта, на страницата, която казва, че съобщение не е изпратено, както и в политиката за поверителност, условията за ползване, страницата за поддръжка и страницата за изтриване на профил, на всичките 20 езика.',
+  'settings.site.shown.storesKeep':
+    'Страниците на приложението в Google Play и Microsoft Store продължават да показват оригиналния адрес, докато не го смените там сами: {original}',
+  'settings.site.shown.keepReading':
+    'Продължете да четете и оригиналната пощенска кутия: хората, които са писали до нея, може да пишат отново, а за всяка промяна на тези адреси там се изпраща имейл.',
+  'settings.site.shown.unreadable':
+    'Адресът, който сте избрали за сайта, не можа да бъде прочетен на сървъра, затова сайтът показва оригиналния си адрес. За да се показва отново вашият адрес, сменете го тук.',
+  'settings.site.shown.unavailable':
+    'Адресът, посочен на сайта, не може да се сменя на този сървър: страниците му не съдържат оригиналния адрес (вижте наръчника за поддръжка).',
+  'settings.site.shown.sendingOff':
+    'Новият адрес изисква код по имейл, а изпращането на имейли не е настроено (картата „Имейл за нулиране на паролата“). „Обратно към оригиналния адрес“ продължава да работи.',
+  'settings.site.shown.otherWaiting':
+    'Промяна на адреса на формата „Свържете се с нас“ чака своя код. За да смените адреса, посочен на сайта, първо потвърдете или отменете тази промяна.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'Промяна на адреса, посочен на сайта, чака своя код. За да смените адреса на тази форма, първо потвърдете или отменете тази промяна.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'В тази карта е отворена друга промяна. Първо я завършете или отменете.',
+  'settings.site.shown.change': 'Промени адреса, посочен на сайта',
+  'settings.site.shown.formTitle': 'Нов адрес за сайта',
+  'settings.site.shown.hint':
+    'Само Gmail адрес, който преди „@“ съдържа само английски букви, цифри и точки. До него се изпраща код и сайтът го показва едва след като въведете кода тук.',
+  'settings.site.shown.formFollows': 'Съобщенията от формата „Свържете се с нас“ също ще пристигат на новия адрес.',
+  'settings.site.shown.formStays': 'Съобщенията от формата „Свържете се с нас“ продължават да пристигат на адреса, който сте избрали за формата: {address}',
+  'settings.site.shown.notGmailName':
+    'Преди „@“ Gmail адресът съдържа само английски букви, цифри и точки, без две точки една след друга и без точка в началото или в края.',
+  'settings.site.shown.sameAsNow': 'Сайтът вече показва този адрес.',
+  'settings.site.shown.codeUntil': 'Въведете го тук до {time}. Докато не го въведете, сайтът продължава да показва адреса по-горе.',
+  'settings.site.shown.changeCancelled': 'Промяната е отменена. Сайтът продължава да показва адреса по-горе.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Готово: сайтът вече показва този адрес: {address}',
+  'settings.site.shown.changedForm': 'Съобщенията от формата „Свържете се с нас“ също пристигат там.',
+  'settings.site.shown.changedFormStays': 'Съобщенията от формата „Свържете се с нас“ все още пристигат на адреса, който сте избрали за формата: {address}',
+  'settings.site.shown.checkIt': 'За да го видите, отворете отново страница от сайта, например политиката за поверителност: новият адрес е посочен там.',
+  'settings.site.shown.originalTyped': 'Това е оригиналният адрес на сайта, затова не беше нужен код: сайтът отново го показва.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Обратно към оригиналния адрес',
+  'settings.site.shown.backTitle': 'Да се върнем ли към оригиналния адрес?',
+  'settings.site.shown.backMessage': 'Сайтът отново ще показва оригиналния си адрес: {original}',
+  'settings.site.shown.backFormFollows': 'Съобщенията от формата „Свържете се с нас“ също ще пристигат отново там.',
+  'settings.site.shown.backDone': 'Готово: сайтът отново показва оригиналния си адрес: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Домейн',
+  'settings.domain.intro':
+    'Собствен адрес за сайта, например yourpersonaldiary.app. Приложенията и имейлите продължават да използват адреса на сървъра: {host}',
+  'settings.domain.olderServer': 'За свързване на домейн е нужна по-нова версия на сървъра.',
+  'settings.domain.notOnFly': 'Този сървър не работи на Fly.io, затова от приложението не може да се свърже домейн.',
+  'settings.domain.key.missing': 'Сървърът все още няма ключ за домейна. Създайте го с реда по-долу; след това тази карта сама показва следващата стъпка.',
+  'settings.domain.key.invalid': 'Ключът за домейна на сървъра не е валиден ключ за Fly.io. Създайте го отново с реда по-долу.',
+  'settings.domain.key.refused': 'Fly.io отказа ключа за домейна: може да е бил отменен или да е изтекъл. Създайте го отново с реда по-долу.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'Ред за настройка на ключа за домейна',
+  'settings.domain.key.copySetup': 'Копирай реда за ключа за домейна',
+  'settings.domain.key.hint':
+    'Изпълнете го веднъж в PowerShell на собствения си компютър. След това сървърът се рестартира за около минута и тази карта сама показва следващата стъпка.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'Редът създава ключ за Fly.io, ограничава го, проверява го и го запазва на сървъра. Ключът може да чете приложението и да добавя, проверява и изтрива неговите сертификати за сигурност; според тестовете във Fly.io не може да променя нищо друго. Който се сдобие с него, би могъл да изтрие сертификатите на домейна ви (тогава домейнът спира да работи, докато не бъде свързан отново) или да добави сертификати за други имена: първите десет в акаунта ви във Fly.io са безплатни; всеки следващ струва 0,10 щатски долара на месец, а сертификат за всички поддомейни (wildcard) - 1 щатски долар на месец, без ограничение на броя им.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'Ключът за домейна е готов.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Свързване на домейн',
+  'settings.domain.before':
+    'Първо купете домейна от Cloudflare (Domain Registration) и проверете там, че автоматичното подновяване е включено. След това въведете името му тук.',
+  'settings.domain.name': 'Име на домейна',
+  'settings.domain.nameHint': 'Без https:// и без www, например yourpersonaldiary.app',
+  'settings.domain.www': 'Също и с www отпред',
+  'settings.domain.connect': 'Свържи домейна',
+  'settings.domain.error.empty': 'Въведете името на домейна.',
+  'settings.domain.error.latinOnly': 'Името на домейн съдържа само английски букви, цифри, точки и тирета. Проверете дали клавиатурата е на английски.',
+  'settings.domain.error.bad': 'Това не е валидно име на домейн. Сравнете го с името, което сте купили.',
+  'settings.domain.error.oneWord': 'Името на домейн има поне две части с точка между тях, например yourpersonaldiary.app',
+  'settings.domain.error.ip': 'Въведете името на домейна, а не цифров адрес.',
+  'settings.domain.error.ours': 'Това име вече принадлежи на сървъра или не може да бъде купено. Въведете домейна, който сте купили.',
+  'settings.domain.error.wildcard': 'Име със * не може да се свърже тук. Въведете самия домейн.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Използва се само името на домейна: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io вече знае домейна ви. Следва: добавете записите по-долу в Cloudflare.',
+  'settings.domain.wwwFailed': 'Fly.io все още не е приел името с www. За да опитате отново, изберете „Провери сега“ след няколко минути.',
+  'settings.domain.step1Title': 'Стъпка 1: добавете тези записи в Cloudflare',
+  'settings.domain.step1Intro':
+    'В Cloudflare отворете домейна си, след това DNS, после Records. За всеки запис по-долу изберете „Add record“, попълнете всяко поле, както е показано тук - в Proxy status трябва да пише DNS only - и изберете Save. Всяка стойност има свой бутон за копиране.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io все още не е предоставил записите. Картата сама пита отново и ги показва тук.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'Запис {n} от {count}',
+  'settings.domain.record.type': 'Тип (Type)',
+  'settings.domain.record.name': 'Име (Name)',
+  'settings.domain.record.apex': '@ означава самия домейн: въведете @ така, както е.',
+  'settings.domain.record.ipv4': 'IPv4 адрес (IPv4 address)',
+  'settings.domain.record.ipv6': 'IPv6 адрес (IPv6 address)',
+  'settings.domain.record.target': 'Цел (Target)',
+  'settings.domain.record.copyName': 'Копирай името на запис {n}',
+  'settings.domain.record.copyValue': 'Копирай стойността на запис {n}',
+  'settings.domain.record.proxy': 'Състояние на проксито (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'Проверете във всеки запис, че в Proxy status пише DNS only, а не Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'Копирай записите като файл на зона (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'Стъпка 2: изчакайте сертификата за сигурност',
+  'settings.domain.step2Intro':
+    'След като запазите записите, изберете „Провери сега“. Получаването на сертификатите обикновено отнема няколко минути; докато тази карта е отворена, тя сама ги следи и съобщава за всяка промяна.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Изчакват се записите. След като ги запазите, изберете „Провери сега“.',
+  'settings.domain.state.proxied':
+    'Името все още не сочи към сървъра. В Cloudflare задайте Proxy status на всеки запис за това име на DNS only, а не Proxied, и сравнете стойността му със стойността, показана тук.',
+  'settings.domain.state.wrongAddress': 'Името сочи към друг адрес. Сравнете всеки запис за това име със стойностите, показани тук.',
+  'settings.domain.state.missingAaaa': 'Липсва записът AAAA. Fly.io се нуждае от него, за да види, че домейнът е ваш.',
+  'settings.domain.state.issuing': 'Записите са правилни. Fly.io получава сертификата за сигурност, обикновено до няколко минути.',
+  'settings.domain.state.ready': 'Готово: името работи с HTTPS.',
+  'settings.domain.state.rateLimited': "Let's Encrypt, която издава сертификата, поиска да се изчака до {time}. Не е нужно да правите нищо: Fly.io ще опита отново сам.",
+  'settings.domain.state.stalled':
+    'Това отнема повече време от обикновено. Проверете записите в Cloudflare и дали Proxy status при тях е DNS only; ако и утре не е готово, вижте наръчника за поддръжка.',
+  'settings.domain.state.caa': "CAA запис в Cloudflare не разрешава Let's Encrypt. Изтрийте този запис или добавете към него letsencrypt.org.",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io съобщава за проблем с това име. Следват собствените му думи, на английски.',
+  'settings.domain.state.notApex':
+    'Това име е част от по-голям домейн, затова записите му биха изисквали друго име вместо @. Тази карта свързва само цели домейни: премахнете го и въведете домейна, който сте купили.',
+  'settings.domain.state.notAtFly': 'Fly.io не познава това име. Изберете „Провери сега“, за да го добавите отново.',
+  'settings.domain.checkedAt': 'Последна проверка: {time}.',
+  'settings.domain.checkNow': 'Провери сега',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Fly.io може да бъде попитан отново за този домейн от {time}.',
+  'settings.domain.noChange': 'Проверено: нищо не се е променило.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'Домейнът ви работи: {address}',
+  'settings.domain.copyAddress': 'Копирай адреса',
+  'settings.domain.reached': 'Посещение през домейна ви достигна до сървъра: {time}.',
+  'settings.domain.rootNote': 'Адресът отваря сайта. Приложенията и имейлите продължават да използват адреса на сървъра.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'Премахни домейна',
+  'settings.domain.removeTitle': 'Да се премахне ли домейнът?',
+  'settings.domain.removeMessage': 'Сървърът ще спре да обслужва сайта на този домейн, а сертификатите на домейна във Fly.io ще бъдат изтрити: {domain}',
+  'settings.domain.removeNote':
+    'Домейнът остава ваш в Cloudflare. Свързването на едно и също име повече от пет пъти за една седмица може да забави сертификата му с дни.',
+  'settings.domain.removeConfirm': 'Премахни',
+  'settings.domain.removed':
+    'Готово: домейнът е премахнат. Сега изтрийте записите му в Cloudflare (DNS > Records), за да не може по-късно името да води към адрес, който сървърът вече няма.',
+  'settings.domain.removedFlyKept':
+    'Готово: сървърът вече не обслужва сайта на домейна. Fly.io не можа да бъде достигнат, за да се изтрият сертификатите на домейна; те не струват нищо и могат да бъдат изтрити по-късно в таблото на Fly.io. Сега изтрийте записите на домейна в Cloudflare (DNS > Records), за да не може по-късно името да води към адрес, който сървърът вече няма.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'Сървърът не отговаря в момента; картата продължава да пита.',
+  'settings.domain.flyUnavailable': 'Fly.io не отговори, затова състоянието по-долу може да е остаряло. Картата продължава да пита.',
+  'settings.domain.flyChanged':
+    'Fly.io отговори по начин, който този сървър не познава, затова картата не може да добавя или изтрива сертификати в момента. Домейн, който работи, продължава да работи (вижте наръчника за поддръжка).',
 };
 export default messages;

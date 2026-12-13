@@ -456,7 +456,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'Нулирането на паролата по имейл не е настроено на този компютър. Собственикът на приложението може да го настрои в Настройки > Имейл за нулиране на паролата.',
+    'Нулирането на паролата по имейл не е настроено на този сървър на дневника. Собственикът му може да го настрои в картата „Имейл за нулиране на паролата“.',
   'server.mail.unavailable': 'Изпращането на имейли не е налично в тази версия',
   'server.mail.localOnly': 'Изпращането на имейли може да се настрои само на самия компютър',
   'server.mail.notOwner': 'Само профилът, който е настроил изпращането на имейли, може да го вижда и променя.',
@@ -464,6 +464,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'Паролата е грешна.',
   'server.mail.badBody': 'Настройките за имейл не можаха да бъдат прочетени',
   'server.mail.hostInvalid': 'Името на SMTP сървъра е невалидно (за Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'На този сървър имейлите се изпращат само чрез Gmail: сървърът за изходяща поща (SMTP) е smtp.gmail.com.',
+  'server.mail.accountFixed': 'На този сървър имейлите се изпращат само от оригиналния адрес на сайта: {address}',
   'server.mail.portInvalid': 'Портът трябва да е цяло число от {min} до {max}',
   'server.mail.securityInvalid': 'Защитата на връзката трябва да е SSL/TLS или STARTTLS',
   'server.mail.usernameInvalid': 'Потребителското име е невалидно (за Gmail: пълният Gmail адрес)',
@@ -519,6 +524,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'Имейл адресът ви е сменен - Your Personal Diary',
   'server.email.emailChanged.body': 'Имейл адресът на профила ви в дневника „{username}“ беше сменен на {when}. Имейлите за нулиране на паролата вече се изпращат на новия адрес, а не на този.',
   'server.email.emailChanged.notYou': 'Ако не сте го направили вие, влезте веднага в дневника, сменете паролата си и въведете отново своя имейл адрес в Настройки > Профил.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'Настройките на имейла на сървъра на дневника са променени - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'На {when} бяха променени настройките на картата „Имейл за нулиране на паролата“. Всички имейли на сървъра на дневника се изпращат с тези настройки.',
+  'server.email.mailChanged.notYou':
+    'Ако не сте го направили вие, веднага сменете паролата си (Настройки > Профил), след това проверете настройките в картата „Имейл за нулиране на паролата“.',
   'server.email.test.subject': 'Тестов имейл - Your Personal Diary',
   'server.email.test.body':
     'Това е тестов имейл. Изпращането работи: имейлите за нулиране на паролата ще се изпращат от {from}.',
@@ -577,10 +591,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Файлът не можа да бъде запазен, затова нищо не е публикувано. Опитайте отново по-късно.',
   'server.email.downloads.published.subject': 'Публикуван е файл на страницата „Изтегляния“ - Your Personal Diary',
   'server.email.downloads.published.body': 'На страницата „Изтегляния“ на сайта беше публикуван инсталационен файл (на {when}).',
-  'server.email.downloads.published.notYou': 'Ако не сте го направили вие, сменете паролата си и премахнете файла в Настройки, в частта Файлове на страницата „Изтегляния“.',
+  'server.email.downloads.published.notYou': 'Ако не сте го направили вие, сменете паролата си и премахнете файла в приложението, в частта Файлове на страницата „Изтегляния“.',
   'server.email.downloads.removed.subject': 'Премахнат е файл от страницата „Изтегляния“ - Your Personal Diary',
   'server.email.downloads.removed.body': 'От страницата „Изтегляния“ на сайта беше премахнат инсталационен файл (на {when}).',
-  'server.email.downloads.removed.notYou': 'Ако не сте го направили вие, сменете паролата си. Можете да публикувате файла отново в Настройки, в частта Файлове на страницата „Изтегляния“.',
+  'server.email.downloads.removed.notYou': 'Ако не сте го направили вие, сменете паролата си. Можете да публикувате файла отново в приложението, в частта Файлове на страницата „Изтегляния“.',
   'server.email.downloads.platform': 'Система: {platform}',
   'server.email.downloads.version': 'Версия: {version}',
   'server.email.downloads.file': 'Файл: {file}',
@@ -603,12 +617,14 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.notYou': 'Ако не сте го направили вие, сменете паролата си и проверете задължителната актуализация в картата „Сървър“.',
   // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
   // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
-  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
   // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
-  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
-  //   settings.account.title.
-  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
-  //   (settings.site.contact.change, settings.site.contact.back).
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
   // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
   //   settings.server.downloads.title.
   // - Address the person as the rest of this catalogue does (the informal form).
@@ -618,34 +634,98 @@ const messages: Record<string, string> = {
   'server.site.badBody': 'Заявката не може да бъде прочетена.',
   'server.site.addressInvalid': 'Това не е валиден имейл адрес.',
   'server.site.addressLatinOnly': 'Имейл адресът съдържа само английски букви, цифри и няколко знака. Проверете дали клавиатурата е на английски.',
-  'server.site.notGmail': 'Тук може да се използва само Gmail адрес: политиката за поверителност посочва, че съобщенията от тази форма отиват в пощенска кутия в Gmail. За друг доставчик първо трябва да се промени политиката за поверителност, в нова версия на сайта.',
+  'server.site.notGmail': 'Тук може да се използва само Gmail адрес: политиката за поверителност посочва, че пощенската кутия на сайта е в Gmail. За друг доставчик първо трябва да се промени политиката за поверителност, в нова версия на сайта.',
   'server.site.sameAsNow': 'Съобщенията от тази форма вече пристигат на този адрес.',
   'server.site.alreadyPublished': 'Съобщенията от тази форма вече пристигат на адреса, посочен на сайта.',
   'server.site.passwordRequired': 'Въведете паролата на профила си.',
   'server.site.wrongPassword': 'Паролата е грешна.',
-  'server.site.sendingOff': 'Кодът не може да бъде изпратен: изпращането на имейли не е настроено (Настройки > Имейл за нулиране на паролата).',
+  'server.site.sendingOff': 'Кодът не може да бъде изпратен: изпращането на имейли не е настроено (картата „Имейл за нулиране на паролата“).',
   'server.site.busy': 'В момента се изпраща код. Изчакайте малко, след това опитайте отново.',
   'server.site.tooManyCodes': 'За един час могат да се изпратят най-много {max, plural, one {# код} other {# кода}}. Опитайте отново след {minutes, plural, one {# минута} other {# минути}}.',
   'server.site.tooManyCodesDay': 'За 24 часа могат да се изпратят най-много {max, plural, one {# код} other {# кода}}. Опитайте отново след {hours, plural, one {# час} other {# часа}}.',
-  'server.site.noPending': 'Няма промяна, която да чака код: тя е отменена или е изтекла, или сървърът е рестартиран. Нищо не е променено. За да опитате отново, изберете „Промени адреса“.',
-  'server.site.expired': 'Кодът е изтекъл, затова промяната е отменена. Нищо не е променено. За да опитате отново, изберете „Промени адреса“.',
+  'server.site.noPending': 'Няма промяна, която да чака код: тя е отменена или е изтекла, или сървърът е рестартиран. Нищо не е променено. За да опитате отново, започнете промяната отначало.',
+  'server.site.expired': 'Кодът е изтекъл, затова промяната е отменена. Нищо не е променено. За да опитате отново, започнете промяната отначало.',
   'server.site.codeMalformed': 'Кодът се състои от 6 цифри.',
   'server.site.codeWrong': 'Кодът не е верен. {left, plural, one {Остава още # опит} other {Остават още # опита}}, преди промяната да бъде отменена.',
-  'server.site.codeWrongLast': 'Кодът е въведен грешно {max, plural, one {# път} other {# пъти}}, затова промяната е отменена. Нищо не е променено. За да опитате отново, изберете „Промени адреса“.',
+  'server.site.codeWrongLast': 'Кодът е въведен грешно {max, plural, one {# път} other {# пъти}}, затова промяната е отменена. Нищо не е променено. За да опитате отново, започнете промяната отначало.',
   'server.site.noResendsLeft': 'Кодът не може да бъде изпратен отново за тази промяна. Ако имейлът не пристигне, отменете промяната и проверете адреса.',
   'server.site.failed': 'Адресът не можа да бъде запазен, затова нищо не е променено. Опитайте отново по-късно.',
   // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
   'server.email.siteContact.code.subject': 'Код за формата „Свържете се с нас“ - Your Personal Diary',
   'server.email.siteContact.code.intro': 'Собственикът на сайта на Your Personal Diary ({url}) поиска съобщенията от неговата форма „Свържете се с нас“ да пристигат на този имейл адрес.',
-  'server.email.siteContact.code.codeIntro': 'За да потвърдите този адрес, въведете този код в Настройки, в картата „Сайт“:',
+  'server.email.siteContact.code.codeIntro': 'За да потвърдите този адрес, въведете този код в приложението, в Настройки на собственика, в картата „Сайт“:',
   'server.email.siteContact.code.expiry': 'Кодът е валиден {minutes, plural, one {# минута} other {# минути}}.',
   'server.email.siteContact.code.ignore': 'Ако не сте поискали това, не обръщайте внимание на този имейл – нищо няма да се промени и на този адрес няма да се изпращат съобщения.',
-  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
-  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
   'server.email.siteContact.changed.subject': 'Адресът на формата „Свържете се с нас“ е сменен - Your Personal Diary',
   'server.email.siteContact.changed.ownBody': 'На {when} за формата „Свържете се с нас“ на сайта беше зададен нов адрес. Съобщенията от нея вече пристигат на:',
   'server.email.siteContact.changed.publishedBody': 'На {when} формата „Свържете се с нас“ на сайта беше върната към адреса, посочен на сайта. Съобщенията от нея вече пристигат на:',
-  'server.email.siteContact.changed.notYou': 'Ако не сте го направили вие, веднага сменете паролата си (Настройки > Профил). След това проверете адреса в Настройки, в картата „Сайт“, или изберете там „Обратно към адреса на сайта“.',
+  'server.email.siteContact.changed.notYou': 'Ако не сте го направили вие, веднага сменете паролата си (Настройки > Профил). След това проверете адресите в приложението, в Настройки на собственика, в картата „Сайт“, или изберете там „Обратно към оригиналния адрес“ и „Върни формата към адреса на сайта“.',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'Преди „@“ Gmail адресът съдържа само английски букви, цифри и точки. Проверете адреса.',
+  'server.site.shownSameAsNow': 'Сайтът вече показва този адрес.',
+  'server.site.alreadyOriginal': 'Сайтът вече показва оригиналния си адрес.',
+  'server.site.shownUnavailable': 'Адресът, посочен на сайта, не може да се сменя на този сървър.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'Код за имейл адреса на сайта - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Собственикът на сайта на Your Personal Diary ({url}) поиска този имейл адрес да бъде посочен на сайта като адрес за контакт.',
+  'server.email.siteContact.code.shownIgnore':
+    'Ако не сте поискали това, не обръщайте внимание на този имейл – нищо няма да се промени и този адрес няма да бъде посочен на сайта.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'Имейл адресът на сайта е сменен - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'На {when} за сайта беше зададен нов имейл адрес. Сайтът вече показва:',
+  'server.email.siteContact.changed.shownBackBody': 'На {when} сайтът беше върнат към оригиналния си имейл адрес. Сайтът вече показва:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'Свързването на домейн не е налично на този сървър.',
+  'server.domain.badBody': 'Заявката за домейна не можа да бъде прочетена.',
+  'server.domain.name.empty': 'Въведете името на домейна.',
+  'server.domain.name.latinOnly': 'Името на домейн съдържа само английски букви, цифри, точки и тирета. Проверете дали клавиатурата е на английски.',
+  'server.domain.name.bad': 'Това не е валидно име на домейн.',
+  'server.domain.name.oneWord': 'Името на домейн има поне две части с точка между тях.',
+  'server.domain.name.ip': 'Въведете име на домейн, а не цифров адрес.',
+  'server.domain.name.ours': 'Това име вече принадлежи на сървъра или не може да бъде купено.',
+  'server.domain.name.wildcard': 'Име със * не може да бъде свързано.',
+  'server.domain.noKey': 'Сървърът няма валиден ключ за домейна. Създайте го с реда за настройка в картата „Домейн“.',
+  'server.domain.keyRefused': 'Fly.io отказа ключа за домейна. Създайте го отново с реда за настройка в картата „Домейн“.',
+  'server.domain.notOnFly': 'Този сървър не работи на Fly.io, затова от приложението не може да се свърже домейн.',
+  'server.domain.already': 'Вече има свързан домейн. За да свържете друг, първо го премахнете.',
+  'server.domain.none': 'Няма свързан домейн.',
+  'server.domain.busy': 'Домейнът се променя в момента. Изчакайте малко, след това опитайте отново.',
+  'server.domain.flyUnavailable': 'Fly.io не отговори, затова нищо не е променено. Опитайте отново след няколко минути.',
+  'server.domain.flyRefused': 'Fly.io отказа това име, затова нищо не е променено. Възможно е то вече да е свързано с друго приложение във Fly.io.',
+  'server.domain.flyChanged': 'Fly.io отговори по начин, който този сървър не познава, затова нищо не е променено.',
+  'server.domain.failed': 'Домейнът не можа да бъде запазен на сървъра, затова не беше свързан. Опитайте отново по-късно.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'Към сайта е свързан домейн - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'На {when} този домейн беше свързан към сайта в приложението. Сайтът ще се отваря на него, щом сертификатът му за сигурност е готов:',
+  'server.email.domain.removed.subject': 'Домейнът на сайта е премахнат - Your Personal Diary',
+  'server.email.domain.removed.body': 'На {when} този домейн беше премахнат от сайта в приложението. Сайтът вече не се отваря на него:',
+  'server.email.domain.notYou':
+    'Ако не сте го направили вие, веднага сменете паролата си (Настройки > Профил). След това проверете домейна в приложението, в Настройки на собственика, в картата „Домейн“.',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Увеличаването на диска не е налично на този сървър.',
   'server.disk.badBody': 'Заявката за диска не може да бъде прочетена.',
@@ -676,7 +756,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'Дискът на сървъра ви беше увеличен - Your Personal Diary',
   'server.email.disk.done.body': 'Дискът на сървъра на дневника ви беше увеличен от {fromGb} GB на {toGb} GB (на {when}). Първо беше направено резервно копие (snapshot) на диска и сървърът вече използва новото място.',
   'server.email.disk.restart.subject': 'Дискът на сървъра ви беше увеличен - нужно е рестартиране - Your Personal Diary',
-  'server.email.disk.restart.body': 'Дискът на сървъра на дневника ви беше увеличен от {fromGb} GB на {toGb} GB (на {when}). Първо беше направено резервно копие (snapshot) на диска. Сървърът използва новото място след рестартиране: в приложението отворете Настройки > Сървър и натиснете „Рестартиране на сървъра сега“.',
+  'server.email.disk.restart.body': 'Дискът на сървъра на дневника ви беше увеличен от {fromGb} GB на {toGb} GB (на {when}). Първо беше направено резервно копие (snapshot) на диска. Сървърът използва новото място след рестартиране: в приложението отворете картата „Сървър“ и натиснете „Рестартиране на сървъра сега“.',
   'server.email.disk.failed.subject': 'Увеличаването на диска на сървъра ви не успя - Your Personal Diary',
   'server.email.disk.failed.body': 'Увеличаването на диска на сървъра на дневника ви от {fromGb} GB на {toGb} GB не успя (на {when}).',
   'server.email.disk.cost': 'Сега дискът е {sizeGb} GB и струва около {cost} щатски долара на месец.',

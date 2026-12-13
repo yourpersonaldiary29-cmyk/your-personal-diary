@@ -1,8 +1,17 @@
 /**
- * "Website" card of the Settings page (docs/server-tasks/SITE-CARD.md): the website of Your Personal Diary, for the
- * hosted server's owner only. Two parts: where the messages of the website's "Contact us" form arrive, with a way to
- * change that address (SiteContact.tsx), and the files of the site's Downloads page (ServerDownloads.tsx, a part of
- * the Server card until app version 1.3.0; the older apps still show it there).
+ * "Website" card (docs/server-tasks/SITE-CARD.md, docs/server-tasks/OWNER-PAGE.md B.8): the website of Your Personal
+ * Diary, for the hosted server's owner only. Three parts, each an h3 section, in this order: the address written on the
+ * website, with a way to change it and to go back to the original address (SiteShown.tsx); where the messages of the
+ * website's "Contact us" form arrive, with a way to change that address (SiteContact.tsx); and the files of the site's
+ * Downloads page (ServerDownloads.tsx, a part of the Server card until app version 1.3.0; the older apps still show it
+ * there). The first two parts read one view (GET /api/server/site/contact), and the answer of an action of either
+ * part is that view for both: one change waits for its code at a time, and each part says when the other's waits.
+ * The card also opens one change form at a time: while one part's form is open, the other part offers no "Change" and
+ * says why in its place (settings.site.otherFormOpen), until that form closes.
+ *
+ * Where it is: on the "Owner settings" page (src/pages/OwnerSettingsPage.tsx), right after the Mail card, when the
+ * owner's profile carries the owner flag (isOwnerUser - a 1.3.0 hosted server); on the Settings page, between the
+ * Mail and Server cards, otherwise (an older server or a stale profile). The rule below decides in both places.
  *
  * Who sees it - exactly the Server card's rule (ServerSection.tsx), with no flag and no request of its own:
  *   - `ServerInfo.mode === 'hosted'` and `ServerSettings.isServerOwner === true` (the configured owner,
@@ -15,12 +24,14 @@
  * app - the Windows and Mac apps through the shell, with the address to open by hand when that fails), outside the
  * Downloads part.
  *
- * The main read is GET /api/server/site/contact. A 404 (a server from before this card) shows one muted line where
- * the contact part would be; any other error shows the error line, with Refresh, until a view arrives again (Refresh,
- * the answer of an action, the second read after a refusal). The Downloads part mounts once that read has answered
- * anything but a 403 - uploads, the owner's most frequent task here, never depend on the contact route - and reads its
- * own list. Refresh reads the view again (announced when it worked), makes the Downloads part read its list again and
- * takes away the contact part's result and error lines of the last action. Nothing is polled.
+ * The main read is GET /api/server/site/contact. The part of the address written on the website is shown once a view
+ * is there (it has no line of its own for a read that failed or is still running: the contact part says that, once). A
+ * 404 (a server from before this card) shows one muted line where the contact part would be, and no part of the
+ * address written on the website; any other error shows the error line, with Refresh, until a view arrives again
+ * (Refresh, the answer of an action, the second read after a refusal). The Downloads part mounts once that read has
+ * answered anything but a 403 - uploads, the owner's most frequent task here, never depend on the contact route - and
+ * reads its own list. Refresh reads the view again (announced when it worked), makes the Downloads part read its list
+ * again and takes away the result and error lines of the last action of both address parts. Nothing is polled.
  */
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import type { ServerSiteContact } from '@shared/types';
@@ -39,6 +50,7 @@ import { withIsolated } from './isolated';
 import { ServerDownloads } from './ServerDownloads';
 import { SVT } from './serverTexts';
 import { SiteContact } from './SiteContact';
+import { SiteShown } from './SiteShown';
 import { SITE } from './siteTexts';
 import { useOwnerAccess } from './useOwnerCard';
 import './server-card.css';
@@ -90,7 +102,10 @@ function DownloadsPageLink() {
 /** The card itself (rendered for the hosted server's owner only; see SiteSection). */
 function SiteCard() {
   const { announce } = useAnnouncer();
+  const shownTitleId = useId();
   const contactTitleId = useId();
+  const titleId = useId();
+  const refreshId = useId();
   const [refused, setRefused] = useState(false);
   /** 404: a server from before this card - the contact part says so, the Downloads part is shown. */
   const [older, setOlder] = useState(false);
@@ -105,6 +120,14 @@ function SiteCard() {
   const [readError, setReadError] = useState<string | null>(null);
   const announceRefresh = useRef(false);
   const alive = useRef(true);
+  /**
+   * Which of the two address parts has its change form open. The card opens one form at a time - the two forms have
+   * fields and buttons of the same names, which would sound alike in a screen reader's lists - so while one is open,
+   * the other part offers no "Change" and says why in its place.
+   */
+  const [formsOpen, setFormsOpen] = useState({ shown: false, arrival: false });
+  const onShownForm = useCallback((open: boolean) => setFormsOpen((p) => (p.shown === open ? p : { ...p, shown: open })), []);
+  const onArrivalForm = useCallback((open: boolean) => setFormsOpen((p) => (p.arrival === open ? p : { ...p, arrival: open })), []);
 
   useEffect(() => {
     alive.current = true;
@@ -175,17 +198,25 @@ function SiteCard() {
   };
 
   const view = load.data;
+  // Named with its card ("Refresh Website"): the Server card has a Refresh button of its own on the same page.
   const refreshButton = answered ? (
-    <Button variant="secondary" loading={load.loading} onClick={onRefresh}>
+    <Button id={refreshId} aria-labelledby={`${refreshId} ${titleId}`} variant="secondary" loading={load.loading} onClick={onRefresh}>
       {SVT.refresh}
     </Button>
   ) : undefined;
 
   return (
-    <Card title={SITE.title} className="server-card site-card" actions={refreshButton}>
+    <Card title={<span id={titleId}>{SITE.title}</span>} className="server-card site-card" actions={refreshButton}>
       <div className="stack">
         <p>{SITE.intro}</p>
         <DownloadsPageLink />
+
+        {view && !older && (
+          <section aria-labelledby={shownTitleId} className="stack-sm">
+            <h3 id={shownTitleId}>{SITE.shownTitle}</h3>
+            <SiteShown view={view} onView={showView} reread={reread} refreshed={refreshCount} otherFormOpen={formsOpen.arrival} onFormOpen={onShownForm} />
+          </section>
+        )}
 
         <section aria-labelledby={contactTitleId} className="stack-sm">
           <h3 id={contactTitleId}>{SITE.contactTitle}</h3>
@@ -195,7 +226,7 @@ function SiteCard() {
             <>
               {/* A failed Refresh keeps the view on screen, with the error above it until a view arrives again. */}
               {readError && <Alert kind="error">{readError}</Alert>}
-              <SiteContact view={view} onView={showView} reread={reread} refreshed={refreshCount} />
+              <SiteContact view={view} onView={showView} reread={reread} refreshed={refreshCount} otherFormOpen={formsOpen.shown} onFormOpen={onArrivalForm} />
             </>
           ) : readError ? (
             <Alert kind="error">{readError}</Alert>

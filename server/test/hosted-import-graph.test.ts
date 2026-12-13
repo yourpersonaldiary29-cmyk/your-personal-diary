@@ -94,6 +94,8 @@ describe('import graph of the hosted composition', () => {
     for (const expected of ['src/hosted.ts', 'src/app.ts', 'src/routes/auth.ts', 'src/routes/server.ts', 'src/routes/server-status.ts', 'src/hosted/policy.ts', 'src/hosted/owner.ts', 'src/middleware/hosted-host.ts', 'src/middleware/quota.ts', 'src/middleware/disk-paths.ts', 'src/mail/service.ts', 'src/mail/node-transport.ts', 'src/security/auth-service.ts']) {
       expect(reached).toContain(expected);
     }
+    // The Domain card (Owner settings, design C.5): its controller and its Fly.io client, which hosted.ts builds.
+    for (const expected of ['src/hosted/site-domain.ts', 'src/hosted/fly-certs.ts', 'src/routes/server-domain.ts']) expect(reached).toContain(expected);
   });
 
   it('never reaches src/remote/** - not even through a type import', () => {
@@ -110,7 +112,27 @@ describe('import graph of the hosted composition', () => {
   });
 
   it('the hosted modules name no remote host and open no outbound connection', () => {
-    for (const file of ['src/hosted.ts', 'src/hosted-index.ts', 'src/hosted/policy.ts', 'src/hosted/owner.ts', 'src/hosted/types.ts', 'src/hosted/site-contact.ts', 'src/hosted/site-errors.ts', 'src/routes/server-site.ts', 'src/routes/server-status.ts', 'src/routes/debug.ts', 'src/middleware/hosted-host.ts', 'src/middleware/quota.ts']) {
+    for (const file of [
+      'src/hosted.ts',
+      'src/hosted-index.ts',
+      'src/hosted/policy.ts',
+      'src/hosted/owner.ts',
+      'src/hosted/types.ts',
+      'src/hosted/site-contact.ts',
+      'src/hosted/site-errors.ts',
+      // The page filter of the address written on the website (Owner settings, design B.3).
+      'src/hosted/site-pages.ts',
+      // The Domain card (Owner settings, design C.5 and F.3): its controller, its keys and its routes reach Fly.io
+      // only through the injected client of hosted/types.ts (hosted/fly-certs.ts, the audited exception).
+      'src/hosted/site-domain.ts',
+      'src/hosted/domain-errors.ts',
+      'src/routes/server-domain.ts',
+      'src/routes/server-site.ts',
+      'src/routes/server-status.ts',
+      'src/routes/debug.ts',
+      'src/middleware/hosted-host.ts',
+      'src/middleware/quota.ts',
+    ]) {
       const text = fs.readFileSync(path.join(SERVER_ROOT, file), 'utf8');
       expect({ file, clean: !/duckdns\.org|letsencrypt\.org|\bfetch\(|https\.request\(|net\.connect\(|tls\.connect\(|from ['"]node:(?:https|dns|dgram|tls)['"]/.test(text) }).toEqual({ file, clean: true });
     }
@@ -142,6 +164,15 @@ describe('the other direction: the portable app graph stays free of the hosted c
       // The Website card: the store of the "Contact us" address, its file and its code - hosted only, reached through
       // hosted.ts; routes/server-site.ts imports only its error keys and the pure address check of shared/.
       'src/hosted/site-contact.ts',
+      // The page filter of the address written on the website (Owner settings, design B.3): app.ts reaches it only
+      // through `HostedAppOptions.shownPages`, as it reaches the Downloads site.
+      'src/hosted/site-pages.ts',
+      // The Domain card's store and controller (Owner settings, design C.5): hosted only, reached through hosted.ts;
+      // app.ts reaches it only through `HostedAppOptions.domain`, `liveHosts` and `onLiveHost`.
+      'src/hosted/site-domain.ts',
+      // ... and its Fly.io certificate client (node:https to api.fly.io, the audited exception of C.4): built by
+      // hosted.ts only, handed to the controller as a FlyCertsClient of hosted/types.ts.
+      'src/hosted/fly-certs.ts',
     ]) {
       const abs = path.join(SERVER_ROOT, forbidden);
       expect({ forbidden, chain: portable.has(abs) ? chainTo(portable, abs) : 'not reached' }).toEqual({ forbidden, chain: 'not reached' });
@@ -153,6 +184,20 @@ describe('the other direction: the portable app graph stays free of the hosted c
     expect(reached).toContain('src/hosted/downloads-errors.ts');
     expect(reached).toContain('src/hosted/site-errors.ts');
     expect(reached).toContain('src/routes/server-site.ts');
+    // The Domain card's routes, their keys and the pure name check of shared/ (design F.3).
+    expect(reached).toContain('src/routes/server-domain.ts');
+    expect(reached).toContain('src/hosted/domain-errors.ts');
+    expect(reached).toContain('../shared/domain-name.ts');
+  });
+
+  it('the shared name check of the Domain card imports nothing, and its keys module only the errors module (plus a type)', () => {
+    const file = path.join(SHARED, 'domain-name.ts');
+    expect(importsOfSource(file, fs.readFileSync(file, 'utf8'))).toEqual([]);
+    const keys = path.join(SRC, 'hosted', 'domain-errors.ts');
+    expect(importsOfSource(keys, fs.readFileSync(keys, 'utf8'))).toEqual([
+      { spec: '@shared/domain-name', typeOnly: true },
+      { spec: '../errors', typeOnly: false },
+    ]);
   });
 
   it('the shared address check of the Website card imports nothing (the client and every bundle carry it)', () => {

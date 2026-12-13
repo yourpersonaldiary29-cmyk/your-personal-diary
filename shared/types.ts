@@ -64,6 +64,12 @@ export interface UserProfile {
    * Absent for every real account.
    */
   guest?: boolean;
+  /**
+   * True only for the hosted server's owner (DIARY_OWNER_ID), as the server answered at sign-in, registration, /me and
+   * PUT /profile. Never set for a guest or by a local server; never stored (it is not part of the account record).
+   * The client offers the "Owner settings" page only when it is true (isOwnerUser).
+   */
+  owner?: boolean;
 }
 
 export interface RegisterRequest {
@@ -717,13 +723,14 @@ export interface ServerSettings {
    */
   isLanOwner?: boolean;
   /**
-   * Hosted server only (docs/android-tasks/SERVER-CARD.md, docs/server-tasks/SITE-CARD.md): true for the
-   * configured owner (`DIARY_OWNER_ID`) - the one account that may open the two owner cards, "Website"
-   * (`/api/server/site/contact*`, `/api/server/downloads*`) and "Server" (`GET /api/server/status`,
-   * `POST /api/server/archive`, ...); everyone else gets 403. False for every other account and for a tour
-   * guest; ABSENT on local servers (the cards never show there) and on older hosted servers. Clients
-   * render the cards only when `ServerInfo.mode === 'hosted'` and this is exactly `true`: one flag for
-   * both cards (the Website card has no flag of its own).
+   * Hosted server only (docs/android-tasks/SERVER-CARD.md, docs/server-tasks/SITE-CARD.md, the Owner settings
+   * page): true for the configured owner (`DIARY_OWNER_ID`) - the one account that may open the three owner cards
+   * of this flag, "Website" (`/api/server/site/*`, `/api/server/downloads*`), "Domain" (`/api/server/domain*`)
+   * and "Server" (`GET /api/server/status`, `POST /api/server/archive`, ...); everyone else gets 403. False for
+   * every other account and for a tour guest; ABSENT on local servers (the cards never show there) and on older
+   * hosted servers. Clients render the cards only when `ServerInfo.mode === 'hosted'` and this is exactly `true`:
+   * one flag for the three cards (the Website and Domain cards have no flag of their own). Whether the client
+   * offers the "Owner settings" page at all is `UserProfile.owner`, not this flag.
    * Reported by GET /api/server/settings only (ignored in a request body).
    */
   isServerOwner?: boolean;
@@ -1270,19 +1277,33 @@ export interface ServerDownloadResult {
 }
 
 // ---------------------------------------------------------------------------
-// Website card: where the messages of the website's "Contact us" form arrive (docs/server-tasks/SITE-CARD.md;
-// server/src/hosted/site-contact.ts, server/src/routes/server-site.ts, src/pages/settings/SiteSection.tsx). The
-// owner over HTTPS only, as the other owner routes; every answer is 200:
+// Website card, on the Owner settings page: the address written on the website, and where the messages of its
+// "Contact us" form arrive (docs/server-tasks/SITE-CARD.md, docs/server-tasks/OWNER-PAGE.md;
+// server/src/hosted/site-contact.ts, server/src/hosted/site-pages.ts, server/src/routes/server-site.ts,
+// src/pages/settings/SiteSection.tsx, SiteShown.tsx). The owner over HTTPS only, as the other owner routes; every
+// answer is 200:
 //   GET  /api/server/site/contact          -> ServerSiteContact
+//   POST /api/server/site/shown/change     ServerSiteShownChange    -> ServerSiteContactResult (a code was sent to the
+//                                          new address written on the website, or the original address was typed:
+//                                          then as "shown/reset")
+//   POST /api/server/site/shown/reset      ServerSiteContactReset   -> ServerSiteContactResult ("Back to the original
+//                                          address": the website shows its original address again)
 //   POST /api/server/site/contact/change   ServerSiteContactChange  -> ServerSiteContactResult (a code was sent, or
-//                                          the published address was typed: then as "reset")
+//                                          the address written on the website was typed: then as "contact/reset")
 //   POST /api/server/site/contact/resend   {}                       -> ServerSiteContactResult (the same code again)
-//   POST /api/server/site/contact/confirm  ServerSiteContactConfirm -> ServerSiteContactResult (the new address in use)
+//   POST /api/server/site/contact/confirm  ServerSiteContactConfirm -> ServerSiteContactResult (the waiting change of
+//                                          either kind takes effect)
 //   POST /api/server/site/contact/cancel   {}                       -> ServerSiteContactResult (the waiting change forgotten)
-//   POST /api/server/site/contact/reset    ServerSiteContactReset   -> ServerSiteContactResult (the published address in use)
-// Only where the form's messages ARRIVE changes: the site, the legal pages and the store texts keep printing the
-// published address (legal/settings.json `contactEmail`). The address check: shared/contact-address.ts. The card also
-// holds the files of the Downloads page (the types above).
+//   POST /api/server/site/contact/reset    ServerSiteContactReset   -> ServerSiteContactResult ("Set the form back to
+//                                          the website's address": the form follows the address written on the website)
+// Three addresses, one name each: `original` = the address the release wrote into the pages (legal/settings.json
+// `contactEmail`; only a release changes it); `published` = the address written on the website NOW (the owner's
+// shown address while in force, else `original`; the page filter rewrites the site and the legal pages at send time);
+// `inUse` = where the form's messages arrive (the owner's own arrival address while in force, else `published`).
+// One change waits for its code at a time, of either kind (`pending.kind`); resend, confirm and cancel act on it. The
+// address checks: shared/contact-address.ts (`checkContactAddress` for the form, `checkShownAddress` for the address
+// written on the website). The store listings, the apps' bundled pages and the repository documents keep the original
+// address. The card also holds the files of the Downloads page (the types above).
 // ---------------------------------------------------------------------------
 
 /** Digits of the code e-mailed to a new address (the shape of the password-reset code: RESET_CODE_PATTERN). */
@@ -1298,8 +1319,13 @@ export const SITE_CONTACT_CODES_PER_HOUR = 5;
 /** The same per 24 hours. */
 export const SITE_CONTACT_CODES_PER_DAY = 10;
 
-/** A change of the address that waits for its code (`ServerSiteContact.pending`). */
+/**
+ * A change of an address that waits for its code (`ServerSiteContact.pending`). There is one per server, of either
+ * kind: a new change of either kind ends a waiting one at once.
+ */
 export interface ServerSiteContactPending {
+  /** Which address waits for its code: where the form's messages arrive, or the address written on the website. */
+  kind: 'arrival' | 'shown';
   /** The new address as the owner typed it (trimmed). It takes effect only when its code is confirmed. */
   address: string;
   /** ISO time: the code stops working then (SITE_CONTACT_CODE_MINUTES after it was last sent). */
@@ -1309,36 +1335,63 @@ export interface ServerSiteContactPending {
 }
 
 /**
- * `GET /api/server/site/contact`, and the `contact` of every answer of its POST routes: where the messages of the
- * "Contact us" form arrive now, and the change that waits for its code. The waiting change belongs to the owner
- * account, not to a sign-in: every device of the owner sees it and may confirm, send again or cancel it.
+ * `GET /api/server/site/contact`, and the `contact` of every answer of the Website card's POST routes: the address
+ * written on the website, where the messages of the "Contact us" form arrive now, and the change that waits for its
+ * code. The waiting change belongs to the owner account, not to a sign-in: every device of the owner sees it and may
+ * confirm, send again or cancel it.
  */
 export interface ServerSiteContact {
   /** The address the form's messages arrive at now; null while there is none (`source` 'none'). */
   inUse: string | null;
   /**
    * Where `inUse` comes from:
-   *   'owner'      an address the owner chose in this card (confirmed with its code);
-   *   'published'  the address written on the website (`published`): the default;
+   *   'owner'      an address the owner chose for the form in this card (confirmed with its code);
+   *   'published'  the address written on the website now (`published`): the default - the form follows that address;
    *   'none'       no address at all - everyone who sends a message sees a page saying that it was not sent.
    */
   source: 'owner' | 'published' | 'none';
-  /** The address written on the website (legal/settings.json `contactEmail`, as the release set it); null when there is none. */
+  /**
+   * CHANGED MEANING (Owner settings, part B): the address written on the website NOW - the owner's shown address while
+   * in force, else `original`; null when there is none. source 'published' = the form follows this address.
+   */
   published: string | null;
-  /** ISO time the owner's address took effect; null unless `source` is 'owner'. */
+  /** The address the release wrote into the pages (legal/settings.json contactEmail); null when there is none. */
+  original: string | null;
+  /** Where `published` comes from: 'owner' = chosen in this card; 'original' = the release's; 'none' = no address. */
+  shownSource: 'owner' | 'original' | 'none';
+  /** ISO time the owner's address for the form took effect; null unless `source` is 'owner'. */
   changedAt: string | null;
   /**
-   * True when the server keeps an address chosen by the owner that it could not read (a damaged file): it is not used
-   * (the published address is), and the owner's next change or "Back to the website's address" replaces it.
+   * ISO time the owner's shown address took effect; null unless `shownSource` is 'owner' - or, on a server whose pages
+   * cannot show another address (`shownAvailable` false), unless a saved shown address is kept there and not used
+   * (`shownSource` is then 'original'): its time stays here, so that the card still offers "Back to the original
+   * address", which removes it.
+   */
+  shownChangedAt: string | null;
+  /**
+   * True when the server keeps an address chosen by the owner for the form that it could not read (a damaged file):
+   * it is not used (the address written on the website is), and the owner's next change of the form's address or "Set
+   * the form back to the website's address" replaces it.
    */
   savedUnreadable: boolean;
-  /** The change that waits for its code; null when none waits (an expired one is never reported). */
+  /**
+   * A saved shown address could not be read (a damaged file): kept, not used (the website shows `original`); the next
+   * change of the address written on the website or "Back to the original address" replaces it.
+   */
+  shownUnreadable: boolean;
+  /**
+   * False when the pages do not hold the original address (or the server has no pages): the address written on the
+   * website cannot be changed (`POST /site/shown/change` answers 409 'server.site.shownUnavailable'); a saved shown
+   * address is kept there and not used (`published` is `original`), and "Back to the original address" still removes it.
+   */
+  shownAvailable: boolean;
+  /** The change that waits for its code, of either kind; null when none waits (an expired one is never reported). */
   pending: ServerSiteContactPending | null;
   /**
    * Whether the code and the e-mails about a change can be sent now ('ready'), or why not - the values and meaning of
-   * `ServerAppUpdate.email`: 'notConfigured' = sending e-mail is not set up (the Mail card): no code and no e-mail can
-   * be sent, and the form itself delivers nothing; 'noAddress' = codes can be sent, but the owner's account has no
-   * e-mail address, so the e-mail about a change goes only to the published address.
+   * `ServerAppUpdate.email`: 'notConfigured' = sending e-mail is not set up (the "E-mail for password reset" card): no
+   * code and no e-mail can be sent, and the form itself delivers nothing; 'noAddress' = codes can be sent, but the
+   * owner's account has no e-mail address, so the e-mail about a change goes only to the original address (`original`).
    */
   email: 'ready' | 'notConfigured' | 'noAddress';
   /** False while the form is switched off on the server (DIARY_CONTACT_FORM=off): nothing is sent at all. */
@@ -1348,35 +1401,195 @@ export interface ServerSiteContact {
 }
 
 /**
- * Answer (200) of the POST routes of `/api/server/site/contact/`: the view after the step, and the e-mail about a
- * change to the owner's account address (`ServerDownloadEmail`, the outcome type of the Downloads part, reused). That
- * e-mail is set when a change took effect - by "confirm", by "reset", and by "change" when the published address was
- * typed - and null otherwise: after "change" sent a code (`contact.pending` is then set), "resend" and "cancel". A
- * change stays done whatever `email` says.
+ * Answer (200) of the Website card's POST routes (`/api/server/site/contact/*` and `/api/server/site/shown/*`): the
+ * view after the step, and the e-mail about a change to the owner's account address, with a copy to the original
+ * address (`ServerDownloadEmail`, the outcome type of the Downloads part, reused). That e-mail is set when a change
+ * took effect - by "confirm", by either "reset", and by either "change" when it acted as its "reset" (the address
+ * written on the website typed for the form, or the original address typed for the website) - and null otherwise:
+ * after a "change" that sent a code (`contact.pending` is then set), "resend" and "cancel". A change stays done
+ * whatever `email` says.
  */
 export interface ServerSiteContactResult {
   contact: ServerSiteContact;
   email: ServerDownloadEmail | null;
 }
 
-/** Body of `POST /api/server/site/contact/change`. */
+/** Body of `POST /api/server/site/contact/change` (where the form's messages arrive). */
 export interface ServerSiteContactChange {
-  /** The new address (`checkContactAddress`, shared/contact-address.ts). The published address itself = "reset", without a code. */
+  /**
+   * The new address (`checkContactAddress`, shared/contact-address.ts). The address written on the website now
+   * (`published`) itself = "contact/reset", without a code.
+   */
   address: string;
   /** The signed-in owner's account password (the confirmation lockout applies). */
   password: string;
 }
 
-/** Body of `POST /api/server/site/contact/confirm`. */
+/** Body of `POST /api/server/site/shown/change` (the address written on the website). */
+export interface ServerSiteShownChange {
+  /**
+   * The new address (`checkShownAddress`, shared/contact-address.ts: Gmail, and Gmail's username rule before the "@").
+   * The original address itself = "shown/reset", without a code.
+   */
+  address: string;
+  /** The signed-in owner's account password (the confirmation lockout applies). */
+  password: string;
+}
+
+/** Body of `POST /api/server/site/contact/confirm`: confirms the waiting change of either kind. */
 export interface ServerSiteContactConfirm {
   /** The code from the e-mail: SITE_CONTACT_CODE_LENGTH digits; white space in it is ignored. */
   code: string;
 }
 
-/** Body of `POST /api/server/site/contact/reset` ("Back to the website's address"). */
+/**
+ * Body of `POST /api/server/site/contact/reset` ("Set the form back to the website's address") and of
+ * `POST /api/server/site/shown/reset` ("Back to the original address"). Either one also ends a waiting change of
+ * either kind.
+ */
 export interface ServerSiteContactReset {
   /** The signed-in owner's account password (the confirmation lockout applies). */
   password: string;
+}
+
+// ---------------------------------------------------------------------------
+// Domain card, on the Owner settings page: an address of the owner's own for the website (docs/server-tasks/OWNER-PAGE.md
+// part C; server/src/hosted/site-domain.ts, server/src/hosted/fly-certs.ts, server/src/routes/server-domain.ts,
+// src/pages/settings/DomainSection.tsx). The owner over HTTPS only, as the other owner routes; every answer is 200:
+//   GET  /api/server/domain                                   -> ServerDomain
+//   POST /api/server/domain/connect  ServerDomainConnect      -> ServerDomainResult
+//   POST /api/server/domain/check    {}                       -> ServerDomainResult (email null)
+//   POST /api/server/domain/remove   ServerDomainRemove       -> ServerDomainResult
+// The name check: shared/domain-name.ts (`checkDomainName`). The domain serves the website only (`/` -> `/about/`); the
+// apps, the e-mails and the API keep using the server's own address. The security certificates come from Let's
+// Encrypt through Fly.io; no TXT record is used: the AAAA record shows Fly.io that the domain is the owner's.
+// ---------------------------------------------------------------------------
+
+/** The card reads the state this often while it is open and not every name is ready. */
+export const DOMAIN_POLL_SECONDS = 30;
+/** Fly.io reads (Machines API) of a name are reused this long. */
+export const DOMAIN_READ_CACHE_SECONDS = 30;
+/** At least this long between two checks (GraphQL) of the same name at Fly.io. */
+export const DOMAIN_CHECK_MIN_SECONDS = 60;
+/**
+ * Checks per name and hour, the automatic ones of GET included. Below Let's Encrypt's 5 authorization failures per
+ * name, account and hour, because whether one check starts a new validation is not documented.
+ */
+export const DOMAIN_CHECKS_PER_HOUR = 4;
+/** GET runs a check of a name that is not ready when its last check is older than this. */
+export const DOMAIN_AUTO_CHECK_MINUTES = 15;
+/** A name that is still 'issuing' this long after the domain was added is 'stalled'. */
+export const DOMAIN_STALLED_HOURS = 24;
+
+/** One DNS record that a name needs at Cloudflare, exactly as the card shows it (from Fly.io's `dns_requirements`). */
+export interface ServerDomainRecord {
+  type: 'A' | 'AAAA' | 'CNAME';
+  /** Cloudflare's "Name": '@' (the domain itself) or 'www'. */
+  name: string;
+  /** An IPv4 address (A), an IPv6 address (AAAA) or a host name (CNAME "Target"), from Fly's dns_requirements. */
+  value: string;
+}
+
+/**
+ * The state of one name, computed from Fly.io's fields (never from its English status text); the first rule that
+ * matches wins (design C.8):
+ *   'ready'         a certificate is active: the name works with HTTPS;
+ *   'rateLimited'   Let's Encrypt asked to wait until `until`;
+ *   'notAtFly'      Fly.io does not know the name ("Check now" adds it again);
+ *   'notApex'       the bare name is part of a larger domain (Fly.io's check says it is not an apex);
+ *   'flyProblem'    Fly.io reports a validation error: `problem` 'caa', or 'other' with `flyText`;
+ *   'waitingDns'    no A, AAAA or CNAME record found yet (also before the first check);
+ *   'proxied'       a record points elsewhere and the zone's DNS provider is Cloudflare (Proxy status first);
+ *   'wrongAddress'  a record points elsewhere at another DNS provider;
+ *   'missingAaaa'   the bare name has the right A record and no AAAA record;
+ *   'issuing'       the records are right: Fly.io is getting the certificate;
+ *   'stalled'       'issuing' for more than DOMAIN_STALLED_HOURS since the domain was added.
+ */
+export type ServerDomainState =
+  | 'waitingDns'
+  | 'proxied'
+  | 'wrongAddress'
+  | 'missingAaaa'
+  | 'issuing'
+  | 'ready'
+  | 'rateLimited'
+  | 'stalled'
+  | 'flyProblem'
+  | 'notApex'
+  | 'notAtFly';
+
+/** One name of the connected domain: the domain itself, or its www name. */
+export interface ServerDomainName {
+  /** 'yourpersonaldiary.app' or 'www.yourpersonaldiary.app'. */
+  name: string;
+  state: ServerDomainState;
+  /** What this name needs at Cloudflare; never an address from code. */
+  records: ServerDomainRecord[];
+  /** ISO time Fly.io was last asked about this name (read or check); null before the first answer. */
+  checkedAt: string | null;
+  /** ISO time from which "Check now" can ask Fly.io about this name again; null = now. */
+  nextCheckAt: string | null;
+  /** 'rateLimited': ISO time of the next try; null otherwise. */
+  until: string | null;
+  /** 'flyProblem': the known reason, or 'other'; null otherwise. */
+  problem: 'caa' | 'other' | null;
+  /** 'flyProblem' with 'other': Fly.io's own English sentence (shown with lang="en", never logged); null otherwise. */
+  flyText: string | null;
+  /**
+   * ISO time a request with this name last passed the Host check (memory only, at most once a minute; empty after a
+   * restart). A hint shown to the owner, never used for a state or a decision: anyone can send such a Host header.
+   */
+  reachedAt: string | null;
+}
+
+/** `GET /api/server/domain`, and the `domain` of every answer of its POST routes. */
+export interface ServerDomain {
+  /**
+   * The domain key (DIARY_FLY_DOMAIN_TOKEN): 'missing' = not set; 'invalid' = not the shape of a Fly.io key;
+   * 'ready' = set; 'refused' = Fly.io refused it at the last call (no further call until the server restarts with a
+   * new key).
+   */
+  key: 'missing' | 'invalid' | 'ready' | 'refused';
+  /** False without a valid FLY_APP_NAME (the server does not run on Fly.io): the card can do nothing. */
+  onFly: boolean;
+  /** Fly.io at the last call: 'ok'; 'unavailable' = no answer, the state shown may be old; 'changed' = an answer the server does not understand. */
+  fly: 'ok' | 'unavailable' | 'changed';
+  // No PowerShell line: the app builds it (domainSetupCommand, src/pages/settings/domainCommands.ts).
+  /** The connected domain ('yourpersonaldiary.app'); null when none is connected. */
+  domain: string | null;
+  /** True when the www name was asked for too. */
+  www: boolean;
+  /** ISO time the domain was connected; null when none is. */
+  addedAt: string | null;
+  /** The domain first, then www; [] when no domain is connected. */
+  names: ServerDomainName[];
+  /** Whether the notice e-mails can be sent now ('ready'), or why not - as `ServerSiteContact.email`. */
+  email: 'ready' | 'notConfigured' | 'noAddress';
+}
+
+/** Body of `POST /api/server/domain/connect`. */
+export interface ServerDomainConnect {
+  /** The name as typed (at most 300 characters); the server checks it with `checkDomainName` (shared/domain-name.ts). */
+  domain: string;
+  /** Connect 'www.' + domain as well. */
+  www: boolean;
+  /** The signed-in owner's account password (the confirmation lockout applies). */
+  password: string;
+}
+
+/** Body of `POST /api/server/domain/remove`. */
+export interface ServerDomainRemove {
+  /** The signed-in owner's account password (the confirmation lockout applies). */
+  password: string;
+}
+
+/**
+ * Answer (200) of the POST routes of `/api/server/domain/`: the view after the step, and the notice e-mail to the
+ * owner's account address (`ServerDownloadEmail`, reused): set after "connect" and "remove", null after "check".
+ */
+export interface ServerDomainResult {
+  domain: ServerDomain;
+  email: ServerDownloadEmail | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1520,6 +1733,17 @@ export interface MailSettingsView {
    * gets 403 'server.mail.notOwner'.
    */
   hasOwner: boolean;
+  /**
+   * Present only on a hosted server (Owner settings, part B: the Mail card in hosted mode): `PUT /api/server/mail`
+   * accepts only Gmail's SMTP server (else 400 VALIDATION 'server.mail.gmailOnly' on 'host') and, when `account` is
+   * set, only that sending account (else 400 VALIDATION 'server.mail.accountFixed' with {address} on 'username' or
+   * 'fromAddress'). `account` = the website's original address (legal/settings.json contactEmail), compared as
+   * `sameContactAddress` does; null when the release has none (then only the Gmail rule applies). Every accepted
+   * change is reported by e-mail to the owner's account address and to the original address. The card shows
+   * 'settings.mail.hostedRule' ({address} = account) or, when account is null, 'settings.mail.hostedRuleGmail'.
+   * Absent on local servers, the desktop's own server and the phone's local core: they accept any host, as before.
+   */
+  hostedRule?: { gmailOnly: true; account: string | null };
 }
 
 /**

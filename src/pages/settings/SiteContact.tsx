@@ -1,43 +1,52 @@
 /**
- * The "Contact us" part of the owner's Website card (SiteSection.tsx, docs/server-tasks/SITE-CARD.md): where the
+ * The "Contact us" part of the owner's Website card (SiteSection.tsx, docs/server-tasks/SITE-CARD.md; the second part
+ * since docs/server-tasks/OWNER-PAGE.md B.8, after "The address written on the website", SiteShown.tsx): where the
  * messages of the website's "Contact us" form arrive, and changing that address (the routes under
  * /api/server/site/contact).
  *
- * What the part says, in this order (the view of GET /api/server/site/contact):
+ * What the part says, in this order (the view of GET /api/server/site/contact, shared with SiteShown.tsx):
  *  - first the warnings that would make the address line untrue: the form is switched off on the server
  *    (`formOff`); sending e-mail is not set up, so the form delivers nothing and the address cannot be changed
- *    (`sendingOff`, in place of "Change the address");
+ *    (`sendingOff`, in place of "Change the address of the form");
  *  - "The messages of this form arrive at: <address>" and where the address comes from: the address written on the
- *    website, one the owner chose here (with the date), or no address at all; that the chosen address could not be
- *    read; while an address of his own is in use, that only the form's messages go there and that he keeps reading
- *    the mailbox written on the website; that his account has no e-mail address, so the e-mail about a change goes
- *    only to the address written on the website.
+ *    website (now - the owner may have changed it in the first part), one the owner chose here (with the date), or no
+ *    address at all; that the chosen address could not be read; while an address of his own is in use, that only the
+ *    form's messages go there and that he keeps reading the mailbox written on the website; that his account has no
+ *    e-mail address, so the e-mail about a change goes only to the original address of the website; that a change of
+ *    the address written on the website waits for its code (`contactOtherWaiting`: then this part offers neither
+ *    "Change" nor "Back" - there is one waiting change per server, and a "Back" here would end that one unseen).
  *
  * The step comes from the view, so every device of the owner shows the same one, and locking the app keeps it:
- *  - "Change the address" opens a small form: the new address (the Gmail rule said before he types), the duty of
- *    that mailbox, the address again, the account password, and "Send a code to the new address". The form is
+ *  - "Change the address of the form" opens a small form: the new address (the Gmail rule said before he types), the
+ *    duty of that mailbox, the address again, the account password, and "Send a code to the new address". The form is
  *    checked as the server checks it - the shared check with the domains the server reported, the two entries
  *    compared trimmed and without regard to case, not the address in use, the password present - and the server
  *    checks everything again. The address written on the website, typed as the new one, needs no code.
- *  - A change waiting for its code: where the code was sent, until when it works (the clock time of this device),
- *    the spam folder, what to do when he did not ask for it; the code field (the reset page's field and its
- *    normalisation), "Confirm", "Send the code again" (while the server still allows it) and "Cancel the change".
- *    The address in use stays shown above until the code is confirmed.
- *  - "Back to the website's address" (a dialog with the account password) while an address of his own, or one that
- *    could not be read, is in force, an address is written on the website and no change waits.
+ *  - A change of this part waiting for its code (`pending.kind` 'arrival'; the step itself is siteStep.tsx's
+ *    SiteCodeStep, shared with the other part): where the code was sent, until when it works (the clock time of this
+ *    device), the spam folder, what to do when he did not ask for it; the code field (the reset page's field and its
+ *    normalisation), "Confirm", "Send the code again" (while the server still allows it) and "Cancel the change". The
+ *    address in use stays shown above until the code is confirmed.
+ *  - "Set the form back to the website's address" (a dialog with the account password) while an address of his own,
+ *    or one that could not be read, is in force, an address is written on the website and no change of either kind
+ *    waits.
+ *  - While the change form of the other part is open, "Change the address of the form" is replaced by one sentence
+ *    (the card opens one form at a time; SiteSection.tsx), and it comes back when that form closes.
  *
  * After every refused action the view is read again, quietly, and the step it gives is shown, with the server's
  * sentence in the part (a field's sentence at its field): the part never stays on the code step after the server
- * ended the change (the fifth wrong code, expired, cancelled on another device, a restart of the server).
+ * ended the change (the fifth wrong code, expired, cancelled on another device, a restart of the server, a change of
+ * the other kind started elsewhere).
  *
- * Focus and announcements (the owner uses a screen reader): "Change the address" -> the new-address field, whose
- * description also says what keeps showing the published address and the duty of that mailbox; errors the part finds
- * in the form -> the first wrong field, the count announced (a code that is not 6 digits: the count and the reason);
- * the server's refusal at a field -> that field, its sentence announced (the focus may already be there); code sent ->
- * the code field, `codeSent` announced; a wrong code -> the code field with its content selected, the sentence
- * announced at once; the change done, the address of the website typed, back done -> the result line, announced with
- * what happened to the e-mail about it; Cancel and "Cancel the change" -> "Change the address", announced; a refusal
- * that ended the change -> "Change the address", the sentence in the part, announced at once and again after the focus
+ * Focus and announcements (the owner uses a screen reader): "Change the address of the form" -> the new-address field,
+ * whose description also says what keeps showing the address written on the website and the duty of that mailbox;
+ * errors the part finds in the form -> the first wrong field, the count announced (a code that is not 6 digits: the
+ * count and the reason); the server's refusal at a field -> that field, its sentence announced (the focus may already
+ * be there); code sent -> the code field, `codeSent` announced; a wrong code -> the code field with its content
+ * selected, the sentence announced at once; the change done, the address of the website typed, back done -> the result
+ * line, announced with what happened to the e-mail about it; Cancel and "Cancel the change" -> "Change the address of
+ * the form", announced; a refusal that ended the change -> "Change the address of the form" (while it is not offered:
+ * the result line, the error line, "Back"), the sentence in the part, announced at once and again after the focus
  * moved (the move waits for the second read, and a screen reader stops reading when the focus moves). Every result and
  * every change of the step is said through the live region. Refresh takes away the result line and the error line of
  * the last action: the step it shows may come from another device.
@@ -45,47 +54,56 @@
  * The password and the code live in this component's state only until the action ends; locking the app (Ctrl+L),
  * Cancel, success or leaving the page forgets them - but not the step.
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { checkContactAddress, sameContactAddress } from '@shared/contact-address';
-import { SITE_CONTACT_CODE_LENGTH, type ServerDownloadEmail, type ServerSiteContact } from '@shared/types';
-import { isApiClientError, server as serverApi } from '@/api';
+import type { ServerSiteContact, ServerSiteContactPending } from '@shared/types';
+import { server as serverApi } from '@/api';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Field, type FieldA11yProps } from '@/components/ui/Field';
+import { Field } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { TextInput } from '@/components/ui/TextInput';
 import { T } from '@/constants/texts';
 import { joinAnnouncements, useAnnouncer } from '@/context/AnnouncerContext';
 import { useLock } from '@/context/LockContext';
-import { normaliseResetCode } from '@/pages/ResetPasswordPage';
-import { formatClock, formatLongDate, nowHHMM, toIsoDate } from '@/utils/dates';
 import { errorCode, errorField, errorMessage } from '@/utils/errors';
 import { withIsolated } from './isolated';
-import { SVT, emailOutcome } from './serverTexts';
+import { SVT } from './serverTexts';
+import {
+  SITE_ADDRESS_CLASS,
+  SITE_CODE_ID,
+  SiteCodeStep,
+  asOneText,
+  clockOf,
+  contactCode,
+  dateOf,
+  describedBy,
+  noticeOutcome,
+  refusalText,
+  type Outcome,
+  type SiteAction,
+} from './siteStep';
 import { SITE } from './siteTexts';
+
+// The code step and its helpers moved to siteStep.tsx (shared with SiteShown.tsx); their names stay importable here.
+export { SITE_ADDRESS_CLASS, SITE_CANCEL_CHANGE_ID, SITE_CODE_ID, SITE_RESEND_ID, contactCode } from './siteStep';
 
 export const SITE_CHANGE_ID = 'settings-site-change';
 export const SITE_ADDRESS_ID = 'settings-site-address';
 export const SITE_REPEAT_ID = 'settings-site-repeat';
 export const SITE_PASSWORD_ID = 'settings-site-password';
-export const SITE_CODE_ID = 'settings-site-code';
-export const SITE_RESEND_ID = 'settings-site-resend';
-export const SITE_CANCEL_CHANGE_ID = 'settings-site-cancel-change';
 export const SITE_BACK_ID = 'settings-site-back';
 export const SITE_RESULT_ID = 'settings-site-result';
 export const SITE_ERROR_ID = 'settings-site-error';
 const SITE_ONLY_NEW_ID = 'settings-site-only-new';
 const SITE_DUTY_ID = 'settings-site-duty';
-const SITE_UNTIL_ID = 'settings-site-until';
 const SITE_NOTICE_ID = 'settings-site-notice';
-
-/** The class of an e-mail address inside a sentence: isolated left to right, wrapping anywhere (server-card.css). */
-export const SITE_ADDRESS_CLASS = 'site-card__address';
 
 /**
  * Where the focus goes when a step ends ("Cancel", "Cancel the change", a refusal that ended the change): "Change the
- * address"; while that button is not offered (sending e-mail not set up), the line that says what happened.
+ * address of the form"; while that button is not offered (sending e-mail not set up, a change of the other part
+ * waiting, the other part's form open), the line that says what happened.
  */
 const START_FOCUS = [SITE_CHANGE_ID, SITE_RESULT_ID, SITE_ERROR_ID, SITE_BACK_ID];
 
@@ -120,69 +138,24 @@ export function contactFormErrors(
 }
 
 /**
- * The code as the server expects it - the reset page's rule: spaces and hyphens dropped, Arabic-Indic and Persian
- * digits read as 0-9 - or null when it is not 6 digits then.
+ * The change of this part that waits for its code (kind 'arrival'), or null - also while a change of the address
+ * written on the website waits (the other part shows that one). A waiting change without a kind is this part's: only
+ * this part could start a change before the kinds existed.
  */
-export function contactCode(raw: string): string | null {
-  const code = normaliseResetCode(raw);
-  return code.length === SITE_CONTACT_CODE_LENGTH && /^[0-9]+$/.test(code) ? code : null;
+export function arrivalPendingOf(view: Pick<ServerSiteContact, 'pending'>): ServerSiteContactPending | null {
+  return view.pending && view.pending.kind !== 'shown' ? view.pending : null;
 }
 
-/** Whether "Back to the website's address" is offered: an own or unreadable address in force, a published one, nothing waiting. */
+/**
+ * Whether "Set the form back to the website's address" is offered: an own or unreadable address in force, a published
+ * one, and no change of either kind waiting.
+ */
 export function canGoBack(view: ServerSiteContact): boolean {
   return (view.source === 'owner' || view.savedUnreadable) && view.published !== null && view.pending === null;
 }
 
-/** The clock time of an ISO moment in this device's time zone, as the card's `{time}`. */
-function clockOf(iso: string): string {
-  const at = new Date(iso);
-  return Number.isNaN(at.getTime()) ? iso : formatClock(nowHHMM(at));
-}
-
-/** The long date of an ISO moment in this device's time zone, as the card's `{date}`. */
-function dateOf(iso: string): string {
-  const at = new Date(iso);
-  return Number.isNaN(at.getTime()) ? iso : formatLongDate(toIsoDate(at));
-}
-
-/** The sentences as one text for the live region, a full stop between them where a sentence does not end with one. */
-function asOneText(sentences: string[]): string {
-  return sentences.reduce((all, next) => (all ? joinAnnouncements(all, next) : next), '');
-}
-
-/** The field's own description (its hint, its error) followed by more sentences of the part. */
-function describedBy(a11y: FieldA11yProps, ...more: string[]): string {
-  return [a11y['aria-describedby'], ...more].filter(Boolean).join(' ');
-}
-
-/** The sentence of a refused action. A code e-mail the mail server refused (502 from the diary server) says that nothing changed. */
-function refusalText(e: unknown, sendsCode: boolean): string {
-  const message = errorMessage(e);
-  return sendsCode && isApiClientError(e) && e.status === 502 && e.fromServer ? SITE.codeFailed(message) : message;
-}
-
-/**
- * What the result line says about the e-mail of a change that took effect (`email` of the answer: the e-mail to the
- * account address). An account without an e-mail address still has the copy sent to the address written on the
- * website (D12): then the part's own sentence says where the e-mail went, never "No e-mail was sent about it". With no
- * address written on the website either, nothing was sent, and that sentence is true.
- */
-function noticeOutcome(email: ServerDownloadEmail | null, published: string | null): string[] {
-  if (email === null) return [];
-  return [email === 'noAddress' && published !== null ? SITE.noAddress : emailOutcome(email)];
-}
-
-/** What the result line shows: one paragraph per sentence (an address isolated inside its sentence), and the same as one text. */
-interface Outcome {
-  kind: 'success' | 'info';
-  lines: ReactNode[];
-  text: string;
-}
-
-type Action = 'change' | 'confirm' | 'resend' | 'cancel' | 'back';
-
 export interface SiteContactProps {
-  /** The view on screen (GET /api/server/site/contact, or the answer of the last action). */
+  /** The view on screen (GET /api/server/site/contact, or the answer of the last action of either part). */
   view: ServerSiteContact;
   /** Puts the view of an answer on screen. */
   onView: (view: ServerSiteContact) => void;
@@ -190,13 +163,20 @@ export interface SiteContactProps {
   reread: () => Promise<ServerSiteContact | null>;
   /** Counts the presses of the card's Refresh: each one takes away the result line and the error line of the last action. */
   refreshed?: number;
+  /**
+   * The change form of the part of the address written on the website is open: the card opens one form at a time (the
+   * two forms have fields and buttons of the same names), so this part offers no "Change" meanwhile and says why in its
+   * place.
+   */
+  otherFormOpen?: boolean;
+  /** Told while this part's change form is open (true) and once it closes or this part goes away (false). */
+  onFormOpen?: (open: boolean) => void;
 }
 
-export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContactProps) {
+export function SiteContact({ view, onView, reread, refreshed = 0, otherFormOpen = false, onFormOpen }: SiteContactProps) {
   const { announce } = useAnnouncer();
   const { locked: appLocked } = useLock();
   const formTitleId = useId();
-  const codeTitleId = useId();
 
   const [formOpen, setFormOpen] = useState(false);
   const [address, setAddress] = useState('');
@@ -205,7 +185,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<Action | null>(null);
+  const [busy, setBusy] = useState<SiteAction | null>(null);
   const busyRef = useRef(false);
   /** A refusal that belongs to no field: said in the part, above the step. */
   const [opError, setOpError] = useState<string | null>(null);
@@ -221,8 +201,13 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
   const [focusRequest, setFocusRequest] = useState<{ ids: string[]; say?: string } | null>(null);
   const alive = useRef(true);
 
-  const pending = view.pending;
+  /** The change of this part that waits for its code; a change of the other part's address is `otherWaiting`. */
+  const pending = arrivalPendingOf(view);
   const waiting = pending !== null;
+  const anyWaiting = view.pending !== null;
+  const otherWaiting = anyWaiting && !waiting;
+  /** The change form is on screen (a waiting change of either kind replaces it). */
+  const showForm = formOpen && !anyWaiting;
   /**
    * Moves the focus after the next render; with `say`, that sentence is announced (assertively) only once the focus has
    * moved. Used when a refusal is followed by a move that waits for the second read: the sentence was said at once, and
@@ -263,20 +248,32 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
     }
   }, [appLocked]);
 
-  // The step follows the view, also when it changed on another device (seen after Refresh or a refused action): a
-  // waiting change replaces the form; when no change waits any more, nothing typed for it is kept.
+  // The step follows the view, also when it changed on another device or in the other part (seen after Refresh, an
+  // answer of the other part or a refused action): a waiting change of either kind replaces the form - this part's
+  // with its code step, the other part's with the sentence that it waits - and nothing typed for the form is kept.
   useEffect(() => {
-    if (waiting) {
-      setFormOpen(false);
-      setAddress('');
-      setRepeat('');
-      setPassword('');
-      setErrors({});
-    } else {
-      setCode('');
-      setCodeError(null);
-    }
+    if (!anyWaiting) return;
+    setFormOpen(false);
+    setAddress('');
+    setRepeat('');
+    setPassword('');
+    setErrors({});
+  }, [anyWaiting]);
+
+  // When no change of this part waits any more, nothing typed for its code is kept.
+  useEffect(() => {
+    if (waiting) return;
+    setCode('');
+    setCodeError(null);
   }, [waiting]);
+
+  // The card opens one form at a time (SiteSection.tsx): it is told while this part's form is on screen, and that it is
+  // not once the form closes (sent, cancelled, replaced by a waiting change) or this part goes away.
+  useEffect(() => {
+    if (!showForm || !onFormOpen) return;
+    onFormOpen(true);
+    return () => onFormOpen(false);
+  }, [showForm, onFormOpen]);
 
   // Refresh shows the view as it is now, maybe with a step made on another device: the result and the error of this
   // device's last action no longer fit it, so they are not read in its place.
@@ -286,7 +283,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
     setOpError(null);
   }, [refreshed]);
 
-  const begin = (action: Action) => {
+  const begin = (action: SiteAction) => {
     busyRef.current = true;
     setBusy(action);
     setOpError(null);
@@ -367,13 +364,14 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       onView(answer.contact);
       clearForm();
       setFormOpen(false);
+      const sent = arrivalPendingOf(answer.contact);
       if (answer.email !== null) {
         // The address written on the website, typed as the new one: in use again at once, without a code.
-        const sentences = [SITE.publishedTyped, ...noticeOutcome(answer.email, answer.contact.published)];
+        const sentences = [SITE.publishedTyped, ...noticeOutcome(answer.email, answer.contact.original)];
         showOutcome({ kind: 'success', lines: sentences, text: asOneText(sentences) }, [SITE_RESULT_ID]);
-      } else if (answer.contact.pending) {
+      } else if (sent) {
         focusTo([SITE_CODE_ID]);
-        announce(SITE.codeSent(answer.contact.pending.address), 'polite');
+        announce(SITE.codeSent(sent.address), 'polite');
       } else {
         focusTo(START_FOCUS);
       }
@@ -393,10 +391,11 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       const fresh = await reread();
       if (!alive.current || !fresh) return;
       if (fresh.pending) {
-        // A change started on another device meanwhile (its code e-mail made this one wait): its code step is shown
-        // in place of the form, so the sentence stays in the part.
+        // A change started on another device meanwhile (its code e-mail made this one wait): its code step - or, for a
+        // change of the address written on the website, the sentence that it waits - is shown in place of the form,
+        // so the sentence stays in the part.
         setOpError(message);
-        focusTo([SITE_CODE_ID], message);
+        focusTo(arrivalPendingOf(fresh) ? [SITE_CODE_ID] : START_FOCUS, message);
       }
     } finally {
       end();
@@ -423,7 +422,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       onView(answer.contact);
       setCode('');
       const now = answer.contact.inUse ?? waitingFor;
-      const after = noticeOutcome(answer.email, answer.contact.published);
+      const after = noticeOutcome(answer.email, answer.contact.original);
       showOutcome(
         {
           kind: 'success',
@@ -445,7 +444,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       announce(message, 'assertive');
       const fresh = await reread();
       if (!alive.current || !fresh) return;
-      if (!fresh.pending) {
+      if (!arrivalPendingOf(fresh)) {
         // The server ended the change (the fifth wrong code, expired, cancelled elsewhere, a restart): the code step is
         // gone, so its sentence stays in the part.
         setOpError(message);
@@ -463,7 +462,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       const answer = await serverApi.site.contactResend();
       if (!alive.current) return;
       onView(answer.contact);
-      const next = answer.contact.pending;
+      const next = arrivalPendingOf(answer.contact);
       if (next) {
         const text = SITE.resent(clockOf(next.expiresAt));
         // With the last one sent the button goes away: the focus goes to the code field.
@@ -478,8 +477,9 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       announce(message, 'assertive');
       const fresh = await reread();
       if (!alive.current || !fresh) return;
-      if (!fresh.pending) focusTo(START_FOCUS, message);
-      else if (fresh.pending.resendsLeft <= 0) focusTo([SITE_CODE_ID], message);
+      const still = arrivalPendingOf(fresh);
+      if (!still) focusTo(START_FOCUS, message);
+      else if (still.resendsLeft <= 0) focusTo([SITE_CODE_ID], message);
     } finally {
       end();
     }
@@ -502,7 +502,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       announce(message, 'assertive');
       const fresh = await reread();
       if (!alive.current || !fresh) return;
-      if (!fresh.pending) focusTo(START_FOCUS, message);
+      if (!arrivalPendingOf(fresh)) focusTo(START_FOCUS, message);
     } finally {
       end();
     }
@@ -517,7 +517,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
     if (busyRef.current) return;
     setBackOpen(false);
     setBackError(null);
-    // The dialog gives the focus back to "Back to the website's address".
+    // The dialog gives the focus back to "Set the form back to the website's address".
     showOutcome({ kind: 'info', lines: [SITE.cancelled], text: SITE.cancelled }, null);
   };
 
@@ -536,7 +536,7 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       onView(answer.contact);
       setBackOpen(false);
       const now = answer.contact.published ?? published;
-      const after = noticeOutcome(answer.email, answer.contact.published);
+      const after = noticeOutcome(answer.email, answer.contact.original);
       // The button that opened the dialog is gone: the result takes the focus.
       showOutcome(
         {
@@ -554,8 +554,8 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       const fresh = await reread();
       if (!alive.current || !fresh) return;
       if (!canGoBack(fresh)) {
-        // Nothing left to go back from (done on another device, or a change confirmed there): the dialog closes and
-        // the sentence stays in the part.
+        // Nothing left to go back from (done on another device, or a change confirmed or started there): the dialog
+        // closes and the sentence stays in the part.
         setBackOpen(false);
         setBackError(null);
         setOpError(message);
@@ -567,7 +567,10 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
   };
 
   const sendingOff = view.email === 'notConfigured';
-  const showForm = formOpen && !waiting;
+  const canChange = !sendingOff && !otherWaiting;
+  /** While the form of the other part is open, "Change" is held back and a sentence stands in its place. */
+  const changeOffered = canChange && !otherFormOpen;
+  const changeHeld = canChange && otherFormOpen;
   const backOffered = !showForm && canGoBack(view);
   const inUse = view.source === 'none' ? null : view.inUse;
   const ownInUse = view.source === 'owner' && inUse !== null;
@@ -612,6 +615,12 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
           {SITE.noAddress}
         </Alert>
       )}
+      {otherWaiting && (
+        // Why neither "Change" nor "Back" is offered (design B.6 rule 5): the other part's change waits for its code.
+        <Alert kind="info" role="none">
+          {SITE.contactOtherWaiting}
+        </Alert>
+      )}
 
       {outcome && (
         // Focused after an action whose button went away (said through the live region; the box itself stays silent).
@@ -628,48 +637,20 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
       )}
 
       {pending ? (
-        // A real form: Enter (Go on a phone keyboard) confirms.
-        <form className="form stack-sm server-card__form" onSubmit={(e) => void onConfirm(e)} noValidate aria-labelledby={codeTitleId}>
-          <h4 id={codeTitleId}>{SITE.pendingTitle}</h4>
-          <p>{withIsolated(SITE.codeSent, pending.address, SITE_ADDRESS_CLASS)}</p>
-          <p id={SITE_UNTIL_ID}>{SITE.codeUntil(clockOf(pending.expiresAt))}</p>
-          <p className="text-muted">{SITE.noMail}</p>
-          <p className="text-muted">{SITE.pendingNotYou}</p>
-          <Field id={SITE_CODE_ID} label={T.resetCode} hint={T.resetCodeHint} error={codeError} required>
-            {(a11y) => (
-              <TextInput
-                {...a11y}
-                aria-describedby={describedBy(a11y, SITE_UNTIL_ID)}
-                // The reset page's code field: the code from Mail offered above the keyboard, the number pad, never
-                // type="number" (it would drop the leading zeros of the code).
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                dir="ltr"
-                maxLength={12}
-                autoCapitalize="off"
-                spellCheck={false}
-                value={code}
-                onChange={(e) => {
-                  setCode(e.currentTarget.value);
-                  if (codeError) setCodeError(null);
-                }}
-              />
-            )}
-          </Field>
-          <div className="cluster">
-            <Button type="submit" loading={busy === 'confirm'}>
-              {T.confirm}
-            </Button>
-            {pending.resendsLeft > 0 && (
-              <Button variant="secondary" id={SITE_RESEND_ID} loading={busy === 'resend'} onClick={() => void onResend()}>
-                {SITE.resend}
-              </Button>
-            )}
-            <Button variant="secondary" id={SITE_CANCEL_CHANGE_ID} loading={busy === 'cancel'} onClick={() => void onCancelChange()}>
-              {SITE.cancelChange}
-            </Button>
-          </div>
-        </form>
+        <SiteCodeStep
+          pending={pending}
+          until={SITE.codeUntil(clockOf(pending.expiresAt))}
+          code={code}
+          codeError={codeError}
+          busy={busy}
+          onCodeChange={(next) => {
+            setCode(next);
+            if (codeError) setCodeError(null);
+          }}
+          onConfirm={(e) => void onConfirm(e)}
+          onResend={() => void onResend()}
+          onCancelChange={() => void onCancelChange()}
+        />
       ) : showForm ? (
         <form className="form stack-sm server-card__form" onSubmit={(e) => void onSend(e)} noValidate aria-labelledby={formTitleId}>
           <h4 id={formTitleId}>{SITE.formTitle}</h4>
@@ -742,20 +723,28 @@ export function SiteContact({ view, onView, reread, refreshed = 0 }: SiteContact
           </div>
         </form>
       ) : (
-        (!sendingOff || backOffered) && (
-          <div className="cluster">
-            {!sendingOff && (
-              <Button id={SITE_CHANGE_ID} onClick={openForm}>
-                {SITE.change}
-              </Button>
-            )}
-            {backOffered && (
-              <Button variant="secondary" id={SITE_BACK_ID} aria-haspopup="dialog" onClick={openBack}>
-                {SITE.back}
-              </Button>
-            )}
-          </div>
-        )
+        <>
+          {changeHeld && (
+            // In place of "Change": the card opens one form at a time, and the form of the other part is open.
+            <Alert kind="info" role="none">
+              {SITE.otherFormOpen}
+            </Alert>
+          )}
+          {(changeOffered || backOffered) && (
+            <div className="cluster">
+              {changeOffered && (
+                <Button id={SITE_CHANGE_ID} onClick={openForm}>
+                  {SITE.change}
+                </Button>
+              )}
+              {backOffered && (
+                <Button variant="secondary" id={SITE_BACK_ID} aria-haspopup="dialog" onClick={openBack}>
+                  {SITE.back}
+                </Button>
+              )}
+            </div>
+          )}
+        </>
       )}
 
       <ConfirmDialog

@@ -137,6 +137,7 @@ async function boot(o: { dataDir?: string; published?: string | null; env?: Reco
   let ownerId = '';
   const clock = { now: START };
   const codes = [...(o.codes ?? [CODE])];
+  const release = o.published === undefined ? PUBLISHED : o.published;
   const env = loadHostedEnv({
     DIARY_MODE: 'hosted',
     DIARY_PUBLIC_URL: PUBLIC_URL,
@@ -155,8 +156,10 @@ async function boot(o: { dataDir?: string; published?: string | null; env?: Reco
     mailTransport: transport,
     ownerId: () => ownerId,
     log: (line) => logs.push(line),
+    // The release's original address (legal/settings.json): the default of both addresses, the copy of every notice,
+    // and the one account the Mail card may send from (Owner settings, design B.13).
+    release,
     siteContact: {
-      published: o.published === undefined ? PUBLISHED : o.published,
       now: () => clock.now,
       newCode: () => (codes.length > 1 ? (codes.shift() as string) : codes[0]),
       ...o.siteContact,
@@ -191,11 +194,18 @@ async function boot(o: { dataDir?: string; published?: string | null; env?: Reco
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     return res.body as AuthResponse;
   };
-  /** The Mail card: sending set up (the fake SMTP account) or switched off. */
+  /**
+   * The Mail card: sending set up (Gmail's server and the original address, as a hosted server demands - the transport
+   * is the fake one) or switched off. The Mail card's own notice of the change (B.13; hosted-mail-rule.test.ts) is
+   * waited for and taken out of the mailbox, so that the mailbox holds only what the Website card sends.
+   */
   const setMail = async (token: string, enabled: boolean): Promise<void> => {
-    const body = enabled ? { enabled: true, host: 'smtp.mail.test', port: 465, security: 'tls', username: SENDER, smtpPassword: 'abcdefghijklmnop', password: PASSWORD } : { enabled: false, password: PASSWORD };
+    const body = enabled ? { enabled: true, host: 'smtp.gmail.com', port: 465, security: 'tls', username: release ?? SENDER, smtpPassword: 'abcdefghijklmnop', password: PASSWORD } : { enabled: false, password: PASSWORD };
     const res = await common(agent.put('/api/server/mail')).set('Authorization', `Bearer ${token}`).send(body);
     expect(res.status, JSON.stringify(res.body)).toBe(200);
+    await srv.mail.idle();
+    const mailChanged = new Set(['en', 'he'].map((locale) => t(locale as 'en' | 'he', 'server.email.mailChanged.subject')));
+    for (let i = mailbox.sent.length - 1; i >= 0; i--) if (mailChanged.has(subjectOf(mailbox.sent[i]))) mailbox.sent.splice(i, 1);
   };
   /** The owner registers, becomes DIARY_OWNER_ID and - unless `mail` is false - fills in the Mail card. */
   const owner = async (extra: object = {}, mail = true) => {
@@ -325,7 +335,7 @@ describe('who may use the routes', () => {
   it('the view: the published address in use, the e-mail state, the form switch, the domains; no waiting change', async () => {
     const b = await boot();
     const { o, auth } = await b.owner();
-    expect(await view(o)).toEqual({ inUse: PUBLISHED, source: 'published', published: PUBLISHED, changedAt: null, savedUnreadable: false, pending: null, email: 'ready', formEnabled: true, domains: DOMAINS });
+    expect(await view(o)).toEqual({ inUse: PUBLISHED, source: 'published', published: PUBLISHED, original: PUBLISHED, shownSource: 'original', shownChangedAt: null, shownUnreadable: false, shownAvailable: false, changedAt: null, savedUnreadable: false, pending: null, email: 'ready', formEnabled: true, domains: DOMAINS });
     // The owner's account has no e-mail address: codes can be sent, the notice goes only to the published address.
     const record = b.srv.auth.accounts.findById(auth.user.id);
     if (!record) throw new Error('the owner account is missing');
@@ -338,7 +348,7 @@ describe('who may use the routes', () => {
     // The form switched off (DIARY_CONTACT_FORM=off), and a release without a published address.
     const c = await boot({ env: { DIARY_CONTACT_FORM: 'off' }, published: null });
     const { o: other } = await c.owner({}, false);
-    expect(await view(other)).toEqual({ inUse: null, source: 'none', published: null, changedAt: null, savedUnreadable: false, pending: null, email: 'notConfigured', formEnabled: false, domains: DOMAINS });
+    expect(await view(other)).toEqual({ inUse: null, source: 'none', published: null, original: null, shownSource: 'none', shownChangedAt: null, shownUnreadable: false, shownAvailable: false, changedAt: null, savedUnreadable: false, pending: null, email: 'notConfigured', formEnabled: false, domains: DOMAINS });
   });
 });
 
@@ -452,7 +462,7 @@ describe('"change": the checks before the password', () => {
     const back = await change(o, PUBLISHED.toUpperCase());
     expect(back.status, JSON.stringify(back.body)).toBe(200);
     expect(back.body).toEqual({
-      contact: { inUse: PUBLISHED, source: 'published', published: PUBLISHED, changedAt: null, savedUnreadable: false, pending: null, email: 'ready', formEnabled: true, domains: DOMAINS },
+      contact: { inUse: PUBLISHED, source: 'published', published: PUBLISHED, original: PUBLISHED, shownSource: 'original', shownChangedAt: null, shownUnreadable: false, shownAvailable: false, changedAt: null, savedUnreadable: false, pending: null, email: 'ready', formEnabled: true, domains: DOMAINS },
       email: 'sent',
     });
     expect(fs.existsSync(b.file)).toBe(false);
@@ -488,7 +498,7 @@ describe('the code', () => {
     const sent = await change(o, ` ${NEW} `);
     expect(sent.status, JSON.stringify(sent.body)).toBe(200);
     expect(sent.body).toEqual({
-      contact: { inUse: PUBLISHED, source: 'published', published: PUBLISHED, changedAt: null, savedUnreadable: false, pending: { address: NEW, expiresAt: iso(START + 30 * MINUTE), resendsLeft: 3 }, email: 'ready', formEnabled: true, domains: DOMAINS },
+      contact: { inUse: PUBLISHED, source: 'published', published: PUBLISHED, original: PUBLISHED, shownSource: 'original', shownChangedAt: null, shownUnreadable: false, shownAvailable: false, changedAt: null, savedUnreadable: false, pending: { kind: 'arrival', address: NEW, expiresAt: iso(START + 30 * MINUTE), resendsLeft: 3 }, email: 'ready', formEnabled: true, domains: DOMAINS },
       email: null,
     });
     expect(b.codeMails().map((m) => m.envelope.to)).toEqual([NEW]);
@@ -496,7 +506,7 @@ describe('the code', () => {
     const done = await confirm(o, ' 370 914 ');
     expect(done.status, JSON.stringify(done.body)).toBe(200);
     expect(done.body).toEqual({
-      contact: { inUse: NEW, source: 'owner', published: PUBLISHED, changedAt: iso(START), savedUnreadable: false, pending: null, email: 'ready', formEnabled: true, domains: DOMAINS },
+      contact: { inUse: NEW, source: 'owner', published: PUBLISHED, original: PUBLISHED, shownSource: 'original', shownChangedAt: null, shownUnreadable: false, shownAvailable: false, changedAt: iso(START), savedUnreadable: false, pending: null, email: 'ready', formEnabled: true, domains: DOMAINS },
       email: 'sent',
     });
     expect(JSON.parse(fs.readFileSync(b.file, 'utf8'))).toEqual({ address: NEW, ownerUserId: auth.user.id, changedAt: iso(START) });
@@ -966,8 +976,8 @@ describe('deleting an account', () => {
 
 describe('the composition', () => {
   it('HostedStartOptions.siteContact and RunningHosted.siteContact; without options the published address is contactRecipient()', async () => {
-    // (Compared, never written down: that is the release's real address.)
-    const plain = await boot({ start: { siteContact: { now: () => START } } });
+    // (Compared, never written down: that is the release's real address.) No `release` option: the composition's own.
+    const plain = await boot({ start: { release: undefined, siteContact: { now: () => START } } });
     expect(plain.srv.siteContact.view('').published).toBe(contactRecipient());
     expect(plain.srv.siteContact.recipient()).toBe(contactRecipient());
     const b = await boot();

@@ -30,6 +30,15 @@ export const MT = {
   get setupOwnerNote() {
     return tr('settings.mail.setupOwnerNote');
   },
+  /**
+   * The rule of a hosted server (`MailSettingsView.hostedRule`, docs/server-tasks/OWNER-PAGE.md B.13), right after the
+   * owner note: Gmail only, from the website's original address (`address`, the rule's `account`)...
+   */
+  hostedRule: (address: string) => tr('settings.mail.hostedRule', { address }),
+  /** ...or Gmail only, when the release has no original address (`account` null). */
+  get hostedRuleGmail() {
+    return tr('settings.mail.hostedRuleGmail');
+  },
   get switchLabel() {
     return tr('settings.mail.switchLabel');
   },

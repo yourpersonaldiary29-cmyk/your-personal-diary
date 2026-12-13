@@ -9,8 +9,16 @@
  *     Downloads page" part of the Website card; the Server card of apps before 1.3.0);
  *   - the code that confirms a new address for the website's "Contact us" form, sent to that NEW address (Website
  *     card, hosted mode): no greeting, no name, no other address, and never the code in the subject;
- *   - the owner's notice after the address of the "Contact us" form changed or went back to the published one, to his
- *     account address and as a copy to the published address, with the address now in use on a line of its own.
+ *   - the owner's notice after the address of the "Contact us" form changed or went back to the address written on the
+ *     website, to his account address and as a copy to the website's ORIGINAL address, with the address now in use on a
+ *     line of its own;
+ *   - the same two e-mails for the address WRITTEN on the website (Owner settings, design B.9): the code to the new
+ *     address ('shown'), and the notice after it changed or went back to the original address, with the address the
+ *     website shows now on a line of its own;
+ *   - the owner's notice after every change of the Mail card on a hosted server (design B.13 rule 5), to his account
+ *     address and as a copy to the website's original address;
+ *   - the owner's notice after a domain was connected to the website or removed (the Domain card, design C.11), to his
+ *     account address only, with the domain on a line of its own.
  * Each one has a plain-text and a small HTML version (lang/dir of the locale, no images, no
  * external resources). The brand "Your Personal Diary" is never translated.
  */
@@ -313,35 +321,57 @@ export interface SiteContactCodeEmailInput {
   url: string;
   /** How long the code works (SITE_CONTACT_CODE_MINUTES). */
   minutes: number;
+  /**
+   * Which address the code confirms: 'arrival' (default) = where the messages of the "Contact us" form arrive;
+   * 'shown' = the address written on the website (Owner settings, design B.9).
+   */
+  kind?: 'arrival' | 'shown';
 }
 
 /**
- * The code that confirms a new address for the website's "Contact us" form, sent to that new address in the owner's
- * account language: what was asked and for which site, where to type the code (Settings, the "Website" card), the code
- * itself, how long it works, and "if you did not ask for this, ignore it". No greeting (the greeting names the owner's
- * first name), no name, no other address, no Reply-To: whoever owns the mailbox learns nothing about the owner.
+ * The code that confirms a new address for the website's "Contact us" form - or, of kind 'shown', a new address to be
+ * written on the website - sent to that new address in the owner's account language: what was asked and for which
+ * site, where to type the code (Owner settings, the "Website" card), the code itself, how long it works, and "if you
+ * did not ask for this, ignore it". No greeting (the greeting names the owner's first name), no name, no other address,
+ * no Reply-To: whoever owns the mailbox learns nothing about the owner.
  */
 export function siteContactCodeEmail(locale: Locale, input: SiteContactCodeEmailInput): MailContent {
   const tr = (key: string, params?: Record<string, string | number>) => t(locale, key, params);
-  return render(locale, input.to, tr('server.email.siteContact.code.subject'), [
-    { kind: 'p', text: tr('server.email.siteContact.code.intro', { url: input.url }) },
+  const shown = input.kind === 'shown';
+  return render(locale, input.to, tr(shown ? 'server.email.siteContact.code.shownSubject' : 'server.email.siteContact.code.subject'), [
+    { kind: 'p', text: tr(shown ? 'server.email.siteContact.code.shownIntro' : 'server.email.siteContact.code.intro', { url: input.url }) },
     { kind: 'p', text: tr('server.email.siteContact.code.codeIntro') },
     { kind: 'code', text: input.code },
     { kind: 'p', text: tr('server.email.siteContact.code.expiry', { minutes: input.minutes }) },
-    { kind: 'p', text: tr('server.email.siteContact.code.ignore') },
+    { kind: 'p', text: tr(shown ? 'server.email.siteContact.code.shownIgnore' : 'server.email.siteContact.code.ignore') },
     { kind: 'small', text: tr('server.email.footer') },
   ]);
 }
 
-/** 'own' = an address the owner chose took effect; 'published' = the form went back to the address written on the website. */
-export type SiteContactChangedKind = 'own' | 'published';
+/**
+ * 'own' = an address the owner chose for the form took effect; 'published' = the form went back to the address written
+ * on the website; 'shown' = a new address the owner chose is written on the website; 'shownBack' = the website went
+ * back to its original address (Owner settings, design B.9).
+ */
+export type SiteContactChangedKind = 'own' | 'published' | 'shown' | 'shownBack';
 
-/** What the notice about a change of the address of the "Contact us" form needs (hosted/site-contact.ts). */
+/** The body key of each kind of notice; every one ends with a colon: the address follows on a line of its own. */
+const SITE_CONTACT_CHANGED_BODY: Readonly<Record<SiteContactChangedKind, string>> = {
+  own: 'server.email.siteContact.changed.ownBody',
+  published: 'server.email.siteContact.changed.publishedBody',
+  shown: 'server.email.siteContact.changed.shownBody',
+  shownBack: 'server.email.siteContact.changed.shownBackBody',
+};
+
+/** What the notice about a change of an address of the Website card needs (hosted/site-contact.ts). */
 export interface SiteContactChangedEmailInput {
-  /** The owner's account address, or the published address for the copy. */
+  /** The owner's account address, or the website's original address for the copy. */
   to: string;
   firstName: string;
-  /** The address the form's messages arrive at now, on a line of its own; '' = none (the line is left out). */
+  /**
+   * The address now in use, on a line of its own - where the form's messages arrive (kinds 'own' and 'published') or
+   * what the website shows (kinds 'shown' and 'shownBack'); '' = none (the line is left out).
+   */
   address: string;
   kind: SiteContactChangedKind;
   /** ISO time of the change. */
@@ -349,19 +379,77 @@ export interface SiteContactChangedEmailInput {
 }
 
 /**
- * The owner's notice after the address of the website's "Contact us" form changed in the Website card: when, the
- * address the messages arrive at from now on (a left-to-right line of its own, also in right-to-left languages), and
- * what to do if it was not him - change the password, then check the card or go back to the website's address. Sent to
- * his account address and, as a copy, to the published address.
+ * The owner's notice after an address of the Website card changed: when, the address in use from now on (a
+ * left-to-right line of its own, also in right-to-left languages), and what to do if it was not him - change the
+ * password, then check the card or select one of its two Back buttons. Sent to his account address and, as a copy, to
+ * the website's original address. The address of the "Contact us" form has its own subject; the address written on the
+ * website ('shown', 'shownBack') has another one.
  */
 export function siteContactChangedEmail(locale: Locale, input: SiteContactChangedEmailInput): MailContent {
   const tr = (key: string, params?: Record<string, string | number>) => t(locale, key, params);
   const when = formatTimestamp(locale, input.at);
+  const shown = input.kind === 'shown' || input.kind === 'shownBack';
   const blocks: Block[] = [
     { kind: 'p', text: tr('server.email.greeting', { firstName: input.firstName }) },
-    { kind: 'p', text: tr(input.kind === 'own' ? 'server.email.siteContact.changed.ownBody' : 'server.email.siteContact.changed.publishedBody', { when }) },
+    { kind: 'p', text: tr(SITE_CONTACT_CHANGED_BODY[input.kind], { when }) },
   ];
   if (input.address) blocks.push({ kind: 'ltr', text: input.address });
   blocks.push({ kind: 'p', text: tr('server.email.siteContact.changed.notYou') }, { kind: 'small', text: tr('server.email.footer') });
-  return render(locale, input.to, tr('server.email.siteContact.changed.subject'), blocks);
+  return render(locale, input.to, tr(shown ? 'server.email.siteContact.changed.shownSubject' : 'server.email.siteContact.changed.subject'), blocks);
+}
+
+/** What the notice after a change of the Mail card on a hosted server needs (mail/service.ts, design B.13 rule 5). */
+export interface MailChangedEmailInput {
+  /** The owner's account address, or the website's original address for the copy. */
+  to: string;
+  /** The first name of the account that made the change ('' = the greeting has no name). */
+  firstName: string;
+  /** ISO time of the change. */
+  at: string;
+}
+
+/**
+ * The owner's notice after the settings of the "E-mail for password reset" card changed on a hosted server: when, that
+ * every e-mail of the server is sent with them, and what to do if it was not him. It names no host, no account and no
+ * address: the card shows them to the owner, and the copy reaches a mailbox that only reads it.
+ */
+export function mailChangedEmail(locale: Locale, input: MailChangedEmailInput): MailContent {
+  const tr = (key: string, params?: Record<string, string | number>) => t(locale, key, params);
+  return render(locale, input.to, tr('server.email.mailChanged.subject'), [
+    { kind: 'p', text: tr('server.email.greeting', { firstName: input.firstName }) },
+    { kind: 'p', text: tr('server.email.mailChanged.body', { when: formatTimestamp(locale, input.at) }) },
+    { kind: 'p', text: tr('server.email.mailChanged.notYou') },
+    { kind: 'small', text: tr('server.email.footer') },
+  ]);
+}
+
+/** The two notices of the Domain card (hosted/site-domain.ts, design C.11): a domain was connected, or removed. */
+export type DomainEmailKind = 'connected' | 'removed';
+
+/** What a notice of the Domain card needs. */
+export interface DomainEmailInput {
+  /** The owner's account address (no copy goes anywhere else). */
+  to: string;
+  firstName: string;
+  kind: DomainEmailKind;
+  /** The domain, on a left-to-right line of its own ('yourpersonaldiary.app'; never the www name). */
+  domain: string;
+  /** ISO time of the change. */
+  at: string;
+}
+
+/**
+ * The owner's notice after a domain was connected to the website or removed in the Domain card: when, the domain (a
+ * left-to-right line of its own, also in right-to-left languages), and what to do if it was not him - change the
+ * password, then check the card. Sent to his account address only.
+ */
+export function domainChangedEmail(locale: Locale, input: DomainEmailInput): MailContent {
+  const tr = (key: string, params?: Record<string, string | number>) => t(locale, key, params);
+  return render(locale, input.to, tr(`server.email.domain.${input.kind}.subject`), [
+    { kind: 'p', text: tr('server.email.greeting', { firstName: input.firstName }) },
+    { kind: 'p', text: tr(`server.email.domain.${input.kind}.body`, { when: formatTimestamp(locale, input.at) }) },
+    { kind: 'ltr', text: input.domain },
+    { kind: 'p', text: tr('server.email.domain.notYou') },
+    { kind: 'small', text: tr('server.email.footer') },
+  ]);
 }

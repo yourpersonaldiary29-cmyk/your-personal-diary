@@ -1,12 +1,23 @@
 /**
- * The check of the address the owner chooses for the "Contact us" form (shared/contact-address.ts; the Website card,
- * docs/server-tasks/SITE-CARD.md). The samples are the table of the gaps check (`isMailAddress` alone lets control
- * characters and non-ASCII letters through) plus Gmail samples: upper case, googlemail.com, a +tag, other domains,
- * a non-ASCII letter, a control character, 255 characters. The server's own test asserts that every value accepted
- * here also passes `isMailAddress` (server/src/mail/mime.ts).
+ * The checks of the two addresses the owner chooses in the Website card (shared/contact-address.ts;
+ * docs/server-tasks/SITE-CARD.md, docs/server-tasks/OWNER-PAGE.md part B): `checkContactAddress` for the "Contact us"
+ * form, `checkShownAddress` for the address written on the website. The samples of the first are the table of the
+ * gaps check (`isMailAddress` alone lets control characters and non-ASCII letters through) plus Gmail samples: upper
+ * case, googlemail.com, a +tag, other domains, a non-ASCII letter, a control character, 255 characters. The second adds
+ * Gmail's username rule: every character that RFC 6068 would need encoded in a `mailto:` link, two dots in a row and
+ * a dot at either end. The server's own test asserts that every value accepted here also passes `isMailAddress`
+ * (server/src/mail/mime.ts).
  */
 import { describe, expect, it } from 'vitest';
-import { CONTACT_ADDRESS_DOMAINS, CONTACT_ADDRESS_MAX, checkContactAddress, sameContactAddress, type ContactAddressProblem } from './contact-address';
+import {
+  CONTACT_ADDRESS_DOMAINS,
+  CONTACT_ADDRESS_MAX,
+  checkContactAddress,
+  checkShownAddress,
+  sameContactAddress,
+  type ContactAddressProblem,
+  type ShownAddressProblem,
+} from './contact-address';
 
 /** A character given by its number, so that no invisible character stands in this file. */
 const ch = (code: number): string => String.fromCharCode(code);
@@ -192,6 +203,71 @@ describe('checkContactAddress: the list of domains', () => {
   it('the shape is checked whatever the list holds', () => {
     expect(refusal('owner@example', ['example'])).toBe('bad');
     expect(refusal(`own${ch(1)}er@example.org`, ['example.org'])).toBe('bad');
+  });
+});
+
+function shownRefusal(value: unknown, domains?: readonly string[]): ShownAddressProblem | 'accepted' {
+  const result = domains ? checkShownAddress(value, domains) : checkShownAddress(value);
+  return result.ok ? 'accepted' : result.reason;
+}
+
+describe('checkShownAddress: the address written on the website', () => {
+  it('accepts a Gmail address of letters, digits and single inner dots, kept exactly as typed (trimmed)', () => {
+    expect(checkShownAddress('owner@gmail.com')).toEqual({ ok: true, address: 'owner@gmail.com' });
+    expect(checkShownAddress('Owner.Name@GMAIL.COM')).toEqual({ ok: true, address: 'Owner.Name@GMAIL.COM' });
+    expect(checkShownAddress('first.last@googlemail.com')).toEqual({ ok: true, address: 'first.last@googlemail.com' });
+    expect(checkShownAddress('a1.b2.c3@gmail.com')).toEqual({ ok: true, address: 'a1.b2.c3@gmail.com' });
+    expect(checkShownAddress('12345@gmail.com')).toEqual({ ok: true, address: '12345@gmail.com' });
+    expect(checkShownAddress('a@gmail.com')).toEqual({ ok: true, address: 'a@gmail.com' });
+    expect(checkShownAddress(`${ch(9)}site.contact@gmail.com${ch(10)}`)).toEqual({ ok: true, address: 'site.contact@gmail.com' });
+    expect(checkShownAddress(' owner@gmail.com ')).toEqual({ ok: true, address: 'owner@gmail.com' });
+    expect(checkShownAddress(ofLength(254))).toEqual({ ok: true, address: ofLength(254) });
+  });
+
+  it('refuses every character that RFC 6068 needs encoded in a mailto: link: "gmailName", or "bad" where the address check already refuses it', () => {
+    // The example of the design: a mailto: link would read it as "to a, Cc x@gmail.com".
+    expect(shownRefusal('a?cc=x@gmail.com')).toBe('gmailName');
+    for (const sign of ['%', '/', '?', '#', '&', '=']) {
+      expect(checkContactAddress(`own${sign}er@gmail.com`).ok, `${sign} passes the address check`).toBe(true);
+      expect(shownRefusal(`own${sign}er@gmail.com`), sign).toBe('gmailName');
+    }
+    for (const sign of ['[', ']', ';']) expect(shownRefusal(`own${sign}er@gmail.com`), sign).toBe('bad');
+  });
+
+  it('refuses every other sign before the "@", a +tag and the underscore included: "gmailName"', () => {
+    for (const sign of ['+', '_', '-', "'", '!', '$', '*', '^', '`', '{', '|', '}', '~']) {
+      expect(shownRefusal(`own${sign}er@gmail.com`), sign).toBe('gmailName');
+    }
+    expect(shownRefusal('owner+site@gmail.com')).toBe('gmailName');
+    expect(shownRefusal('owner.name+contact-form_1@gmail.com')).toBe('gmailName');
+  });
+
+  it('refuses two dots in a row and a dot at either end of the name: "gmailName"', () => {
+    for (const value of ['own..er@gmail.com', '.owner@gmail.com', 'owner.@gmail.com', '..@gmail.com', '.@gmail.com', 'a...b@gmail.com']) {
+      expect(shownRefusal(value), value).toBe('gmailName');
+    }
+  });
+
+  it('the reasons of the address check come first: "bad", "notLatin" and "notGmail" as for the form', () => {
+    for (const value of [undefined, null, 42, '', '   ', 'owner', 'owner@gmail', `own${ch(1)}er@gmail.com`, ofLength(255)]) {
+      expect(shownRefusal(value), String(JSON.stringify(value))).toBe('bad');
+    }
+    expect(shownRefusal(`${ch(0x5d3)}${ch(0x5e0)}${ch(0x5d9)}@gmail.com`)).toBe('notLatin');
+    expect(shownRefusal('own_er@outlook.com')).toBe('notGmail');
+    expect(shownRefusal('a?cc=x@example.org')).toBe('notGmail');
+  });
+
+  it('uses the list of domains it is given, and the username rule whatever the list holds', () => {
+    expect(checkShownAddress('owner@example.org', ['example.org'])).toEqual({ ok: true, address: 'owner@example.org' });
+    expect(shownRefusal('owner@gmail.com', ['example.org'])).toBe('notGmail');
+    expect(shownRefusal('own_er@example.org', ['example.org'])).toBe('gmailName');
+  });
+
+  it('never accepts what the address of the form would refuse', () => {
+    const samples = ['owner@gmail.com', 'owner+site@gmail.com', 'a?cc=x@gmail.com', 'own;er@gmail.com', 'owner@outlook.com', `dan${ch(0xe9)}@gmail.com`, 'own..er@gmail.com', ofLength(254), ofLength(255)];
+    for (const value of samples) {
+      if (checkShownAddress(value).ok) expect(checkContactAddress(value).ok, value).toBe(true);
+    }
   });
 });
 

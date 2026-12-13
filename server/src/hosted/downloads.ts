@@ -27,6 +27,8 @@
  *                                    builder's page byte for byte; cached per page until the list changes
  *   Both are decided on the path as the static files would read it from the disk (resolvedSitePath: escapes
  *   decoded, '//', '.' and '..' collapsed, any case), so no other spelling reaches the image's own files or pages.
+ *   A path with a backslash, as it is or as %5C, is 404 on any path (holdsBackslash): the static files read it as a
+ *   '/' on Windows and as a character of a name on Linux, so no rule on the resolved path holds on both.
  *
  * The owner's API (routes/server-downloads.ts checks HTTPS, the owner and the password, then calls this):
  *   list()                       the merged list and the limits
@@ -254,6 +256,12 @@ export interface DownloadsOptions {
   idleMs?: number;
   /** Total and free bytes of the volume holding `dir` (default: statfs); null when the platform cannot say. */
   volume?: (dir: string) => { totalBytes: number; freeBytes: number } | null;
+  /**
+   * The page filter of the address written on the website (`ShownPages.rewrite` of hosted/site-pages.ts, Owner settings
+   * design B.3): applied to a Downloads page at send time, after its lists were filled, so that nothing kept here has
+   * to be cleared when the address changes. Absent = the pages as filled.
+   */
+  rewritePage?: (html: string) => string;
 }
 
 /** An image row the owner removed. */
@@ -284,7 +292,8 @@ function downloadsPages(): Map<string, PageDef> {
 /**
  * A request path as the static files (express.static -> send) resolve it on the disk: percent escapes decoded, '\'
  * taken as '/', '//', '.' and '..' collapsed - so that no other spelling of /about/files/<name> or of a Downloads page
- * reaches the image's own files. Null: an escape that does not decode (send refuses it as well).
+ * reaches the image's own files. Null: an escape that does not decode (send refuses it as well). A '\' is read so only
+ * on Windows: the site handlers refuse a path that holds one first (`holdsBackslash`).
  */
 export function resolvedSitePath(raw: string): string | null {
   let decoded: string;
@@ -294,6 +303,18 @@ export function resolvedSitePath(raw: string): string | null {
     return null;
   }
   return path.posix.normalize(`/${decoded.replace(/\\/g, '/')}`);
+}
+
+/**
+ * True when a request path holds a backslash, as it is or percent-encoded ('%5C'; the static files decode a path
+ * once). No address of the site or of the web client has one, and the static files read it differently by platform:
+ * on Windows as a '/', as `resolvedSitePath` does, but on Linux - the hosted server at Fly.io - as an ordinary
+ * character of a name. There `/x%5Cy%2F..%2Fprivacy/en/` is `/x/privacy/en/` for `resolvedSitePath` but
+ * `/privacy/en/` for express.static, so no decision made on the resolved path would hold. The site handlers (this
+ * file's, and the page filter of site-pages.ts) answer such a path 404 before they decide anything on it.
+ */
+export function holdsBackslash(raw: string): boolean {
+  return raw.includes('\\') || /%5c/i.test(raw);
 }
 
 const emptyLists = (): Downloads => ({ windows: [], android: [], mac: [] });
@@ -512,7 +533,8 @@ export function createDownloadsController(opts: DownloadsOptions): DownloadsCont
       rendered.set(page.file, html);
     }
     res.setHeader('Cache-Control', 'no-cache');
-    res.type('html').send(html);
+    // The address written on the website goes in at send time: `rendered` keeps the page as filled.
+    res.type('html').send(opts.rewritePage ? opts.rewritePage(html) : html);
   };
 
   /** `/about/files` itself or a path below it; ignoring case, as a file system that ignores it would. */
@@ -524,6 +546,9 @@ export function createDownloadsController(opts: DownloadsOptions): DownloadsCont
 
   const site: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    // A backslash is a '/' on Windows and a character of a name on Linux (`holdsBackslash`): on the Linux server
+    // /x%5Cy%2F..%2Fabout/files/<name> would reach the image's own file behind this handler. No address has one.
+    if (holdsBackslash(req.path)) return notFound(res);
     // Decided on the path as the static files would read it, never on its spelling: /about//files/<name>,
     // /about/%66iles/<name> or /about/./downloads/ must not reach the image's files and pages behind this handler.
     const resolved = resolvedSitePath(req.path);

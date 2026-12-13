@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Link und Code sind 30 Minuten lang gültig und können nur einmal verwendet werden. Falls die E-Mail nicht innerhalb weniger Minuten ankommt, sieh auch im Spam-Ordner nach.',
   'auth.forgot.notAvailable':
-    'Das Zurücksetzen des Passworts per E-Mail ist für dieses Tagebuch noch nicht eingerichtet. Das Konto, dem dieser Computer gehört, kann es in den Einstellungen auf der Karte „E-Mail zum Zurücksetzen des Passworts“ einrichten.',
+    'Das Zurücksetzen des Passworts per E-Mail ist für dieses Tagebuch noch nicht eingerichtet. Sein Eigentümer kann es auf der Karte „E-Mail zum Zurücksetzen des Passworts“ einrichten.',
   'auth.forgot.haveCode': 'Code aus der E-Mail eingeben',
   'auth.forgot.backToLogin': 'Zurück zur Anmeldung',
   'auth.reset.title': 'Passwort zurücksetzen',

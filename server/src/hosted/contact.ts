@@ -25,7 +25,9 @@
  *   4. another site: a browser that says the form was posted from somewhere else (`Sec-Fetch-Site`,
  *      `Origin`, else `Referer`; `Origin: null` without `Sec-Fetch-Site: same-origin`) -> "error". A
  *      request that says nothing of it is accepted - a client that is no browser can claim anything
- *      anyway, and the limits below are what holds;
+ *      anyway, and the limits below are what holds. The site's own origins are the public URL, the
+ *      DIARY_EXTRA_HOSTS names and the live names of the Domain card (`liveHosts`, read per post, so a
+ *      domain connected or removed in the card counts at the next message);
  *   5. the switch `DIARY_CONTACT_FORM=off`, no contact address, e-mail sending not set up -> "error";
  *   6. `CONTACT_MAX_SENDING` messages already on their way to the mail server -> "error" (a slow
  *      mail server cannot make work pile up);
@@ -202,7 +204,10 @@ function originOf(value: string): string {
   }
 }
 
-/** The origins the site is served from: the public URL, and the owner's own domain when one is connected. */
+/**
+ * The fixed origins the site is served from: the public URL and the DIARY_EXTRA_HOSTS names. Built once; the live
+ * names of the Domain card are added per post (`createContactForm`, option `liveHosts`).
+ */
 function ownOrigins(publicUrl: string, extraHosts: readonly string[]): ReadonlySet<string> {
   const origins = new Set<string>();
   const primary = originOf(publicUrl);
@@ -411,6 +416,12 @@ export interface ContactFormOptions {
   publicUrl: string;
   /** Further host names the site answers to (`DIARY_EXTRA_HOSTS`, the owner's own domain). */
   extraHosts?: readonly string[];
+  /**
+   * The live names of the Domain card (hosted/site-domain.ts `liveNames()`): DNS names without a port, served by the
+   * same TLS edge. Read once per post, so `https://<name>` of a domain connected or removed in the card is one of the
+   * site's origins from the next message on, without a restart. Absent = none.
+   */
+  liveHosts?: () => readonly string[];
   /** `DIARY_CONTACT_FORM`: false = every message is answered "error" and nothing is sent. Default: on. */
   enabled?: boolean;
   /**
@@ -482,6 +493,14 @@ export function createContactForm(opts: ContactFormOptions): ContactForm {
   const fixedRecipient = typeof recipientOption === 'function' ? null : recipientOption === undefined ? contactRecipient() : contactRecipient(recipientOption);
   const recipientNow = (): string | null => (typeof recipientOption === 'function' ? contactRecipient(recipientOption()) : fixedRecipient);
   const origins = ownOrigins(opts.publicUrl, opts.extraHosts ?? []);
+  /** The site's origins for this post: the fixed ones, plus `https://<name>` for each live name of the Domain card. */
+  const originsNow = (): ReadonlySet<string> => {
+    const live = opts.liveHosts?.() ?? [];
+    if (!live.length) return origins;
+    const all = new Set(origins);
+    for (const host of live) all.add(`https://${host.toLowerCase()}`);
+    return all;
+  };
   const maxSending = opts.maxSending ?? CONTACT_MAX_SENDING;
   const limiter = new ContactLimiter({
     ...(opts.perAddressPerHour !== undefined ? { perAddressPerHour: opts.perAddressPerHour } : {}),
@@ -510,7 +529,7 @@ export function createContactForm(opts: ContactFormOptions): ContactForm {
     }
     const message = parseContactFields(fields);
     if (!message) return refuse('invalid input');
-    if (fromAnotherSite(req, origins)) return refuse('another site');
+    if (fromAnotherSite(req, originsNow())) return refuse('another site');
     if (!enabled) return refuse('switched off');
     // Read once for this message: the address checked here is the address the e-mail goes to.
     const recipient = recipientNow();

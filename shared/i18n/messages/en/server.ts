@@ -444,7 +444,7 @@ const messages: Record<string, string> = {
   'server.reset.unavailable': 'The password of this account cannot be reset on this computer yet. Sign in with your password once to enable it.',
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
-  'server.mail.notConfigured': 'Password reset by e-mail is not set up on this computer. The owner of the app can set it up in Settings > E-mail for password reset.',
+  'server.mail.notConfigured': 'Password reset by e-mail is not set up on this diary server. Its owner can set it up in the "E-mail for password reset" card.',
   'server.mail.unavailable': 'Sending e-mail is not available in this version',
   'server.mail.localOnly': 'E-mail sending can only be set up on the computer itself',
   'server.mail.notOwner': 'Only the account that set up e-mail sending can view or change it.',
@@ -452,6 +452,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'The password is incorrect.',
   'server.mail.badBody': 'The e-mail settings could not be read',
   'server.mail.hostInvalid': 'The SMTP server name is not valid (for Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'On this server, e-mail is sent only through Gmail: the outgoing mail server (SMTP) is smtp.gmail.com.',
+  'server.mail.accountFixed': "On this server, e-mail is sent only from the website's original address: {address}",
   'server.mail.portInvalid': 'The port must be a whole number from {min} to {max}',
   'server.mail.securityInvalid': 'The connection security must be SSL/TLS or STARTTLS',
   'server.mail.usernameInvalid': 'The user name is not valid (for Gmail: the full Gmail address)',
@@ -497,6 +502,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'Your e-mail address was changed - Your Personal Diary',
   'server.email.emailChanged.body': 'The e-mail address of your diary account "{username}" was changed on {when}. Password-reset e-mails now go to the new address, not to this one.',
   'server.email.emailChanged.notYou': 'If you did not do this, sign in to the diary right away, change your password and enter your own e-mail address again under Settings > Account.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'The e-mail settings of the diary server were changed - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'On {when}, the settings of the "E-mail for password reset" card were changed. Every e-mail of the diary server is sent with these settings.',
+  'server.email.mailChanged.notYou':
+    'If this was not you, change your password right away (Settings > Account), then check the settings in the "E-mail for password reset" card.',
   'server.email.test.subject': 'Test e-mail - Your Personal Diary',
   'server.email.test.body': 'This is a test e-mail. Sending works: password-reset e-mails will be sent from {from}.',
 
@@ -556,10 +570,10 @@ const messages: Record<string, string> = {
   // The owner's e-mail after every publication or removal (mail/templates.ts) - the brand stays in English
   'server.email.downloads.published.subject': 'A file was published on the Downloads page - Your Personal Diary',
   'server.email.downloads.published.body': 'An installation file was published on the Downloads page of the website on {when}.',
-  'server.email.downloads.published.notYou': 'If this was not you, change your password and remove the file in Settings, in the "Files on the Downloads page" part.',
+  'server.email.downloads.published.notYou': 'If this was not you, change your password and remove the file in the app, in the "Files on the Downloads page" part.',
   'server.email.downloads.removed.subject': 'A file was removed from the Downloads page - Your Personal Diary',
   'server.email.downloads.removed.body': 'An installation file was removed from the Downloads page of the website on {when}.',
-  'server.email.downloads.removed.notYou': 'If this was not you, change your password. You can publish the file again in Settings, in the "Files on the Downloads page" part.',
+  'server.email.downloads.removed.notYou': 'If this was not you, change your password. You can publish the file again in the app, in the "Files on the Downloads page" part.',
   'server.email.downloads.platform': 'System: {platform}',
   'server.email.downloads.version': 'Version: {version}',
   'server.email.downloads.file': 'File: {file}',
@@ -582,12 +596,14 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.notYou': 'If this was not you, change your password and check the required update in the Server card.',
   // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
   // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
-  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. Notes for translators:
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
   // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
-  //   site/content/site-<language>.json; "E-mail for password reset" and "Account" are exactly settings.mail.title and
-  //   settings.account.title.
-  // - "Change the address" and "Back to the website's address" are exactly those buttons of the card
-  //   (settings.site.contact.change, settings.site.contact.back).
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
   // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
   //   settings.server.downloads.title.
   // - Address the person as the rest of this catalogue does (the informal form).
@@ -597,34 +613,98 @@ const messages: Record<string, string> = {
   'server.site.badBody': 'The request could not be read.',
   'server.site.addressInvalid': 'This is not a valid e-mail address.',
   'server.site.addressLatinOnly': 'An e-mail address has only English letters, digits and a few signs. Check that the keyboard is set to English.',
-  'server.site.notGmail': 'Only a Gmail address can be used here: the privacy policy says that the messages of this form go to a Gmail mailbox. Another provider needs a change of the privacy policy first, in a new version of the website.',
+  'server.site.notGmail': "Only a Gmail address can be used here: the privacy policy says that the website's mailbox is a Gmail mailbox. Another provider needs a change of the privacy policy first, in a new version of the website.",
   'server.site.sameAsNow': 'The messages of this form already arrive at this address.',
   'server.site.alreadyPublished': 'The messages of this form already arrive at the address written on the website.',
   'server.site.passwordRequired': 'Enter your account password.',
   'server.site.wrongPassword': 'The password is incorrect.',
-  'server.site.sendingOff': 'The code cannot be sent: sending e-mail is not set up (Settings > E-mail for password reset).',
+  'server.site.sendingOff': 'The code cannot be sent: sending e-mail is not set up (the "E-mail for password reset" card).',
   'server.site.busy': 'A code is being sent right now. Wait a moment, then try again.',
   'server.site.tooManyCodes': 'At most {max, plural, one {# code} other {# codes}} can be sent in an hour. Try again in {minutes, plural, one {# minute} other {# minutes}}.',
   'server.site.tooManyCodesDay': 'At most {max, plural, one {# code} other {# codes}} can be sent in 24 hours. Try again in {hours, plural, one {# hour} other {# hours}}.',
-  'server.site.noPending': 'No change is waiting for a code: it was cancelled or has expired, or the server was restarted. Nothing changed. To try again, select "Change the address".',
-  'server.site.expired': 'The code has expired, so the change was cancelled. Nothing changed. To try again, select "Change the address".',
+  'server.site.noPending': 'No change is waiting for a code: it was cancelled or has expired, or the server was restarted. Nothing changed. To try again, start the change again.',
+  'server.site.expired': 'The code has expired, so the change was cancelled. Nothing changed. To try again, start the change again.',
   'server.site.codeMalformed': 'The code is 6 digits.',
   'server.site.codeWrong': 'The code is not right. {left, plural, one {# more try} other {# more tries}} before the change is cancelled.',
-  'server.site.codeWrongLast': 'The code was typed wrong {max} times, so the change was cancelled. Nothing changed. To try again, select "Change the address".',
+  'server.site.codeWrongLast': 'The code was typed wrong {max} times, so the change was cancelled. Nothing changed. To try again, start the change again.',
   'server.site.noResendsLeft': 'The code cannot be sent again for this change. If the e-mail does not arrive, cancel the change and check the address.',
   'server.site.failed': 'The address could not be saved, so nothing changed. Please try again later.',
   // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
   'server.email.siteContact.code.subject': 'Code for the "Contact us" form - Your Personal Diary',
   'server.email.siteContact.code.intro': 'The owner of the Your Personal Diary website ({url}) asked for the messages of its "Contact us" form to arrive at this e-mail address.',
-  'server.email.siteContact.code.codeIntro': 'To confirm this address, type this code in Settings, in the "Website" card:',
+  'server.email.siteContact.code.codeIntro': 'To confirm this address, type this code in the app, in Owner settings, in the "Website" card:',
   'server.email.siteContact.code.expiry': 'The code is valid for {minutes} minutes.',
   'server.email.siteContact.code.ignore': 'If you did not ask for this, ignore this e-mail - nothing will change, and no messages will be sent to this address.',
-  // The e-mail after a change, to the owner's account address and as a copy to the published address: the greeting,
-  // ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou, the footer
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
   'server.email.siteContact.changed.subject': 'The address of the "Contact us" form was changed - Your Personal Diary',
   'server.email.siteContact.changed.ownBody': 'On {when}, a new address was set for the "Contact us" form of the website. Its messages now arrive at:',
   'server.email.siteContact.changed.publishedBody': 'On {when}, the "Contact us" form of the website was set back to the address written on the website. Its messages now arrive at:',
-  'server.email.siteContact.changed.notYou': 'If this was not you, change your password right away (Settings > Account). Then check the address in Settings, in the "Website" card, or select "Back to the website\'s address" there.',
+  'server.email.siteContact.changed.notYou': 'If this was not you, change your password right away (Settings > Account). Then check the addresses in the app, in Owner settings, in the "Website" card, or select "Back to the original address" and "Set the form back to the website\'s address" there.',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'Before the "@", a Gmail address has only English letters, digits and dots. Check the address.',
+  'server.site.shownSameAsNow': 'The website already shows this address.',
+  'server.site.alreadyOriginal': 'The website already shows its original address.',
+  'server.site.shownUnavailable': 'The address written on the website cannot be changed on this server.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'Code for the e-mail address of the website - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'The owner of the Your Personal Diary website ({url}) asked for this e-mail address to be written on the website as its contact address.',
+  'server.email.siteContact.code.shownIgnore':
+    'If you did not ask for this, ignore this e-mail - nothing will change, and this address will not be written on the website.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'The e-mail address on the website was changed - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'On {when}, a new e-mail address was set for the website. The website now shows:',
+  'server.email.siteContact.changed.shownBackBody': 'On {when}, the website was set back to its original e-mail address. The website now shows:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'Connecting a domain is not available on this server.',
+  'server.domain.badBody': 'The domain request could not be read.',
+  'server.domain.name.empty': 'Type the domain name.',
+  'server.domain.name.latinOnly': 'A domain name has only English letters, digits, dots and hyphens. Check that the keyboard is set to English.',
+  'server.domain.name.bad': 'This is not a valid domain name.',
+  'server.domain.name.oneWord': 'A domain name has at least two parts with a dot between them.',
+  'server.domain.name.ip': 'Type a domain name, not a numeric address.',
+  'server.domain.name.ours': 'This name already belongs to the server or cannot be bought.',
+  'server.domain.name.wildcard': 'A name with * cannot be connected.',
+  'server.domain.noKey': 'The server has no valid domain key. Make it with the set-up line of the "Domain" card.',
+  'server.domain.keyRefused': 'Fly.io refused the domain key. Make it again with the set-up line of the "Domain" card.',
+  'server.domain.notOnFly': 'This server does not run on Fly.io, so a domain cannot be connected from the app.',
+  'server.domain.already': 'A domain is already connected. To connect another one, remove it first.',
+  'server.domain.none': 'No domain is connected.',
+  'server.domain.busy': 'The domain is being changed right now. Wait a moment, then try again.',
+  'server.domain.flyUnavailable': 'Fly.io did not answer, so nothing changed. Try again in a few minutes.',
+  'server.domain.flyRefused': 'Fly.io refused this name, so nothing changed. It may already be connected to another app at Fly.io.',
+  'server.domain.flyChanged': 'Fly.io answered in a way this server does not know, so nothing changed.',
+  'server.domain.failed': 'The domain could not be saved on the server, so it was not connected. Please try again later.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'A domain was connected to the website - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'On {when}, this domain was connected to the website in the app. The website opens at it once its security certificate is ready:',
+  'server.email.domain.removed.subject': 'The domain of the website was removed - Your Personal Diary',
+  'server.email.domain.removed.body': 'On {when}, this domain was removed from the website in the app. The website no longer opens at it:',
+  'server.email.domain.notYou':
+    'If this was not you, change your password right away (Settings > Account). Then check the domain in the app, in Owner settings, in the "Domain" card.',
+
   // The disk of the server in the Server card (server/src/hosted/disk-errors.ts, hosted/disk.ts) --------
   'server.disk.unavailable': 'Enlarging the disk is not available on this server.',
   'server.disk.badBody': 'The disk request could not be read.',
@@ -656,7 +736,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'The disk of your server was enlarged - Your Personal Diary',
   'server.email.disk.done.body': 'The disk of your diary server was enlarged from {fromGb} GB to {toGb} GB on {when}. A backup copy (snapshot) of the disk was made first, and the server already uses the new space.',
   'server.email.disk.restart.subject': 'The disk of your server was enlarged - restart needed - Your Personal Diary',
-  'server.email.disk.restart.body': 'The disk of your diary server was enlarged from {fromGb} GB to {toGb} GB on {when}. A backup copy (snapshot) of the disk was made first. The server uses the new space after a restart: in the app, open Settings > Server and press "Restart the server now".',
+  'server.email.disk.restart.body': 'The disk of your diary server was enlarged from {fromGb} GB to {toGb} GB on {when}. A backup copy (snapshot) of the disk was made first. The server uses the new space after a restart: in the app, open the "Server" card and press "Restart the server now".',
   'server.email.disk.failed.subject': 'Enlarging the disk of your server failed - Your Personal Diary',
   'server.email.disk.failed.body': 'Enlarging the disk of your diary server from {fromGb} GB to {toGb} GB did not succeed on {when}.',
   'server.email.disk.cost': 'The disk now has {sizeGb} GB and costs about {cost} US dollars a month.',

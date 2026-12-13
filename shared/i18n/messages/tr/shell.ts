@@ -53,6 +53,10 @@ const messages: Record<string, string> = {
   'shell.nav.search': 'Arama',
   'shell.nav.backup': 'Yedekleme',
   'shell.nav.settings': 'Ayarlar',
+  // Owner settings (src/pages/OwnerSettingsPage.tsx; docs/server-tasks/OWNER-PAGE.md): the menu item of the page of
+  // settings that only the hosted server's owner sees (not one of NAV_ITEMS: no keyboard shortcut). Translator note:
+  // this is the owner's own name for that page; use the same words here and in shell.route.ownerSettings.
+  'shell.nav.ownerSettings': 'Sahip ayarları',
 
   // Periods (shared/constants.ts PERIODS -> periodLabel / localizedPeriods) --------------
   'shell.period.7d': '7 gün',
@@ -152,6 +156,9 @@ const messages: Record<string, string> = {
   'shell.route.search': 'Arama',
   'shell.route.backup': 'Yedekleme',
   'shell.route.settings': 'Ayarlar',
+  // The title of the Owner settings page: its heading, the window title, the phone's app bar and the announcement of
+  // the page. Translator note: the same words as shell.nav.ownerSettings.
+  'shell.route.ownerSettings': 'Sahip ayarları',
   'shell.route.welcome': 'Hoş geldiniz',
 
   // Keyboard shortcuts (src/constants/shortcuts.ts, src/pages/ShortcutsDialog.tsx)

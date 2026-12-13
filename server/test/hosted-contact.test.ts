@@ -622,6 +622,38 @@ describe('a browser on another site', () => {
     expect(sent).toHaveLength(2);
   });
 
+  it('the live names of the Domain card are the site too - read at every post, so a domain connected or removed in the card counts from the next message (OWNER-PAGE.md C.7)', async () => {
+    const live: string[] = [];
+    let reads = 0;
+    const { post, sent } = await setup({
+      contact: {
+        extraHosts: ['diary.example.org'],
+        liveHosts: () => {
+          reads += 1;
+          return live;
+        },
+      },
+    });
+    // A fresh address for every message (three an hour per address).
+    let ip = 0;
+    const from = (origin: string) => post(GOOD, { ip: `198.51.100.${(ip += 1)}`, headers: { Origin: origin } });
+    expectPage(await from('https://example.net'), 'error');
+    live.push('example.net', 'www.example.net');
+    for (const origin of ['https://example.net', 'https://www.example.net', 'https://EXAMPLE.net:443', 'https://example.net.', 'https://diary.example.org', ORIGIN]) {
+      expect({ origin, location: (await from(origin)).headers.location }).toEqual({ origin, location: page('en', 'sent') });
+    }
+    for (const origin of ['http://example.net', 'https://sub.example.net', 'https://example.net:8443', 'https://example.org', 'https://example.net.example.org']) {
+      expect({ origin, location: (await from(origin)).headers.location }).toEqual({ origin, location: page('en', 'error') });
+    }
+    expect(sent).toHaveLength(6);
+    live.length = 0;
+    expectPage(await from('https://example.net'), 'error');
+    expectPage(await from('https://diary.example.org'), 'sent');
+    expect(sent).toHaveLength(7);
+    // Once per message that reached the origin rule: never cached.
+    expect(reads).toBe(ip);
+  });
+
   it('the Host check of the hosted server stands in front of the form', async () => {
     const { post, sent } = await setup();
     const res = await post(GOOD, { host: 'evil.example' });
@@ -1232,6 +1264,9 @@ describe('the hosted composition (startHosted)', () => {
       ownerId: () => ownerId,
       log: (line) => logs.push(line),
       contact: { recipient: RECIPIENT },
+      // The release's original address: on a hosted server the one account the Mail card may send from (Owner
+      // settings, design B.13).
+      release: SENDER,
       ...o.start,
     });
     hosted.push(srv);
@@ -1253,8 +1288,11 @@ describe('the hosted composition (startHosted)', () => {
         .set('Host', HOST)
         .set('X-Forwarded-Proto', 'https')
         .set('Authorization', `Bearer ${owner.token}`)
-        .send({ enabled: true, host: 'smtp.mail.test', port: 465, security: 'tls', username: SENDER, smtpPassword: SMTP_SECRET, password: PASSWORD });
+        .send({ enabled: true, host: 'smtp.gmail.com', port: 465, security: 'tls', username: SENDER, smtpPassword: SMTP_SECRET, password: PASSWORD });
       expect(saved.status).toBe(200);
+      // The Mail card's notice of its own save (hosted-mail-rule.test.ts): not one of the e-mails of the form.
+      await srv.mail.idle();
+      sent.length = 0;
     };
     return { srv, sent, logs, agent, post, setUpMail };
   }

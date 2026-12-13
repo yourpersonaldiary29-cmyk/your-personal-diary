@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Bağlantı ve kod 30 dakika geçerlidir ve yalnızca bir kez kullanılabilir. E-posta birkaç dakika içinde gelmezse istenmeyen posta klasörünü de kontrol edin.',
   'auth.forgot.notAvailable':
-    'Bu günlükte e-postayla parola sıfırlama henüz ayarlanmadı. Bu bilgisayarın sahibi olan hesap, bunu Ayarlar\'daki "Parola sıfırlama e-postası" kartından ayarlayabilir.',
+    'Bu günlükte e-postayla parola sıfırlama henüz ayarlanmadı. Günlüğün sahibi bunu "Parola sıfırlama e-postası" kartından ayarlayabilir.',
   'auth.forgot.haveCode': 'E-postadaki kodu girin',
   'auth.forgot.backToLogin': 'Girişe dön',
   'auth.reset.title': 'Parolayı sıfırla',

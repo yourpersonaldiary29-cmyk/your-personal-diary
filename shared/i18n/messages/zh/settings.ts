@@ -136,11 +136,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     '您的账户是这台电脑上远程访问和用于重置密码的电子邮件的所有者。删除后，两者都将被关闭，其设置（DuckDNS 地址和令牌、证书、发信账户和应用专用密码）将被清除；剩余账户中创建最早的账户将成为它们的所有者，并可重新设置。',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    '您的账户是日记服务器的所有者。删除后，所有账户的重置密码邮件和网站“联系我们”表单的留言都将停止发送，邮件设置（发信账户和应用专用密码）以及您为表单选择的地址将被清除。不会有其他账户成为所有者，因此任何人都无法打开“网站”和“服务器”卡片或准备服务器归档。如果您重新注册，新账户会有新的账户 ID，必须在服务器上重新将 DIARY_OWNER_ID 设置为该 ID。',
+    '您的账户是日记服务器的所有者。删除后，所有账户的重置密码邮件和网站“联系我们”表单的留言都将停止发送，邮件设置（发信账户和应用专用密码）以及您为网站选择的地址将被清除，网站随后会重新显示其原始地址。已连接的域名会继续正常使用。不会有其他账户成为所有者，因此任何人都无法打开“所有者设置”页面或准备服务器归档。如果您重新注册，新账户会有新的账户 ID，必须在服务器上重新将 DIARY_OWNER_ID 设置为该 ID。',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': '诊断',
@@ -366,6 +368,14 @@ const messages: Record<string, string> = {
   'settings.mail.title': '用于重置密码的电子邮件',
   'settings.mail.intro': '当有人忘记密码时，日记会通过电子邮件向其发送一个链接和一个验证码，用于设置新密码。为此，日记需要一个用于发信的电子邮箱账户，例如您专门为日记创建的 Gmail 地址。',
   'settings.mail.ownerNote': '只有您的账户可以查看或更改这些设置。这台电脑上的其他账户看不到此卡片。',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    '此处的每次更改都会通过电子邮件通知您的账户地址和网站的原始地址。在此服务器上，邮件只能通过 Gmail 发送，并且只能从网站的原始地址发送：{address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    '在此服务器上，邮件只能通过 Gmail 发送。此处的每次更改都会通过电子邮件通知您的账户地址。',
   'settings.mail.setupOwnerNote': '保存这些设置的账户将成为这台电脑上唯一可以查看或更改它们的账户。',
   'settings.mail.switchLabel': '发送重置密码邮件',
   'settings.mail.switchHint': '开启期间，日记仅在发送重置密码邮件和测试邮件时连接邮件服务器。',
@@ -414,7 +424,7 @@ const messages: Record<string, string> = {
   'settings.mail.editCancelled': '未做任何更改，设置已重新锁定。',
   'settings.mail.test': '发送测试邮件',
   'settings.mail.testHint': '向您自己的地址发送一封简短的邮件：{email}。',
-  'settings.mail.testNoEmail': '您的账户尚未设置电子邮箱地址。请在“账户”卡片中添加，以便接收测试邮件。',
+  'settings.mail.testNoEmail': '您的账户尚未设置电子邮箱地址。请在“设置 > 账户”中添加，以便接收测试邮件。',
   'settings.mail.testSent': '测试邮件已发送至 {email}。请查看收件箱（以及垃圾邮件文件夹）。',
   'settings.mail.testFailed': '测试邮件发送失败。{message}',
   'settings.mail.instructionsTitle': '如何获取 Gmail 应用专用密码',
@@ -542,7 +552,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     '发布或移除文件时不会发送电子邮件：尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。',
   'settings.server.downloads.emailNoAddress':
-    '发布或移除文件时不会发送电子邮件：您的账户没有电子邮件地址（“账户”卡片）。',
+    '发布或移除文件时不会发送电子邮件：您的账户没有电子邮件地址（“设置 > 账户”）。',
   'settings.server.downloads.publishTitle': '发布新版本',
   'settings.server.downloads.publishIntro':
     '服务器会为文件指定公开名称，并在“下载”页面提供它之前检查它确实是所选系统的安装文件。',
@@ -567,7 +577,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': '同时已从页面移除：{versions}。',
   'settings.server.email.sent': '相关电子邮件已发送到您的账户地址。',
   'settings.server.email.notConfigured': '未就此发送电子邮件：尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。',
-  'settings.server.email.noAddress': '未就此发送电子邮件：您的账户没有电子邮件地址（“账户”卡片）。',
+  'settings.server.email.noAddress': '未就此发送电子邮件：您的账户没有电子邮件地址（“设置 > 账户”）。',
   'settings.server.email.failed': '无法发送相关电子邮件。',
   'settings.server.diskSize.title': '磁盘大小',
   'settings.server.diskSize.intro':
@@ -648,17 +658,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': '此版本比服务器自身的版本（{version}）更新。目前还没有人拥有它。',
   'settings.server.update.tooOld': '此处可设置的最旧版本是 {version}。',
   'settings.server.update.emailNotConfigured': '更改规则时不会发送电子邮件：尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。',
-  'settings.server.update.emailNoAddress': '更改规则时不会发送电子邮件：您的账户没有电子邮件地址（“账户”卡片）。',
+  'settings.server.update.emailNoAddress': '更改规则时不会发送电子邮件：您的账户没有电子邮件地址（“设置 > 账户”）。',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -669,7 +682,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': '“下载”页面的文件现在位于“网站”卡片中。',
   'settings.site.title': '网站',
   'settings.site.intro':
-    'Your Personal Diary 的网站：“联系我们”表单留言的接收地址，以及“下载”页面上的文件。只有您（网站所有者）能看到此卡片。',
+    'Your Personal Diary 的网站：网站上公布的电子邮件地址、“联系我们”表单留言的接收地址，以及“下载”页面上的文件。只有您（网站所有者）能看到此卡片。',
   'settings.site.refreshed': '网站信息已更新。',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': '“联系我们”表单',
@@ -681,7 +694,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     '服务器无法读取您选择的地址，因此此表单的留言会发送到网站上公布的地址。如需再次使用您的地址，请在这里更改。',
   'settings.site.contact.onlyFormNow':
-    '只有此表单的留言会发送到那里。网站、隐私政策、使用条款和应用商店页面仍然显示网站上公布的地址：{published}',
+    '只有此表单的留言会发送到那里。网站、隐私政策和使用条款仍然显示网站上公布的地址：{published}',
   'settings.site.contact.keepReading':
     '直接写信到该地址的人（例如要求删除账户，或询问隐私问题）的邮件仍会到达那里，因此也请继续查看该邮箱。',
   'settings.site.contact.sendingOff':
@@ -690,12 +703,12 @@ const messages: Record<string, string> = {
     '此服务器上的表单已关闭：每个发送留言的人都会看到一个页面，提示留言未能发送，并且不会发送任何内容。只能在服务器上重新开启（DIARY_CONTACT_FORM；见运维手册）。',
   'settings.site.contact.olderServer': '更改此表单的地址需要更新版本的服务器。',
   'settings.site.contact.noAddress':
-    '您的账户没有电子邮件地址（“账户”卡片），因此有关更改的邮件只会发送到网站上公布的地址。',
+    '您的账户没有电子邮件地址（“设置 > 账户”），因此有关更改的邮件只会发送到网站的原始地址。',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': '更改地址',
+  'settings.site.contact.change': '更改表单的地址',
   'settings.site.contact.formTitle': '表单的新地址',
   'settings.site.contact.onlyFormNew':
-    '只有此表单的留言会发送到新地址。网站、隐私政策、使用条款和应用商店页面会继续显示网站上公布的地址：{published}',
+    '只有此表单的留言会发送到新地址。网站、隐私政策和使用条款会继续显示网站上公布的地址：{published}',
   'settings.site.contact.newAddress': '新地址',
   'settings.site.contact.newAddressHint':
     '只能使用 Gmail 地址（以 @gmail.com 结尾）。系统会向该地址发送验证码，只有在您在这里输入验证码之后，留言才会开始发送到那里。',
@@ -707,10 +720,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     '电子邮件地址只能包含英文字母、数字和少数符号。请检查输入法是否为英文。',
   'settings.site.contact.notGmail':
-    '这里只能使用 Gmail 地址：隐私政策写明此表单的留言会发送到 Gmail 邮箱。要使用其他服务商，必须先在新版网站中修改隐私政策。',
+    '这里只能使用 Gmail 地址：隐私政策写明网站的邮箱是 Gmail 邮箱。要使用其他服务商，必须先在新版网站中修改隐私政策。',
   'settings.site.contact.sameAsNow': '此表单的留言已经发送到这个地址。',
   'settings.site.contact.noticeHint':
-    '每次更改后，都会向您的账户地址和网站上公布的地址发送一封有关此更改的邮件。',
+    '每次更改后，都会向您的账户地址和网站的原始地址发送一封有关此更改的邮件。',
   'settings.site.contact.sendCode': '向新地址发送验证码',
   'settings.site.contact.cancelled': '未做任何更改。',
   'settings.site.contact.codeFailed': '无法发送验证码，因此没有任何更改。{message}',
@@ -721,23 +734,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     '几分钟后仍未收到邮件？也请查看垃圾邮件文件夹。如果地址有误，请选择“取消更改”并重新开始。',
   'settings.site.contact.pendingNotYou':
-    '您没有要求进行此更改？请选择“取消更改”，并更改您的密码（“账户”卡片）。',
+    '您没有要求进行此更改？请选择“取消更改”，并更改您的密码（“设置 > 账户”）。',
   'settings.site.contact.resend': '重新发送验证码',
   'settings.site.contact.resent': '已再次发送同一个验证码。该验证码在 {time} 前有效。',
   'settings.site.contact.cancelChange': '取消更改',
   'settings.site.contact.changeCancelled': '更改已取消。留言仍会发送到上面的地址。',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': '已完成：此表单的留言现在发送至 {address}。',
   'settings.site.contact.checkIt': '要确认它正常工作，请用网站上的“联系我们”表单给自己发送一条留言。',
   'settings.site.contact.publishedTyped':
     '这是网站上公布的地址，因此无需验证码：此表单的留言会再次发送到那里。',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': '改回网站上公布的地址',
-  'settings.site.contact.backTitle': '要改回网站上公布的地址吗？',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': '将表单改回网站上公布的地址',
+  'settings.site.contact.backTitle': '要将表单改回网站上公布的地址吗？',
   'settings.site.contact.backMessage': '此表单的留言将再次发送到网站上公布的地址：{published}',
   'settings.site.contact.backConfirm': '改回',
   'settings.site.contact.backDone': '已完成：此表单的留言再次发送到网站上公布的地址：{published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': '日记服务器及其网站的设置。只有您（所有者）能看到此页面。',
+  'settings.owner.loadFailed': '无法读取日记服务器的详细信息。',
+  'settings.owner.notOwnerNow':
+    '日记服务器目前不将此账户视为其所有者，因此这里没有可显示的内容。所有者在服务器上设置（DIARY_OWNER_ID）。',
+  'settings.ownerPointer.text':
+    '“用于重置密码的电子邮件”“网站”“域名”和“服务器”卡片位于只有您能看到的“所有者设置”页面上。在菜单中，它紧跟在“设置”之后。',
+  'settings.ownerPointer.open': '打开所有者设置',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': '网站上公布的地址',
+  'settings.site.shown.now': '网站显示此地址：{published}',
+  'settings.site.shown.isOriginal': '这是网站的原始地址。',
+  'settings.site.shown.where':
+    '它以全部 20 种语言出现在网站的各个页面、提示留言未能发送的页面，以及隐私政策、使用条款、支持页面和账户删除页面中。',
+  'settings.site.shown.storesKeep':
+    '在您自己去 Google Play 和 Microsoft Store 的应用页面上更改之前，这些页面会继续显示原始地址：{original}',
+  'settings.site.shown.keepReading':
+    '也请继续查看原始邮箱：以前写信到那里的人可能还会再写，而且这些地址的每次更改都会有一封邮件发送到那里。',
+  'settings.site.shown.unreadable':
+    '服务器无法读取您为网站选择的地址，因此网站显示其原始地址。如需再次显示您的地址，请在这里更改。',
+  'settings.site.shown.unavailable':
+    '无法在此服务器上更改网站上公布的地址：它的页面中没有原始地址（见运维手册）。',
+  'settings.site.shown.sendingOff':
+    '新地址需要通过电子邮件接收验证码，但尚未设置发送电子邮件（“用于重置密码的电子邮件”卡片）。“改回原始地址”仍然可用。',
+  'settings.site.shown.otherWaiting':
+    '“联系我们”表单地址的一项更改正在等待验证码。要更改网站上公布的地址，请先确认或取消那项更改。',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    '网站上公布的地址的一项更改正在等待验证码。要更改此表单的地址，请先确认或取消那项更改。',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': '此卡片中已有另一项更改处于打开状态。请先完成或取消它。',
+  'settings.site.shown.change': '更改网站上公布的地址',
+  'settings.site.shown.formTitle': '网站的新地址',
+  'settings.site.shown.hint':
+    '只能使用 Gmail 地址，“@”之前只能包含英文字母、数字和点。系统会向该地址发送验证码，只有在您在这里输入验证码之后，网站才会显示该地址。',
+  'settings.site.shown.formFollows': '“联系我们”表单的留言也将发送到新地址。',
+  'settings.site.shown.formStays': '“联系我们”表单的留言会继续发送到您为表单选择的地址：{address}',
+  'settings.site.shown.notGmailName':
+    'Gmail 地址在“@”之前只能包含英文字母、数字和点，不能有两个连续的点，开头和结尾也不能是点。',
+  'settings.site.shown.sameAsNow': '网站已经显示此地址。',
+  'settings.site.shown.codeUntil': '请于 {time} 前在这里输入验证码。在您输入之前，网站会继续显示上面的地址。',
+  'settings.site.shown.changeCancelled': '更改已取消。网站会继续显示上面的地址。',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': '已完成：网站现在显示此地址：{address}',
+  'settings.site.shown.changedForm': '“联系我们”表单的留言也会发送到那里。',
+  'settings.site.shown.changedFormStays': '“联系我们”表单的留言仍会发送到您为表单选择的地址：{address}',
+  'settings.site.shown.checkIt': '如需查看，请重新打开网站的某个页面，例如隐私政策：新地址就写在那里。',
+  'settings.site.shown.originalTyped': '这是网站的原始地址，因此无需验证码：网站会重新显示它。',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': '改回原始地址',
+  'settings.site.shown.backTitle': '要改回原始地址吗？',
+  'settings.site.shown.backMessage': '网站将重新显示其原始地址：{original}',
+  'settings.site.shown.backFormFollows': '“联系我们”表单的留言也将重新发送到那里。',
+  'settings.site.shown.backDone': '已完成：网站重新显示其原始地址：{original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': '域名',
+  'settings.domain.intro':
+    '网站专属于您的地址，例如 yourpersonaldiary.app。应用和邮件会继续使用服务器的地址：{host}',
+  'settings.domain.olderServer': '连接域名需要更新版本的服务器。',
+  'settings.domain.notOnFly': '此服务器不在 Fly.io 上运行，因此无法从应用连接域名。',
+  'settings.domain.key.missing': '服务器还没有域名密钥。请用下面的命令创建；之后此卡片会自动显示下一步。',
+  'settings.domain.key.invalid': '服务器上的域名密钥不是有效的 Fly.io 密钥。请用下面的命令重新创建。',
+  'settings.domain.key.refused': 'Fly.io 拒绝了域名密钥：它可能已被吊销或已过期。请用下面的命令重新创建。',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': '域名密钥的设置命令',
+  'settings.domain.key.copySetup': '复制域名密钥命令',
+  'settings.domain.key.hint':
+    '请在您自己的电脑上的 PowerShell 中运行一次。之后服务器会重启约一分钟，此卡片会自动显示下一步。',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    '该命令会创建一个 Fly.io 密钥，对其加以限制、进行检查并存储到服务器上。该密钥可以读取应用，并添加、检查和删除应用的安全证书；根据在 Fly.io 上的测试，它不能更改其他任何内容。任何拿到它的人都可以删除您的域名的证书（域名随后会停止工作，直到重新连接为止），或为其他名称添加证书：您的 Fly.io 账户中的前十个证书免费；之后每个证书每月 0.10 美元，通配符证书（wildcard）每月 1 美元，数量不受限制。',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': '域名密钥已就绪。',
+  // The form that connects a domain
+  'settings.domain.connectTitle': '连接域名',
+  'settings.domain.before':
+    '请先在 Cloudflare 购买域名（Domain Registration），并在那里确认已开启自动续订。然后在这里输入域名。',
+  'settings.domain.name': '您的域名',
+  'settings.domain.nameHint': '不带 https:// 和 www，例如 yourpersonaldiary.app',
+  'settings.domain.www': '同时连接带 www 前缀的名称',
+  'settings.domain.connect': '连接此域名',
+  'settings.domain.error.empty': '请输入域名。',
+  'settings.domain.error.latinOnly': '域名只能包含英文字母、数字、点和连字符。请检查输入法是否为英文。',
+  'settings.domain.error.bad': '这不是有效的域名。请与您购买的名称进行对比。',
+  'settings.domain.error.oneWord': '域名至少由两部分组成，中间用点隔开，例如 yourpersonaldiary.app',
+  'settings.domain.error.ip': '请输入域名，而不是数字地址。',
+  'settings.domain.error.ours': '此名称已属于服务器，或者无法购买。请输入您购买的域名。',
+  'settings.domain.error.wildcard': '这里无法连接带 * 的名称。请输入域名本身。',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': '只使用域名：{name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io 现在已识别您的域名。下一步，请在 Cloudflare 添加下面的记录。',
+  'settings.domain.wwwFailed': 'Fly.io 尚未接受带 www 的名称。请过几分钟选择“立即检查”重试。',
+  'settings.domain.step1Title': '第 1 步：在 Cloudflare 添加这些记录',
+  'settings.domain.step1Intro':
+    '在 Cloudflare 中打开您的域名，然后依次打开 DNS 和 Records。对下面的每条记录，选择“Add record”，按照这里显示的内容填写每个字段（Proxy status 必须为 DNS only），然后选择 Save。每个值都有自己的复制按钮。',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io 尚未提供记录。此卡片会自动再次询问，并在这里显示这些记录。',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': '第 {n} 条记录（共 {count} 条）',
+  'settings.domain.record.type': '类型（Type）',
+  'settings.domain.record.name': '名称（Name）',
+  'settings.domain.record.apex': '@ 表示域名本身：请照原样输入 @。',
+  'settings.domain.record.ipv4': 'IPv4 地址（IPv4 address）',
+  'settings.domain.record.ipv6': 'IPv6 地址（IPv6 address）',
+  'settings.domain.record.target': '目标（Target）',
+  'settings.domain.record.copyName': '复制第 {n} 条记录的名称',
+  'settings.domain.record.copyValue': '复制第 {n} 条记录的值',
+  'settings.domain.record.proxy': '代理状态（Proxy status）',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': '请检查每条记录的 Proxy status 是否为 DNS only，而不是 Proxied。',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': '将记录复制为区域文件（zone file）',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': '第 2 步：等待安全证书',
+  'settings.domain.step2Intro':
+    '保存记录后，请选择“立即检查”。获取证书通常需要几分钟；只要此卡片处于打开状态，它就会自动跟进并播报每次变化。',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}：{state}',
+  'settings.domain.state.waitingDns': '正在等待记录。保存记录后，请选择“立即检查”。',
+  'settings.domain.state.proxied':
+    '此名称尚未指向服务器。请在 Cloudflare 中将此名称的每条记录的 Proxy status 设置为 DNS only（而不是 Proxied），并将其值与这里显示的值进行对比。',
+  'settings.domain.state.wrongAddress': '此名称指向了另一个地址。请将此名称的每条记录与这里显示的值进行对比。',
+  'settings.domain.state.missingAaaa': '缺少 AAAA 记录。Fly.io 需要它来确认该域名属于您。',
+  'settings.domain.state.issuing': '记录正确。Fly.io 正在获取安全证书，通常需要几分钟。',
+  'settings.domain.state.ready': '已就绪：此名称可通过 HTTPS 使用。',
+  'settings.domain.state.rateLimited': "签发证书的 Let's Encrypt 要求等到 {time}。您无需执行任何操作：Fly.io 会自动重试。",
+  'settings.domain.state.stalled':
+    '这比平时花的时间更长。请在 Cloudflare 检查这些记录，并确认它们的 Proxy status 为 DNS only；如果明天仍未就绪，请参阅运维手册。',
+  'settings.domain.state.caa': "Cloudflare 上的一条 CAA 记录不允许 Let's Encrypt。请删除该记录，或在其中添加 letsencrypt.org。",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io 报告此名称有问题。下面是它自己的英文原话。',
+  'settings.domain.state.notApex':
+    '此名称是一个更大域名的一部分，因此它的记录需要使用 @ 以外的名称。此卡片只能连接完整的域名：请移除它，然后输入您购买的域名。',
+  'settings.domain.state.notAtFly': 'Fly.io 不认识此名称。请选择“立即检查”以重新添加。',
+  'settings.domain.checkedAt': '上次检查时间：{time}。',
+  'settings.domain.checkNow': '立即检查',
+  // Announced (politely)
+  'settings.domain.checkWait': '可以在 {time} 再次向 Fly.io 查询此域名。',
+  'settings.domain.noChange': '已检查：没有任何变化。',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': '您的域名可以使用了：{address}',
+  'settings.domain.copyAddress': '复制地址',
+  'settings.domain.reached': '通过您的域名进行的一次访问已于 {time} 到达服务器。',
+  'settings.domain.rootNote': '该地址会打开网站。应用和邮件会继续使用服务器的地址。',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': '移除域名',
+  'settings.domain.removeTitle': '要移除域名吗？',
+  'settings.domain.removeMessage': '服务器将停止在此域名上响应，其在 Fly.io 上的证书将被删除：{domain}',
+  'settings.domain.removeNote':
+    '该域名在 Cloudflare 仍归您所有。一周内连接同一名称超过五次，可能会使其证书延迟数天。',
+  'settings.domain.removeConfirm': '移除',
+  'settings.domain.removed':
+    '已完成：域名已移除。现在请在 Cloudflare 删除它的记录（DNS > Records），以免该名称日后指向服务器已不再拥有的地址。',
+  'settings.domain.removedFlyKept':
+    '已完成：服务器不再在该域名上响应。无法连接 Fly.io 来删除其证书；这些证书不收费，之后可以在 Fly.io 控制台中删除。现在请在 Cloudflare 删除该域名的记录（DNS > Records），以免该名称日后指向服务器已不再拥有的地址。',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': '服务器目前没有响应；此卡片会继续询问。',
+  'settings.domain.flyUnavailable': 'Fly.io 没有响应，因此下面的状态可能已过时。此卡片会继续询问。',
+  'settings.domain.flyChanged':
+    'Fly.io 以此服务器无法识别的方式作出了响应，因此此卡片目前无法添加或删除证书。正在使用的域名会继续正常使用（见运维手册）。',
 };
 export default messages;

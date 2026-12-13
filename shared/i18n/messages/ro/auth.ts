@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Linkul și codul sunt valabile 30 de minute și pot fi folosite o singură dată. Dacă e-mailul nu sosește în câteva minute, verifică și dosarul de spam.',
   'auth.forgot.notAvailable':
-    'Resetarea parolei prin e-mail nu este încă configurată pentru acest jurnal. Contul care deține acest computer o poate configura în Setări, în cardul „E-mail pentru resetarea parolei”.',
+    'Resetarea parolei prin e-mail nu este încă configurată pentru acest jurnal. Proprietarul jurnalului o poate configura în cardul „E-mail pentru resetarea parolei”.',
   'auth.forgot.haveCode': 'Introdu codul din e-mail',
   'auth.forgot.backToLogin': 'Înapoi la conectare',
   'auth.reset.title': 'Resetează parola',

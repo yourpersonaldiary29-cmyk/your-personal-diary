@@ -19,7 +19,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { MobileShell } from '@/components/layout/MobileShell';
-import { LocationDisplay, renderWithProviders } from '@/test/render';
+import { LocationDisplay, renderWithProviders, sampleOwner } from '@/test/render';
 import { useToast } from '@/context/ToastContext';
 import { EntryForm } from '@/pages/entries/EntryForm';
 import { ET } from '@/pages/entries/texts';
@@ -387,6 +387,39 @@ describe('mobile.css: the menu is a panel from the top; every other dialog stays
       expect(cs.getPropertyValue('inset-block')).toBe('auto 0');
       expect(cs.borderRadius).toBe('var(--radius-lg) var(--radius-lg) 0 0');
       expect(cs.animation).toBe('mobile-sheet-in 200ms ease-out');
+    } finally {
+      uninstall();
+    }
+  });
+
+  it('jsdom, the stylesheet applied to the real markup: the owner\'s menu has 10 rows of the same shape, "Owner settings" the current one on its page', async () => {
+    const { user } = renderWithProviders(
+      <MobileShell>
+        <Routes>
+          <Route path="*" element={<LocationDisplay />} />
+        </Routes>
+      </MobileShell>,
+      { auth: 'authenticated', user: sampleOwner, locale: 'en', route: '/owner-settings' },
+    );
+    const uninstall = installStylesheet(mobileCss);
+    try {
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      const panel = screen.getByRole('dialog', { name: 'Menu' });
+      const rows = [...panel.querySelectorAll<HTMLElement>('nav .main-menu__item')];
+      expect(rows).toHaveLength(10);
+      expect(rows.map((r) => r.textContent).slice(-2)).toEqual(['Settings', 'Owner settings']);
+      const current = rows.filter((r) => r.getAttribute('aria-current') === 'page');
+      expect(current.map((r) => r.textContent)).toEqual(['Owner settings']);
+      expect(getComputedStyle(current[0]).fontWeight).toBe('700');
+      expect(getComputedStyle(rows[8]).fontWeight).toBe('500');
+      // The same row as every destination: a 52 px target, the icon and the word side by side.
+      for (const row of rows) {
+        const cs = getComputedStyle(row);
+        expect(cs.minHeight).toBe('52px');
+        expect(cs.display).toBe('flex');
+      }
+      expect(rows[9].querySelector('svg')).toHaveAttribute('data-icon', 'owner');
+      expect(rows[9].querySelector('svg')?.getAttribute('class')).toBe(rows[8].querySelector('svg')?.getAttribute('class'));
     } finally {
       uninstall();
     }

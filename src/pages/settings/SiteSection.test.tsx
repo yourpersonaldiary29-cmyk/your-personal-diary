@@ -3,10 +3,11 @@
  * SITE-CARD.md): shown only with the hosted server and only to its owner, on the Server card's rule and read (a 403
  * of its main read hides it); a 404 (an older server) says so in the part and still shows the files of the Downloads
  * page, which come once on the whole page; the states of the "Contact us" part; the change form checked as the server
- * checks it; the code step from the view, on every device; "Back to the website's address"; every refusal followed by
- * a quiet second read; the focus and the announcement after every step (the owner uses a screen reader); locking; the
- * addresses isolated left to right; the texts in 20 languages. Fictional addresses only; the API module is a mock
- * (no network).
+ * checks it; the code step from the view, on every device; "Set the form back to the website's address"; every refusal
+ * followed by a quiet second read; the focus and the announcement after every step (the owner uses a screen reader);
+ * locking; the addresses isolated left to right; the texts in 20 languages. The card's first part, "The address
+ * written on the website" (SiteShown.tsx), and how the two parts live together are tested in SiteShown.test.tsx.
+ * Fictional addresses only; the API module is a mock (no network).
  */
 import { useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,7 +113,7 @@ function ownView(overrides: Partial<ServerSiteContact> = {}): ServerSiteContact 
 }
 /** The view while a change to NEW waits for its code (by default the published address is still in use). */
 function pendingView(resendsLeft = 3, overrides: Partial<ServerSiteContact> = {}): ServerSiteContact {
-  return serverSiteContactFixture({ pending: { address: NEW, expiresAt: EXPIRES, resendsLeft }, ...overrides });
+  return serverSiteContactFixture({ pending: { kind: 'arrival', address: NEW, expiresAt: EXPIRES, resendsLeft }, ...overrides });
 }
 /** The answer of a POST of the part. */
 function answer(contact: ServerSiteContact, email: ServerSiteContactResult['email'] = null): ServerSiteContactResult {
@@ -248,12 +249,12 @@ describe('helpers', () => {
     for (const wrong of ['', '12345', '1234567', '12a456', '12.456']) expect(contactCode(wrong), wrong).toBeNull();
   });
 
-  it('offers "Back to the website\'s address" only for an address of the owner\'s (or an unreadable one), with a published address and no change waiting', () => {
+  it('offers "Set the form back to the website\'s address" only for an address of the owner\'s (or an unreadable one), with a published address and no change waiting', () => {
     expect(canGoBack(serverSiteContactFixture())).toBe(false);
     expect(canGoBack(ownView())).toBe(true);
     expect(canGoBack(serverSiteContactFixture({ savedUnreadable: true }))).toBe(true);
     expect(canGoBack(ownView({ published: null }))).toBe(false);
-    expect(canGoBack(ownView({ pending: { address: NEW, expiresAt: EXPIRES, resendsLeft: 3 } }))).toBe(false);
+    expect(canGoBack(ownView({ pending: { kind: 'arrival', address: NEW, expiresAt: EXPIRES, resendsLeft: 3 } }))).toBe(false);
     expect(canGoBack(serverSiteContactFixture({ source: 'none', inUse: null, published: null }))).toBe(false);
   });
 });
@@ -322,7 +323,7 @@ describe('who sees the Website card', () => {
     expect(within(part).queryByRole('button')).not.toBeInTheDocument();
     expect(within(part).queryByRole('alert')).not.toBeInTheDocument();
     expect(await within(websiteCard()).findByRole('heading', { level: 3, name: DLT.title })).toBeInTheDocument();
-    await user.click(within(websiteCard()).getByRole('button', { name: SVT.refresh }));
+    await user.click(within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` }));
     await waitFor(() => expect(api.server.site.contact).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(api.server.downloads.list).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(politeRegion()).toHaveTextContent(SITE.refreshed));
@@ -335,7 +336,7 @@ describe('who sees the Website card', () => {
     const part = await contactPart();
     expect(within(part).getByRole('alert')).toHaveTextContent(lost);
     expect(await within(websiteCard()).findByRole('heading', { level: 3, name: DLT.title })).toBeInTheDocument();
-    const refresh = within(websiteCard()).getByRole('button', { name: SVT.refresh });
+    const refresh = within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` });
     await user.click(refresh);
     await waitFor(() => expect(paragraphs(part, SITE.arrivesAt(PUBLISHED))).toHaveLength(1));
     expect(within(part).queryByRole('alert')).not.toBeInTheDocument();
@@ -350,11 +351,11 @@ describe('who sees the Website card', () => {
     const { user } = renderCard();
     const part = await contactPart();
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView());
-    await user.click(within(websiteCard()).getByRole('button', { name: SVT.refresh }));
+    await user.click(within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` }));
     await codeStep(part);
     expect(within(part).queryByRole('button', { name: SITE.change })).not.toBeInTheDocument();
     vi.mocked(api.server.site.contact).mockResolvedValue(serverSiteContactFixture());
-    await user.click(within(websiteCard()).getByRole('button', { name: SVT.refresh }));
+    await user.click(within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` }));
     expect(await within(part).findByRole('button', { name: SITE.change })).toBeInTheDocument();
     expect(within(part).queryByRole('form', { name: SITE.pendingTitle })).not.toBeInTheDocument();
   });
@@ -371,7 +372,7 @@ describe('who sees the Website card', () => {
     const { user } = renderCard();
     const part = await contactPart();
     const step = await codeStep(part);
-    const refresh = within(websiteCard()).getByRole('button', { name: SVT.refresh });
+    const refresh = within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` });
 
     // The connection drops during Refresh, then comes back: "Cancel the change" works, and its answer is the view.
     await user.click(refresh);
@@ -394,12 +395,12 @@ describe('who sees the Website card', () => {
     const later = '2026-12-11T10:45:00.000Z';
     const busy = en('server.site.busy');
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView());
-    vi.mocked(api.server.site.contactResend).mockResolvedValue(answer(serverSiteContactFixture({ pending: { address: NEW, expiresAt: later, resendsLeft: 2 } })));
+    vi.mocked(api.server.site.contactResend).mockResolvedValue(answer(serverSiteContactFixture({ pending: { kind: 'arrival', address: NEW, expiresAt: later, resendsLeft: 2 } })));
     vi.mocked(api.server.site.contactChange).mockRejectedValue(new ApiClientError(429, { code: 'FORBIDDEN', message: busy }));
     const { user } = renderCard();
     const part = await contactPart();
     await codeStep(part);
-    const refresh = within(websiteCard()).getByRole('button', { name: SVT.refresh });
+    const refresh = within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` });
 
     // The code sent again here, then confirmed on the phone: Refresh shows the new address, without "sent again".
     await user.click(byId(SITE_RESEND_ID));
@@ -422,7 +423,7 @@ describe('who sees the Website card', () => {
 });
 
 describe('what the "Contact us" part says', () => {
-  it('the address written on the website in use: where the messages arrive, the address isolated left to right, and "Change the address"', async () => {
+  it('the address written on the website in use: where the messages arrive, the address isolated left to right, and "Change the address of the form"', async () => {
     renderCard();
     const part = await contactPart();
     const card = websiteCard();
@@ -475,7 +476,7 @@ describe('what the "Contact us" part says', () => {
     expect(within(part).getByRole('button', { name: SITE.back })).toBeInTheDocument();
   });
 
-  it('sending e-mail not set up: the sentence first and in place of "Change the address"; "Back" still works', async () => {
+  it('sending e-mail not set up: the sentence first and in place of "Change the address of the form"; "Back" still works', async () => {
     vi.mocked(api.server.site.contact).mockResolvedValue(ownView({ email: 'notConfigured' }));
     renderCard();
     const part = await contactPart();
@@ -530,7 +531,7 @@ describe('what the "Contact us" part says', () => {
 });
 
 describe('changing the address', () => {
-  it('"Change the address" opens the form with the focus in the new address: the Gmail rule, what keeps showing the published address and the duty read with it, the address again, the password, who is told', async () => {
+  it('"Change the address of the form" opens the form with the focus in the new address: the Gmail rule, what keeps showing the published address and the duty read with it, the address again, the password, who is told', async () => {
     const { user } = renderCard();
     const part = await contactPart();
     await user.click(within(part).getByRole('button', { name: SITE.change }));
@@ -715,7 +716,7 @@ describe('changing the address', () => {
     expect(within(part).queryByRole('button', { name: SITE.back })).not.toBeInTheDocument();
   });
 
-  it('Cancel closes the form and forgets what was typed; the focus goes back to "Change the address" and the part says that nothing changed', async () => {
+  it('Cancel closes the form and forgets what was typed; the focus goes back to "Change the address of the form" and the part says that nothing changed', async () => {
     const { user } = renderCard();
     const part = await contactPart();
     await fillForm(user, part);
@@ -734,7 +735,7 @@ describe('changing the address', () => {
 });
 
 describe('the change that waits for its code', () => {
-  it('started on another device: the code step from the view, below the address still in use; no "Change the address" and no "Back"', async () => {
+  it('started on another device: the code step from the view, below the address still in use; no "Change the address of the form" and no "Back"', async () => {
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView(3, { inUse: OWN, source: 'owner', changedAt: CHANGED_AT }));
     renderCard();
     const part = await contactPart();
@@ -819,7 +820,7 @@ describe('the change that waits for its code', () => {
     expect(byId(SITE_ERROR_ID)).toBeNull();
   });
 
-  it('a refusal that ended the change (the fifth wrong code): the view is read again, the code step goes, the sentence stays and the focus goes to "Change the address"', async () => {
+  it('a refusal that ended the change (the fifth wrong code): the view is read again, the code step goes, the sentence stays and the focus goes to "Change the address of the form"', async () => {
     const last = en('server.site.codeWrongLast', { max: 5 });
     vi.mocked(api.server.site.contact).mockResolvedValueOnce(pendingView()).mockResolvedValue(serverSiteContactFixture());
     vi.mocked(api.server.site.contactConfirm).mockRejectedValue(new ApiClientError(409, { code: 'FORBIDDEN', message: last }));
@@ -838,7 +839,7 @@ describe('the change that waits for its code', () => {
   it.each([
     ['the fifth wrong code', 'confirm'],
     ['"Send the code again" after the code expired', 'resend'],
-  ] as const)('a refusal that ended the change (%s) is said again once the focus reached "Change the address", which waits for the second read', async (_label, action) => {
+  ] as const)('a refusal that ended the change (%s) is said again once the focus reached "Change the address of the form", which waits for the second read', async (_label, action) => {
     const message = action === 'confirm' ? en('server.site.codeWrongLast', { max: 5 }) : en('server.site.expired');
     const refusal = new ApiClientError(409, { code: 'FORBIDDEN', message });
     vi.mocked(api.server.site.contact).mockResolvedValueOnce(pendingView()).mockImplementation(slowly(serverSiteContactFixture()));
@@ -884,8 +885,8 @@ describe('the change that waits for its code', () => {
     const later = '2026-12-11T10:45:00.000Z';
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView(2));
     vi.mocked(api.server.site.contactResend)
-      .mockResolvedValueOnce(answer(serverSiteContactFixture({ pending: { address: NEW, expiresAt: later, resendsLeft: 1 } })))
-      .mockResolvedValueOnce(answer(serverSiteContactFixture({ pending: { address: NEW, expiresAt: later, resendsLeft: 0 } })));
+      .mockResolvedValueOnce(answer(serverSiteContactFixture({ pending: { kind: 'arrival', address: NEW, expiresAt: later, resendsLeft: 1 } })))
+      .mockResolvedValueOnce(answer(serverSiteContactFixture({ pending: { kind: 'arrival', address: NEW, expiresAt: later, resendsLeft: 0 } })));
     const { user } = renderCard();
     const part = await contactPart();
     await codeStep(part);
@@ -927,7 +928,7 @@ describe('the change that waits for its code', () => {
     expect(within(part).queryByRole('form', { name: SITE.pendingTitle })).not.toBeInTheDocument();
   });
 
-  it('"Cancel the change": the change ends, the focus goes to "Change the address" and the sentence is said', async () => {
+  it('"Cancel the change": the change ends, the focus goes to "Change the address of the form" and the sentence is said', async () => {
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView());
     vi.mocked(api.server.site.contactCancel).mockResolvedValue(answer(serverSiteContactFixture()));
     const { user } = renderCard();
@@ -944,7 +945,7 @@ describe('the change that waits for its code', () => {
   });
 });
 
-describe('"Back to the website\'s address"', () => {
+describe('"Set the form back to the website\'s address"', () => {
   it('asks for the password in a dialog that names the address; Cancel gives the focus back; an empty or wrong password stays there; then the result takes the focus', async () => {
     const wrong = en('server.site.wrongPassword');
     vi.mocked(api.server.site.contact).mockResolvedValue(ownView());
@@ -997,7 +998,7 @@ describe('"Back to the website\'s address"', () => {
     expect(within(part).queryByRole('button', { name: SITE.back })).not.toBeInTheDocument();
   });
 
-  it('nothing left to go back from (done on another device): the dialog closes, the sentence stays in the part and the focus goes to "Change the address"', async () => {
+  it('nothing left to go back from (done on another device): the dialog closes, the sentence stays in the part and the focus goes to "Change the address of the form"', async () => {
     const already = en('server.site.alreadyPublished');
     vi.mocked(api.server.site.contact).mockResolvedValueOnce(ownView()).mockResolvedValue(serverSiteContactFixture());
     vi.mocked(api.server.site.contactReset).mockRejectedValue(new ApiClientError(409, { code: 'FORBIDDEN', message: already }));
@@ -1017,10 +1018,12 @@ describe('"Back to the website\'s address"', () => {
 
 describe('what is said about the e-mail of a change', () => {
   // An account without an e-mail address: the server answers 'noAddress' for the e-mail to the account address and
-  // still sends the copy to the address written on the website (D12), so "No e-mail was sent about it" would be false.
+  // still sends the copy to the original address of the website (D12 as the owner page changed it, OWNER-PAGE.md B.6
+  // rule 2; in these fixtures the original address is also the one written on the website), so "No e-mail was sent
+  // about it" would be false.
   const noAccountAddress: Partial<ServerSiteContact> = { email: 'noAddress' };
 
-  it('no address on the account, a code confirmed and then the address written on the website typed: the copy to that address is said, not "No e-mail was sent"', async () => {
+  it('no address on the account, a code confirmed and then the address written on the website typed: the copy to the original address is said, not "No e-mail was sent"', async () => {
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView(3, noAccountAddress));
     vi.mocked(api.server.site.contactConfirm).mockResolvedValue(answer(ownView({ ...noAccountAddress, inUse: NEW }), 'noAddress'));
     vi.mocked(api.server.site.contactChange).mockResolvedValue(answer(serverSiteContactFixture(noAccountAddress), 'noAddress'));
@@ -1045,7 +1048,7 @@ describe('what is said about the e-mail of a change', () => {
     await waitFor(() => expect(politeRegion()).toHaveTextContent(`${SITE.publishedTyped} ${SITE.noAddress}`));
   });
 
-  it('no address on the account, "Back to the website\'s address" done: the copy is said, not "No e-mail was sent"', async () => {
+  it('no address on the account, "Set the form back to the website\'s address" done: the copy is said, not "No e-mail was sent"', async () => {
     vi.mocked(api.server.site.contact).mockResolvedValue(ownView(noAccountAddress));
     vi.mocked(api.server.site.contactReset).mockResolvedValue(answer(serverSiteContactFixture(noAccountAddress), 'noAddress'));
     const { user } = renderCard();
@@ -1061,8 +1064,8 @@ describe('what is said about the e-mail of a change', () => {
     await waitFor(() => expect(politeRegion()).toHaveTextContent(`${SITE.backDone(PUBLISHED)}. ${SITE.noAddress}`));
   });
 
-  it('no address on the account and none written on the website: nothing was sent at all, and that is what is said', async () => {
-    const nothing: Partial<ServerSiteContact> = { email: 'noAddress', published: null };
+  it('no address on the account and no original address of the website (none written on it either): nothing was sent at all, and that is what is said', async () => {
+    const nothing: Partial<ServerSiteContact> = { email: 'noAddress', published: null, original: null, shownSource: 'none' };
     vi.mocked(api.server.site.contact).mockResolvedValue(pendingView(3, { ...nothing, inUse: null, source: 'none' }));
     vi.mocked(api.server.site.contactConfirm).mockResolvedValue(answer(ownView({ ...nothing, inUse: NEW }), 'noAddress'));
     const { user } = renderCard();
@@ -1129,7 +1132,7 @@ describe('languages', () => {
     expect(within(part).getByRole('button', { name: he('settings.site.contact.change') })).toBeInTheDocument();
   });
 
-  it('every text of the card is in all 20 languages, with the English placeholders and the brand kept (fails until the Translate phase)', async () => {
+  it('every text of the card is in all 20 languages, with the English placeholders and the brand kept', async () => {
     const { LOCALE_CODES, hasMessage, getCatalog } = await import('@shared/i18n');
     const english = getCatalog('en');
     const keys = [...Object.keys(english).filter((k) => k.startsWith('settings.site.')), 'settings.server.siteMoved'];

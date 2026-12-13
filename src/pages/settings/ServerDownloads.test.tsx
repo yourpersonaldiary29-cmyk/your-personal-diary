@@ -282,7 +282,7 @@ describe('the files of the Downloads page', () => {
     vi.mocked(api.server.downloads.list).mockResolvedValue(serverDownloadsFixture({ email: 'noAddress' }));
     // The Refresh of the Website card reads the list again.
     await act(async () => {
-      within(websiteCard()).getByRole('button', { name: SVT.refresh }).click();
+      within(websiteCard()).getByRole('button', { name: `${SVT.refresh} ${SITE.title}` }).click();
     });
     expect(await within(section).findByText(DLT.emailWarning('noAddress'))).toHaveTextContent('your account has no e-mail address');
   });

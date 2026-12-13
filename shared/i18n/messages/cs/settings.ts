@@ -144,11 +144,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Tvůj účet je vlastníkem vzdáleného přístupu i e-mailu pro obnovení hesla na tomto počítači. Jeho smazáním se obojí vypne a jejich nastavení (adresa a token DuckDNS, certifikát, odesílací účet a heslo aplikace) se vymaže; jejich vlastníkem se stane nejstarší ze zbývajících účtů a může je nastavit znovu.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and the address chosen for the "Contact us" form, and promotes nobody
-  // (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts, docs/API.md "בעלות"). It names the two owner
-  // cards exactly as their titles: "Website" (settings.site.title) and "Server" (settings.server.title).
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'Tvůj účet je vlastníkem serveru deníku. Jeho smazáním se zastaví e-maily pro obnovení hesla pro všechny účty i zprávy z formuláře „Napiš nám“ na webu a vymaže se nastavení e-mailu (odesílací účet a heslo aplikace) i adresa zvolená pro formulář. Žádný jiný účet se vlastníkem nestane, takže nikdo nebude moci otevřít karty „Web“ a „Server“ ani připravit archiv serveru. Pokud se zaregistruješ znovu, nový účet dostane nové ID účtu, které bude nutné na serveru znovu nastavit jako DIARY_OWNER_ID.',
+    'Tvůj účet je vlastníkem serveru deníku. Jeho smazáním se zastaví e-maily pro obnovení hesla pro všechny účty i zprávy z formuláře „Napiš nám“ na webu a vymaže se nastavení e-mailu (odesílací účet a heslo aplikace) i adresy zvolené pro web, takže web znovu zobrazí svou původní adresu. Připojená doména funguje dál. Žádný jiný účet se vlastníkem nestane, takže nikdo nebude moci otevřít stránku „Nastavení vlastníka“ ani připravit archiv serveru. Pokud se zaregistruješ znovu, nový účet dostane nové ID účtu, které bude nutné na serveru znovu nastavit jako DIARY_OWNER_ID.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnostika',
@@ -394,6 +396,14 @@ const messages: Record<string, string> = {
     'Když někdo zapomene heslo, deník mu e-mailem pošle odkaz a kód, kterými si zvolí nové. K tomu deník potřebuje e-mailový účet, ze kterého bude posílat – například adresu Gmail založenou speciálně pro deník.',
   'settings.mail.ownerNote':
     'Tato nastavení může zobrazit a měnit jen tvůj účet. Ostatní účty v tomto počítači tuto kartu nevidí.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'Každá změna zde se oznámí e-mailem na adresu tvého účtu a na původní adresu webu. Na tomto serveru se e-maily posílají jen přes Gmail a jen z původní adresy webu: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'Na tomto serveru se e-maily posílají jen přes Gmail. Každá změna zde se oznámí e-mailem na adresu tvého účtu.',
   'settings.mail.setupOwnerNote':
     'Účet, který tato nastavení uloží, se stane jediným účtem v tomto počítači, který je může zobrazit a měnit.',
   'settings.mail.switchLabel': 'Posílat e-maily pro obnovení hesla',
@@ -452,7 +462,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Poslat zkušební e-mail',
   'settings.mail.testHint': 'Pošle krátký e-mail na tvou vlastní adresu: {email}.',
   'settings.mail.testNoEmail':
-    'Tvůj účet zatím nemá e-mailovou adresu. Aby ti zkušební e-mail přišel, přidej ji na kartě „Účet“.',
+    'Tvůj účet zatím nemá e-mailovou adresu. Aby ti zkušební e-mail přišel, přidej ji v Nastavení > Účet.',
   'settings.mail.testSent':
     'Zkušební e-mail byl odeslán na {email}. Podívej se do doručené pošty (i do složky se spamem).',
   'settings.mail.testFailed': 'Zkušební e-mail se nepodařilo odeslat. {message}',
@@ -597,7 +607,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'Při zveřejnění nebo odebrání souboru se neposílá žádný e-mail: odesílání e-mailů není nastavené (karta „E-mail pro obnovení hesla“).',
   'settings.server.downloads.emailNoAddress':
-    'Při zveřejnění nebo odebrání souboru se neposílá žádný e-mail: tvůj účet nemá e-mailovou adresu (karta „Účet“).',
+    'Při zveřejnění nebo odebrání souboru se neposílá žádný e-mail: tvůj účet nemá e-mailovou adresu (Nastavení > Účet).',
   'settings.server.downloads.publishTitle': 'Zveřejnit novou verzi',
   'settings.server.downloads.publishIntro':
     'Server dá souboru jeho veřejný název a zkontroluje, že je to opravdu instalační soubor pro zvolený systém, než ho stránka Ke stažení začne nabízet.',
@@ -622,7 +632,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Zároveň odebráno ze stránky: {versions}.',
   'settings.server.email.sent': 'Na adresu tvého účtu byl o tom odeslán e-mail.',
   'settings.server.email.notConfigured': 'O tom nebyl odeslán žádný e-mail: odesílání e-mailů není nastavené (karta „E-mail pro obnovení hesla“).',
-  'settings.server.email.noAddress': 'O tom nebyl odeslán žádný e-mail: tvůj účet nemá e-mailovou adresu (karta „Účet“).',
+  'settings.server.email.noAddress': 'O tom nebyl odeslán žádný e-mail: tvůj účet nemá e-mailovou adresu (Nastavení > Účet).',
   'settings.server.email.failed': 'E-mail o tom se nepodařilo odeslat.',
   'settings.server.diskSize.title': 'Velikost disku',
   'settings.server.diskSize.intro':
@@ -703,17 +713,20 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Tato verze je novější než verze serveru ({version}). Zatím ji nikdo nemá.',
   'settings.server.update.tooOld': 'Nejstarší verze, kterou zde lze nastavit, je {version}.',
   'settings.server.update.emailNotConfigured': 'Při změně pravidla se neposílá žádný e-mail: odesílání e-mailů není nastavené (karta „E-mail pro obnovení hesla“).',
-  'settings.server.update.emailNoAddress': 'Při změně pravidla se neposílá žádný e-mail: tvůj účet nemá e-mailovou adresu (karta „Účet“).',
+  'settings.server.update.emailNoAddress': 'Při změně pravidla se neposílá žádný e-mail: tvůj účet nemá e-mailovou adresu (Nastavení > Účet).',
 
-  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only.
-  // Two parts: where the messages of the website's "Contact us" form arrive, and the files of the Downloads page
-  // (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
   // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
   // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
   // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
   //   exactly settings.mail.title.
-  // - "Change the address", "Cancel the change" and "Back to the website's address", quoted inside other sentences,
-  //   are exactly those buttons (settings.site.contact.change, .cancelChange and .back).
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
   // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
   //   a colon where the English has one.
   // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
@@ -724,7 +737,7 @@ const messages: Record<string, string> = {
   'settings.server.siteMoved': 'Soubory ze stránky Ke stažení jsou teď na kartě „Web“.',
   'settings.site.title': 'Web',
   'settings.site.intro':
-    'Web aplikace Your Personal Diary: kam chodí zprávy z jeho formuláře „Napiš nám“ a jaké soubory nabízí jeho stránka Ke stažení. Tuto kartu vidíš jen ty jako jeho vlastník.',
+    'Web aplikace Your Personal Diary: e-mailová adresa, která je na něm uvedená, kam chodí zprávy z jeho formuláře „Napiš nám“ a jaké soubory nabízí jeho stránka Ke stažení. Tuto kartu vidíš jen ty jako jeho vlastník.',
   'settings.site.refreshed': 'Údaje o webu byly aktualizovány.',
   // The "Contact us" form: where its messages arrive now
   'settings.site.contact.title': 'Formulář „Napiš nám“',
@@ -736,7 +749,7 @@ const messages: Record<string, string> = {
   'settings.site.contact.savedUnreadable':
     'Tvou zvolenou adresu se na serveru nepodařilo přečíst, proto zprávy z tohoto formuláře chodí na adresu uvedenou na webu. Chceš-li znovu používat svou adresu, změň ji tady.',
   'settings.site.contact.onlyFormNow':
-    'Chodí tam jen zprávy z tohoto formuláře. Web, zásady ochrany osobních údajů, podmínky používání a stránky v obchodech s aplikacemi dál zobrazují adresu uvedenou na webu: {published}',
+    'Chodí tam jen zprávy z tohoto formuláře. Web, zásady ochrany osobních údajů a podmínky používání dál zobrazují adresu uvedenou na webu: {published}',
   'settings.site.contact.keepReading':
     'Zprávy od lidí, kteří na tu adresu píšou přímo (například kvůli smazání účtu nebo s dotazem k ochraně soukromí), tam chodí dál, takže tu schránku čti i nadále.',
   'settings.site.contact.sendingOff':
@@ -745,12 +758,12 @@ const messages: Record<string, string> = {
     'Formulář je na tomto serveru vypnutý: každý, kdo pošle zprávu, uvidí stránku s oznámením, že nebyla odeslána, a nic se neodešle. Znovu se zapíná přímo na serveru (DIARY_CONTACT_FORM; viz provozní příručka).',
   'settings.site.contact.olderServer': 'Ke změně adresy tohoto formuláře je potřeba novější verze serveru.',
   'settings.site.contact.noAddress':
-    'Tvůj účet nemá e-mailovou adresu (karta „Účet“), takže e-mail o změně přijde jen na adresu uvedenou na webu.',
+    'Tvůj účet nemá e-mailovou adresu (Nastavení > Účet), takže e-mail o změně přijde jen na původní adresu webu.',
   // A new address: the form that sends a code to it
-  'settings.site.contact.change': 'Změnit adresu',
+  'settings.site.contact.change': 'Změnit adresu formuláře',
   'settings.site.contact.formTitle': 'Nová adresa pro formulář',
   'settings.site.contact.onlyFormNew':
-    'Na novou adresu budou chodit jen zprávy z tohoto formuláře. Web, zásady ochrany osobních údajů, podmínky používání a stránky v obchodech s aplikacemi budou dál zobrazovat adresu uvedenou na webu: {published}',
+    'Na novou adresu budou chodit jen zprávy z tohoto formuláře. Web, zásady ochrany osobních údajů a podmínky používání budou dál zobrazovat adresu uvedenou na webu: {published}',
   'settings.site.contact.newAddress': 'Nová adresa',
   'settings.site.contact.newAddressHint':
     'Jen adresa Gmail (končící na @gmail.com). Pošle se na ni kód a zprávy na ni začnou chodit až poté, co sem kód zadáš.',
@@ -762,10 +775,10 @@ const messages: Record<string, string> = {
   'settings.site.contact.latinOnly':
     'E-mailová adresa obsahuje jen anglická písmena, číslice a několik znaků. Zkontroluj, že máš klávesnici přepnutou na angličtinu.',
   'settings.site.contact.notGmail':
-    'Tady lze použít jen adresu Gmail: zásady ochrany osobních údajů uvádějí, že zprávy z tohoto formuláře chodí do schránky Gmail. Jiný poskytovatel vyžaduje nejdřív změnu zásad ochrany osobních údajů, v nové verzi webu.',
+    'Tady lze použít jen adresu Gmail: zásady ochrany osobních údajů uvádějí, že schránka webu je schránka Gmail. Jiný poskytovatel vyžaduje nejdřív změnu zásad ochrany osobních údajů, v nové verzi webu.',
   'settings.site.contact.sameAsNow': 'Zprávy z tohoto formuláře už na tuto adresu chodí.',
   'settings.site.contact.noticeHint':
-    'Po každé změně přijde e-mail o ní na adresu tvého účtu a na adresu uvedenou na webu.',
+    'Po každé změně přijde e-mail o ní na adresu tvého účtu a na původní adresu webu.',
   'settings.site.contact.sendCode': 'Poslat kód na novou adresu',
   'settings.site.contact.cancelled': 'Nic se nezměnilo.',
   'settings.site.contact.codeFailed': 'Kód se nepodařilo odeslat, proto se nic nezměnilo. {message}',
@@ -776,23 +789,227 @@ const messages: Record<string, string> = {
   'settings.site.contact.noMail':
     'Ani po několika minutách žádný e-mail? Podívej se i do složky se spamem. Pokud je adresa špatně, zvol „Zrušit změnu“ a začni znovu.',
   'settings.site.contact.pendingNotYou':
-    'Nepochází tato změna od tebe? Zvol „Zrušit změnu“ a změň heslo (karta „Účet“).',
+    'Nepochází tato změna od tebe? Zvol „Zrušit změnu“ a změň heslo (Nastavení > Účet).',
   'settings.site.contact.resend': 'Poslat kód znovu',
   'settings.site.contact.resent': 'Stejný kód byl odeslán znovu. Platí do {time}.',
   'settings.site.contact.cancelChange': 'Zrušit změnu',
   'settings.site.contact.changeCancelled': 'Změna byla zrušena. Zprávy dál chodí na adresu uvedenou výše.',
   // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
-  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the address written on
-  // the website)
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
   'settings.site.contact.changed': 'Hotovo: zprávy z tohoto formuláře teď chodí na {address}.',
   'settings.site.contact.checkIt': 'Chceš-li ověřit, že to funguje, pošli si zprávu formulářem „Napiš nám“ na webu.',
   'settings.site.contact.publishedTyped':
     'Je to adresa uvedená na webu, takže kód nebyl potřeba: zprávy z tohoto formuláře na ni opět chodí.',
-  // Back to the published address (a confirmation dialog with the account password)
-  'settings.site.contact.back': 'Zpět na adresu webu',
-  'settings.site.contact.backTitle': 'Vrátit se k adrese webu?',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Vrátit formulář na adresu webu',
+  'settings.site.contact.backTitle': 'Vrátit formulář na adresu webu?',
   'settings.site.contact.backMessage': 'Zprávy z tohoto formuláře budou znovu chodit na adresu uvedenou na webu: {published}',
   'settings.site.contact.backConfirm': 'Vrátit se',
   'settings.site.contact.backDone': 'Hotovo: zprávy z tohoto formuláře znovu chodí na adresu uvedenou na webu: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'Nastavení serveru deníku a jeho webu. Tuto stránku vidíš jen ty jako vlastník.',
+  'settings.owner.loadFailed': 'Údaje serveru deníku se nepodařilo načíst.',
+  'settings.owner.notOwnerNow':
+    'Server deníku teď tento účet nepovažuje za svého vlastníka, takže tu není co zobrazit. Vlastník se nastavuje přímo na serveru (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'Karty „E-mail pro obnovení hesla“, „Web“, „Doména“ a „Server“ jsou na stránce „Nastavení vlastníka“, kterou vidíš jen ty. V nabídce je hned za položkou „Nastavení“.',
+  'settings.ownerPointer.open': 'Otevřít Nastavení vlastníka',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'Adresa uvedená na webu',
+  'settings.site.shown.now': 'Web zobrazuje tuto adresu: {published}',
+  'settings.site.shown.isOriginal': 'Je to původní adresa webu.',
+  'settings.site.shown.where':
+    'Je uvedená na stránkách webu, na stránce s oznámením, že zpráva nebyla odeslána, a v zásadách ochrany osobních údajů, v podmínkách používání, na stránce podpory a na stránce pro smazání účtu, ve všech 20 jazycích.',
+  'settings.site.shown.storesKeep':
+    'Stránky aplikace v Google Play a v Microsoft Store dál zobrazují původní adresu, dokud ji tam nezměníš ty: {original}',
+  'settings.site.shown.keepReading':
+    'Původní schránku čti i nadále: lidé, kteří na ni psali dřív, na ni mohou napsat znovu, a chodí do ní e-mail o každé změně těchto adres.',
+  'settings.site.shown.unreadable':
+    'Adresu zvolenou pro web se na serveru nepodařilo přečíst, proto web zobrazuje svou původní adresu. Chceš-li znovu zobrazovat svou adresu, změň ji tady.',
+  'settings.site.shown.unavailable':
+    'Adresu uvedenou na webu nelze na tomto serveru změnit: stránky webu neobsahují původní adresu (viz provozní příručka).',
+  'settings.site.shown.sendingOff':
+    'Nová adresa vyžaduje kód e-mailem a odesílání e-mailů není nastavené (karta „E-mail pro obnovení hesla“). „Zpět na původní adresu“ funguje dál.',
+  'settings.site.shown.otherWaiting':
+    'Změna adresy formuláře „Napiš nám“ čeká na svůj kód. Chceš-li změnit adresu uvedenou na webu, nejdřív tu změnu potvrď nebo zruš.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'Změna adresy uvedené na webu čeká na svůj kód. Chceš-li změnit adresu tohoto formuláře, nejdřív tu změnu potvrď nebo zruš.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'Na této kartě je otevřená jiná změna. Nejdřív ji dokonči nebo zruš.',
+  'settings.site.shown.change': 'Změnit adresu uvedenou na webu',
+  'settings.site.shown.formTitle': 'Nová adresa pro web',
+  'settings.site.shown.hint':
+    'Jen adresa Gmail, která má před znakem „@“ jen anglická písmena, číslice a tečky. Pošle se na ni kód a web ji začne zobrazovat až poté, co sem kód zadáš.',
+  'settings.site.shown.formFollows': 'Zprávy z formuláře „Napiš nám“ budou chodit také na novou adresu.',
+  'settings.site.shown.formStays': 'Zprávy z formuláře „Napiš nám“ dál chodí na adresu zvolenou pro formulář: {address}',
+  'settings.site.shown.notGmailName':
+    'Adresa Gmail má před znakem „@“ jen anglická písmena, číslice a tečky, bez dvou teček za sebou a bez tečky na začátku nebo na konci.',
+  'settings.site.shown.sameAsNow': 'Web už tuto adresu zobrazuje.',
+  'settings.site.shown.codeUntil': 'Zadej ho sem do {time}. Dokud ho nezadáš, web dál zobrazuje adresu uvedenou výše.',
+  'settings.site.shown.changeCancelled': 'Změna byla zrušena. Web dál zobrazuje adresu uvedenou výše.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Hotovo: web teď zobrazuje tuto adresu: {address}',
+  'settings.site.shown.changedForm': 'Chodí na ni také zprávy z formuláře „Napiš nám“.',
+  'settings.site.shown.changedFormStays': 'Zprávy z formuláře „Napiš nám“ dál chodí na adresu zvolenou pro formulář: {address}',
+  'settings.site.shown.checkIt': 'Chceš-li to vidět, otevři znovu některou stránku webu, například zásady ochrany osobních údajů: je tam uvedená nová adresa.',
+  'settings.site.shown.originalTyped': 'Je to původní adresa webu, takže kód nebyl potřeba: web ji opět zobrazuje.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Zpět na původní adresu',
+  'settings.site.shown.backTitle': 'Vrátit se k původní adrese?',
+  'settings.site.shown.backMessage': 'Web bude znovu zobrazovat svou původní adresu: {original}',
+  'settings.site.shown.backFormFollows': 'Zprávy z formuláře „Napiš nám“ na ni budou také znovu chodit.',
+  'settings.site.shown.backDone': 'Hotovo: web znovu zobrazuje svou původní adresu: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Doména',
+  'settings.domain.intro':
+    'Vlastní adresa pro web, například yourpersonaldiary.app. Aplikace a e-maily dál používají adresu serveru: {host}',
+  'settings.domain.olderServer': 'Připojení domény vyžaduje novější verzi serveru.',
+  'settings.domain.notOnFly': 'Tento server neběží na Fly.io, takže doménu nelze připojit z aplikace.',
+  'settings.domain.key.missing': 'Server zatím nemá klíč pro doménu. Vytvoř ho příkazem níže; tato karta pak sama ukáže další krok.',
+  'settings.domain.key.invalid': 'Klíč pro doménu na serveru není platný klíč Fly.io. Vytvoř ho znovu příkazem níže.',
+  'settings.domain.key.refused': 'Fly.io klíč pro doménu odmítlo: možná byl zrušen nebo vypršel. Vytvoř ho znovu příkazem níže.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'Příkaz k nastavení klíče pro doménu',
+  'settings.domain.key.copySetup': 'Kopírovat příkaz pro klíč domény',
+  'settings.domain.key.hint':
+    'Spusť ho jednou v PowerShellu na svém vlastním počítači. Server se pak asi na minutu restartuje a tato karta sama ukáže další krok.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'Příkaz vytvoří klíč Fly.io, omezí ho, zkontroluje a uloží na server. Klíč může číst aplikaci a přidávat, kontrolovat a mazat její bezpečnostní certifikáty; podle testů u Fly.io nemůže měnit nic jiného. Kdo by ho získal, mohl by smazat certifikáty tvé domény (doména pak přestane fungovat, dokud nebude znovu připojena) nebo přidat certifikáty pro jiné názvy: prvních deset v tvém účtu Fly.io je zdarma; každý další stojí 0,10 amerického dolaru měsíčně a certifikát pro všechny subdomény (wildcard) 1 americký dolar měsíčně, bez omezení jejich počtu.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'Klíč pro doménu je připravený.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Připojení domény',
+  'settings.domain.before':
+    'Nejdřív doménu kup u Cloudflare (Domain Registration) a zkontroluj tam, že je zapnuté automatické prodlužování. Pak sem napiš její název.',
+  'settings.domain.name': 'Název domény',
+  'settings.domain.nameHint': 'Bez https:// a bez www, například yourpersonaldiary.app',
+  'settings.domain.www': 'Také s www na začátku',
+  'settings.domain.connect': 'Připojit doménu',
+  'settings.domain.error.empty': 'Zadej název domény.',
+  'settings.domain.error.latinOnly': 'Název domény obsahuje jen anglická písmena, číslice, tečky a spojovníky. Zkontroluj, že máš klávesnici přepnutou na angličtinu.',
+  'settings.domain.error.bad': 'Toto není platný název domény. Porovnej ho s koupeným názvem.',
+  'settings.domain.error.oneWord': 'Název domény má aspoň dvě části oddělené tečkou, například yourpersonaldiary.app',
+  'settings.domain.error.ip': 'Zadej název domény, ne číselnou adresu.',
+  'settings.domain.error.ours': 'Tento název už patří serveru nebo ho nelze koupit. Zadej koupenou doménu.',
+  'settings.domain.error.wildcard': 'Název s * tu nelze připojit. Zadej samotnou doménu.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Použije se jen název domény: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io teď tvou doménu zná. Dále přidej záznamy níže v Cloudflare.',
+  'settings.domain.wwwFailed': 'Fly.io název s www zatím nepřijalo. Chceš-li to zkusit znovu, zvol za několik minut „Zkontrolovat teď“.',
+  'settings.domain.step1Title': 'Krok 1: přidej tyto záznamy v Cloudflare',
+  'settings.domain.step1Intro':
+    'V Cloudflare otevři svou doménu, pak DNS a pak Records. U každého záznamu níže zvol „Add record“, vyplň každé pole tak, jak je zobrazeno tady - v Proxy status musí být DNS only - a zvol Save. Každá hodnota má vlastní tlačítko pro kopírování.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io záznamy zatím neposkytlo. Karta se sama znovu zeptá a zobrazí je tady.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'Záznam {n} z {count}',
+  'settings.domain.record.type': 'Typ (Type)',
+  'settings.domain.record.name': 'Název (Name)',
+  'settings.domain.record.apex': '@ znamená samotnou doménu: zadej @ tak, jak je.',
+  'settings.domain.record.ipv4': 'Adresa IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'Adresa IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'Cíl (Target)',
+  'settings.domain.record.copyName': 'Kopírovat název záznamu {n}',
+  'settings.domain.record.copyValue': 'Kopírovat hodnotu záznamu {n}',
+  'settings.domain.record.proxy': 'Stav proxy (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'U každého záznamu zkontroluj, že v Proxy status je DNS only, ne Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'Kopírovat záznamy jako soubor zóny (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'Krok 2: počkej na bezpečnostní certifikát',
+  'settings.domain.step2Intro':
+    'Po uložení záznamů zvol „Zkontrolovat teď“. Získání certifikátů obvykle trvá několik minut; dokud je tato karta otevřená, sama je sleduje a oznamuje každou změnu.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Čeká se na záznamy. Po jejich uložení zvol „Zkontrolovat teď“.',
+  'settings.domain.state.proxied':
+    'Název zatím nesměřuje na server. V Cloudflare nastav u každého záznamu tohoto názvu Proxy status na DNS only, ne Proxied, a porovnej jeho hodnotu s hodnotou zobrazenou tady.',
+  'settings.domain.state.wrongAddress': 'Název směřuje na jinou adresu. Porovnej každý záznam tohoto názvu s hodnotami zobrazenými tady.',
+  'settings.domain.state.missingAaaa': 'Chybí záznam AAAA. Fly.io ho potřebuje, aby vidělo, že doména je tvoje.',
+  'settings.domain.state.issuing': 'Záznamy jsou v pořádku. Fly.io získává bezpečnostní certifikát, obvykle během několika minut.',
+  'settings.domain.state.ready': 'Připraveno: název funguje s HTTPS.',
+  'settings.domain.state.rateLimited': "Certifikační autorita Let's Encrypt, která certifikát vydává, požádala o čekání do {time}. Nemusíš nic dělat: Fly.io to samo zkusí znovu.",
+  'settings.domain.state.stalled':
+    'Trvá to déle než obvykle. Zkontroluj záznamy v Cloudflare a to, že jejich Proxy status je DNS only; pokud to nebude hotové ani zítra, podívej se do provozní příručky.',
+  'settings.domain.state.caa': "Záznam CAA v Cloudflare nepovoluje Let's Encrypt. Smaž ten záznam, nebo do něj přidej letsencrypt.org.",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io hlásí problém s tímto názvem. Následují jeho vlastní slova, v angličtině.',
+  'settings.domain.state.notApex':
+    'Tento název je částí větší domény, takže jeho záznamy by potřebovaly jiný název než @. Tato karta připojuje jen celé domény: odeber ho a zadej koupenou doménu.',
+  'settings.domain.state.notAtFly': 'Fly.io tento název nezná. Chceš-li ho znovu přidat, zvol „Zkontrolovat teď“.',
+  'settings.domain.checkedAt': 'Naposledy zkontrolováno: {time}.',
+  'settings.domain.checkNow': 'Zkontrolovat teď',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Fly.io se lze na tuto doménu znovu zeptat od {time}.',
+  'settings.domain.noChange': 'Zkontrolováno: nic se nezměnilo.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'Tvoje doména funguje: {address}',
+  'settings.domain.copyAddress': 'Kopírovat adresu',
+  'settings.domain.reached': 'Návštěva přes tvou doménu dorazila na server: {time}.',
+  'settings.domain.rootNote': 'Tato adresa otevírá web. Aplikace a e-maily dál používají adresu serveru.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'Odebrat doménu',
+  'settings.domain.removeTitle': 'Odebrat doménu?',
+  'settings.domain.removeMessage': 'Server na této doméně přestane odpovídat a její certifikáty u Fly.io se smažou: {domain}',
+  'settings.domain.removeNote':
+    'Doména u Cloudflare zůstává tvoje. Připojení stejného názvu víc než pětkrát za jeden týden může jeho certifikát zdržet o několik dní.',
+  'settings.domain.removeConfirm': 'Odebrat',
+  'settings.domain.removed':
+    'Hotovo: doména byla odebrána. Teď smaž její záznamy v Cloudflare (DNS > Records), aby název později nemohl vést na adresu, kterou server už nemá.',
+  'settings.domain.removedFlyKept':
+    'Hotovo: server už na doméně neodpovídá. Fly.io se nepodařilo zastihnout, aby se smazaly certifikáty domény; nic nestojí a lze je smazat později v ovládacím panelu Fly.io. Teď smaž záznamy domény v Cloudflare (DNS > Records), aby název později nemohl vést na adresu, kterou server už nemá.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'Server teď neodpovídá; karta se dál ptá.',
+  'settings.domain.flyUnavailable': 'Fly.io neodpovědělo, takže stav níže může být starý. Karta se dál ptá.',
+  'settings.domain.flyChanged':
+    'Fly.io odpovědělo způsobem, který tento server nezná, takže karta teď nemůže přidávat ani mazat certifikáty. Doména, která funguje, funguje dál (viz provozní příručka).',
 };
 export default messages;

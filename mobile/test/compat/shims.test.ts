@@ -15,8 +15,9 @@
  *
  * and an inventory: every member of a Node built-in that the core modules of server/src use
  * exists in the shim the alias plugin gives them. Core modules: server/src without the Node-only
- * modules of the plugin's lists and without the modules that import one of those as a value
- * (hosted.ts, hosted-index.ts, hosted/disk.ts: the plugin refuses to bundle them just the same).
+ * modules of the plugin's lists (hosted/fly-volume.ts and hosted/fly-certs.ts among them) and without
+ * the modules that import one of those as a value (hosted.ts, hosted-index.ts, hosted/disk.ts: the
+ * plugin refuses to bundle them just the same).
  */
 import nodeFs from 'node:fs';
 import nodeNet from 'node:net';
@@ -445,9 +446,11 @@ describe('inventory: what the core modules of server/src use of each Node built-
 
   /**
    * The modules the plugin's lists do not name but that import a Node-only module as a value: the
-   * plugin refuses them just the same (hosted.ts imports mail/node-transport.ts, hosted-index.ts
-   * imports hosted.ts, hosted/disk.ts imports hosted/fly-volume.ts), so they are no core modules
-   * either. Computed to a fixpoint.
+   * plugin refuses them just the same (hosted.ts imports mail/node-transport.ts and
+   * hosted/fly-certs.ts, hosted-index.ts imports hosted.ts, hosted/disk.ts imports
+   * hosted/fly-volume.ts), so they are no core modules either. hosted/site-domain.ts imports
+   * hosted/fly-volume.ts as a type only and hosted/fly-certs.ts not at all, so it is one. Computed to
+   * a fixpoint.
    */
   function derivedNodeOnly(modules: string[]): Set<string> {
     const nodeOnly = new Set<string>();

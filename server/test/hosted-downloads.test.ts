@@ -171,6 +171,9 @@ async function boot(o: { dataDir?: string; downloads?: HostedStartOptions['downl
     mailTransport: transport,
     ownerId: () => ownerId,
     log: (line) => logs.push(line),
+    // The release's original address: on a hosted server the one account the Mail card may send from (Owner settings,
+    // design B.13). Not the address the site of this file was built with, so the pages are served as built.
+    release: SENDER,
     // A notional volume of 64 GiB, half free: the free space of the test machine's own disk decides nothing.
     downloads: { maxBytes: 3 * MiB, perDay: 50, volume: () => ({ totalBytes: 64 * 1024 * MiB, freeBytes: 32 * 1024 * MiB }), ...o.downloads },
     ...(o.requestTimeoutMs ? { requestTimeoutMs: o.requestTimeoutMs } : {}),
@@ -205,8 +208,11 @@ async function boot(o: { dataDir?: string; downloads?: HostedStartOptions['downl
     if (mail) {
       const saved = await common(agent.put('/api/server/mail'), true)
         .set('Authorization', `Bearer ${auth.token}`)
-        .send({ enabled: true, host: 'smtp.mail.test', port: 465, security: 'tls', username: SENDER, smtpPassword: 'abcdefghijklmnop', password: PASSWORD });
+        .send({ enabled: true, host: 'smtp.gmail.com', port: 465, security: 'tls', username: SENDER, smtpPassword: 'abcdefghijklmnop', password: PASSWORD });
       expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+      // The Mail card's notice of its own save (hosted-mail-rule.test.ts): not one of the e-mails this file counts.
+      await srv.mail.idle();
+      sent.length = 0;
     }
     return { auth, o: as(auth.token) };
   };
@@ -366,7 +372,7 @@ describe('the public side: the Downloads pages and /about/files/', () => {
     const [kept] = built.downloads.windows;
     const removed = await o.post('/api/server/downloads/remove', { platform: 'android', version: gone.version, password: PASSWORD });
     expect(removed.status, JSON.stringify(removed.body)).toBe(200);
-    // The ways express.static would still read about/files/<name> of the image: '//', '.', '..', escapes, '\', case.
+    // The ways express.static would still read about/files/<name> of the image: '//', '.', '..', escapes, case.
     const spellings = (name: string) => [
       `/about//files/${name}`,
       `/about/./files/${name}`,
@@ -374,7 +380,6 @@ describe('the public side: the Downloads pages and /about/files/', () => {
       `/about/x/../files/${name}`,
       `/about/files%2F${name}`,
       `/about/files%2f${name}`,
-      `/about/files%5C${name}`,
       `/about/%66iles/${name}`,
       `/about/fil%65s/${name}`,
       `/about/FILES/${name}`,
@@ -383,6 +388,14 @@ describe('the public side: the Downloads pages and /about/files/', () => {
     for (const url of [`/about/${FILES_DIR}/${gone.file}`, ...spellings(gone.file), ...spellings('downloads.json')]) {
       const res = await rawGet(b.srv, url);
       expect([url, res.status, res.type]).toEqual([url, 404, 'text/plain; charset=utf-8']);
+    }
+    // A backslash, as it is or as %5C, is 404 for every name, a listed one too: express.static reads it as '/' on
+    // Windows but as a character of a name on Linux, where /x%5Cy%2F..%2Fabout/files/<name> is the image's own file.
+    for (const name of [kept.file, gone.file, 'downloads.json']) {
+      for (const url of [`/about/files%5C${name}`, `/about/files%5c${name}`, `/about/files\\${name}`, `/x%5Cy%2F..%2Fabout/files/${name}`, `/about/x%5C..%2Ffiles/${name}`]) {
+        const res = await rawGet(b.srv, url);
+        expect([url, res.status, res.type]).toEqual([url, 404, 'text/plain; charset=utf-8']);
+      }
     }
     // A listed file is served by any of them.
     for (const url of spellings(kept.file)) {
@@ -423,6 +436,9 @@ describe('the public side: the Downloads pages and /about/files/', () => {
       '/about/DOWNLO~1/index.html',
       '/about/he/DOWNLO~1/',
       '/about/downlo%7E1/index.html',
+      // A backslash: the page of the image on Linux (see above).
+      '/about/downloads%5Cindex.html',
+      '/x%5Cy%2F..%2Fabout/downloads/',
     ]) {
       const res = await rawGet(b.srv, url);
       expect([url, res.status]).toEqual([url, 404]);

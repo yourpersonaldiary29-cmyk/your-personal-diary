@@ -8,12 +8,14 @@ import { T } from '@/constants/texts';
 import { setCurrentLocale, trWith } from '@/i18n/runtime';
 import { __resetConnectionForTests, setServerInfo } from '@/api/connection';
 import { BINDING_KEY, offline } from '@/offline';
+import type { SessionSnapshot } from '@/offline/session';
 import { fakeServerInfo } from '@/offline/test-utils/fake-sync-server';
-import { sampleUser } from '@/test/render';
+import { sampleOwner, sampleUser } from '@/test/render';
 import {
   AuthContext,
   AuthProvider,
   SESSION_CHECK_RETRY_DELAYS_MS,
+  isOwnerUser,
   isTransientSessionError,
   withGuestName,
   type AuthContextValue,
@@ -216,6 +218,123 @@ describe('logout notices', () => {
     expect(withGuestName(sampleUser, 'en')).toBe(sampleUser);
     expect(withGuestName({ ...guestUser, firstName: 'Noa' }, 'en').firstName).toBe('Noa');
     expect(withGuestName(guestUser, 'ja').firstName).toBe(trWith('ja')('mobile.guest.name'));
+  });
+});
+
+// The "Owner settings" page is offered only while the profile carries the hosted server's owner flag
+// (UserProfile.owner, which only the server sets): it comes and goes with the profile, never with a request of its own.
+describe('the owner flag travels with the profile (isOwnerUser)', () => {
+  beforeEach(() => {
+    setCurrentLocale('en');
+    vi.mocked(api.auth.me).mockReset();
+    vi.mocked(api.auth.login).mockReset();
+    vi.mocked(api.auth.logout).mockReset().mockResolvedValue(undefined);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  });
+
+  it('isOwnerUser: true only for the flag the server set, never for a guest', () => {
+    expect(isOwnerUser(sampleOwner)).toBe(true);
+    expect(isOwnerUser({ ...sampleUser, owner: true })).toBe(true);
+    expect(isOwnerUser(sampleUser)).toBe(false);
+    expect(isOwnerUser({ ...sampleUser, owner: false })).toBe(false);
+    expect(isOwnerUser({ ...sampleOwner, guest: true })).toBe(false);
+    expect(isOwnerUser(null)).toBe(false);
+    expect(isOwnerUser(undefined)).toBe(false);
+    // Only the boolean true counts: a malformed answer is not the owner.
+    expect(isOwnerUser({ ...sampleUser, owner: 'true' as unknown as boolean })).toBe(false);
+  });
+
+  it('/me brings the flag, a later /me can take it away, signing out removes it, and another account\'s sign-in brings its own', async () => {
+    sessionStorage.setItem(TOKEN_KEY, 'tok');
+    vi.mocked(api.auth.me).mockResolvedValue({ user: sampleOwner, session: { rememberMe: false } } as never);
+    renderAuth();
+    await act(async () => {});
+    expect(latest.status).toBe('authenticated');
+    expect(latest.ctx!.user?.owner).toBe(true);
+    expect(isOwnerUser(latest.ctx!.user)).toBe(true);
+
+    // The owner changed on the server (DIARY_OWNER_ID): the next /me says so.
+    vi.mocked(api.auth.me).mockResolvedValue({ user: sampleUser, session: { rememberMe: false } } as never);
+    await act(async () => {
+      await latest.ctx!.refreshUser();
+    });
+    expect(isOwnerUser(latest.ctx!.user)).toBe(false);
+    vi.mocked(api.auth.me).mockResolvedValue({ user: sampleOwner, session: { rememberMe: false } } as never);
+    await act(async () => {
+      await latest.ctx!.refreshUser();
+    });
+    expect(isOwnerUser(latest.ctx!.user)).toBe(true);
+
+    await act(async () => {
+      await latest.ctx!.logout();
+    });
+    expect(latest.status).toBe('anonymous');
+    expect(latest.ctx!.user).toBeNull();
+    expect(isOwnerUser(latest.ctx!.user)).toBe(false);
+
+    // Another account signs in on the same device: its own profile, without the flag.
+    vi.mocked(api.auth.login).mockResolvedValue({ token: 'tok-2', user: { ...sampleUser, id: 'u2', username: 'noa' }, rememberMe: false } as never);
+    await act(async () => {
+      await latest.ctx!.login({ username: 'noa', password: 'Passw0rd!' });
+    });
+    expect(latest.status).toBe('authenticated');
+    expect(latest.ctx!.user?.id).toBe('u2');
+    expect(isOwnerUser(latest.ctx!.user)).toBe(false);
+
+    await act(async () => {
+      await latest.ctx!.logout();
+    });
+    vi.mocked(api.auth.login).mockResolvedValue({ token: 'tok-3', user: sampleOwner, rememberMe: false } as never);
+    await act(async () => {
+      await latest.ctx!.login({ username: 'dana', password: 'Passw0rd!' });
+    });
+    expect(isOwnerUser(latest.ctx!.user)).toBe(true);
+  });
+
+  it('an offline start keeps the flag of the encrypted session snapshot; the server\'s /me decides again once it answers', async () => {
+    vi.useFakeTimers();
+    const w = window as unknown as Record<string, unknown>;
+    w.__TAURI_INTERNALS__ = {};
+    localStorage.setItem(TOKEN_KEY, 'tok-remembered');
+    localStorage.setItem(BINDING_KEY, JSON.stringify({ userId: sampleOwner.id, tokenTag: '0000000000000000' }));
+    const snapshot: SessionSnapshot = {
+      user: sampleOwner,
+      rememberMe: true,
+      locked: false,
+      lastActivityAt: Date.now(),
+      serverInfo: { mode: 'hosted', publicUrl: 'https://diary.example.org' },
+    };
+    const fromCache = vi.spyOn(offline, 'startFromCache').mockResolvedValue({ ok: true, snapshot, userId: sampleOwner.id });
+    try {
+      // The server cannot be reached at the start; it answers at the first retry - and no longer counts this account as its owner.
+      vi.mocked(api.auth.me).mockRejectedValueOnce(apiError(0)).mockResolvedValue({ user: sampleUser, session: { rememberMe: true } } as never);
+      renderAuth();
+      for (let i = 0; i < 50 && latest.status !== 'authenticated'; i++) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(1);
+        });
+      }
+      expect(fromCache).toHaveBeenCalledTimes(1);
+      expect(latest.status).toBe('authenticated');
+      expect(latest.ctx!.user?.owner).toBe(true);
+      expect(isOwnerUser(latest.ctx!.user)).toBe(true);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(SESSION_CHECK_RETRY_DELAYS_MS[0]);
+      });
+      expect(api.auth.me).toHaveBeenCalledTimes(2);
+      expect(latest.status).toBe('authenticated');
+      expect(isOwnerUser(latest.ctx!.user)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+      delete w.__TAURI_INTERNALS__;
+      localStorage.removeItem(BINDING_KEY);
+      __resetConnectionForTests();
+    }
   });
 });
 
