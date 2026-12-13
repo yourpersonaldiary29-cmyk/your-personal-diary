@@ -7,16 +7,17 @@ that language with that language's demo diary, fictional accounts only. Rendered
 current tree on 2026-11-10; in the fixer pass of the same evening the Mac `08-offline.png` of all 19 localizations and
 the iPhone `07-offline.png` of `ja` and `zh-Hans` (both iPhone sets) were rendered again (final sprint, brief
 `docs/apple-tasks/SHOTS.md`, rules `docs/apple-tasks/ENV-FINAL.md`, Apple's requirements `docs/apple-tasks/APPSTORE-FACTS.md`
-sections 6 and 7). All three sets were rendered again on 2026-11-27 (release 1.1.0) and on 2026-12-07 (release
-1.2.0); the images of 2026-12-07 are the current ones.
+sections 6 and 7). All three sets were rendered again on 2026-11-27 (release 1.1.0), on 2026-12-07 (release
+1.2.0) and on 2026-12-14 (release 1.3.0); the images of 2026-12-14 are the current ones (the two iPhone sets came out
+byte for byte as on 2026-12-07; in the Mac set the footer's version changed, and the calendar of `el` and `fr-FR`).
 The Hebrew owner's guide is `README.he.md`; this file is the developer's reference.
 
 **Phone frame changed on 2026-11-25 (the owner's decision):** the iPhone app (the same phone build as Android) has no
 bottom navigation and no "More" tab any more. A "Menu" button (icon and word) at the inline end of the top app bar
 opens one panel that drops down from the top with every page; only the floating "New entry" button stays at the
 bottom. Both iPhone sets (`iphone-6.3/` and `iphone-6.9/`, 266 images) were rendered again with the new frame on
-2026-11-26; the Mac set was not affected by the frame. All three sets were rendered again on 2026-11-27 and
-on 2026-12-07.
+2026-11-26; the Mac set was not affected by the frame. All three sets were rendered again on 2026-11-27,
+on 2026-12-07 and on 2026-12-14.
 
 ## 1. What is in this folder
 
@@ -211,11 +212,11 @@ number changes (section 7).
 * **No status bar, no Dynamic Island cut-out, no Mac title bar, no device frame** - page captures, as the Play and
   Store sets. Apple's specification has no such requirement for current devices (FACTS 6.1).
 * **The version in the Mac footer.** The desktop UI's footer shows the app version, and the footer is on the screen
-  at the bottom of the Mac shots `02-diary`, `03-entry` and `08-offline`: in the render of 2026-12-07 they read
-  **`v1.2.0`** in all 19 localizations (bottom right; bottom left in `he` / `ar-SA`). The footer prints `APP_VERSION`
+  at the bottom of the Mac shots `02-diary`, `03-entry` and `08-offline`: in the render of 2026-12-14 they read
+  **`v1.3.0`** in all 19 localizations (bottom right; bottom left in `he` / `ar-SA`). The footer prints `APP_VERSION`
   of `shared/constants.ts` (also Settings > Diagnostics "UI version", the server's health / status / admin responses
   and the `version` field of the JSON export), a constant that no script or test ties to `package.json`; it is
-  `'1.2.0'` now. The Mac images before 2026-11-27 still read `v0.1.0` through versions 1.0.0 and 1.0.1, because the
+  `'1.3.0'` now. The Mac images before 2026-11-27 still read `v0.1.0` through versions 1.0.0 and 1.0.1, because the
   set was not rendered again when the version rose. So render the Mac set again whenever the version rises
   (`node scripts/play/render-screenshots.mjs --profile mac`, about 9-10 minutes) and run the checker. If nothing else in
   the UI changed, only those three shots per localization come out different (the render is deterministic). Check it
@@ -223,23 +224,17 @@ number changes (section 7).
   The iPhone layout has no footer, so the iPhone sets do not show the version. The Microsoft Store set
   (`store/screenshots/`, profile `desktop`) has the same footer: in `02-diary` and `03-entry` of all 20 languages and
   in `zh-CN` `08-offline` (it too read `v0.1.0` before 2026-11-27). Render it again on every version rise too
-  (`node scripts/play/render-screenshots.mjs --profile desktop`, about 8-10 minutes; 600 s on 2026-12-07, 502 s on
-  2026-11-27), run `node scripts/store-shots/check-screenshots.mjs`, and check bottom right of
+  (`node scripts/play/render-screenshots.mjs --profile desktop`, about 8-10 minutes; 455 s on 2026-12-14, 600 s on
+  2026-12-07, 502 s on 2026-11-27), run `node scripts/store-shots/check-screenshots.mjs`, and check bottom right of
   `store/screenshots/en-US/02-diary.png` by eye.
 * **The calendar legend (Mac `04-calendar`).** Since release 1.2.0 (calendar events) the legend under the month ends
   with a second mark - in English "● marks a day with an entry, ◆ a day with events." The demo diary has no calendar
   event, so no day carries a ◆. The legend is on 16 of the 19 Mac calendar pictures: `es-ES`, `he` and `ja` stand at
-  `scrollY` 0 (the navigation row on the picture) and end with the month's table, as on 2026-11-27. Of the 16, 14
-  stand at `scrollY` 44, as on 2026-11-27, with the legend on one line. In `fr-FR` and `el` the legend needs a second
-  line for its last word, and the page is scrolled further: `fr-FR` to 57 (44 on 2026-11-27), with the page title and
-  the "New entry" button still on the picture; `el` to 136 (57 on 2026-11-27), where **the page title
-  ("Μηνιαίο ημερολόγιο") and the "New entry" button ("Νέα καταχώριση") are above the picture**: `mac/el/04-calendar.png`
-  starts, just under the header, with the grey line of the month's span in the other calendars and ends with the
-  keyboard hint. It is the only Mac calendar picture without the title and the button. Nothing is cut, the language
-  is Greek, and the last line of `el` and of `fr-FR` keeps 3.5 CSS px of air above the bottom edge (the rules ask for
-  3). No position from 57 to 135 is clean for `el` (a line on the bottom edge, or the header cutting the button or the
-  title), and a trial with `prefer: ['main h1']` on the shot gave 136 too, so the script was left as it is -
-  accepted. The Microsoft Store calendar picture (1920 x 1080) ends above the legend in all 20 languages and the
+  `scrollY` 0 (the navigation row on the picture) and end with the month's table, as on 2026-11-27. Since release
+  1.3.0 the legend is shorter in `el` and `fr-FR` (shared/i18n/calendar-legend.test.ts) and stands on one line in all
+  16 (render of 2026-12-14): 15 stand at `scrollY` 44, as on 2026-11-27, `fr-FR` among them (57 in the render of
+  2026-12-07), and `el` stands at 57 (136 in the render of 2026-12-07). So every Mac calendar picture shows the page
+  title and the "New entry" button again, the Greek one too ("Μηνιαίο ημερολόγιο", "Νέα καταχώριση"). The Microsoft Store calendar picture (1920 x 1080) ends above the legend in all 20 languages and the
   iPhone sets have no calendar shot: the Mac set is the only set that shows the events mark.
 * **Some iPhone screens start slightly scrolled** (the render of 2026-12-07, as on 2026-11-27; `scrollY` in each set's
   `render-log.json` is the exact list). The layout rules take the nearest position at which no line of text is cut
@@ -253,7 +248,7 @@ number changes (section 7).
   entry's "Open" button shows just under the app bar (its label is hidden). No line of text is cut by the app bar
   anywhere (for the bottom edge see the next point). A fix would
   need another entry for shot 03 or a different demo text - not done (the shot-03 entry is the same in every set by
-  design). The Play set of 2026-12-07 has no last-resort picture; the Store set has 21: `03-entry` of all 20
+  design). The Play set of 2026-12-07 (the same files on 2026-12-14) has no last-resort picture; the Store set has 21: `03-entry` of all 20
   localizations (by 1 px) and `zh-CN` `08-offline`. The Mac set has none (see `appStoreOfflineEntry`, section 6).
 * **A line on the picture's bottom edge.** Since the phone frame has no bottom bar, the bottom edge of the page is
   the bottom edge of the picture. Until 2026-11-26 the phone profiles' layout rules went by the line boxes only, and
