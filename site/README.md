@@ -41,7 +41,9 @@ is marked), the page's own content, the contact block with the form (not on the 
 with the language chooser and the copyright line.
 
 **Every address inside the site is relative** (`../terms/`, `./he/`, `../../site.css`), computed from the depth of the
-page. The same tree therefore works under `/about/` today and at the root of the owner's domain later. Absolute
+page. The same tree therefore works under `/about/` - on the server's own address and, since release 1.3.0, on a
+domain that the owner connects in the app's "Domain" card, where `/` answers with a redirect to `/about/`
+(`docs/API.md` "כרטיס "דומיין"") - and it would work at the root of a domain as well. Absolute
 addresses appear only where they must: `canonical`, `hreflang`, `og:url`, `og:image`, the links to the two documents
 that stay outside the site (support, account deletion), store links, and the one absolute path of the site - the
 form's action, `/api/contact`. No address in any page leads to the root of the server, where the web version is.
@@ -57,7 +59,7 @@ form's action, `/api/contact`. No address in any page leads to the root of the s
 | The one script of the pages | `site/site.js` (published as it is) |
 | The builder and the tool for the Downloads list | `scripts/site/build-site.mjs`, `scripts/site/add-download.mjs` |
 | The rules of the Downloads list and the markup of its rows (the hosted server uses them too) | `scripts/site/downloads-shared.mjs` |
-| The publisher name, the contact e-mail, the minimum age | `legal/settings.json` (one place for them) |
+| The publisher name, the contact e-mail (the website's ORIGINAL address), the minimum age | `legal/settings.json` (the one place they are built from). On the hosted server the owner can show another contact address in the pages at run time: "The contact address at run time" below |
 | The two legal documents | `legal/terms/`, `legal/privacy/` - rendered with the functions of `scripts/legal/build-pages.mjs`, never a second copy |
 | The colours | the app's own theme tokens, `src/styles/tokens.css` (light and dark), read at build time |
 | The images | `play/screenshots/` (phone), `store/screenshots/` (desktop), `play/graphics/feature-1024x500.png` (sharing image), `public/favicon.svg` (the logo of the header, and large on the home page) - copied as they are |
@@ -187,10 +189,12 @@ If the notes under a table stop being true (for example once a system no longer 
 change `downloads.install.*` and the question about installing in the content files - in all 20 languages, and
 without telling the visitor whether a file is signed (the rule above).
 
-### Files the owner publishes in the Server card
+### Files the owner publishes from the app
 
-Without a deploy, the owner can also publish a file (and take one off) in the app's Server card
-(`docs/server-tasks/SERVER-CARD-V2.md` Part A, `docs/API.md` "קבצי דף ההורדות"). Those files live on the server's
+Without a deploy, the owner can also publish a file (and take one off) in the app, in the part "Files on the
+Downloads page": since app version 1.3.0 a part of the "Website" card on the "Owner settings" page, in the apps of
+1.2.x a part of the Server card in Settings (`docs/server-tasks/SERVER-CARD-V2.md` Part A,
+`docs/server-tasks/SITE-CARD.md`, `docs/API.md` "קבצי דף ההורדות"). Those files live on the server's
 volume, not in the image. The builder therefore writes, next to the installers, the list it built the pages from
 (`files/downloads.json`), and marks in each platform panel the parts that depend on the list - the rows, the checksums
 and the empty-state text `downloads.empty` - with HTML comments (`<!-- downloads:windows:rows -->` ...
@@ -211,7 +215,9 @@ the live pages are the built pages byte for byte. A row the owner removed there 
 - `siteBaseUrl`: `null` = `<server>/about/`. When the owner connects a domain: the address of the site there, with
   `https:` and a final `/` (`"https://example.org/"`). Only `canonical`, `hreflang`, `og:url`, `og:image` and the
   addresses a legal document shows as text follow it; the pages need no other change. Serving the site on that host
-  is a server task of its own (the host check, the answers of `/api/contact`).
+  is the server's part: since release 1.3.0 the owner connects the domain himself in the app's "Domain" card, and the
+  host check and `/api/contact` accept its names at once (`docs/API.md` "כרטיס "דומיין""). The setting stays `null`
+  in release 1.3.0: the main session sets it, with a deploy, only once the domain works.
 - `copyrightYear`: the year of the line `(c) <year> Your Personal Diary. All rights reserved.`
 - `links`: when a store has published the app, put its link in place of `null`. Only `https` links on the store's own
   host are accepted (`play.google.com`, `apps.apple.com`, `apps.microsoft.com`, `www.microsoft.com`). The link is then
@@ -227,6 +233,26 @@ tab order). The hosted server answers with a redirect to `contact/sent/` or `con
 (`server/src/hosted/contact.ts`, `docs/API.md`). Every page carries `<meta name="referrer" content="same-origin">`:
 the server sends `Referrer-Policy: no-referrer`, under which a browser would post the form with `Origin: null`; with
 this line the form says where it comes from, and nothing is told to any other site.
+
+Where a message goes: to the address the owner chose for the form in the app's "Website" card, else to the address
+written on the website, else to the original address (`docs/API.md` "טופס יצירת הקשר של האתר"). A post that a
+browser reports as coming from another site is refused; the site's own origins are the server's public address, the
+`DIARY_EXTRA_HOSTS` names, and the names of a domain connected in the "Domain" card.
+
+### The contact address at run time
+
+`{{CONTACT_EMAIL}}` is filled at build time with `contactEmail` of `legal/settings.json`: the website's ORIGINAL
+address. Since release 1.3.0 the hosted server can show another address in the pages without a build and without a
+deploy. The owner chooses it in the "Website" card of the app's "Owner settings" page - a Gmail address, which takes
+effect once he types the code that was e-mailed to it - and the server then writes it in place of the original
+address as it serves each page of the site, the 20 Downloads pages and the four legal folders
+(`server/src/hosted/site-pages.ts`; `docs/API.md` "כרטיס "אתר""; `legal/README.md`). In a built page the original
+address stands only as the contact address - the `mailto:` link, its text, and the two meta tags of the "not sent"
+page - so nothing else changes, and "Back to the original address" in the card serves the pages as built again.
+
+The files built here always hold the original address: the builder, its tests and `--check` know nothing of the
+other one. The server offers the change only while the built pages hold the original address; at start it looks for
+it in the English home page of the site and in the English privacy page.
 
 ## Style and script
 
@@ -257,7 +283,8 @@ serving the folder `site/out/about` itself as the web root works too. The form n
 ```bash
 node --test "scripts/site/*.test.mjs"                          # the builder, site.js, add-download.mjs, the shared list
 cd server && npx vitest run test/hosted-site-page.test.ts      # the staged image and the hosted server
-cd server && npx vitest run test/hosted-downloads.test.ts      # the files the owner publishes in the Server card
+cd server && npx vitest run test/hosted-downloads.test.ts      # the files the owner publishes from the app
+cd server && npx vitest run test/hosted-site-shown.test.ts     # the contact address the owner shows at run time
 ```
 
 ## Deploy
