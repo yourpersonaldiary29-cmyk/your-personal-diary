@@ -110,7 +110,8 @@ async function boot(o: { dataDir?: string; ui?: string; serverVersion?: string; 
   const sent: Sent[] = [];
   const transport: SmtpTransport = {
     send: async (_opts, envelope, data) => {
-      // The mail card's own save sends nothing; only the notices reach this.
+      // The notices of this card reach this - and the Mail card's own notice of its save (Owner settings, design B.13),
+      // which `owner` below waits for and takes out again.
       if (o.failMail) throw new Error('smtp said something secret');
       sent.push({ envelope: { ...envelope }, data });
     },
@@ -133,6 +134,8 @@ async function boot(o: { dataDir?: string; ui?: string; serverVersion?: string; 
     mailTransport: transport,
     ownerId: () => ownerId,
     log: (line) => logs.push(line),
+    // The release's original address: on a hosted server the one account the Mail card may send from (B.13).
+    release: SENDER,
     ...(o.serverVersion ? { appUpdate: { serverVersion: o.serverVersion } } : {}),
   });
   running.push(srv);
@@ -157,8 +160,11 @@ async function boot(o: { dataDir?: string; ui?: string; serverVersion?: string; 
     if (mail) {
       const saved = await common(agent.put('/api/server/mail'))
         .set('Authorization', `Bearer ${auth.token}`)
-        .send({ enabled: true, host: 'smtp.mail.test', port: 465, security: 'tls', username: SENDER, smtpPassword: 'abcdefghijklmnop', password: PASSWORD });
+        .send({ enabled: true, host: 'smtp.gmail.com', port: 465, security: 'tls', username: SENDER, smtpPassword: 'abcdefghijklmnop', password: PASSWORD });
       expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+      // The Mail card's notice of its own save (hosted-mail-rule.test.ts): not one of the e-mails this file counts.
+      await srv.mail.idle();
+      sent.length = 0;
     }
     return { auth, o: as(auth.token) };
   };

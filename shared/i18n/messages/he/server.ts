@@ -442,7 +442,7 @@ const messages: Record<string, string> = {
   'server.reset.unavailable': 'עדיין אי אפשר לאפס את הסיסמה של החשבון הזה במחשב הזה. התחברו פעם אחת עם הסיסמה כדי להפעיל את האפשרות.',
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
-  'server.mail.notConfigured': 'איפוס סיסמה במייל לא הוגדר במחשב הזה. בעל התוכנה יכול להגדיר אותו בהגדרות > דואר אלקטרוני לאיפוס סיסמה.',
+  'server.mail.notConfigured': 'איפוס סיסמה במייל לא הוגדר בשרת היומן הזה. הבעלים שלו יכול להגדיר אותו בכרטיס "דואר אלקטרוני לאיפוס סיסמה".',
   'server.mail.unavailable': 'שליחת מיילים אינה זמינה בגרסה הזו',
   'server.mail.localOnly': 'אפשר להגדיר שליחת מיילים רק מהמחשב עצמו',
   'server.mail.notOwner': 'רק החשבון שהגדיר את שליחת המיילים יכול לראות או לשנות אותה.',
@@ -450,6 +450,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'הסיסמה שגויה.',
   'server.mail.badBody': 'לא ניתן לקרוא את הגדרות המייל',
   'server.mail.hostInvalid': 'שם שרת ה-SMTP אינו תקין (ב-Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'בשרת הזה מיילים נשלחים רק דרך Gmail: שרת הדואר היוצא (SMTP) הוא smtp.gmail.com.',
+  'server.mail.accountFixed': 'בשרת הזה מיילים נשלחים רק מהכתובת המקורית של האתר: {address}',
   'server.mail.portInvalid': 'הפורט חייב להיות מספר שלם בין {min} ל-{max}',
   'server.mail.securityInvalid': 'אבטחת החיבור חייבת להיות SSL/TLS או STARTTLS',
   'server.mail.usernameInvalid': 'שם המשתמש אינו תקין (ב-Gmail: כתובת ה-Gmail המלאה)',
@@ -495,6 +500,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'כתובת המייל שלכם שונתה - Your Personal Diary',
   'server.email.emailChanged.body': 'כתובת המייל של חשבון היומן שלכם "{username}" שונתה ב-{when}. מעכשיו מיילים לאיפוס סיסמה יישלחו לכתובת החדשה, ולא לכתובת הזו.',
   'server.email.emailChanged.notYou': 'אם לא אתם שיניתם את הכתובת, היכנסו ליומן מיד, החליפו את הסיסמה והזינו שוב את כתובת המייל שלכם בהגדרות > חשבון.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'הגדרות הדואר של שרת היומן שונו - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'ב-{when} שונו ההגדרות של הכרטיס "דואר אלקטרוני לאיפוס סיסמה". כל המיילים של שרת היומן נשלחים לפי ההגדרות האלה.',
+  'server.email.mailChanged.notYou':
+    'אם לא אתם עשיתם זאת, החליפו מיד את הסיסמה (הגדרות > חשבון), ואחר כך בדקו את ההגדרות בכרטיס "דואר אלקטרוני לאיפוס סיסמה".',
   'server.email.test.subject': 'מייל בדיקה - Your Personal Diary',
   'server.email.test.body': 'זהו מייל בדיקה. השליחה עובדת: מיילים לאיפוס סיסמה יישלחו מהכתובת {from}.',
 
@@ -552,10 +566,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'לא ניתן היה לשמור את הקובץ, ולכן שום דבר לא פורסם. נסו שוב מאוחר יותר.',
   'server.email.downloads.published.subject': 'קובץ פורסם בדף ההורדות - Your Personal Diary',
   'server.email.downloads.published.body': 'קובץ התקנה פורסם בדף ההורדות של האתר ב-{when}.',
-  'server.email.downloads.published.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה והסירו את הקובץ בכרטיס "שרת".',
+  'server.email.downloads.published.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה והסירו את הקובץ באפליקציה, בחלק "הקבצים שבדף ההורדות".',
   'server.email.downloads.removed.subject': 'קובץ הוסר מדף ההורדות - Your Personal Diary',
   'server.email.downloads.removed.body': 'קובץ התקנה הוסר מדף ההורדות של האתר ב-{when}.',
-  'server.email.downloads.removed.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה. אפשר לפרסם את הקובץ שוב בכרטיס "שרת".',
+  'server.email.downloads.removed.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה. אפשר לפרסם את הקובץ שוב באפליקציה, בחלק "הקבצים שבדף ההורדות".',
   'server.email.downloads.platform': 'מערכת: {platform}',
   'server.email.downloads.version': 'גרסה: {version}',
   'server.email.downloads.file': 'קובץ: {file}',
@@ -576,6 +590,114 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'עדכון חובה כובה - Your Personal Diary',
   'server.email.appUpdate.off.body': 'ב-{when} כובה עדכון החובה ל-{platform}: אפשר שוב להשתמש בכל הגרסאות.',
   'server.email.appUpdate.notYou': 'אם לא אתם עשיתם זאת, החליפו את הסיסמה ובדקו את עדכון החובה בכרטיס "שרת".',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'שינוי הכתובת של הטופס "צרו קשר" אינו זמין בשרת הזה.',
+  'server.site.badBody': 'לא ניתן היה לקרוא את הבקשה.',
+  'server.site.addressInvalid': 'זו לא כתובת מייל תקינה.',
+  'server.site.addressLatinOnly': 'בכתובת מייל יש רק אותיות באנגלית, ספרות וכמה סימנים. בדקו שהמקלדת באנגלית.',
+  'server.site.notGmail': 'אפשר להשתמש כאן רק בכתובת Gmail: במדיניות הפרטיות כתוב שתיבת הדואר של האתר היא תיבה של Gmail. ספק אחר מחייב קודם שינוי של מדיניות הפרטיות, בגרסה חדשה של האתר.',
+  'server.site.sameAsNow': 'הפניות מהטופס הזה כבר מגיעות לכתובת הזו.',
+  'server.site.alreadyPublished': 'הפניות מהטופס הזה כבר מגיעות לכתובת שכתובה באתר.',
+  'server.site.passwordRequired': 'יש להזין את סיסמת החשבון.',
+  'server.site.wrongPassword': 'הסיסמה שגויה.',
+  'server.site.sendingOff': 'אי אפשר לשלוח את הקוד: שליחת מיילים לא הוגדרה (הכרטיס "דואר אלקטרוני לאיפוס סיסמה").',
+  'server.site.busy': 'ממש עכשיו נשלח קוד. חכו רגע, ואז נסו שוב.',
+  'server.site.tooManyCodes': 'אפשר לשלוח לכל היותר {max, plural, one {קוד אחד} two {שני קודים} other {# קודים}} בשעה. נסו שוב בעוד {minutes, plural, one {דקה אחת} two {שתי דקות} other {# דקות}}.',
+  'server.site.tooManyCodesDay': 'אפשר לשלוח לכל היותר {max, plural, one {קוד אחד} two {שני קודים} other {# קודים}} ב-24 שעות. נסו שוב בעוד {hours, plural, one {שעה אחת} two {שעתיים} other {# שעות}}.',
+  'server.site.noPending': 'אין שינוי שממתין לקוד: הוא בוטל או שפג תוקפו, או שהשרת הופעל מחדש. שום דבר לא השתנה. כדי לנסות שוב, התחילו את השינוי מחדש.',
+  'server.site.expired': 'תוקף הקוד פג, ולכן השינוי בוטל. שום דבר לא השתנה. כדי לנסות שוב, התחילו את השינוי מחדש.',
+  'server.site.codeMalformed': 'הקוד מורכב מ-6 ספרות.',
+  'server.site.codeWrong': 'הקוד לא נכון. {left, plural, one {נשאר עוד ניסיון אחד} two {נשארו עוד שני ניסיונות} other {נשארו עוד # ניסיונות}} לפני שהשינוי מתבטל.',
+  'server.site.codeWrongLast': 'הקוד הוקלד לא נכון {max} פעמים, ולכן השינוי בוטל. שום דבר לא השתנה. כדי לנסות שוב, התחילו את השינוי מחדש.',
+  'server.site.noResendsLeft': 'אי אפשר לשלוח שוב את הקוד לשינוי הזה. אם המייל לא מגיע, בטלו את השינוי ובדקו את הכתובת.',
+  'server.site.failed': 'לא ניתן היה לשמור את הכתובת, ולכן שום דבר לא השתנה. נסו שוב מאוחר יותר.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'קוד לטופס "צרו קשר" - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'בעל האתר של Your Personal Diary ביקש שהפניות מהטופס "צרו קשר" באתר {url} יגיעו לכתובת המייל הזו.',
+  'server.email.siteContact.code.codeIntro': 'כדי לאשר את הכתובת, הקלידו את הקוד הזה באפליקציה, בהגדרות בעלים, בכרטיס "אתר":',
+  'server.email.siteContact.code.expiry': 'הקוד תקף ל-{minutes} דקות.',
+  'server.email.siteContact.code.ignore': 'אם לא ביקשתם זאת, התעלמו מהמייל הזה - שום דבר לא ישתנה, ולא יישלחו פניות לכתובת הזו.',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': 'הכתובת של הטופס "צרו קשר" שונתה - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'ב-{when} נקבעה כתובת חדשה לטופס "צרו קשר" שבאתר. מעכשיו הפניות ממנו מגיעות אל:',
+  'server.email.siteContact.changed.publishedBody': 'ב-{when} הטופס "צרו קשר" שבאתר הוחזר לכתובת שכתובה באתר. מעכשיו הפניות ממנו מגיעות אל:',
+  'server.email.siteContact.changed.notYou': 'אם לא אתם עשיתם זאת, החליפו מיד את הסיסמה (הגדרות > חשבון). אחר כך בדקו את הכתובות באפליקציה, בהגדרות בעלים, בכרטיס "אתר", או בחרו שם "חזרה לכתובת המקורית" ו"החזרת הטופס לכתובת שכתובה באתר".',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'בכתובת Gmail יש לפני הסימן @ רק אותיות באנגלית, ספרות ונקודות. בדקו את הכתובת.',
+  'server.site.shownSameAsNow': 'האתר כבר מציג את הכתובת הזו.',
+  'server.site.alreadyOriginal': 'האתר כבר מציג את הכתובת המקורית שלו.',
+  'server.site.shownUnavailable': 'אי אפשר לשנות בשרת הזה את הכתובת שכתובה באתר.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'קוד לכתובת המייל של האתר - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro': 'בעל האתר של Your Personal Diary ביקש שכתובת המייל הזו תיכתב באתר {url} ככתובת ליצירת קשר.',
+  'server.email.siteContact.code.shownIgnore': 'אם לא ביקשתם זאת, התעלמו מהמייל הזה - שום דבר לא ישתנה, והכתובת הזו לא תיכתב באתר.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'כתובת המייל שבאתר שונתה - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'ב-{when} נקבעה כתובת מייל חדשה לאתר. מעכשיו כתובה באתר הכתובת:',
+  'server.email.siteContact.changed.shownBackBody': 'ב-{when} הוחזרה לאתר כתובת המייל המקורית שלו. מעכשיו כתובה באתר הכתובת:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'חיבור דומיין אינו זמין בשרת הזה.',
+  'server.domain.badBody': 'לא ניתן היה לקרוא את הבקשה של הדומיין.',
+  'server.domain.name.empty': 'הקלידו את שם הדומיין.',
+  'server.domain.name.latinOnly': 'בשם דומיין יש רק אותיות באנגלית, ספרות, נקודות ומקפים. בדקו שהמקלדת באנגלית.',
+  'server.domain.name.bad': 'זה לא שם דומיין תקין.',
+  'server.domain.name.oneWord': 'בשם דומיין יש לפחות שני חלקים עם נקודה ביניהם.',
+  'server.domain.name.ip': 'הקלידו שם דומיין, לא כתובת מספרית.',
+  'server.domain.name.ours': 'השם הזה כבר שייך לשרת או שאי אפשר לקנות אותו.',
+  'server.domain.name.wildcard': 'אי אפשר לחבר שם עם *.',
+  'server.domain.noKey': 'לשרת אין מפתח דומיין תקין. צרו אותו עם שורת ההגדרה שבכרטיס "דומיין".',
+  'server.domain.keyRefused': 'Fly.io סירב למפתח הדומיין. צרו אותו שוב עם שורת ההגדרה שבכרטיס "דומיין".',
+  'server.domain.notOnFly': 'השרת הזה לא רץ ב-Fly.io, ולכן אי אפשר לחבר דומיין מהאפליקציה.',
+  'server.domain.already': 'כבר מחובר דומיין. כדי לחבר דומיין אחר, הסירו אותו קודם.',
+  'server.domain.none': 'לא מחובר דומיין.',
+  'server.domain.busy': 'הדומיין משתנה ממש עכשיו. חכו רגע, ואז נסו שוב.',
+  'server.domain.flyUnavailable': 'Fly.io לא ענה, ולכן שום דבר לא השתנה. נסו שוב בעוד כמה דקות.',
+  'server.domain.flyRefused': 'Fly.io סירב לשם הזה, ולכן שום דבר לא השתנה. ייתכן שהוא כבר מחובר לאפליקציה אחרת ב-Fly.io.',
+  'server.domain.flyChanged': 'Fly.io ענה בצורה שהשרת הזה לא מכיר, ולכן שום דבר לא השתנה.',
+  'server.domain.failed': 'לא ניתן היה לשמור את הדומיין בשרת, ולכן הוא לא חובר. נסו שוב מאוחר יותר.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'חובר דומיין לאתר - Your Personal Diary',
+  'server.email.domain.connected.body': 'ב-{when} חובר באפליקציה הדומיין הזה לאתר. האתר ייפתח בו כשתעודת האבטחה שלו תהיה מוכנה:',
+  'server.email.domain.removed.subject': 'הדומיין של האתר הוסר - Your Personal Diary',
+  'server.email.domain.removed.body': 'ב-{when} הוסר באפליקציה הדומיין הזה מהאתר. האתר כבר לא נפתח בו:',
+  'server.email.domain.notYou':
+    'אם לא אתם עשיתם זאת, החליפו מיד את הסיסמה (הגדרות > חשבון). אחר כך בדקו את הדומיין באפליקציה, בהגדרות בעלים, בכרטיס "דומיין".',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'הגדלת הדיסק אינה זמינה בשרת הזה.',
   'server.disk.badBody': 'לא ניתן היה לקרוא את בקשת הדיסק.',
@@ -606,7 +728,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'הדיסק של השרת שלכם הוגדל - Your Personal Diary',
   'server.email.disk.done.body': 'הדיסק של שרת היומן שלכם הוגדל מ-{fromGb} GB ל-{toGb} GB ב-{when}. קודם נעשה עותק גיבוי (snapshot) של הדיסק, והשרת כבר משתמש במקום החדש.',
   'server.email.disk.restart.subject': 'הדיסק של השרת שלכם הוגדל - נדרשת הפעלה מחדש - Your Personal Diary',
-  'server.email.disk.restart.body': 'הדיסק של שרת היומן שלכם הוגדל מ-{fromGb} GB ל-{toGb} GB ב-{when}. קודם נעשה עותק גיבוי (snapshot) של הדיסק. השרת ישתמש במקום החדש אחרי הפעלה מחדש: באפליקציה, פתחו את הגדרות > שרת ולחצו על "הפעלה מחדש של השרת עכשיו".',
+  'server.email.disk.restart.body': 'הדיסק של שרת היומן שלכם הוגדל מ-{fromGb} GB ל-{toGb} GB ב-{when}. קודם נעשה עותק גיבוי (snapshot) של הדיסק. השרת ישתמש במקום החדש אחרי הפעלה מחדש: באפליקציה, פתחו את הכרטיס "שרת" ולחצו על "הפעלה מחדש של השרת עכשיו".',
   'server.email.disk.failed.subject': 'הגדלת הדיסק של השרת שלכם נכשלה - Your Personal Diary',
   'server.email.disk.failed.body': 'הגדלת הדיסק של שרת היומן שלכם מ-{fromGb} GB ל-{toGb} GB לא הצליחה ב-{when}.',
   'server.email.disk.cost': 'לדיסק יש עכשיו {sizeGb} GB, והוא עולה בערך {cost} דולר אמריקאי לחודש.',

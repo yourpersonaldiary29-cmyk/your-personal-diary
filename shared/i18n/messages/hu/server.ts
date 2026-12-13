@@ -459,7 +459,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'Az e-mailes jelszó-visszaállítás nincs beállítva ezen a számítógépen. Az alkalmazás tulajdonosa itt állíthatja be: Beállítások > A jelszó visszaállításához használt e-mail.',
+    'Az e-mailes jelszó-visszaállítás nincs beállítva ezen a naplószerveren. A tulajdonosa „A jelszó visszaállításához használt e-mail” kártyán állíthatja be.',
   'server.mail.unavailable': 'Az e-mail-küldés ebben a verzióban nem érhető el',
   'server.mail.localOnly': 'Az e-mail-küldés csak magán a számítógépen állítható be',
   'server.mail.notOwner': 'Az e-mail-küldést csak az a fiók láthatja vagy módosíthatja, amelyik beállította.',
@@ -467,6 +467,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'Hibás jelszó.',
   'server.mail.badBody': 'Az e-mail-beállításokat nem sikerült beolvasni',
   'server.mail.hostInvalid': 'Az SMTP-kiszolgáló neve érvénytelen (Gmail esetén: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'Ezen a szerveren e-mail csak a Gmailen keresztül küldhető: a kimenő levelek kiszolgálója (SMTP) az smtp.gmail.com.',
+  'server.mail.accountFixed': 'Ezen a szerveren e-mail csak a weboldal eredeti címéről küldhető: {address}',
   'server.mail.portInvalid': 'A port egész szám legyen, {min} és {max} között',
   'server.mail.securityInvalid': 'A kapcsolat biztonsága SSL/TLS vagy STARTTLS lehet',
   'server.mail.usernameInvalid': 'A felhasználónév érvénytelen (Gmail esetén: a teljes Gmail-cím)',
@@ -522,6 +527,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'Megváltozott az e-mail-címed - Your Personal Diary',
   'server.email.emailChanged.body': 'A(z) „{username}” naplófiókod e-mail-címe megváltozott ekkor: {when}. A jelszó-visszaállító e-mailek mostantól az új címre mennek, nem erre.',
   'server.email.emailChanged.notYou': 'Ha nem te voltál, azonnal jelentkezz be a naplóba, változtasd meg a jelszavad, és add meg újra a saját e-mail-címedet itt: Beállítások > Fiók.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'Módosultak a naplószerver e-mail-beállításai - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'Módosultak „A jelszó visszaállításához használt e-mail” kártya beállításai. Időpont: {when}. A naplószerver minden e-mailje ezekkel a beállításokkal megy el.',
+  'server.email.mailChanged.notYou':
+    'Ha nem te voltál, azonnal változtasd meg a jelszavad (Beállítások > Fiók), utána ellenőrizd a beállításokat „A jelszó visszaállításához használt e-mail” kártyán.',
   'server.email.test.subject': 'Teszt e-mail - Your Personal Diary',
   'server.email.test.body':
     'Ez egy teszt e-mail. A küldés működik: a jelszó-visszaállító e-mailek erről a címről mennek majd: {from}.',
@@ -580,10 +594,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'A fájlt nem sikerült menteni, ezért semmi sem lett közzétéve. Próbáld újra később.',
   'server.email.downloads.published.subject': 'Fájl jelent meg a Letöltések oldalon - Your Personal Diary',
   'server.email.downloads.published.body': 'Egy telepítőfájl jelent meg a weboldal Letöltések oldalán. Időpont: {when}.',
-  'server.email.downloads.published.notYou': 'Ha nem te voltál, változtasd meg a jelszavad, és távolítsd el a fájlt a Szerver kártyán.',
+  'server.email.downloads.published.notYou': 'Ha nem te voltál, változtasd meg a jelszavad, és távolítsd el a fájlt az alkalmazásban, a „Fájlok a Letöltések oldalon” részben.',
   'server.email.downloads.removed.subject': 'Fájl került le a Letöltések oldalról - Your Personal Diary',
   'server.email.downloads.removed.body': 'Egy telepítőfájl lekerült a weboldal Letöltések oldaláról. Időpont: {when}.',
-  'server.email.downloads.removed.notYou': 'Ha nem te voltál, változtasd meg a jelszavad. A fájlt a Szerver kártyán újra közzéteheted.',
+  'server.email.downloads.removed.notYou': 'Ha nem te voltál, változtasd meg a jelszavad. A fájlt újra közzéteheted az alkalmazásban, a „Fájlok a Letöltések oldalon” részben.',
   'server.email.downloads.platform': 'Rendszer: {platform}',
   'server.email.downloads.version': 'Verzió: {version}',
   'server.email.downloads.file': 'Fájl: {file}',
@@ -604,6 +618,116 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Kötelező frissítés lett kikapcsolva - Your Personal Diary',
   'server.email.appUpdate.off.body': 'A kötelező frissítés ki lett kapcsolva ehhez: {platform}. Időpont: {when}. Most már minden verzió újra használható.',
   'server.email.appUpdate.notYou': 'Ha nem te voltál, változtasd meg a jelszavad, és ellenőrizd a kötelező frissítést a Szerver kártyán.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Az „Írj nekünk” űrlap címének módosítása nem érhető el ezen a szerveren.',
+  'server.site.badBody': 'A kérést nem sikerült beolvasni.',
+  'server.site.addressInvalid': 'Ez nem érvényes e-mail-cím.',
+  'server.site.addressLatinOnly': 'Az e-mail-cím csak angol betűket, számjegyeket és néhány jelet tartalmazhat. Ellenőrizd, hogy a billentyűzet angolra van-e állítva.',
+  'server.site.notGmail': 'Itt csak Gmail-cím használható: az adatvédelmi irányelvek szerint a weboldal postafiókja egy Gmail-postafiók. Más szolgáltatóhoz előbb az adatvédelmi irányelveket kell módosítani, a weboldal egy új verziójában.',
+  'server.site.sameAsNow': 'Az űrlap üzenetei már erre a címre érkeznek.',
+  'server.site.alreadyPublished': 'Az űrlap üzenetei már a weboldalon szereplő címre érkeznek.',
+  'server.site.passwordRequired': 'Add meg a fiókod jelszavát.',
+  'server.site.wrongPassword': 'Hibás jelszó.',
+  'server.site.sendingOff': 'A kódot nem lehet elküldeni: az e-mail-küldés nincs beállítva („A jelszó visszaállításához használt e-mail” kártya).',
+  'server.site.busy': 'Egy kód küldése éppen folyamatban van. Várj egy kicsit, aztán próbáld újra.',
+  'server.site.tooManyCodes': 'Egy óra alatt legfeljebb {max, plural, one {# kód} other {# kód}} küldhető. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.',
+  'server.site.tooManyCodesDay': '24 óra alatt legfeljebb {max, plural, one {# kód} other {# kód}} küldhető. Próbáld újra {hours, plural, one {# óra} other {# óra}} múlva.',
+  'server.site.noPending': 'Egy módosítás sem vár kódra: vissza lett vonva vagy lejárt, vagy a szerver újraindult. Semmi sem változott. Ha újra szeretnéd próbálni, kezdd újra a módosítást.',
+  'server.site.expired': 'A kód lejárt, ezért a módosítás megszakadt. Semmi sem változott. Ha újra szeretnéd próbálni, kezdd újra a módosítást.',
+  'server.site.codeMalformed': 'A kód 6 számjegyből áll.',
+  'server.site.codeWrong': 'A kód nem jó. Még {left, plural, one {# próbálkozásod} other {# próbálkozásod}} van, mielőtt a módosítás megszakad.',
+  'server.site.codeWrongLast': 'A kódot {max} alkalommal hibásan írtad be, ezért a módosítás megszakadt. Semmi sem változott. Ha újra szeretnéd próbálni, kezdd újra a módosítást.',
+  'server.site.noResendsLeft': 'Ehhez a módosításhoz a kód nem küldhető el újra. Ha az e-mail nem érkezik meg, vond vissza a módosítást, és ellenőrizd a címet.',
+  'server.site.failed': 'A címet nem sikerült menteni, ezért semmi sem változott. Próbáld újra később.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Kód az „Írj nekünk” űrlaphoz - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'A Your Personal Diary weboldal ({url}) tulajdonosa azt kérte, hogy az „Írj nekünk” űrlap üzenetei erre az e-mail-címre érkezzenek.',
+  'server.email.siteContact.code.codeIntro': 'A cím megerősítéséhez írd be ezt a kódot az alkalmazásban, a „Tulajdonosi beállítások” oldalon, a „Weboldal” kártyán:',
+  'server.email.siteContact.code.expiry': 'A kód {minutes} percig érvényes.',
+  'server.email.siteContact.code.ignore': 'Ha nem te kérted, hagyd figyelmen kívül ezt az e-mailt – semmi sem változik, és erre a címre nem érkeznek üzenetek.',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': 'Módosult az „Írj nekünk” űrlap címe - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Új cím lett beállítva a weboldal „Írj nekünk” űrlapjához. Időpont: {when}. Az üzenetei mostantól ide érkeznek:',
+  'server.email.siteContact.changed.publishedBody': 'A weboldal „Írj nekünk” űrlapja vissza lett állítva a weboldalon szereplő címre. Időpont: {when}. Az üzenetei mostantól ide érkeznek:',
+  'server.email.siteContact.changed.notYou': 'Ha nem te voltál, azonnal változtasd meg a jelszavad (Beállítások > Fiók). Utána ellenőrizd a címeket az alkalmazásban, a „Tulajdonosi beállítások” oldalon, a „Weboldal” kártyán, vagy válaszd ott a „Vissza az eredeti címre” és „Az űrlap visszaállítása a weboldal címére” lehetőséget.',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'A „@” előtt a Gmail-cím csak angol betűket, számjegyeket és pontokat tartalmaz. Ellenőrizd a címet.',
+  'server.site.shownSameAsNow': 'A weboldal már ezt a címet mutatja.',
+  'server.site.alreadyOriginal': 'A weboldal már az eredeti címét mutatja.',
+  'server.site.shownUnavailable': 'A weboldalon szereplő cím ezen a szerveren nem módosítható.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'Kód a weboldal e-mail-címéhez - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'A Your Personal Diary weboldal ({url}) tulajdonosa azt kérte, hogy ez az e-mail-cím kapcsolattartási címként szerepeljen a weboldalon.',
+  'server.email.siteContact.code.shownIgnore':
+    'Ha nem te kérted, hagyd figyelmen kívül ezt az e-mailt – semmi sem változik, és ez a cím nem fog szerepelni a weboldalon.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'Módosult a weboldalon szereplő e-mail-cím - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'Új e-mail-cím lett beállítva a weboldalhoz. Időpont: {when}. A weboldal mostantól ezt mutatja:',
+  'server.email.siteContact.changed.shownBackBody': 'A weboldal vissza lett állítva az eredeti e-mail-címére. Időpont: {when}. A weboldal mostantól ezt mutatja:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'Domain csatlakoztatása nem érhető el ezen a szerveren.',
+  'server.domain.badBody': 'A domainre vonatkozó kérést nem sikerült beolvasni.',
+  'server.domain.name.empty': 'Írd be a domainnevet.',
+  'server.domain.name.latinOnly': 'A domainnév csak angol betűket, számjegyeket, pontokat és kötőjeleket tartalmazhat. Ellenőrizd, hogy a billentyűzet angolra van-e állítva.',
+  'server.domain.name.bad': 'Ez nem érvényes domainnév.',
+  'server.domain.name.oneWord': 'A domainnév legalább két, ponttal elválasztott részből áll.',
+  'server.domain.name.ip': 'Domainnevet írj be, ne egy számokból álló címet.',
+  'server.domain.name.ours': 'Ez a név már a szerveré, vagy nem vásárolható meg.',
+  'server.domain.name.wildcard': 'Csillagot (*) tartalmazó név nem csatlakoztatható.',
+  'server.domain.noKey': 'A szerveren nincs érvényes domainkulcs. Hozd létre a „Domain” kártya beállító parancsával.',
+  'server.domain.keyRefused': 'A Fly.io elutasította a domainkulcsot. Hozd létre újra a „Domain” kártya beállító parancsával.',
+  'server.domain.notOnFly': 'Ez a szerver nem a Fly.io-n fut, ezért domain nem csatlakoztatható az alkalmazásból.',
+  'server.domain.already': 'Már csatlakoztatva van egy domain. Ha másikat szeretnél csatlakoztatni, előbb távolítsd el.',
+  'server.domain.none': 'Nincs csatlakoztatott domain.',
+  'server.domain.busy': 'A domain módosítása éppen folyamatban van. Várj egy kicsit, aztán próbáld újra.',
+  'server.domain.flyUnavailable': 'A Fly.io nem válaszolt, ezért semmi sem változott. Próbáld újra néhány perc múlva.',
+  'server.domain.flyRefused': 'A Fly.io elutasította ezt a nevet, ezért semmi sem változott. Lehet, hogy már egy másik alkalmazáshoz van csatlakoztatva a Fly.io-n.',
+  'server.domain.flyChanged': 'A Fly.io olyan módon válaszolt, amelyet ez a szerver nem ismer, ezért semmi sem változott.',
+  'server.domain.failed': 'A domaint nem sikerült menteni a szerveren, ezért nem lett csatlakoztatva. Próbáld újra később.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'Domaint csatlakoztattak a weboldalhoz - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'Ezt a domaint csatlakoztatták a weboldalhoz az alkalmazásban. Időpont: {when}. A weboldal ezen a címen nyílik meg, amint elkészül a biztonsági tanúsítványa:',
+  'server.email.domain.removed.subject': 'Eltávolították a weboldal domainjét - Your Personal Diary',
+  'server.email.domain.removed.body': 'Ezt a domaint eltávolították a weboldalról az alkalmazásban. Időpont: {when}. A weboldal már nem nyílik meg ezen a címen:',
+  'server.email.domain.notYou':
+    'Ha nem te voltál, azonnal változtasd meg a jelszavad (Beállítások > Fiók). Utána ellenőrizd a domaint az alkalmazásban, a „Tulajdonosi beállítások” oldalon, a „Domain” kártyán.',
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Ezen a szerveren nem lehet megnövelni a lemezt.',
   'server.disk.badBody': 'A lemezre vonatkozó kérést nem sikerült beolvasni.',
@@ -634,7 +758,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'Megnőtt a szervered lemeze - Your Personal Diary',
   'server.email.disk.done.body': 'A naplószervered lemeze {fromGb} GB-ról {toGb} GB-ra nőtt. Időpont: {when}. Előtte biztonsági másolat (snapshot) készült a lemezről, és a szerver már használja az új helyet.',
   'server.email.disk.restart.subject': 'Megnőtt a szervered lemeze - újraindítás szükséges - Your Personal Diary',
-  'server.email.disk.restart.body': 'A naplószervered lemeze {fromGb} GB-ról {toGb} GB-ra nőtt. Időpont: {when}. Előtte biztonsági másolat (snapshot) készült a lemezről. A szerver újraindítás után használja az új helyet: az alkalmazásban nyisd meg a Beállítások > Szerver részt, és nyomd meg a „Szerver újraindítása most” gombot.',
+  'server.email.disk.restart.body': 'A naplószervered lemeze {fromGb} GB-ról {toGb} GB-ra nőtt. Időpont: {when}. Előtte biztonsági másolat (snapshot) készült a lemezről. A szerver újraindítás után használja az új helyet: az alkalmazásban nyisd meg a „Szerver” kártyát, és nyomd meg a „Szerver újraindítása most” gombot.',
   'server.email.disk.failed.subject': 'Nem sikerült megnövelni a szervered lemezét - Your Personal Diary',
   'server.email.disk.failed.body': 'A naplószervered lemezének megnövelése {fromGb} GB-ról {toGb} GB-ra nem sikerült. Időpont: {when}.',
   'server.email.disk.cost': 'A lemez mérete most {sizeGb} GB, és havonta körülbelül {cost} amerikai dollárba kerül.',

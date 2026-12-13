@@ -413,7 +413,9 @@ async function scenario() {
   const sent: string[] = [];
   const transport: SmtpTransport = { send: async (_opts, envelope) => void sent.push(envelope.to) };
   let ownerId = '';
-  const b = await boot({ start: { ownerId: () => ownerId, mailTransport: transport } });
+  // The release's original address is the one account the Mail card may send from on a hosted server (Owner settings,
+  // design B.13): the fictional one of this file.
+  const b = await boot({ start: { ownerId: () => ownerId, mailTransport: transport, release: 'diary@example.net' } });
   const dana = await b.register('dana', '198.51.100.1', { rememberMe: true, deviceName: 'Desktop' });
   const ron = await b.register('ron', '198.51.100.2', { rememberMe: true, deviceName: 'Laptop' });
   const phone = await b.login('dana', '198.51.100.3', { rememberMe: true, deviceName: 'Phone' });
@@ -441,11 +443,13 @@ async function scenario() {
   ownerId = dana.user.id;
   const mail = await b.from('198.51.100.1').put(
     '/api/server/mail',
-    { enabled: true, host: 'smtp.example.net', port: 465, security: 'tls', username: 'diary@example.net', smtpPassword: 'fictional-app-password', fromAddress: 'diary@example.net', password: PASSWORD },
+    { enabled: true, host: 'smtp.gmail.com', port: 465, security: 'tls', username: 'diary@example.net', smtpPassword: 'fictional-app-password', fromAddress: 'diary@example.net', password: PASSWORD },
     dana.token,
   );
   expect(mail.status).toBe(200);
   expect(b.srv.mail.ownerId()).toBe(dana.user.id);
+  // The Mail card's notice of the change has been handed over before anything is deleted.
+  await b.srv.mail.idle();
   for (const f of [danaDb, `${danaDb}.prev`, `${danaDb}.tmp`, ronDb]) expect(fs.existsSync(f), f).toBe(true);
   const ronBefore = {
     db: sha256(ronDb),

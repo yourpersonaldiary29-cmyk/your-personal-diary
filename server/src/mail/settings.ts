@@ -13,13 +13,20 @@
  * created on this computer (security/owner.ts). Only that account may view or change them
  * (routes/server.ts, mail/service.ts); the owner is never taken from a request body. A stored value
  * that is not an account id reads as `UNREADABLE_OWNER`, which is released like a deleted owner.
+ *
+ * On a hosted server only (`HostedMailRule`, docs/server-tasks/OWNER-PAGE.md B.13), a change must leave settings
+ * that send through Gmail's SMTP server and - when the release has an original address - from that one account:
+ * `hostedRuleError`. A local server, the desktop's own server and the phone's core accept any host, as before.
  */
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { sameContactAddress } from '@shared/contact-address';
+import type { Locale } from '@shared/i18n';
 import type { MailSecurity, MailSettingsView } from '@shared/types';
 import { readRawServerSettings, writeRawServerSettings, type ServerConfig } from '../config';
 import { ApiError } from '../errors';
 import { readStoredOwner } from '../security/owner';
 import { isIPv4 } from '../util/ip';
+import { mailAccountFixed, mailGmailOnly } from './errors';
 import { isMailAddress } from './mime';
 import { isGmailHost } from './transport';
 
@@ -130,11 +137,58 @@ function hasControl(s: string): boolean {
 }
 
 /**
+ * The Mail card's rule on a hosted server (docs/server-tasks/OWNER-PAGE.md B.13, decision I.25): every e-mail of the
+ * server - the reset codes of every account, the "password changed" notices, the contact form, the Website card's codes
+ * and notices - goes through these settings, so someone who has only the owner's password must not be able to point
+ * them at a mail server or an account of his own. Gmail keeps every message sent through its SMTP server in the
+ * sending account's Sent folder, so the owner's own Gmail account always leaves a trace he can read.
+ */
+export interface HostedMailRule {
+  /**
+   * The one sending account: the website's original address (legal/settings.json `contactEmail`, `contactRecipient()`
+   * of hosted/contact.ts), compared as `sameContactAddress` does; null = the release has none (only Gmail is required).
+   */
+  account: string | null;
+}
+
+/**
+ * Who the notice of a change of the settings goes to on a hosted server (B.13 rule 5): the account that made it, as
+ * the route of `PUT /api/server/mail` knows it (routes/server.ts; it never imports the mail service). Every other
+ * server ignores it.
+ */
+export interface MailChangeNotice {
+  /** The account's own e-mail address ('' = none: only the copy to the original address goes). */
+  to: string;
+  firstName: string;
+  /** The account's language (else the request's). */
+  locale: Locale;
+}
+
+/**
+ * The refusal of the hosted rule for settings `c`, or null when they keep it:
+ *   1. a host that is not Gmail's SMTP server (`isGmailHost`) -> 400 VALIDATION 'server.mail.gmailOnly' on 'host';
+ *   2. with an account set, a user name or a non-empty sender that is not that address -> 400 VALIDATION
+ *      'server.mail.accountFixed' ({address}) on 'username' or 'fromAddress'.
+ * An empty user name sends nothing (settings are enabled only with one), so it keeps the rule. The defaults keep it.
+ */
+export function hostedRuleError(c: MailConfig, rule: HostedMailRule): ApiError | null {
+  if (!isGmailHost(c.host)) return mailGmailOnly();
+  if (rule.account) {
+    if (c.username && !sameContactAddress(c.username, rule.account)) return mailAccountFixed('username', rule.account);
+    if (c.fromAddress && !sameContactAddress(c.fromAddress, rule.account)) return mailAccountFixed('fromAddress', rule.account);
+  }
+  return null;
+}
+
+/**
  * Applies a `PUT /api/server/mail` body (without the account password) to `current`. Throws
  * VALIDATION ('server.mail.*', with the field name) for bad values, and when the result would be
- * enabled without a user name, a password or a sender address.
+ * enabled without a user name, a password or a sender address. With `rule` (hosted servers only), the
+ * settings the change leaves must also keep it (`hostedRuleError`), checked after the checks of each
+ * field: a new App Password for the same host and account, the port, the security and the switch stay
+ * allowed, and stored settings that break the rule must be put right by the next change.
  */
-export function applyMailUpdate(raw: unknown, current: MailConfig): MailConfig {
+export function applyMailUpdate(raw: unknown, current: MailConfig, rule: HostedMailRule | null = null): MailConfig {
   const body = bodyOf(raw);
   const next: MailConfig = { ...current };
   if (body.host !== undefined) {
@@ -177,6 +231,10 @@ export function applyMailUpdate(raw: unknown, current: MailConfig): MailConfig {
   if (body.enabled !== undefined) {
     if (typeof body.enabled !== 'boolean') throw ApiError.validation('server.mail.mustBeBoolean', 'enabled');
     next.enabled = body.enabled;
+  }
+  if (rule) {
+    const refused = hostedRuleError(next, rule);
+    if (refused) throw refused;
   }
   if (next.enabled) {
     if (!next.username) throw ApiError.validation('server.mail.usernameRequired', 'username');

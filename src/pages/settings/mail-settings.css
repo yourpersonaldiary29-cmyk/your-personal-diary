@@ -9,6 +9,16 @@
   font-weight: 600;
 }
 
+/* The hosted server's rule (Gmail only, from the website's original address), right after the owner note. */
+.mail-settings__rule {
+  margin: 0;
+}
+
+/* That address, isolated left to right inside the sentence: it wraps anywhere at phone width instead of widening the page. */
+.mail-settings__address {
+  overflow-wrap: anywhere;
+}
+
 .mail-settings__saved {
   font-weight: 600;
   color: var(--color-success);

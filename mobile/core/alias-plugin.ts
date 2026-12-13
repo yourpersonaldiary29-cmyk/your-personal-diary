@@ -105,9 +105,10 @@ export const NODE_ONLY_PACKAGES: readonly string[] = ['express'];
 
 /**
  * Server modules (relative to server/src, without extension) that only run under Node.
- * hosted/fly-volume is the hosted server's Fly Machines API client (node:https).
+ * hosted/fly-volume is the hosted server's Fly Machines API client (node:https); hosted/fly-certs is the Domain card's
+ * Fly.io certificate client (node:https to Fly.io's GraphQL endpoint).
  */
-export const NODE_ONLY_SERVER_MODULES: readonly string[] = ['mail/node-transport', 'middleware/host-check', 'server', 'index', 'hosted/fly-volume'];
+export const NODE_ONLY_SERVER_MODULES: readonly string[] = ['mail/node-transport', 'middleware/host-check', 'server', 'index', 'hosted/fly-volume', 'hosted/fly-certs'];
 /** Server directories (relative to server/src) that only run under Node. */
 export const NODE_ONLY_SERVER_DIRS: readonly string[] = ['remote'];
 

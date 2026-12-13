@@ -6,7 +6,10 @@
  * server settings, the account password right above Save) and its validation;
  * the locked card once configured (summary, "Send test e-mail", "Change
  * settings" behind the password dialog); the Gmail App Password instructions;
- * and the texts in English and Hebrew.
+ * the hosted server's rule (docs/server-tasks/OWNER-PAGE.md B.13: Gmail only,
+ * from the website's original address - said right after the owner note, and
+ * the server's two refusals of it at their fields); and the texts in English
+ * and Hebrew.
  */
 import { useState, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -15,9 +18,10 @@ import type { MailSettingsView, ServerInfo, ServerSettings } from '@shared/types
 import * as api from '@/api';
 import { ApiClientError } from '@/api';
 import { T } from '@/constants/texts';
+import { joinAnnouncements } from '@/context/AnnouncerContext';
 import { LockContext } from '@/context/LockContext';
-import { __resetLocaleForTests, setCurrentLocale } from '@/i18n/runtime';
-import { mailSettingsFixture } from '@/test/api-mock';
+import { __resetLocaleForTests, setCurrentLocale, trWith } from '@/i18n/runtime';
+import { SITE_PUBLISHED_FIXTURE, mailSettingsFixture } from '@/test/api-mock';
 import { assertiveRegion, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
 import {
   MAIL_ADDRESS_ID,
@@ -159,6 +163,7 @@ describe('MT (e-mail card texts)', () => {
     out.testHint = MT.testHint('dana@example.com');
     out.testSent = MT.testSent('dana@example.com');
     out.testFailed = MT.testFailed('boom');
+    out.hostedRule = MT.hostedRule('site.contact.example@gmail.com');
     out.instructions = MT.instructions().join('\n');
     return out;
   }
@@ -548,5 +553,123 @@ describe('MailSection: locked once configured', () => {
     await waitFor(() =>
       expect(api.server.mail.put).toHaveBeenLastCalledWith(expect.objectContaining({ smtpPassword: APP_PASSWORD, password: 'N3w-Passw0rd!' })),
     );
+  });
+});
+
+describe('MailSection: the hosted server', () => {
+  // The hosted Your Personal Diary server answers its configured owner from anywhere (useOwnerCard), and its view
+  // carries the rule of OWNER-PAGE.md B.13: e-mail goes out only through Gmail, and only from the website's original
+  // address. The renders are in Hebrew (render.tsx), so the server's sentences are the Hebrew ones.
+  const hebrew = trWith('he');
+  const ORIGINAL = SITE_PUBLISHED_FIXTURE;
+  const hostedInfo: ServerInfo = { ...localInfo, isLocalRequest: false, mode: 'hosted', publicUrl: 'https://diary.example.org', ownerConfigured: true };
+  const rule = (account: string | null): Partial<MailSettingsView> => ({ hostedRule: { gmailOnly: true, account } });
+  /** The paragraph right after the owner note. */
+  const afterOwnerNote = () => within(card()).getByText(MT.ownerNote).nextElementSibling as HTMLElement;
+  /** Renders the card and waits until its owner note is there. */
+  async function renderRead() {
+    const rendered = renderCard();
+    await screen.findByRole('heading', { level: 2, name: MT.title });
+    await waitFor(() => expect(within(card()).getByText(MT.ownerNote)).toBeInTheDocument());
+    return rendered;
+  }
+
+  beforeEach(() => {
+    vi.mocked(api.server.info).mockResolvedValue({ ...hostedInfo });
+    // The hosted server has no remote access of its own: it reports isRemoteOwner false to everyone.
+    vi.mocked(api.server.getSettings).mockResolvedValue({ ...ownerSettings, isRemoteOwner: false });
+  });
+
+  it("says the rule right after the owner note: Gmail only, from the website's original address, isolated left to right at the end", async () => {
+    vi.mocked(api.server.mail.get).mockResolvedValue(configuredView(rule(ORIGINAL)));
+    await renderRead();
+    const line = afterOwnerNote();
+    expect(line.tagName).toBe('P');
+    expect(line.textContent).toBe(MT.hostedRule(ORIGINAL));
+    const isolated = line.querySelector('bdi');
+    expect(isolated).toHaveAttribute('dir', 'ltr');
+    expect(isolated?.textContent).toBe(ORIGINAL);
+    expect(line.lastChild).toBe(isolated);
+    expect(within(card()).queryByText(MT.hostedRuleGmail)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['no original address in the release', null],
+    ['an empty one', ''],
+  ])('%s: only the Gmail rule is said, right after the owner note', async (_label, account) => {
+    vi.mocked(api.server.mail.get).mockResolvedValue(configuredView(rule(account)));
+    await renderRead();
+    const line = afterOwnerNote();
+    expect(line.textContent).toBe(MT.hostedRuleGmail);
+    expect(line.querySelector('bdi')).toBeNull();
+  });
+
+  it('a server on the computer itself has no rule: no sentence about it', async () => {
+    vi.mocked(api.server.info).mockResolvedValue({ ...localInfo });
+    vi.mocked(api.server.mail.get).mockResolvedValue(configuredView());
+    await renderRead();
+    expect(card().querySelector('.mail-settings__rule')).toBeNull();
+    expect(within(card()).queryByText(MT.hostedRuleGmail)).not.toBeInTheDocument();
+  });
+
+  it('the server refuses another outgoing mail server: its sentence at the server field, "Advanced" opened and the focus there', async () => {
+    const gmailOnly = hebrew('server.mail.gmailOnly');
+    vi.mocked(api.server.mail.get).mockResolvedValue(mailSettingsFixture(rule(ORIGINAL)));
+    vi.mocked(api.server.mail.put).mockRejectedValue(new ApiClientError(400, { code: 'VALIDATION', field: 'host', message: gmailOnly }));
+    const { user } = await renderRead();
+    await waitFor(() => expect(byId(MAIL_ADDRESS_ID)).toBeInTheDocument());
+    await user.click(within(card()).getByText(MT.advanced));
+    await user.clear(byId(MAIL_HOST_ID) as HTMLInputElement);
+    await user.type(byId(MAIL_HOST_ID) as HTMLInputElement, 'smtp.example.com');
+    await user.click(within(card()).getByText(MT.advanced)); // collapse again
+    await user.type(byId(MAIL_APP_PASSWORD_ID) as HTMLInputElement, APP_PASSWORD);
+    await user.type(byId(MAIL_PASSWORD_ID) as HTMLInputElement, PASSWORD);
+    await user.click(saveButton());
+    await waitFor(() => expect(api.server.mail.put).toHaveBeenCalledWith(expect.objectContaining({ host: 'smtp.example.com' })));
+    const details = within(card()).getByText(MT.advanced).closest('details') as HTMLDetailsElement;
+    await waitFor(() => expect(details.open).toBe(true));
+    await waitFor(() => expect(byId(MAIL_HOST_ID)).toHaveFocus());
+    expect(byId(MAIL_HOST_ID)).toHaveAttribute('aria-invalid', 'true');
+    expect(byId(MAIL_HOST_ID)).toHaveAccessibleDescription(`${MT.hostHint} ${gmailOnly}`);
+    // The count and the server's sentence, as one message.
+    await waitFor(() => expect(assertiveRegion()).toHaveTextContent(joinAnnouncements(T.fixErrors(1), gmailOnly)));
+  });
+
+  it("the server refuses another Gmail address: its sentence, with the original address, at the address field and the focus there", async () => {
+    const fixed = hebrew('server.mail.accountFixed', { address: ORIGINAL });
+    vi.mocked(api.server.mail.get).mockResolvedValue(mailSettingsFixture(rule(ORIGINAL)));
+    vi.mocked(api.server.mail.put).mockRejectedValue(new ApiClientError(400, { code: 'VALIDATION', field: 'username', message: fixed }));
+    const { user } = await renderRead();
+    await waitFor(() => expect(byId(MAIL_ADDRESS_ID)).toBeInTheDocument());
+    await user.clear(byId(MAIL_ADDRESS_ID) as HTMLInputElement);
+    await user.type(byId(MAIL_ADDRESS_ID) as HTMLInputElement, 'someone.else@gmail.com');
+    await user.type(byId(MAIL_APP_PASSWORD_ID) as HTMLInputElement, APP_PASSWORD);
+    await user.type(byId(MAIL_PASSWORD_ID) as HTMLInputElement, PASSWORD);
+    await user.click(saveButton());
+    await waitFor(() => expect(byId(MAIL_ADDRESS_ID)).toHaveAttribute('aria-invalid', 'true'));
+    expect(byId(MAIL_ADDRESS_ID)).toHaveFocus();
+    expect(byId(MAIL_ADDRESS_ID)).toHaveAccessibleDescription(`${MT.addressHint} ${fixed}`);
+    await waitFor(() => expect(assertiveRegion()).toHaveTextContent(joinAnnouncements(T.fixErrors(1), fixed)));
+    // The rule above the form names the same address.
+    expect(afterOwnerNote().textContent).toBe(MT.hostedRule(ORIGINAL));
+  });
+
+  it('Enter pressed in the address field: the focus stays there, so the server\'s sentence itself is said, with the count', async () => {
+    const fixed = hebrew('server.mail.accountFixed', { address: ORIGINAL });
+    vi.mocked(api.server.mail.get).mockResolvedValue(mailSettingsFixture(rule(ORIGINAL)));
+    vi.mocked(api.server.mail.put).mockRejectedValue(new ApiClientError(400, { code: 'VALIDATION', field: 'username', message: fixed }));
+    const { user } = await renderRead();
+    await waitFor(() => expect(byId(MAIL_ADDRESS_ID)).toBeInTheDocument());
+    const address = byId(MAIL_ADDRESS_ID) as HTMLInputElement;
+    await user.clear(address);
+    await user.type(address, 'someone.else@gmail.com');
+    await user.type(byId(MAIL_APP_PASSWORD_ID) as HTMLInputElement, APP_PASSWORD);
+    await user.type(byId(MAIL_PASSWORD_ID) as HTMLInputElement, PASSWORD);
+    await user.click(address);
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(api.server.mail.put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(address).toHaveAttribute('aria-invalid', 'true'));
+    expect(address).toHaveFocus();
+    await waitFor(() => expect(assertiveRegion()).toHaveTextContent(joinAnnouncements(T.fixErrors(1), fixed)));
   });
 });

@@ -3,7 +3,9 @@
  * (labels in the current language). Anonymous visitors also get "Sign up" and "Log in" - a second,
  * two-item list at the end of the row, so the page links wrap on their own and the two account links
  * always stay together. Signed in, the row holds the page links only: the greeting sentence lives in
- * the header (Greeting.tsx), where it cannot push a page link onto a second line.
+ * the header (Greeting.tsx), where it cannot push a page link onto a second line. The hosted server's
+ * owner (isOwnerUser) also gets "Owner settings" as the last item of the same list, right after
+ * Settings (OWNER_NAV_ITEM): a list of 11 items for him, 10 for every other account.
  * On narrow screens a "Menu" button (aria-expanded / aria-controls) shows and hides the lists; Escape
  * closes them and returns focus to the button. Link clicks honour the unsaved-changes guard.
  */
@@ -11,8 +13,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS } from '@shared/constants';
 import { T } from '@/constants/texts';
-import { PATHS, navItemLabel } from '@/constants/routes';
-import { useAuth } from '@/context/AuthContext';
+import { OWNER_NAV_ITEM, PATHS, navItemLabel } from '@/constants/routes';
+import { isOwnerUser, useAuth } from '@/context/AuthContext';
 import { NARROW_SCREEN_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { confirmNavigation, hasActiveLeaveGuard } from '@/hooks/useUnsavedChangesGuard';
 import { cx } from '@/components/ui/cx';
@@ -29,6 +31,7 @@ export function NavBar() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const authenticated = status === 'authenticated' && !!user;
+  const owner = authenticated && isOwnerUser(user);
 
   // Close the menu after navigating.
   useEffect(() => {
@@ -84,6 +87,8 @@ export function NavBar() {
               {renderLink(item.path, navItemLabel(item))}
             </li>
           ))}
+          {/* The hosted server's owner only: "Owner settings", right after Settings (the last item). */}
+          {owner && <li className="nav__item">{renderLink(PATHS.ownerSettings, navItemLabel(OWNER_NAV_ITEM))}</li>}
         </ul>
         {!authenticated && (
           <ul className="nav__list nav__list--auth" id={NAV_AUTH_LIST_ID} hidden={collapsed}>

@@ -20,7 +20,7 @@ const jdk = process.env.DIARY_ANDROID_JDK || 'C:\\Users\\AVI\\Tools\\jdk-21';
 const canRun = process.platform === 'win32' && existsSync(path.join(jdk, 'bin', 'keytool.exe'));
 
 function dryRun(outputDir) {
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-DryRun', '-OutputDir', outputDir], { encoding: 'utf8', timeout: 120000 });
+  const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-DryRun', '-OutputDir', outputDir], { encoding: 'utf8', windowsHide: true, timeout: 120000 });
   return { status: result.status, out: `${result.stdout}\n${result.stderr}` };
 }
 
@@ -61,7 +61,7 @@ test('-DryRun writes nothing outside the output folder either: no android\\local
     writeFileSync(path.join(android, 'gradlew.bat'), '');
     const env = { ...process.env, DIARY_GRADLE_USER_HOME: gradleHome };
 
-    const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(scripts, 'create-upload-key.ps1'), '-DryRun', '-OutputDir', out], { encoding: 'utf8', timeout: 120000, env });
+    const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(scripts, 'create-upload-key.ps1'), '-DryRun', '-OutputDir', out], { encoding: 'utf8', windowsHide: true, timeout: 120000, env });
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
     assert.match(result.stdout, /dry run finished/);
     assert.deepEqual(readdirSync(out), [], 'nothing in the output folder');
@@ -70,7 +70,7 @@ test('-DryRun writes nothing outside the output folder either: no android\\local
 
     // Control: the same env.ps1 dot-sourced WITHOUT the flag (what build-aab.ps1 does) still writes both,
     // so the assertions above are not vacuous.
-    const control = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `. '${path.join(scripts, 'env.ps1').replace(/'/g, "''")}'`], { encoding: 'utf8', timeout: 120000, env });
+    const control = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `. '${path.join(scripts, 'env.ps1').replace(/'/g, "''")}'`], { encoding: 'utf8', windowsHide: true, timeout: 120000, env });
     assert.equal(control.status, 0, `${control.stdout}\n${control.stderr}`);
     assert.ok(existsSync(path.join(android, 'local.properties')), 'env.ps1 without the flag writes local.properties');
     assert.ok(existsSync(gradleHome), 'env.ps1 without the flag creates GRADLE_USER_HOME');

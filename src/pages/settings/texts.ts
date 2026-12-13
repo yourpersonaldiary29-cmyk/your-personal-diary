@@ -356,8 +356,9 @@ export const ST = {
     return tr('settings.deleteAccount.ownerBoth');
   },
   /**
-   * The owner of the Your Personal Diary server (hosted mode): the mail settings are erased, nobody is
-   * promoted, and the Server card is off until DIARY_OWNER_ID names an account again (server/src/hosted/owner.ts).
+   * The owner of the Your Personal Diary server (hosted mode): the mail settings and the address he chose for the
+   * website's "Contact us" form are erased, nobody is promoted, and the Website and Server cards are off until
+   * DIARY_OWNER_ID names an account again (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts).
    */
   get deleteAccountOwnerHosted() {
     return tr('settings.deleteAccount.ownerHosted');

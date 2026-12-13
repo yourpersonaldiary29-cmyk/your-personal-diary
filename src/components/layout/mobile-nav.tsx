@@ -4,8 +4,10 @@
  * 2026-11-25 there is ONE menu (MainMenu.tsx, opened by the "Menu" button of the top app bar) with
  * every destination: Home, My diary, Calendar, Habits, Insights, Statistics, Search, Backup and
  * Settings (+ Keyboard shortcuts and Log out). There is no bottom bar and no "More" sheet any more.
- * "New entry" is the floating button (Fab.tsx). Also the small line icons of the shell - decorative
- * (aria-hidden): every control carries a visible text label or an aria-label.
+ * The hosted server's owner also gets "Owner settings" right after Settings (OWNER_NAV_ITEM in
+ * src/constants/routes.ts; not in MENU_PATHS, which every other account shares). "New entry" is the
+ * floating button (Fab.tsx). Also the small line icons of the shell - decorative (aria-hidden): every
+ * control carries a visible text label or an aria-label.
  */
 import { matchPath } from 'react-router-dom';
 import { NAV_ITEMS, type NavItem } from '@shared/constants';
@@ -32,19 +34,23 @@ export function menuNavItems(guest = false): NavItem[] {
 /**
  * A page without a back arrow in the app bar: every destination of the menu when signed in, the
  * welcome page ("/") otherwise. Choosing a destination from the menu replaces the current history
- * entry (MainMenu.tsx), so Back from any of them leads to Home and from Home out of the app.
+ * entry (MainMenu.tsx), so Back from any of them leads to Home and from Home out of the app. The
+ * owner's "Owner settings" is one of them for the owner (`owner`: isOwnerUser); for everyone else it
+ * is an unknown page ("Page not found"), with the back arrow of every unknown page.
  */
-export function isTopLevelPath(pathname: string, authenticated: boolean): boolean {
+export function isTopLevelPath(pathname: string, authenticated: boolean, owner = false): boolean {
   if (pathname === PATHS.home) return true;
-  return authenticated && MENU_PATHS.includes(pathname);
+  return authenticated && (MENU_PATHS.includes(pathname) || (owner && pathname === PATHS.ownerSettings));
 }
 
 /**
  * The menu destination a page belongs to (its row is marked as the current one), or null. Entry and
  * day pages and the editor belong to "My diary"; a deeper page of a destination belongs to it.
+ * "Owner settings" is its own destination (it has no deeper pages).
  */
 export function navSectionOf(pathname: string): string | null {
   if (pathname === PATHS.home) return PATHS.home;
+  if (pathname === PATHS.ownerSettings) return PATHS.ownerSettings;
   for (const path of MENU_PATHS) {
     if (path !== PATHS.home && (pathname === path || pathname.startsWith(`${path}/`))) return path;
   }
@@ -75,6 +81,7 @@ export type ShellIconName =
   | 'search'
   | 'backup'
   | 'settings'
+  | 'owner'
   | 'logout'
   | 'keyboard'
   | 'plus'
@@ -93,6 +100,8 @@ const ICON_PATHS: Record<ShellIconName, string> = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   backup: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
+  // A key ("Owner settings"): a ring, its shaft and two teeth, in the same line style.
+  owner: 'M4 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 12h9M18 12v3M21 12v2',
   logout: 'M10 4H5v16h5M14.5 8l4 4-4 4M18 12H9.5',
   keyboard: 'M3 7h18v10H3zM7 10.5h.01M11 10.5h.01M15 10.5h.01M8 14h8',
   plus: 'M12 5v14M5 12h14',
@@ -100,7 +109,7 @@ const ICON_PATHS: Record<ShellIconName, string> = {
   forward: 'M5 12h14M13 6l6 6-6 6',
 };
 
-/** NAV_ITEMS path -> icon. */
+/** NAV_ITEMS path (and the owner's "Owner settings") -> icon. */
 const PATH_ICONS: Record<string, ShellIconName> = {
   [PATHS.home]: 'home',
   [PATHS.diary]: 'diary',
@@ -111,6 +120,7 @@ const PATH_ICONS: Record<string, ShellIconName> = {
   [PATHS.search]: 'search',
   [PATHS.backup]: 'backup',
   [PATHS.settings]: 'settings',
+  [PATHS.ownerSettings]: 'owner',
 };
 
 export function iconForPath(path: string): ShellIconName {

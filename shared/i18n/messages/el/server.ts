@@ -459,7 +459,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'Η επαναφορά κωδικού μέσω e-mail δεν έχει ρυθμιστεί σε αυτόν τον υπολογιστή. Ο κάτοχος της εφαρμογής μπορεί να τη ρυθμίσει στις Ρυθμίσεις > E-mail για επαναφορά κωδικού.',
+    'Η επαναφορά κωδικού μέσω e-mail δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή ημερολογίου. Ο κάτοχός του μπορεί να τη ρυθμίσει στην κάρτα «E-mail για επαναφορά κωδικού».',
   'server.mail.unavailable': 'Η αποστολή e-mail δεν είναι διαθέσιμη σε αυτή την έκδοση',
   'server.mail.localOnly': 'Η αποστολή e-mail ρυθμίζεται μόνο στον ίδιο τον υπολογιστή',
   'server.mail.notOwner': 'Μόνο ο λογαριασμός που ρύθμισε την αποστολή e-mail μπορεί να τη δει ή να την αλλάξει.',
@@ -467,6 +467,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'Ο κωδικός πρόσβασης είναι λανθασμένος.',
   'server.mail.badBody': 'Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων e-mail',
   'server.mail.hostInvalid': 'Το όνομα του διακομιστή SMTP δεν είναι έγκυρο (για Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'Σε αυτόν τον διακομιστή, τα e-mail στέλνονται μόνο μέσω Gmail: ο διακομιστής εξερχόμενης αλληλογραφίας (SMTP) είναι ο smtp.gmail.com.',
+  'server.mail.accountFixed': 'Σε αυτόν τον διακομιστή, τα e-mail στέλνονται μόνο από την αρχική διεύθυνση του ιστότοπου: {address}',
   'server.mail.portInvalid': 'Η θύρα πρέπει να είναι ακέραιος αριθμός από {min} έως {max}',
   'server.mail.securityInvalid': 'Η ασφάλεια σύνδεσης πρέπει να είναι SSL/TLS ή STARTTLS',
   'server.mail.usernameInvalid': 'Το όνομα χρήστη δεν είναι έγκυρο (για Gmail: η πλήρης διεύθυνση Gmail)',
@@ -527,6 +532,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'Η διεύθυνση e-mail σου άλλαξε - Your Personal Diary',
   'server.email.emailChanged.body': 'Η διεύθυνση e-mail του λογαριασμού ημερολογίου σου «{username}» άλλαξε στις {when}. Τα e-mail επαναφοράς κωδικού στέλνονται πλέον στη νέα διεύθυνση και όχι σε αυτήν.',
   'server.email.emailChanged.notYou': 'Αν δεν το έκανες εσύ, συνδέσου αμέσως στο ημερολόγιο, άλλαξε τον κωδικό σου και γράψε ξανά τη δική σου διεύθυνση e-mail στις Ρυθμίσεις > Λογαριασμός.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'Οι ρυθμίσεις e-mail του διακομιστή του ημερολογίου άλλαξαν - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'Στις {when} άλλαξαν οι ρυθμίσεις της κάρτας «E-mail για επαναφορά κωδικού». Κάθε e-mail του διακομιστή του ημερολογίου στέλνεται με αυτές τις ρυθμίσεις.',
+  'server.email.mailChanged.notYou':
+    'Αν δεν το έκανες εσύ, άλλαξε αμέσως τον κωδικό πρόσβασής σου (Ρυθμίσεις > Λογαριασμός) και μετά έλεγξε τις ρυθμίσεις στην κάρτα «E-mail για επαναφορά κωδικού».',
   'server.email.test.subject': 'Δοκιμαστικό e-mail - Your Personal Diary',
   'server.email.test.body':
     'Αυτό είναι ένα δοκιμαστικό e-mail. Η αποστολή λειτουργεί: τα e-mail επαναφοράς κωδικού θα στέλνονται από τη διεύθυνση {from}.',
@@ -585,10 +599,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Δεν ήταν δυνατή η αποθήκευση του αρχείου, οπότε δεν δημοσιεύτηκε τίποτα. Δοκίμασε ξανά αργότερα.',
   'server.email.downloads.published.subject': 'Δημοσιεύτηκε ένα αρχείο στη σελίδα Λήψεων - Your Personal Diary',
   'server.email.downloads.published.body': 'Ένα αρχείο εγκατάστασης δημοσιεύτηκε στη σελίδα Λήψεων του ιστότοπου στις {when}.',
-  'server.email.downloads.published.notYou': 'Αν δεν το έκανες εσύ, άλλαξε τον κωδικό σου και αφαίρεσε το αρχείο στην κάρτα «Διακομιστής».',
+  'server.email.downloads.published.notYou': 'Αν δεν το έκανες εσύ, άλλαξε τον κωδικό σου και αφαίρεσε το αρχείο στην εφαρμογή, στο τμήμα «Αρχεία στη σελίδα Λήψεων».',
   'server.email.downloads.removed.subject': 'Αφαιρέθηκε ένα αρχείο από τη σελίδα Λήψεων - Your Personal Diary',
   'server.email.downloads.removed.body': 'Ένα αρχείο εγκατάστασης αφαιρέθηκε από τη σελίδα Λήψεων του ιστότοπου στις {when}.',
-  'server.email.downloads.removed.notYou': 'Αν δεν το έκανες εσύ, άλλαξε τον κωδικό σου. Μπορείς να δημοσιεύσεις ξανά το αρχείο στην κάρτα «Διακομιστής».',
+  'server.email.downloads.removed.notYou': 'Αν δεν το έκανες εσύ, άλλαξε τον κωδικό σου. Μπορείς να δημοσιεύσεις ξανά το αρχείο στην εφαρμογή, στο τμήμα «Αρχεία στη σελίδα Λήψεων».',
   'server.email.downloads.platform': 'Σύστημα: {platform}',
   'server.email.downloads.version': 'Έκδοση: {version}',
   'server.email.downloads.file': 'Αρχείο: {file}',
@@ -609,6 +623,117 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Η υποχρεωτική ενημέρωση απενεργοποιήθηκε - Your Personal Diary',
   'server.email.appUpdate.off.body': 'Στις {when} απενεργοποιήθηκε η υποχρεωτική ενημέρωση για {platform}: όλες οι εκδόσεις μπορούν ξανά να χρησιμοποιηθούν.',
   'server.email.appUpdate.notYou': 'Αν δεν το έκανες εσύ, άλλαξε τον κωδικό σου και έλεγξε την υποχρεωτική ενημέρωση στην κάρτα «Διακομιστής».',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Η αλλαγή της διεύθυνσης της φόρμας «Επικοινωνία» δεν είναι διαθέσιμη σε αυτόν τον διακομιστή.',
+  'server.site.badBody': 'Δεν ήταν δυνατή η ανάγνωση του αιτήματος.',
+  'server.site.addressInvalid': 'Αυτή δεν είναι έγκυρη διεύθυνση e-mail.',
+  'server.site.addressLatinOnly': 'Μια διεύθυνση e-mail έχει μόνο αγγλικά γράμματα, ψηφία και λίγα σύμβολα. Έλεγξε ότι το πληκτρολόγιο είναι ρυθμισμένο στα αγγλικά.',
+  'server.site.notGmail': 'Εδώ μπορεί να χρησιμοποιηθεί μόνο διεύθυνση Gmail: η πολιτική απορρήτου αναφέρει ότι το γραμματοκιβώτιο του ιστότοπου είναι γραμματοκιβώτιο Gmail. Για άλλον πάροχο πρέπει πρώτα να αλλάξει η πολιτική απορρήτου, σε νέα έκδοση του ιστότοπου.',
+  'server.site.sameAsNow': 'Τα μηνύματα αυτής της φόρμας φτάνουν ήδη σε αυτή τη διεύθυνση.',
+  'server.site.alreadyPublished': 'Τα μηνύματα αυτής της φόρμας φτάνουν ήδη στη διεύθυνση που αναγράφεται στον ιστότοπο.',
+  'server.site.passwordRequired': 'Πληκτρολόγησε τον κωδικό πρόσβασης του λογαριασμού σου.',
+  'server.site.wrongPassword': 'Ο κωδικός πρόσβασης είναι λανθασμένος.',
+  'server.site.sendingOff': 'Ο κωδικός δεν μπορεί να σταλεί: η αποστολή e-mail δεν έχει ρυθμιστεί (η κάρτα «E-mail για επαναφορά κωδικού»).',
+  'server.site.busy': 'Αυτή τη στιγμή στέλνεται ένας κωδικός. Περίμενε λίγο και μετά δοκίμασε ξανά.',
+  'server.site.tooManyCodes': 'Σε μία ώρα μπορούν να σταλούν το πολύ {max, plural, one {# κωδικός} other {# κωδικοί}}. Δοκίμασε ξανά σε {minutes, plural, one {# λεπτό} other {# λεπτά}}.',
+  'server.site.tooManyCodesDay': 'Σε 24 ώρες μπορούν να σταλούν το πολύ {max, plural, one {# κωδικός} other {# κωδικοί}}. Δοκίμασε ξανά σε {hours, plural, one {# ώρα} other {# ώρες}}.',
+  'server.site.noPending': 'Καμία αλλαγή δεν περιμένει κωδικό: ακυρώθηκε ή έληξε, ή ο διακομιστής επανεκκινήθηκε. Δεν άλλαξε τίποτα. Για να δοκιμάσεις ξανά, ξεκίνα την αλλαγή από την αρχή.',
+  'server.site.expired': 'Ο κωδικός έληξε, οπότε η αλλαγή ακυρώθηκε. Δεν άλλαξε τίποτα. Για να δοκιμάσεις ξανά, ξεκίνα την αλλαγή από την αρχή.',
+  'server.site.codeMalformed': 'Ο κωδικός έχει 6 ψηφία.',
+  'server.site.codeWrong': 'Ο κωδικός δεν είναι σωστός. {left, plural, one {Απομένει ακόμη # προσπάθεια} other {Απομένουν ακόμη # προσπάθειες}} πριν ακυρωθεί η αλλαγή.',
+  'server.site.codeWrongLast': 'Ο κωδικός πληκτρολογήθηκε λάθος {max, plural, one {# φορά} other {# φορές}}, οπότε η αλλαγή ακυρώθηκε. Δεν άλλαξε τίποτα. Για να δοκιμάσεις ξανά, ξεκίνα την αλλαγή από την αρχή.',
+  'server.site.noResendsLeft': 'Ο κωδικός δεν μπορεί να σταλεί ξανά για αυτή την αλλαγή. Αν το e-mail δεν φτάσει, ακύρωσε την αλλαγή και έλεγξε τη διεύθυνση.',
+  'server.site.failed': 'Δεν ήταν δυνατή η αποθήκευση της διεύθυνσης, οπότε δεν άλλαξε τίποτα. Δοκίμασε ξανά αργότερα.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Κωδικός για τη φόρμα «Επικοινωνία» - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Ο κάτοχος του ιστότοπου του Your Personal Diary ({url}) ζήτησε τα μηνύματα της φόρμας «Επικοινωνία» του ιστότοπου να φτάνουν σε αυτή τη διεύθυνση e-mail.',
+  'server.email.siteContact.code.codeIntro': 'Για να επιβεβαιώσεις αυτή τη διεύθυνση, πληκτρολόγησε αυτόν τον κωδικό στην εφαρμογή, στις Ρυθμίσεις κατόχου, στην κάρτα «Ιστότοπος»:',
+  'server.email.siteContact.code.expiry': 'Ο κωδικός ισχύει για {minutes, plural, one {# λεπτό} other {# λεπτά}}.',
+  'server.email.siteContact.code.ignore': 'Αν δεν το ζήτησες εσύ, αγνόησε αυτό το e-mail – δεν θα αλλάξει τίποτα και δεν θα σταλούν μηνύματα σε αυτή τη διεύθυνση.',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': 'Η διεύθυνση της φόρμας «Επικοινωνία» άλλαξε - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Στις {when} ορίστηκε νέα διεύθυνση για τη φόρμα «Επικοινωνία» του ιστότοπου. Τα μηνύματά της φτάνουν πλέον στη διεύθυνση:',
+  'server.email.siteContact.changed.publishedBody': 'Στις {when} η φόρμα «Επικοινωνία» του ιστότοπου επανήλθε στη διεύθυνση που αναγράφεται στον ιστότοπο. Τα μηνύματά της φτάνουν πλέον στη διεύθυνση:',
+  'server.email.siteContact.changed.notYou': 'Αν δεν το έκανες εσύ, άλλαξε αμέσως τον κωδικό πρόσβασής σου (Ρυθμίσεις > Λογαριασμός). Μετά έλεγξε τις διευθύνσεις στην εφαρμογή, στις Ρυθμίσεις κατόχου, στην κάρτα «Ιστότοπος», ή επίλεξε εκεί «Επιστροφή στην αρχική διεύθυνση» και «Επαναφορά της φόρμας στη διεύθυνση του ιστότοπου».',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'Πριν από το «@», μια διεύθυνση Gmail έχει μόνο αγγλικά γράμματα, ψηφία και τελείες. Έλεγξε τη διεύθυνση.',
+  'server.site.shownSameAsNow': 'Ο ιστότοπος δείχνει ήδη αυτή τη διεύθυνση.',
+  'server.site.alreadyOriginal': 'Ο ιστότοπος δείχνει ήδη την αρχική του διεύθυνση.',
+  'server.site.shownUnavailable': 'Η διεύθυνση που αναγράφεται στον ιστότοπο δεν μπορεί να αλλάξει σε αυτόν τον διακομιστή.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'Κωδικός για τη διεύθυνση e-mail του ιστότοπου - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Ο κάτοχος του ιστότοπου του Your Personal Diary ({url}) ζήτησε να αναγράφεται αυτή η διεύθυνση e-mail στον ιστότοπο ως διεύθυνση επικοινωνίας.',
+  'server.email.siteContact.code.shownIgnore':
+    'Αν δεν το ζήτησες εσύ, αγνόησε αυτό το e-mail – δεν θα αλλάξει τίποτα και αυτή η διεύθυνση δεν θα αναγραφεί στον ιστότοπο.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'Η διεύθυνση e-mail στον ιστότοπο άλλαξε - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'Στις {when} ορίστηκε νέα διεύθυνση e-mail για τον ιστότοπο. Ο ιστότοπος δείχνει πλέον:',
+  'server.email.siteContact.changed.shownBackBody': 'Στις {when} ο ιστότοπος επανήλθε στην αρχική του διεύθυνση e-mail. Ο ιστότοπος δείχνει πλέον:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'Η σύνδεση τομέα δεν είναι διαθέσιμη σε αυτόν τον διακομιστή.',
+  'server.domain.badBody': 'Δεν ήταν δυνατή η ανάγνωση του αιτήματος για τον τομέα.',
+  'server.domain.name.empty': 'Γράψε το όνομα του τομέα.',
+  'server.domain.name.latinOnly': 'Ένα όνομα τομέα έχει μόνο αγγλικά γράμματα, ψηφία, τελείες και παύλες. Έλεγξε ότι το πληκτρολόγιο είναι ρυθμισμένο στα αγγλικά.',
+  'server.domain.name.bad': 'Αυτό δεν είναι έγκυρο όνομα τομέα.',
+  'server.domain.name.oneWord': 'Ένα όνομα τομέα έχει τουλάχιστον δύο μέρη με μια τελεία ανάμεσά τους.',
+  'server.domain.name.ip': 'Γράψε ένα όνομα τομέα, όχι αριθμητική διεύθυνση.',
+  'server.domain.name.ours': 'Αυτό το όνομα ανήκει ήδη στον διακομιστή ή δεν μπορεί να αγοραστεί.',
+  'server.domain.name.wildcard': 'Ένα όνομα με * δεν μπορεί να συνδεθεί.',
+  'server.domain.noKey': 'Ο διακομιστής δεν έχει έγκυρο κλειδί τομέα. Δημιούργησέ το με τη γραμμή ρύθμισης της κάρτας «Τομέας».',
+  'server.domain.keyRefused': 'Το Fly.io απέρριψε το κλειδί τομέα. Δημιούργησέ το ξανά με τη γραμμή ρύθμισης της κάρτας «Τομέας».',
+  'server.domain.notOnFly': 'Αυτός ο διακομιστής δεν λειτουργεί στο Fly.io, οπότε δεν μπορεί να συνδεθεί τομέας από την εφαρμογή.',
+  'server.domain.already': 'Υπάρχει ήδη συνδεδεμένος τομέας. Για να συνδέσεις άλλον, αφαίρεσε πρώτα τον τρέχοντα.',
+  'server.domain.none': 'Δεν υπάρχει συνδεδεμένος τομέας.',
+  'server.domain.busy': 'Ο τομέας αλλάζει αυτή τη στιγμή. Περίμενε λίγο και μετά δοκίμασε ξανά.',
+  'server.domain.flyUnavailable': 'Το Fly.io δεν απάντησε, οπότε δεν άλλαξε τίποτα. Δοκίμασε ξανά σε λίγα λεπτά.',
+  'server.domain.flyRefused': 'Το Fly.io απέρριψε αυτό το όνομα, οπότε δεν άλλαξε τίποτα. Ίσως είναι ήδη συνδεδεμένο με άλλη εφαρμογή στο Fly.io.',
+  'server.domain.flyChanged': 'Το Fly.io απάντησε με τρόπο που αυτός ο διακομιστής δεν γνωρίζει, οπότε δεν άλλαξε τίποτα.',
+  'server.domain.failed': 'Δεν ήταν δυνατή η αποθήκευση του τομέα στον διακομιστή, οπότε δεν συνδέθηκε. Δοκίμασε ξανά αργότερα.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'Ένας τομέας συνδέθηκε με τον ιστότοπο - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'Στις {when} αυτός ο τομέας συνδέθηκε με τον ιστότοπο στην εφαρμογή. Ο ιστότοπος θα ανοίγει σε αυτόν μόλις είναι έτοιμο το πιστοποιητικό ασφαλείας του:',
+  'server.email.domain.removed.subject': 'Ο τομέας του ιστότοπου αφαιρέθηκε - Your Personal Diary',
+  'server.email.domain.removed.body': 'Στις {when} αυτός ο τομέας αφαιρέθηκε από τον ιστότοπο στην εφαρμογή. Ο ιστότοπος δεν ανοίγει πια σε αυτόν:',
+  'server.email.domain.notYou':
+    'Αν δεν το έκανες εσύ, άλλαξε αμέσως τον κωδικό πρόσβασής σου (Ρυθμίσεις > Λογαριασμός). Μετά έλεγξε τον τομέα στην εφαρμογή, στις Ρυθμίσεις κατόχου, στην κάρτα «Τομέας».',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Το μεγάλωμα του δίσκου δεν είναι διαθέσιμο σε αυτόν τον διακομιστή.',
   'server.disk.badBody': 'Δεν ήταν δυνατή η ανάγνωση του αιτήματος για τον δίσκο.',
@@ -639,7 +764,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'Ο δίσκος του διακομιστή σου μεγάλωσε - Your Personal Diary',
   'server.email.disk.done.body': 'Ο δίσκος του διακομιστή του ημερολογίου σου μεγάλωσε από {fromGb} GB σε {toGb} GB στις {when}. Πρώτα δημιουργήθηκε ένα αντίγραφο ασφαλείας (snapshot) του δίσκου, και ο διακομιστής χρησιμοποιεί ήδη τον νέο χώρο.',
   'server.email.disk.restart.subject': 'Ο δίσκος του διακομιστή σου μεγάλωσε - χρειάζεται επανεκκίνηση - Your Personal Diary',
-  'server.email.disk.restart.body': 'Ο δίσκος του διακομιστή του ημερολογίου σου μεγάλωσε από {fromGb} GB σε {toGb} GB στις {when}. Πρώτα δημιουργήθηκε ένα αντίγραφο ασφαλείας (snapshot) του δίσκου. Ο διακομιστής χρησιμοποιεί τον νέο χώρο μετά από επανεκκίνηση: στην εφαρμογή, άνοιξε Ρυθμίσεις > Διακομιστής και πάτησε «Επανεκκίνηση του διακομιστή τώρα».',
+  'server.email.disk.restart.body': 'Στις {when} ο δίσκος του διακομιστή του ημερολογίου σου μεγάλωσε από {fromGb} GB σε {toGb} GB. Πρώτα δημιουργήθηκε ένα αντίγραφο ασφαλείας (snapshot) του δίσκου. Ο διακομιστής χρησιμοποιεί τον νέο χώρο μετά από επανεκκίνηση: στην εφαρμογή, άνοιξε την κάρτα «Διακομιστής» και πάτησε «Επανεκκίνηση του διακομιστή τώρα».',
   'server.email.disk.failed.subject': 'Το μεγάλωμα του δίσκου του διακομιστή σου απέτυχε - Your Personal Diary',
   'server.email.disk.failed.body': 'Το μεγάλωμα του δίσκου του διακομιστή του ημερολογίου σου από {fromGb} GB σε {toGb} GB δεν πέτυχε στις {when}.',
   'server.email.disk.cost': 'Ο δίσκος έχει τώρα {sizeGb} GB και κοστίζει περίπου {cost} δολάρια ΗΠΑ τον μήνα.',

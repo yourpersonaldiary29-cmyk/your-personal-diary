@@ -140,9 +140,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'حسابك هو مالك الوصول عن بُعد والبريد الإلكتروني لإعادة تعيين كلمة المرور على هذا الحاسوب. يؤدي حذفه إلى إيقاف كليهما ومسح إعداداتهما (عنوان DuckDNS ورمزه المميز، والشهادة، وحساب الإرسال وكلمة مرور التطبيق)؛ ويصبح أقدم حساب متبقٍّ هو مالكهما ويمكنه إعدادهما من جديد.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'حسابك هو مالك خادم اليوميات. يؤدي حذفه إلى إيقاف رسائل إعادة تعيين كلمة المرور لجميع الحسابات ومسح إعدادات البريد (حساب الإرسال وكلمة مرور التطبيق). لن يصبح أي حساب آخر هو المالك، لذلك لن يتمكن أحد من فتح بطاقة «الخادم» أو إعداد أرشيف للخادم. إذا سجّلت من جديد فسيحصل حسابك الجديد على معرّف حساب جديد، ويجب تعيين DIARY_OWNER_ID عليه في الخادم مرة أخرى.',
+    'حسابك هو مالك خادم اليوميات. يؤدي حذفه إلى إيقاف رسائل إعادة تعيين كلمة المرور لجميع الحسابات ورسائل نموذج «اتصل بنا» في الموقع، ومسح إعدادات البريد (حساب الإرسال وكلمة مرور التطبيق) والعناوين التي اخترتها للموقع، فيعود الموقع إلى عرض عنوانه الأصلي. أما النطاق المربوط فيظل يعمل. لن يصبح أي حساب آخر هو المالك، لذلك لن يتمكن أحد من فتح صفحة «إعدادات المالك» أو إعداد أرشيف للخادم. إذا سجّلت من جديد فسيحصل حسابك الجديد على معرّف حساب جديد، ويجب تعيين DIARY_OWNER_ID عليه في الخادم مرة أخرى.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'التشخيص',
@@ -375,6 +379,14 @@ const messages: Record<string, string> = {
     'عندما ينسى أحدٌ كلمة مروره، ترسل إليه اليوميات عبر البريد الإلكتروني رابطًا ورمزًا لاختيار كلمة مرور جديدة. ولهذا تحتاج اليوميات إلى حساب بريد إلكتروني ترسل منه، مثل عنوان Gmail الذي أُنشئ خصيصًا لليوميات.',
   'settings.mail.ownerNote':
     'حسابك وحده يمكنه عرض هذه الإعدادات أو تغييرها. ولا ترى الحسابات الأخرى على هذا الحاسوب هذه البطاقة.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'يُبلَّغ عن كل تغيير هنا برسالة بريد إلكتروني إلى عنوان حسابك وإلى العنوان الأصلي للموقع. على هذا الخادم، لا يُرسَل البريد الإلكتروني إلا عبر Gmail، ومن العنوان الأصلي للموقع فقط: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'على هذا الخادم، لا يُرسَل البريد الإلكتروني إلا عبر Gmail. ويُبلَّغ عن كل تغيير هنا برسالة بريد إلكتروني إلى عنوان حسابك.',
   'settings.mail.setupOwnerNote':
     'الحساب الذي يحفظ هذه الإعدادات يصبح الحساب الوحيد على هذا الحاسوب الذي يمكنه عرضها أو تغييرها.',
   'settings.mail.switchLabel': 'إرسال رسائل إعادة تعيين كلمة المرور',
@@ -431,7 +443,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'إرسال رسالة تجريبية',
   'settings.mail.testHint': 'تُرسَل رسالة قصيرة إلى عنوانك: {email}.',
   'settings.mail.testNoEmail':
-    'لا يوجد لحسابك عنوان بريد إلكتروني بعد. لاستلام الرسالة التجريبية، يُرجى إضافة عنوان في بطاقة «الحساب».',
+    'لا يوجد لحسابك عنوان بريد إلكتروني بعد. لاستلام الرسالة التجريبية، يُرجى إضافة عنوان في الإعدادات > الحساب.',
   'settings.mail.testSent':
     'أُرسلت رسالة تجريبية إلى {email}. يُرجى التحقق من البريد الوارد (ومن مجلد الرسائل غير المرغوب فيها).',
   'settings.mail.testFailed': 'تعذّر إرسال الرسالة التجريبية. {message}',
@@ -574,7 +586,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'لا تُرسَل رسالة بريد إلكتروني عند نشر ملف أو إزالته: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»).',
   'settings.server.downloads.emailNoAddress':
-    'لا تُرسَل رسالة بريد إلكتروني عند نشر ملف أو إزالته: لا يوجد عنوان بريد إلكتروني في حسابك (بطاقة «الحساب»).',
+    'لا تُرسَل رسالة بريد إلكتروني عند نشر ملف أو إزالته: لا يوجد عنوان بريد إلكتروني في حسابك (الإعدادات > الحساب).',
   'settings.server.downloads.publishTitle': 'نشر إصدار جديد',
   'settings.server.downloads.publishIntro':
     'يمنح الخادم الملف اسمه العام ويتحقق من أنه فعلًا ملف تثبيت للنظام المختار قبل أن تعرضه صفحة التنزيلات.',
@@ -601,7 +613,7 @@ const messages: Record<string, string> = {
   'settings.server.email.sent': 'أُرسلت رسالة بريد إلكتروني بشأن ذلك إلى عنوان حسابك.',
   'settings.server.email.notConfigured':
     'لم تُرسَل رسالة بريد إلكتروني بشأن ذلك: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»).',
-  'settings.server.email.noAddress': 'لم تُرسَل رسالة بريد إلكتروني بشأن ذلك: لا يوجد عنوان بريد إلكتروني في حسابك (بطاقة «الحساب»).',
+  'settings.server.email.noAddress': 'لم تُرسَل رسالة بريد إلكتروني بشأن ذلك: لا يوجد عنوان بريد إلكتروني في حسابك (الإعدادات > الحساب).',
   'settings.server.email.failed': 'تعذّر إرسال رسالة البريد الإلكتروني بشأن ذلك.',
   'settings.server.diskSize.title': 'حجم القرص',
   'settings.server.diskSize.intro':
@@ -683,6 +695,303 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'هذا الإصدار أحدث من إصدار الخادم ({version}). لا أحد يملكه بعد.',
   'settings.server.update.tooOld': 'أقدم إصدار يمكن تحديده هنا هو {version}.',
   'settings.server.update.emailNotConfigured': 'لا تُرسَل رسالة بريد إلكتروني عند تغيير قاعدة: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»).',
-  'settings.server.update.emailNoAddress': 'لا تُرسَل رسالة بريد إلكتروني عند تغيير قاعدة: لا يوجد عنوان بريد إلكتروني في حسابك (بطاقة «الحساب»).',
+  'settings.server.update.emailNoAddress': 'لا تُرسَل رسالة بريد إلكتروني عند تغيير قاعدة: لا يوجد عنوان بريد إلكتروني في حسابك (الإعدادات > الحساب).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'ملفات صفحة التنزيلات موجودة الآن في بطاقة «الموقع».',
+  'settings.site.title': 'الموقع',
+  'settings.site.intro':
+    'موقع Your Personal Diary: عنوان البريد الإلكتروني المكتوب عليه، والمكان الذي تصل إليه رسائل نموذج «اتصل بنا» فيه، وملفات صفحة التنزيلات. أنت وحدك، بصفتك مالكه، ترى هذه البطاقة.',
+  'settings.site.refreshed': 'حُدِّثت بيانات الموقع.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'نموذج «اتصل بنا»',
+  'settings.site.contact.arrivesAt': 'تصل رسائل هذا النموذج إلى: {address}',
+  'settings.site.contact.isPublished': 'هذا هو العنوان المكتوب على الموقع.',
+  'settings.site.contact.isOwn': 'اخترت هذا العنوان في {date}.',
+  'settings.site.contact.none':
+    'لم يُحدَّد أي عنوان، لذلك لا يستطيع النموذج إيصال الرسائل: كل من يرسل رسالة يرى صفحة تقول إنها لم تُرسَل.',
+  'settings.site.contact.savedUnreadable':
+    'تعذّرت قراءة العنوان الذي اخترته على الخادم، لذلك تذهب رسائل هذا النموذج إلى العنوان المكتوب على الموقع. لاستخدام عنوانك مرة أخرى، غيّره هنا.',
+  'settings.site.contact.onlyFormNow':
+    'رسائل هذا النموذج فقط هي التي تذهب إلى هناك. لا يزال الموقع وسياسة الخصوصية وشروط الاستخدام تعرض العنوان المكتوب على الموقع: {published}',
+  'settings.site.contact.keepReading':
+    'من يكتب إلى ذلك العنوان مباشرةً - مثلًا لحذف حساب، أو بسؤال عن الخصوصية - تظل رسائله تصل إليه، لذا واصل قراءة صندوق البريد ذلك أيضًا.',
+  'settings.site.contact.sendingOff':
+    'لا يستطيع النموذج إرسال الرسائل الآن: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»). وإلى أن يُعَدّ، يرى كل من يرسل رسالة صفحة تقول إنها لم تُرسَل، ولا يمكن تغيير العنوان.',
+  'settings.site.contact.formOff':
+    'النموذج متوقف على هذا الخادم: كل من يرسل رسالة يرى صفحة تقول إنها لم تُرسَل، ولا يُرسَل أي شيء. ويُعاد تشغيله على الخادم نفسه (DIARY_CONTACT_FORM؛ راجع دليل التشغيل).',
+  'settings.site.contact.olderServer': 'يتطلب تغيير عنوان هذا النموذج إصدارًا أحدث من الخادم.',
+  'settings.site.contact.noAddress':
+    'لا يوجد عنوان بريد إلكتروني في حسابك (الإعدادات > الحساب)، لذلك لا تُرسَل رسالة البريد الإلكتروني عن أي تغيير إلا إلى العنوان الأصلي للموقع.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'تغيير عنوان النموذج',
+  'settings.site.contact.formTitle': 'عنوان جديد للنموذج',
+  'settings.site.contact.onlyFormNew':
+    'رسائل هذا النموذج فقط هي التي ستذهب إلى العنوان الجديد. سيواصل الموقع وسياسة الخصوصية وشروط الاستخدام عرض العنوان المكتوب على الموقع: {published}',
+  'settings.site.contact.newAddress': 'العنوان الجديد',
+  'settings.site.contact.newAddressHint':
+    'عنوان Gmail فقط (ينتهي بـ gmail.com). يُرسَل إليه رمز، ولا تبدأ الرسائل بالوصول إليه إلا بعد أن تكتب الرمز هنا.',
+  'settings.site.contact.duty':
+    'اختر صندوق بريد Gmail لا يقرؤه أحد غيرك، ولا تحوّل بريده إلى مزوّد آخر: فهذا ما تَعِد به سياسة الخصوصية من يكتبون. الرسائل التي وصلت من قبل تبقى حيث هي؛ أجب عنها من هناك.',
+  'settings.site.contact.repeat': 'العنوان الجديد مرة أخرى',
+  'settings.site.contact.mismatch': 'العنوانان غير متطابقين.',
+  'settings.site.contact.invalid': 'يُرجى إدخال عنوان بريد إلكتروني صالح، مثل name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'يتكوّن عنوان البريد الإلكتروني من أحرف إنجليزية وأرقام وبعض العلامات فقط. تحقّق من أن لوحة المفاتيح مضبوطة على الإنجليزية.',
+  'settings.site.contact.notGmail':
+    'يمكن استخدام عنوان Gmail فقط هنا: فسياسة الخصوصية تقول إن صندوق بريد الموقع هو صندوق بريد في Gmail. استخدام مزوّد آخر يتطلب أولًا تغيير سياسة الخصوصية، في إصدار جديد من الموقع.',
+  'settings.site.contact.sameAsNow': 'رسائل هذا النموذج تصل بالفعل إلى هذا العنوان.',
+  'settings.site.contact.noticeHint':
+    'بعد كل تغيير، تُرسَل رسالة بريد إلكتروني بشأنه إلى عنوان حسابك وإلى العنوان الأصلي للموقع.',
+  'settings.site.contact.sendCode': 'إرسال رمز إلى العنوان الجديد',
+  'settings.site.contact.cancelled': 'لم يُجرَ أي تغيير.',
+  'settings.site.contact.codeFailed': 'تعذّر إرسال الرمز، لذلك لم يتغيّر أي شيء. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'تأكيد العنوان الجديد',
+  'settings.site.contact.codeSent': 'أُرسل رمز إلى العنوان الجديد: {address}',
+  'settings.site.contact.codeUntil': 'اكتبه هنا قبل الساعة {time}. وإلى أن تفعل، تظل الرسائل تصل إلى العنوان أعلاه.',
+  'settings.site.contact.noMail':
+    'لم تصل رسالة بعد بضع دقائق؟ ابحث في مجلد الرسائل غير المرغوب فيها أيضًا. إذا كان العنوان خاطئًا، فاختر «إلغاء التغيير» وابدأ من جديد.',
+  'settings.site.contact.pendingNotYou':
+    'لم تطلب هذا التغيير؟ اختر «إلغاء التغيير» وغيّر كلمة المرور (الإعدادات > الحساب).',
+  'settings.site.contact.resend': 'إرسال الرمز مرة أخرى',
+  'settings.site.contact.resent': 'أُرسل الرمز نفسه مرة أخرى. وهو صالح حتى الساعة {time}.',
+  'settings.site.contact.cancelChange': 'إلغاء التغيير',
+  'settings.site.contact.changeCancelled': 'أُلغي التغيير. لا تزال الرسائل تصل إلى العنوان أعلاه.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
+  'settings.site.contact.changed': 'تم: تصل رسائل هذا النموذج الآن إلى: {address}',
+  'settings.site.contact.checkIt': 'للتأكد من أنه يعمل، أرسل إلى نفسك رسالة عبر نموذج «اتصل بنا» على الموقع.',
+  'settings.site.contact.publishedTyped':
+    'هذا هو العنوان المكتوب على الموقع، لذلك لم تكن هناك حاجة إلى رمز: تصل رسائل هذا النموذج إليه من جديد.',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'إعادة النموذج إلى عنوان الموقع',
+  'settings.site.contact.backTitle': 'إعادة النموذج إلى عنوان الموقع؟',
+  'settings.site.contact.backMessage': 'ستصل رسائل هذا النموذج من جديد إلى العنوان المكتوب على الموقع: {published}',
+  'settings.site.contact.backConfirm': 'العودة',
+  'settings.site.contact.backDone': 'تم: تصل رسائل هذا النموذج من جديد إلى العنوان المكتوب على الموقع: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'إعدادات خادم اليوميات وموقعه. أنت وحدك، بصفتك المالك، ترى هذه الصفحة.',
+  'settings.owner.loadFailed': 'تعذّرت قراءة بيانات خادم اليوميات.',
+  'settings.owner.notOwnerNow':
+    'لا يَعُدّ خادم اليوميات هذا الحساب مالكًا له الآن، لذلك لا يوجد ما يُعرض هنا. يُحدَّد المالك على الخادم نفسه (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'بطاقات «البريد الإلكتروني لإعادة تعيين كلمة المرور» و«الموقع» و«النطاق» و«الخادم» موجودة في صفحة «إعدادات المالك»، التي لا يراها أحد غيرك. وهي تأتي مباشرةً بعد «الإعدادات» في القائمة.',
+  'settings.ownerPointer.open': 'فتح إعدادات المالك',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'العنوان المكتوب على الموقع',
+  'settings.site.shown.now': 'يعرض الموقع هذا العنوان: {published}',
+  'settings.site.shown.isOriginal': 'هذا هو العنوان الأصلي للموقع.',
+  'settings.site.shown.where':
+    'وهو مكتوب في صفحات الموقع، وفي الصفحة التي تفيد بأن رسالة لم تُرسَل، وفي سياسة الخصوصية وشروط الاستخدام وصفحة الدعم وصفحة حذف الحساب، باللغات العشرين كلها.',
+  'settings.site.shown.storesKeep':
+    'تواصل صفحات التطبيق في Google Play وفي Microsoft Store عرض العنوان الأصلي إلى أن تغيّره هناك بنفسك: {original}',
+  'settings.site.shown.keepReading':
+    'واصل قراءة صندوق البريد الأصلي أيضًا: فمن كتبوا إليه من قبل قد يكتبون إليه مرة أخرى، وتُرسَل إليه رسالة بريد إلكتروني عن كل تغيير لهذه العناوين.',
+  'settings.site.shown.unreadable':
+    'تعذّرت قراءة العنوان الذي اخترته للموقع على الخادم، لذلك يعرض الموقع عنوانه الأصلي. لعرض عنوانك مرة أخرى، غيّره هنا.',
+  'settings.site.shown.unavailable':
+    'لا يمكن تغيير العنوان المكتوب على الموقع على هذا الخادم: فصفحاته لا تتضمن العنوان الأصلي (راجع دليل التشغيل).',
+  'settings.site.shown.sendingOff':
+    'يتطلب العنوان الجديد رمزًا عبر البريد الإلكتروني، وإرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»). أما «العودة إلى العنوان الأصلي» فلا يزال يعمل.',
+  'settings.site.shown.otherWaiting':
+    'هناك تغيير لعنوان نموذج «اتصل بنا» ينتظر رمزه. لتغيير العنوان المكتوب على الموقع، أكّد ذلك التغيير أو ألغِه أولًا.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'هناك تغيير للعنوان المكتوب على الموقع ينتظر رمزه. لتغيير عنوان هذا النموذج، أكّد ذلك التغيير أو ألغِه أولًا.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'هناك تغيير آخر مفتوح في هذه البطاقة. أكمِله أو ألغِه أولًا.',
+  'settings.site.shown.change': 'تغيير العنوان المكتوب على الموقع',
+  'settings.site.shown.formTitle': 'عنوان جديد للموقع',
+  'settings.site.shown.hint':
+    'عنوان Gmail فقط، لا يحتوي قبل العلامة «@» إلا على أحرف إنجليزية وأرقام ونقاط. يُرسَل إليه رمز، ولا يعرضه الموقع إلا بعد أن تكتب الرمز هنا.',
+  'settings.site.shown.formFollows': 'ستصل رسائل نموذج «اتصل بنا» أيضًا إلى العنوان الجديد.',
+  'settings.site.shown.formStays': 'تظل رسائل نموذج «اتصل بنا» تصل إلى العنوان الذي اخترته للنموذج: {address}',
+  'settings.site.shown.notGmailName':
+    'لا يحتوي عنوان Gmail قبل العلامة «@» إلا على أحرف إنجليزية وأرقام ونقاط، من دون نقطتين متتاليتين ومن دون نقطة في البداية أو النهاية.',
+  'settings.site.shown.sameAsNow': 'يعرض الموقع هذا العنوان بالفعل.',
+  'settings.site.shown.codeUntil': 'اكتبه هنا قبل الساعة {time}. وإلى أن تفعل، يظل الموقع يعرض العنوان أعلاه.',
+  'settings.site.shown.changeCancelled': 'أُلغي التغيير. يظل الموقع يعرض العنوان أعلاه.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'تم: يعرض الموقع الآن هذا العنوان: {address}',
+  'settings.site.shown.changedForm': 'وتصل رسائل نموذج «اتصل بنا» إليه أيضًا.',
+  'settings.site.shown.changedFormStays': 'لا تزال رسائل نموذج «اتصل بنا» تصل إلى العنوان الذي اخترته للنموذج: {address}',
+  'settings.site.shown.checkIt': 'لرؤية ذلك، افتح صفحة من الموقع مرة أخرى، مثل سياسة الخصوصية: العنوان الجديد مكتوب فيها.',
+  'settings.site.shown.originalTyped': 'هذا هو العنوان الأصلي للموقع، لذلك لم تكن هناك حاجة إلى رمز: يعرضه الموقع من جديد.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'العودة إلى العنوان الأصلي',
+  'settings.site.shown.backTitle': 'العودة إلى العنوان الأصلي؟',
+  'settings.site.shown.backMessage': 'سيعرض الموقع عنوانه الأصلي من جديد: {original}',
+  'settings.site.shown.backFormFollows': 'وستصل رسائل نموذج «اتصل بنا» إليه من جديد أيضًا.',
+  'settings.site.shown.backDone': 'تم: يعرض الموقع عنوانه الأصلي من جديد: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'النطاق',
+  'settings.domain.intro':
+    'عنوان خاص بك للموقع، مثل yourpersonaldiary.app. تواصل التطبيقات ورسائل البريد الإلكتروني استخدام عنوان الخادم: {host}',
+  'settings.domain.olderServer': 'يتطلب ربط نطاق إصدارًا أحدث من الخادم.',
+  'settings.domain.notOnFly': 'لا يعمل هذا الخادم على Fly.io، لذلك لا يمكن ربط نطاق من التطبيق.',
+  'settings.domain.key.missing': 'لا يوجد لدى الخادم مفتاح نطاق بعد. أنشئه بالسطر أدناه؛ وبعد ذلك تعرض هذه البطاقة الخطوة التالية تلقائيًا.',
+  'settings.domain.key.invalid': 'مفتاح النطاق الموجود على الخادم ليس مفتاح Fly.io صالحًا. أنشئه من جديد بالسطر أدناه.',
+  'settings.domain.key.refused': 'رفض Fly.io مفتاح النطاق: ربما أُلغي أو انتهت صلاحيته. أنشئه من جديد بالسطر أدناه.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'سطر إعداد مفتاح النطاق',
+  'settings.domain.key.copySetup': 'نسخ سطر مفتاح النطاق',
+  'settings.domain.key.hint':
+    'شغّله مرة واحدة في PowerShell على حاسوبك. بعد ذلك يُعاد تشغيل الخادم لمدة دقيقة تقريبًا، وتعرض هذه البطاقة الخطوة التالية تلقائيًا.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'ينشئ هذا السطر مفتاح Fly.io، ويقيّده، ويتحقق منه، ويخزّنه على الخادم. يستطيع المفتاح قراءة التطبيق وإضافة شهادات الأمان الخاصة به والتحقق منها وحذفها؛ ووفقًا للاختبارات على Fly.io، لا يستطيع تغيير أي شيء آخر. ومن يحصل عليه يستطيع حذف شهادات نطاقك (فيتوقف النطاق عن العمل إلى أن يُربط من جديد) أو إضافة شهادات لأسماء أخرى: الشهادات العشر الأولى في حسابك على Fly.io مجانية؛ وكل شهادة إضافية تكلّف 0.10 دولار أمريكي شهريًا، والشهادة الشاملة (wildcard) دولارًا أمريكيًا واحدًا شهريًا، بلا حد لعددها.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'مفتاح النطاق جاهز.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'ربط نطاق',
+  'settings.domain.before':
+    'اشترِ النطاق أولًا من Cloudflare (Domain Registration)، وتحقّق هناك من أن التجديد التلقائي مفعّل. ثم اكتب اسمه هنا.',
+  'settings.domain.name': 'اسم النطاق',
+  'settings.domain.nameHint': 'من دون https://\u200E ومن دون www، مثل yourpersonaldiary.app',
+  'settings.domain.www': 'مع www في البداية أيضًا',
+  'settings.domain.connect': 'ربط النطاق',
+  'settings.domain.error.empty': 'يُرجى كتابة اسم النطاق.',
+  'settings.domain.error.latinOnly': 'يتكوّن اسم النطاق من أحرف إنجليزية وأرقام ونقاط وشرطات فقط. تحقّق من أن لوحة المفاتيح مضبوطة على الإنجليزية.',
+  'settings.domain.error.bad': 'هذا ليس اسم نطاق صالحًا. قارنه بالاسم الذي اشتريته.',
+  'settings.domain.error.oneWord': 'يتكوّن اسم النطاق من جزأين على الأقل بينهما نقطة، مثل yourpersonaldiary.app',
+  'settings.domain.error.ip': 'يُرجى كتابة اسم النطاق، لا عنوان رقمي.',
+  'settings.domain.error.ours': 'هذا الاسم يخص الخادم بالفعل أو لا يمكن شراؤه. يُرجى كتابة النطاق الذي اشتريته.',
+  'settings.domain.error.wildcard': 'لا يمكن ربط اسم يحتوي على * هنا. يُرجى كتابة النطاق نفسه.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'يُستخدم اسم النطاق فقط: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'أصبح Fly.io يعرف نطاقك الآن. الخطوة التالية: أضِف السجلات أدناه في Cloudflare.',
+  'settings.domain.wwwFailed': 'لم يقبل Fly.io الاسم مع www بعد. للمحاولة مرة أخرى، اختر «التحقق الآن» بعد بضع دقائق.',
+  'settings.domain.step1Title': 'الخطوة 1: إضافة هذه السجلات في Cloudflare',
+  'settings.domain.step1Intro':
+    'في Cloudflare، افتح نطاقك، ثم DNS، ثم Records. لكل سجل أدناه، اختر «Add record»، واملأ كل حقل كما هو معروض هنا - ويجب أن تكون Proxy status هي DNS only - ثم اختر Save. لكل قيمة زر نسخ خاص بها.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'لم يُقدّم Fly.io السجلات بعد. تسأل البطاقة مرة أخرى تلقائيًا وتعرضها هنا.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'السجل {n} من {count}',
+  'settings.domain.record.type': 'النوع (Type)',
+  'settings.domain.record.name': 'الاسم (Name)',
+  'settings.domain.record.apex': 'العلامة @ تعني النطاق نفسه: اكتب @ كما هي.',
+  'settings.domain.record.ipv4': 'عنوان IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'عنوان IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'الهدف (Target)',
+  'settings.domain.record.copyName': 'نسخ اسم السجل {n}',
+  'settings.domain.record.copyValue': 'نسخ قيمة السجل {n}',
+  'settings.domain.record.proxy': 'حالة الوكيل (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'تحقّق في كل سجل من أن Proxy status هي DNS only، لا Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'نسخ السجلات كملف منطقة (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'الخطوة 2: انتظار شهادة الأمان',
+  'settings.domain.step2Intro':
+    'بعد حفظ السجلات، اختر «التحقق الآن». يستغرق الحصول على الشهادات عادةً بضع دقائق؛ وما دامت هذه البطاقة مفتوحة، فإنها تتابعها تلقائيًا وتُعلن كل تغيير.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'في انتظار السجلات. بعد حفظها، اختر «التحقق الآن».',
+  'settings.domain.state.proxied':
+    'لا يشير الاسم إلى الخادم بعد. في Cloudflare، اضبط Proxy status لكل سجل من سجلات هذا الاسم على DNS only، لا Proxied، وقارن قيمته بالقيمة المعروضة هنا.',
+  'settings.domain.state.wrongAddress': 'يشير الاسم إلى عنوان آخر. قارن كل سجل من سجلات هذا الاسم بالقيم المعروضة هنا.',
+  'settings.domain.state.missingAaaa': 'سجل AAAA مفقود. يحتاج إليه Fly.io ليتأكد من أن النطاق ملكك.',
+  'settings.domain.state.issuing': 'السجلات صحيحة. يحصل Fly.io الآن على شهادة الأمان، عادةً في غضون بضع دقائق.',
+  'settings.domain.state.ready': 'جاهز: الاسم يعمل مع HTTPS.',
+  'settings.domain.state.rateLimited': 'طلبت Let’s Encrypt، التي تُصدر الشهادة، الانتظار حتى {time}. لا حاجة إلى فعل أي شيء: سيحاول Fly.io مرة أخرى تلقائيًا.',
+  'settings.domain.state.stalled':
+    'يستغرق هذا وقتًا أطول من المعتاد. تحقّق من السجلات في Cloudflare، ومن أن Proxy status لها هي DNS only؛ وإذا ظل غير جاهز غدًا، فراجع دليل التشغيل.',
+  'settings.domain.state.caa': 'يوجد في Cloudflare سجل CAA لا يسمح لـ Let’s Encrypt. احذف ذلك السجل، أو أضِف إليه letsencrypt.org.',
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'يُبلغ Fly.io عن مشكلة في هذا الاسم. وفيما يلي كلماته هو، بالإنجليزية.',
+  'settings.domain.state.notApex':
+    'هذا الاسم جزء من نطاق أكبر، لذلك ستحتاج سجلاته إلى اسم غير @. هذه البطاقة تربط النطاقات الكاملة فقط: أزِله واكتب النطاق الذي اشتريته.',
+  'settings.domain.state.notAtFly': 'لا يعرف Fly.io هذا الاسم. لإضافته من جديد، اختر «التحقق الآن».',
+  'settings.domain.checkedAt': 'آخر تحقق: {time}.',
+  'settings.domain.checkNow': 'التحقق الآن',
+  // Announced (politely)
+  'settings.domain.checkWait': 'يمكن سؤال Fly.io عن هذا النطاق مرة أخرى ابتداءً من {time}.',
+  'settings.domain.noChange': 'تم التحقق: لم يتغيّر أي شيء.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'نطاقك يعمل: {address}',
+  'settings.domain.copyAddress': 'نسخ العنوان',
+  'settings.domain.reached': 'وصلت زيارة عبر نطاقك إلى الخادم في {time}.',
+  'settings.domain.rootNote': 'يفتح هذا العنوان الموقع. وتواصل التطبيقات ورسائل البريد الإلكتروني استخدام عنوان الخادم.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'إزالة النطاق',
+  'settings.domain.removeTitle': 'إزالة النطاق؟',
+  'settings.domain.removeMessage': 'سيتوقف الخادم عن الاستجابة على هذا النطاق، وستُحذف شهاداته على Fly.io: {domain}',
+  'settings.domain.removeNote':
+    'يبقى النطاق ملكك في Cloudflare. وربط الاسم نفسه أكثر من خمس مرات في أسبوع واحد قد يؤخر شهادته أيامًا.',
+  'settings.domain.removeConfirm': 'إزالة',
+  'settings.domain.removed':
+    'تم: أُزيل النطاق. احذف الآن سجلاته في Cloudflare (DNS > Records)، حتى لا يؤدي الاسم لاحقًا إلى عنوان لم يعد للخادم.',
+  'settings.domain.removedFlyKept':
+    'تم: لم يعد الخادم يستجيب على النطاق. تعذّر الوصول إلى Fly.io لحذف شهاداته؛ وهي لا تكلّف شيئًا، ويمكن حذفها لاحقًا من لوحة تحكم Fly.io. احذف الآن سجلات النطاق في Cloudflare (DNS > Records)، حتى لا يؤدي الاسم لاحقًا إلى عنوان لم يعد للخادم.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'لا يستجيب الخادم الآن؛ وتواصل البطاقة السؤال.',
+  'settings.domain.flyUnavailable': 'لم يستجب Fly.io، لذلك قد تكون الحالة أدناه قديمة. وتواصل البطاقة السؤال.',
+  'settings.domain.flyChanged':
+    'أجاب Fly.io بطريقة لا يعرفها هذا الخادم، لذلك لا تستطيع البطاقة إضافة الشهادات أو حذفها الآن. والنطاق الذي يعمل يظل يعمل (راجع دليل التشغيل).',
 };
 export default messages;

@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'The link and the code are valid for 30 minutes and can be used once. If the e-mail does not arrive within a few minutes, check the spam folder.',
   'auth.forgot.notAvailable':
-    'Password reset by e-mail is not set up on this diary yet. The account that owns this computer can set it up in Settings, in the "E-mail for password reset" card.',
+    'Password reset by e-mail is not set up on this diary yet. Its owner can set it up in the "E-mail for password reset" card.',
   'auth.forgot.haveCode': 'Enter the code from the e-mail',
   'auth.forgot.backToLogin': 'Back to log in',
   'auth.reset.title': 'Reset password',

@@ -139,9 +139,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'आपका खाता इस कंप्यूटर पर रिमोट एक्सेस और पासवर्ड रीसेट के लिए ई-मेल का मालिक है। इसे हटाने पर दोनों बंद हो जाते हैं और उनकी सेटिंग्स (DuckDNS पता और टोकन, प्रमाणपत्र, भेजने वाला खाता और ऐप पासवर्ड) मिटा दी जाती हैं; बचे हुए खातों में सबसे पुराना खाता उनका मालिक बन जाता है और उन्हें फिर से सेट कर सकता है।',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'आपका खाता डायरी सर्वर का मालिक है। इसे हटाने पर सभी खातों के लिए पासवर्ड रीसेट ई-मेल बंद हो जाते हैं और ई-मेल की सेटिंग्स (भेजने वाला खाता और ऐप पासवर्ड) मिटा दी जाती हैं। कोई दूसरा खाता मालिक नहीं बनता, इसलिए कोई भी "सर्वर" कार्ड नहीं खोल पाएगा और न ही सर्वर आर्काइव तैयार कर पाएगा। अगर आप फिर से साइन अप करते हैं, तो नए खाते को नई खाता आईडी मिलती है, और सर्वर पर DIARY_OWNER_ID को फिर से उस आईडी पर सेट करना होगा।',
+    'आपका खाता डायरी सर्वर का मालिक है। इसे हटाने पर सभी खातों के लिए पासवर्ड रीसेट ई-मेल और वेबसाइट के "संपर्क करें" फ़ॉर्म के संदेश बंद हो जाते हैं, और ई-मेल की सेटिंग्स (भेजने वाला खाता और ऐप पासवर्ड) और वेबसाइट के लिए आपके चुने हुए पते मिटा दिए जाते हैं, जिसके बाद वेबसाइट फिर से अपना मूल पता दिखाती है। जुड़ा हुआ डोमेन काम करता रहता है। कोई दूसरा खाता मालिक नहीं बनता, इसलिए कोई भी "मालिक की सेटिंग्स" पेज नहीं खोल पाएगा और न ही सर्वर आर्काइव तैयार कर पाएगा। अगर आप फिर से साइन अप करते हैं, तो आपके नए खाते को नई खाता आईडी मिलती है, और सर्वर पर DIARY_OWNER_ID को फिर से उस आईडी पर सेट करना होगा।',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'निदान',
@@ -370,6 +374,14 @@ const messages: Record<string, string> = {
     'जब कोई अपना पासवर्ड भूल जाता है, तो डायरी उसे नया पासवर्ड चुनने के लिए ई-मेल पर एक लिंक और एक कोड भेजती है। इसके लिए डायरी को भेजने के लिए एक ई-मेल खाते की ज़रूरत होती है - जैसे वह Gmail पता जो आपने डायरी के लिए बनाया है।',
   'settings.mail.ownerNote':
     'इन सेटिंग्स को केवल आपका खाता देख या बदल सकता है। इस कंप्यूटर के दूसरे खातों को यह कार्ड नहीं दिखता।',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'यहाँ किए गए हर बदलाव की सूचना ई-मेल से आपके खाते के पते पर और वेबसाइट के मूल पते पर दी जाती है। इस सर्वर पर ई-मेल सिर्फ़ Gmail से भेजा जाता है, और सिर्फ़ वेबसाइट के मूल पते से: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'इस सर्वर पर ई-मेल सिर्फ़ Gmail से भेजा जाता है। यहाँ किए गए हर बदलाव की सूचना ई-मेल से आपके खाते के पते पर दी जाती है।',
   'settings.mail.setupOwnerNote':
     'जो खाता ये सेटिंग्स सहेजेगा, वही इस कंप्यूटर पर इन्हें देखने या बदलने वाला एकमात्र खाता होगा।',
   'settings.mail.switchLabel': 'पासवर्ड रीसेट ई-मेल भेजें',
@@ -428,7 +440,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'टेस्ट ई-मेल भेजें',
   'settings.mail.testHint': 'आपके अपने पते पर एक छोटा ई-मेल भेजता है: {email}.',
   'settings.mail.testNoEmail':
-    'आपके खाते में अभी कोई ई-मेल पता नहीं है। टेस्ट ई-मेल पाने के लिए "खाता" कार्ड में पता जोड़ें।',
+    'आपके खाते में अभी कोई ई-मेल पता नहीं है। टेस्ट ई-मेल पाने के लिए सेटिंग्स > खाता में पता जोड़ें।',
   'settings.mail.testSent': '{email} पर टेस्ट ई-मेल भेज दिया गया है। इनबॉक्स (और स्पैम फ़ोल्डर) देखें।',
   'settings.mail.testFailed': 'टेस्ट ई-मेल नहीं भेजा जा सका। {message}',
   'settings.mail.instructionsTitle': 'Gmail ऐप पासवर्ड कैसे पाएँ',
@@ -573,7 +585,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'फ़ाइल प्रकाशित करने या हटाने पर कोई ई-मेल नहीं भेजा जाता: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)।',
   'settings.server.downloads.emailNoAddress':
-    'फ़ाइल प्रकाशित करने या हटाने पर कोई ई-मेल नहीं भेजा जाता: आपके खाते में कोई ई-मेल पता नहीं है ("खाता" कार्ड)।',
+    'फ़ाइल प्रकाशित करने या हटाने पर कोई ई-मेल नहीं भेजा जाता: आपके खाते में कोई ई-मेल पता नहीं है (सेटिंग्स > खाता)।',
   'settings.server.downloads.publishTitle': 'नया संस्करण प्रकाशित करें',
   'settings.server.downloads.publishIntro':
     '"डाउनलोड" पेज पर फ़ाइल देने से पहले सर्वर फ़ाइल को उसका सार्वजनिक नाम देता है और जाँचता है कि वह सचमुच चुने गए सिस्टम की इंस्टॉलेशन फ़ाइल है।',
@@ -598,7 +610,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'साथ ही पेज से हटाए गए: {versions}।',
   'settings.server.email.sent': 'इसके बारे में आपके खाते के पते पर एक ई-मेल भेजा गया।',
   'settings.server.email.notConfigured': 'इसके बारे में कोई ई-मेल नहीं भेजा गया: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)।',
-  'settings.server.email.noAddress': 'इसके बारे में कोई ई-मेल नहीं भेजा गया: आपके खाते में कोई ई-मेल पता नहीं है ("खाता" कार्ड)।',
+  'settings.server.email.noAddress': 'इसके बारे में कोई ई-मेल नहीं भेजा गया: आपके खाते में कोई ई-मेल पता नहीं है (सेटिंग्स > खाता)।',
   'settings.server.email.failed': 'इसके बारे में ई-मेल भेजा नहीं जा सका।',
   'settings.server.diskSize.title': 'डिस्क का आकार',
   'settings.server.diskSize.intro':
@@ -679,6 +691,303 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'यह संस्करण सर्वर के अपने संस्करण ({version}) से नया है। यह अभी किसी के पास नहीं है।',
   'settings.server.update.tooOld': 'यहाँ तय किया जा सकने वाला सबसे पुराना संस्करण {version} है।',
   'settings.server.update.emailNotConfigured': 'नियम बदलने पर कोई ई-मेल नहीं भेजा जाता: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)।',
-  'settings.server.update.emailNoAddress': 'नियम बदलने पर कोई ई-मेल नहीं भेजा जाता: आपके खाते में कोई ई-मेल पता नहीं है ("खाता" कार्ड)।',
+  'settings.server.update.emailNoAddress': 'नियम बदलने पर कोई ई-मेल नहीं भेजा जाता: आपके खाते में कोई ई-मेल पता नहीं है (सेटिंग्स > खाता)।',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': '"डाउनलोड" पेज की फ़ाइलें अब "वेबसाइट" कार्ड में हैं।',
+  'settings.site.title': 'वेबसाइट',
+  'settings.site.intro':
+    'Your Personal Diary की वेबसाइट: इस पर लिखा ई-मेल पता, इसके "संपर्क करें" फ़ॉर्म के संदेश कहाँ पहुँचते हैं, और इसके "डाउनलोड" पेज की फ़ाइलें। यह कार्ड सिर्फ़ आपको, वेबसाइट के मालिक को, दिखता है।',
+  'settings.site.refreshed': 'वेबसाइट की जानकारी अपडेट हो गई।',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': '"संपर्क करें" फ़ॉर्म',
+  'settings.site.contact.arrivesAt': 'इस फ़ॉर्म के संदेश इस पते पर पहुँचते हैं: {address}',
+  'settings.site.contact.isPublished': 'यह वही पता है जो वेबसाइट पर लिखा है।',
+  'settings.site.contact.isOwn': 'आपने यह पता {date} को चुना।',
+  'settings.site.contact.none':
+    'कोई पता सेट नहीं है, इसलिए फ़ॉर्म संदेश नहीं पहुँचा सकता: संदेश भेजने वाले हर व्यक्ति को एक पेज दिखता है जिसमें लिखा होता है कि संदेश नहीं भेजा गया।',
+  'settings.site.contact.savedUnreadable':
+    'आपका चुना हुआ पता सर्वर पर पढ़ा नहीं जा सका, इसलिए इस फ़ॉर्म के संदेश वेबसाइट पर लिखे पते पर जाते हैं। अपना पता फिर से इस्तेमाल करने के लिए, उसे यहाँ बदलें।',
+  'settings.site.contact.onlyFormNow':
+    'वहाँ सिर्फ़ इस फ़ॉर्म के संदेश जाते हैं। वेबसाइट, गोपनीयता नीति और उपयोग की शर्तें अब भी वेबसाइट पर लिखा पता दिखाती हैं: {published}',
+  'settings.site.contact.keepReading':
+    'जो लोग सीधे उस पते पर लिखते हैं - उदाहरण के लिए कोई खाता हटाने के लिए, या गोपनीयता से जुड़े किसी सवाल के साथ - उनके संदेश अब भी वहीं पहुँचते हैं, इसलिए वह मेलबॉक्स भी पढ़ते रहें।',
+  'settings.site.contact.sendingOff':
+    'फ़ॉर्म अभी संदेश नहीं भेज सकता: ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)। जब तक यह सेट नहीं होता, संदेश भेजने वाले हर व्यक्ति को एक पेज दिखता है जिसमें लिखा होता है कि संदेश नहीं भेजा गया, और पता बदला नहीं जा सकता।',
+  'settings.site.contact.formOff':
+    'इस सर्वर पर फ़ॉर्म बंद है: संदेश भेजने वाले हर व्यक्ति को एक पेज दिखता है जिसमें लिखा होता है कि संदेश नहीं भेजा गया, और कुछ भी नहीं भेजा जाता। इसे सर्वर पर ही फिर से चालू किया जाता है (DIARY_CONTACT_FORM; रनबुक देखें)।',
+  'settings.site.contact.olderServer': 'इस फ़ॉर्म का पता बदलने के लिए सर्वर का नया संस्करण चाहिए।',
+  'settings.site.contact.noAddress':
+    'आपके खाते में कोई ई-मेल पता नहीं है (सेटिंग्स > खाता), इसलिए बदलाव के बारे में ई-मेल सिर्फ़ वेबसाइट के मूल पते पर जाता है।',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'फ़ॉर्म का पता बदलें',
+  'settings.site.contact.formTitle': 'फ़ॉर्म के लिए नया पता',
+  'settings.site.contact.onlyFormNew':
+    'नए पते पर सिर्फ़ इस फ़ॉर्म के संदेश जाएँगे। वेबसाइट, गोपनीयता नीति और उपयोग की शर्तें वेबसाइट पर लिखा पता ही दिखाती रहेंगी: {published}',
+  'settings.site.contact.newAddress': 'नया पता',
+  'settings.site.contact.newAddressHint':
+    'सिर्फ़ Gmail पता (जिसके अंत में @gmail.com हो)। उस पर एक कोड भेजा जाता है, और संदेश वहाँ तभी पहुँचने लगते हैं जब आप वह कोड यहाँ लिख देते हैं।',
+  'settings.site.contact.duty':
+    'ऐसा Gmail मेलबॉक्स चुनें जिसे सिर्फ़ आप पढ़ते हों, और उसके ई-मेल किसी दूसरी ई-मेल सेवा पर फ़ॉरवर्ड न करें: गोपनीयता नीति लिखने वालों से यही वादा करती है। जो संदेश पहले ही आ चुके हैं, वे जहाँ हैं वहीं रहते हैं; उनका जवाब वहीं से दें।',
+  'settings.site.contact.repeat': 'नया पता दोबारा',
+  'settings.site.contact.mismatch': 'दोनों पते एक जैसे नहीं हैं।',
+  'settings.site.contact.invalid': 'मान्य ई-मेल पता दर्ज करें, उदाहरण के लिए name@gmail.com।',
+  'settings.site.contact.latinOnly':
+    'ई-मेल पते में सिर्फ़ अंग्रेज़ी अक्षर, अंक और कुछ चिह्न होते हैं। जाँचें कि कीबोर्ड अंग्रेज़ी पर सेट है।',
+  'settings.site.contact.notGmail':
+    'यहाँ सिर्फ़ Gmail पता इस्तेमाल किया जा सकता है: गोपनीयता नीति में लिखा है कि वेबसाइट का मेलबॉक्स एक Gmail मेलबॉक्स है। किसी दूसरी ई-मेल सेवा के लिए पहले गोपनीयता नीति बदलनी होगी, वेबसाइट के नए संस्करण में।',
+  'settings.site.contact.sameAsNow': 'इस फ़ॉर्म के संदेश पहले से इसी पते पर पहुँचते हैं।',
+  'settings.site.contact.noticeHint':
+    'हर बदलाव के बाद, उसके बारे में एक ई-मेल आपके खाते के पते पर और वेबसाइट के मूल पते पर जाता है।',
+  'settings.site.contact.sendCode': 'नए पते पर कोड भेजें',
+  'settings.site.contact.cancelled': 'कोई बदलाव नहीं किया गया।',
+  'settings.site.contact.codeFailed': 'कोड भेजा नहीं जा सका, इसलिए कुछ नहीं बदला। {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'नए पते की पुष्टि करें',
+  'settings.site.contact.codeSent': 'नए पते पर एक कोड भेजा गया: {address}',
+  'settings.site.contact.codeUntil': 'इसे {time} तक यहाँ लिखें। जब तक आप ऐसा नहीं करते, संदेश ऊपर वाले पते पर ही पहुँचते रहेंगे।',
+  'settings.site.contact.noMail':
+    'कुछ मिनट बाद भी ई-मेल नहीं आया? स्पैम फ़ोल्डर भी देखें। अगर पता गलत है, तो "बदलाव रद्द करें" चुनें और फिर से शुरू करें।',
+  'settings.site.contact.pendingNotYou':
+    'यह बदलाव आपने नहीं माँगा? "बदलाव रद्द करें" चुनें और अपना पासवर्ड बदलें (सेटिंग्स > खाता)।',
+  'settings.site.contact.resend': 'कोड फिर से भेजें',
+  'settings.site.contact.resent': 'वही कोड फिर से भेजा गया। यह {time} तक काम करेगा।',
+  'settings.site.contact.cancelChange': 'बदलाव रद्द करें',
+  'settings.site.contact.changeCancelled': 'बदलाव रद्द कर दिया गया। संदेश अब भी ऊपर वाले पते पर पहुँचते हैं।',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
+  'settings.site.contact.changed': 'हो गया: इस फ़ॉर्म के संदेश अब इस पते पर पहुँचते हैं: {address}',
+  'settings.site.contact.checkIt': 'यह देखने के लिए कि यह काम करता है, वेबसाइट के "संपर्क करें" फ़ॉर्म से खुद को एक संदेश भेजें।',
+  'settings.site.contact.publishedTyped':
+    'यह वही पता है जो वेबसाइट पर लिखा है, इसलिए किसी कोड की ज़रूरत नहीं पड़ी: इस फ़ॉर्म के संदेश फिर से वहीं पहुँचते हैं।',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'फ़ॉर्म को फिर से वेबसाइट के पते पर सेट करें',
+  'settings.site.contact.backTitle': 'फ़ॉर्म को फिर से वेबसाइट के पते पर सेट करें?',
+  'settings.site.contact.backMessage': 'इस फ़ॉर्म के संदेश फिर से वेबसाइट पर लिखे पते पर पहुँचेंगे: {published}',
+  'settings.site.contact.backConfirm': 'लौटें',
+  'settings.site.contact.backDone': 'हो गया: इस फ़ॉर्म के संदेश फिर से वेबसाइट पर लिखे पते पर पहुँचते हैं: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'डायरी सर्वर और उसकी वेबसाइट की सेटिंग्स। यह पेज सिर्फ़ आपको, मालिक को, दिखता है।',
+  'settings.owner.loadFailed': 'डायरी सर्वर की जानकारी पढ़ी नहीं जा सकी।',
+  'settings.owner.notOwnerNow':
+    'डायरी सर्वर अभी इस खाते को अपना मालिक नहीं मानता, इसलिए यहाँ दिखाने के लिए कुछ नहीं है। मालिक सर्वर पर ही सेट किया जाता है (DIARY_OWNER_ID)।',
+  'settings.ownerPointer.text':
+    '"पासवर्ड रीसेट के लिए ई-मेल", "वेबसाइट", "डोमेन" और "सर्वर" कार्ड "मालिक की सेटिंग्स" पेज पर हैं, जो सिर्फ़ आपको दिखता है। मेनू में यह "सेटिंग्स" के ठीक बाद है।',
+  'settings.ownerPointer.open': 'मालिक की सेटिंग्स खोलें',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'वेबसाइट पर लिखा पता',
+  'settings.site.shown.now': 'वेबसाइट यह पता दिखाती है: {published}',
+  'settings.site.shown.isOriginal': 'यह वेबसाइट का मूल पता है।',
+  'settings.site.shown.where':
+    'यह वेबसाइट के पेजों पर, उस पेज पर जो बताता है कि संदेश नहीं भेजा गया, और गोपनीयता नीति, उपयोग की शर्तों, सहायता पेज और खाता हटाने वाले पेज पर, सभी 20 भाषाओं में लिखा है।',
+  'settings.site.shown.storesKeep':
+    'Google Play और Microsoft Store में ऐप के पेज तब तक मूल पता दिखाते रहेंगे, जब तक आप उसे वहाँ खुद नहीं बदलते: {original}',
+  'settings.site.shown.keepReading':
+    'मूल मेलबॉक्स भी पढ़ते रहें: जिन लोगों ने पहले उस पर लिखा है, वे फिर से लिख सकते हैं, और इन पतों के हर बदलाव के बारे में एक ई-मेल वहाँ जाता है।',
+  'settings.site.shown.unreadable':
+    'वेबसाइट के लिए आपका चुना हुआ पता सर्वर पर पढ़ा नहीं जा सका, इसलिए वेबसाइट अपना मूल पता दिखाती है। अपना पता फिर से दिखाने के लिए, उसे यहाँ बदलें।',
+  'settings.site.shown.unavailable':
+    'इस सर्वर पर वेबसाइट पर लिखा पता नहीं बदला जा सकता: इसके पेजों में मूल पता नहीं है (रनबुक देखें)।',
+  'settings.site.shown.sendingOff':
+    'नए पते के लिए ई-मेल से भेजा गया कोड चाहिए, और ई-मेल भेजना सेट नहीं है ("पासवर्ड रीसेट के लिए ई-मेल" कार्ड)। "मूल पते पर लौटें" अब भी काम करता है।',
+  'settings.site.shown.otherWaiting':
+    '"संपर्क करें" फ़ॉर्म के पते का एक बदलाव अपने कोड का इंतज़ार कर रहा है। वेबसाइट पर लिखा पता बदलने के लिए, पहले उस बदलाव की पुष्टि करें या उसे रद्द करें।',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'वेबसाइट पर लिखे पते का एक बदलाव अपने कोड का इंतज़ार कर रहा है। इस फ़ॉर्म का पता बदलने के लिए, पहले उस बदलाव की पुष्टि करें या उसे रद्द करें।',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'इस कार्ड में एक दूसरा बदलाव खुला है। पहले उसे पूरा करें या रद्द करें।',
+  'settings.site.shown.change': 'वेबसाइट पर लिखा पता बदलें',
+  'settings.site.shown.formTitle': 'वेबसाइट के लिए नया पता',
+  'settings.site.shown.hint':
+    'सिर्फ़ Gmail पता, जिसमें "@" से पहले सिर्फ़ अंग्रेज़ी अक्षर, अंक और बिंदु हों। उस पर एक कोड भेजा जाता है, और वेबसाइट उसे तभी दिखाती है जब आप वह कोड यहाँ लिख देते हैं।',
+  'settings.site.shown.formFollows': '"संपर्क करें" फ़ॉर्म के संदेश भी नए पते पर पहुँचेंगे।',
+  'settings.site.shown.formStays': '"संपर्क करें" फ़ॉर्म के संदेश उसी पते पर पहुँचते रहेंगे जो आपने फ़ॉर्म के लिए चुना है: {address}',
+  'settings.site.shown.notGmailName':
+    '"@" से पहले, Gmail पते में सिर्फ़ अंग्रेज़ी अक्षर, अंक और बिंदु होते हैं, लगातार दो बिंदु नहीं होते, और शुरुआत या अंत में बिंदु नहीं होता।',
+  'settings.site.shown.sameAsNow': 'वेबसाइट पहले से यही पता दिखाती है।',
+  'settings.site.shown.codeUntil': 'इसे {time} तक यहाँ लिखें। जब तक आप ऐसा नहीं करते, वेबसाइट ऊपर वाला पता ही दिखाती रहेगी।',
+  'settings.site.shown.changeCancelled': 'बदलाव रद्द कर दिया गया। वेबसाइट ऊपर वाला पता ही दिखाती रहती है।',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'हो गया: वेबसाइट अब यह पता दिखाती है: {address}',
+  'settings.site.shown.changedForm': '"संपर्क करें" फ़ॉर्म के संदेश भी वहीं पहुँचते हैं।',
+  'settings.site.shown.changedFormStays': '"संपर्क करें" फ़ॉर्म के संदेश अब भी उसी पते पर पहुँचते हैं जो आपने फ़ॉर्म के लिए चुना है: {address}',
+  'settings.site.shown.checkIt': 'इसे देखने के लिए, वेबसाइट का कोई पेज फिर से खोलें, जैसे गोपनीयता नीति: वहाँ नया पता लिखा है।',
+  'settings.site.shown.originalTyped': 'यह वेबसाइट का मूल पता है, इसलिए किसी कोड की ज़रूरत नहीं पड़ी: वेबसाइट इसे फिर से दिखाती है।',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'मूल पते पर लौटें',
+  'settings.site.shown.backTitle': 'मूल पते पर लौटें?',
+  'settings.site.shown.backMessage': 'वेबसाइट फिर से अपना मूल पता दिखाएगी: {original}',
+  'settings.site.shown.backFormFollows': '"संपर्क करें" फ़ॉर्म के संदेश भी फिर से वहीं पहुँचेंगे।',
+  'settings.site.shown.backDone': 'हो गया: वेबसाइट फिर से अपना मूल पता दिखाती है: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'डोमेन',
+  'settings.domain.intro':
+    'वेबसाइट के लिए आपका अपना पता, जैसे yourpersonaldiary.app। ऐप और ई-मेल सर्वर के पते का ही इस्तेमाल करते रहेंगे: {host}',
+  'settings.domain.olderServer': 'डोमेन जोड़ने के लिए सर्वर का नया संस्करण चाहिए।',
+  'settings.domain.notOnFly': 'यह सर्वर Fly.io पर नहीं चलता, इसलिए ऐप से डोमेन नहीं जोड़ा जा सकता।',
+  'settings.domain.key.missing': 'सर्वर के पास अभी कोई डोमेन कुंजी नहीं है। इसे नीचे दी गई कमांड से बनाएँ; इसके बाद यह कार्ड अगला चरण अपने आप दिखाएगा।',
+  'settings.domain.key.invalid': 'सर्वर पर सहेजी गई डोमेन कुंजी मान्य Fly.io कुंजी नहीं है। इसे नीचे दी गई कमांड से फिर से बनाएँ।',
+  'settings.domain.key.refused': 'Fly.io ने डोमेन कुंजी को अस्वीकार कर दिया: हो सकता है उसे रद्द कर दिया गया हो या उसकी अवधि ख़त्म हो गई हो। इसे नीचे दी गई कमांड से फिर से बनाएँ।',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'डोमेन कुंजी के लिए सेट-अप कमांड',
+  'settings.domain.key.copySetup': 'डोमेन कुंजी की कमांड कॉपी करें',
+  'settings.domain.key.hint':
+    'इसे अपने कंप्यूटर पर PowerShell में एक बार चलाएँ। इसके बाद सर्वर लगभग एक मिनट के लिए रीस्टार्ट होता है, और यह कार्ड अगला चरण अपने आप दिखाता है।',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'यह कमांड एक Fly.io कुंजी बनाती है, उसे सीमित करती है, जाँचती है और सर्वर पर सहेजती है। यह कुंजी ऐप को पढ़ सकती है और उसके सुरक्षा प्रमाणपत्र जोड़, जाँच और हटा सकती है; Fly.io पर किए गए परीक्षणों के अनुसार, यह और कुछ नहीं बदल सकती। जिसके हाथ यह लग जाए, वह आपके डोमेन के प्रमाणपत्र हटा सकता है (तब डोमेन तब तक काम नहीं करता जब तक उसे फिर से नहीं जोड़ा जाता) या दूसरे नामों के लिए प्रमाणपत्र जोड़ सकता है: आपके Fly.io खाते में पहले दस मुफ़्त हैं; उसके बाद हर एक का ख़र्च 0.10 अमेरिकी डॉलर प्रति माह है, और वाइल्डकार्ड (wildcard) प्रमाणपत्र का 1 अमेरिकी डॉलर प्रति माह, और उनकी संख्या की कोई सीमा नहीं है।',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'डोमेन कुंजी तैयार है।',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'एक डोमेन जोड़ें',
+  'settings.domain.before':
+    'पहले Cloudflare पर डोमेन ख़रीदें (Domain Registration), और वहाँ जाँचें कि स्वचालित नवीनीकरण चालू है। फिर उसका नाम यहाँ लिखें।',
+  'settings.domain.name': 'डोमेन का नाम',
+  'settings.domain.nameHint': 'https:// और www के बिना, जैसे yourpersonaldiary.app',
+  'settings.domain.www': 'आगे www के साथ भी',
+  'settings.domain.connect': 'डोमेन जोड़ें',
+  'settings.domain.error.empty': 'डोमेन का नाम लिखें।',
+  'settings.domain.error.latinOnly': 'डोमेन के नाम में सिर्फ़ अंग्रेज़ी अक्षर, अंक, बिंदु और हाइफ़न होते हैं। जाँचें कि कीबोर्ड अंग्रेज़ी पर सेट है।',
+  'settings.domain.error.bad': 'यह मान्य डोमेन नाम नहीं है। इसे उस नाम से मिलाएँ जो आपने ख़रीदा है।',
+  'settings.domain.error.oneWord': 'डोमेन के नाम में कम से कम दो हिस्से होते हैं जिनके बीच बिंदु होता है, जैसे yourpersonaldiary.app',
+  'settings.domain.error.ip': 'डोमेन का नाम लिखें, कोई संख्या वाला पता नहीं।',
+  'settings.domain.error.ours': 'यह नाम पहले से सर्वर का है या इसे ख़रीदा नहीं जा सकता। वह डोमेन लिखें जो आपने ख़रीदा है।',
+  'settings.domain.error.wildcard': '* वाला नाम यहाँ नहीं जोड़ा जा सकता। डोमेन ही लिखें।',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'सिर्फ़ डोमेन का नाम इस्तेमाल होता है: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io अब आपके डोमेन को जानता है। आगे, नीचे दिए गए रिकॉर्ड Cloudflare पर जोड़ें।',
+  'settings.domain.wwwFailed': 'Fly.io ने www वाला नाम अभी स्वीकार नहीं किया। फिर से कोशिश करने के लिए कुछ मिनट बाद "अभी जाँचें" चुनें।',
+  'settings.domain.step1Title': 'चरण 1: ये रिकॉर्ड Cloudflare पर जोड़ें',
+  'settings.domain.step1Intro':
+    'Cloudflare में अपना डोमेन खोलें, फिर DNS, फिर Records। नीचे दिए गए हर रिकॉर्ड के लिए "Add record" चुनें, हर फ़ील्ड को यहाँ दिखाए अनुसार भरें - Proxy status में DNS only होना चाहिए - और Save चुनें। हर मान का अपना कॉपी बटन है।',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io ने अभी तक रिकॉर्ड नहीं दिए हैं। कार्ड अपने आप फिर से पूछता है और उन्हें यहाँ दिखाएगा।',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': '{count} में से रिकॉर्ड {n}',
+  'settings.domain.record.type': 'प्रकार (Type)',
+  'settings.domain.record.name': 'नाम (Name)',
+  'settings.domain.record.apex': '@ का मतलब है डोमेन ख़ुद: @ को जैसा है वैसा ही लिखें।',
+  'settings.domain.record.ipv4': 'IPv4 पता (IPv4 address)',
+  'settings.domain.record.ipv6': 'IPv6 पता (IPv6 address)',
+  'settings.domain.record.target': 'लक्ष्य (Target)',
+  'settings.domain.record.copyName': 'रिकॉर्ड {n} का नाम कॉपी करें',
+  'settings.domain.record.copyValue': 'रिकॉर्ड {n} का मान कॉपी करें',
+  'settings.domain.record.proxy': 'प्रॉक्सी स्थिति (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'हर रिकॉर्ड में जाँचें कि Proxy status में DNS only है, Proxied नहीं।',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'रिकॉर्ड को ज़ोन फ़ाइल के रूप में कॉपी करें',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'चरण 2: सुरक्षा प्रमाणपत्र का इंतज़ार करें',
+  'settings.domain.step2Intro':
+    'रिकॉर्ड सहेजने के बाद, "अभी जाँचें" चुनें। प्रमाणपत्र मिलने में आम तौर पर कुछ मिनट लगते हैं; जब तक यह कार्ड खुला है, यह अपने आप उन पर नज़र रखता है और हर बदलाव बताता है।',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'रिकॉर्ड का इंतज़ार हो रहा है। उन्हें सहेजने के बाद, "अभी जाँचें" चुनें।',
+  'settings.domain.state.proxied':
+    'नाम अभी सर्वर की ओर इशारा नहीं करता। Cloudflare में इस नाम के हर रिकॉर्ड का Proxy status DNS only पर सेट करें, Proxied पर नहीं, और उसके मान को यहाँ दिखाए गए मान से मिलाएँ।',
+  'settings.domain.state.wrongAddress': 'नाम किसी दूसरे पते की ओर इशारा करता है। इस नाम के हर रिकॉर्ड को यहाँ दिखाए गए मानों से मिलाएँ।',
+  'settings.domain.state.missingAaaa': 'AAAA रिकॉर्ड नहीं है। Fly.io को यह देखने के लिए इसकी ज़रूरत है कि डोमेन आपका है।',
+  'settings.domain.state.issuing': 'रिकॉर्ड सही हैं। Fly.io सुरक्षा प्रमाणपत्र ले रहा है, आम तौर पर कुछ ही मिनटों में।',
+  'settings.domain.state.ready': 'तैयार: नाम HTTPS के साथ काम करता है।',
+  'settings.domain.state.rateLimited': "Let's Encrypt ने, जो प्रमाणपत्र जारी करता है, {time} तक इंतज़ार करने को कहा है। आपको कुछ नहीं करना है: Fly.io अपने आप फिर से कोशिश करेगा।",
+  'settings.domain.state.stalled':
+    'इसमें सामान्य से ज़्यादा समय लग रहा है। Cloudflare पर रिकॉर्ड जाँचें, और यह भी कि उनका Proxy status DNS only है; अगर कल तक भी तैयार न हो, तो रनबुक देखें।',
+  'settings.domain.state.caa': "Cloudflare पर एक CAA रिकॉर्ड Let's Encrypt की अनुमति नहीं देता। वह रिकॉर्ड हटाएँ, या उसमें letsencrypt.org जोड़ें।",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io इस नाम में एक समस्या बता रहा है। उसके अपने शब्द, अंग्रेज़ी में, नीचे दिए गए हैं।',
+  'settings.domain.state.notApex':
+    'यह नाम किसी बड़े डोमेन का हिस्सा है, इसलिए इसके रिकॉर्ड को @ के बजाय किसी दूसरे नाम की ज़रूरत होगी। यह कार्ड सिर्फ़ पूरे डोमेन जोड़ता है: इसे हटाएँ और वह डोमेन लिखें जो आपने ख़रीदा है।',
+  'settings.domain.state.notAtFly': 'Fly.io इस नाम को नहीं जानता। इसे फिर से जोड़ने के लिए "अभी जाँचें" चुनें।',
+  'settings.domain.checkedAt': 'आख़िरी बार {time} पर जाँचा गया।',
+  'settings.domain.checkNow': 'अभी जाँचें',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Fly.io से इस डोमेन के बारे में {time} पर फिर से पूछा जा सकता है।',
+  'settings.domain.noChange': 'जाँचा गया: कुछ नहीं बदला।',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'आपका डोमेन काम करता है: {address}',
+  'settings.domain.copyAddress': 'पता कॉपी करें',
+  'settings.domain.reached': 'आपके डोमेन से आई एक विज़िट {time} पर सर्वर तक पहुँची।',
+  'settings.domain.rootNote': 'यह पता वेबसाइट खोलता है। ऐप और ई-मेल सर्वर के पते का ही इस्तेमाल करते रहेंगे।',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'डोमेन हटाएँ',
+  'settings.domain.removeTitle': 'डोमेन हटाएँ?',
+  'settings.domain.removeMessage': 'सर्वर इस डोमेन पर जवाब देना बंद कर देगा, और Fly.io पर इसके प्रमाणपत्र हटा दिए जाएँगे: {domain}',
+  'settings.domain.removeNote':
+    'Cloudflare पर डोमेन आपका ही रहता है। एक ही नाम को एक हफ़्ते में पाँच से ज़्यादा बार जोड़ने से उसके प्रमाणपत्र में कई दिनों की देर हो सकती है।',
+  'settings.domain.removeConfirm': 'हटाएँ',
+  'settings.domain.removed':
+    'हो गया: डोमेन हटा दिया गया। अब Cloudflare पर इसके रिकॉर्ड हटाएँ (DNS > Records), ताकि बाद में यह नाम किसी ऐसे पते पर न ले जा सके जो अब सर्वर के पास नहीं है।',
+  'settings.domain.removedFlyKept':
+    'हो गया: सर्वर अब इस डोमेन पर जवाब नहीं देता। इसके प्रमाणपत्र हटाने के लिए Fly.io तक पहुँचा नहीं जा सका; उनका कोई ख़र्च नहीं है, और उन्हें बाद में Fly.io डैशबोर्ड में हटाया जा सकता है। अब Cloudflare पर डोमेन के रिकॉर्ड हटाएँ (DNS > Records), ताकि बाद में यह नाम किसी ऐसे पते पर न ले जा सके जो अब सर्वर के पास नहीं है।',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'सर्वर अभी जवाब नहीं दे रहा है; कार्ड पूछता रहता है।',
+  'settings.domain.flyUnavailable': 'Fly.io ने जवाब नहीं दिया, इसलिए नीचे दी गई स्थिति पुरानी हो सकती है। कार्ड पूछता रहता है।',
+  'settings.domain.flyChanged':
+    'Fly.io ने इस तरह जवाब दिया जिसे यह सर्वर नहीं जानता, इसलिए कार्ड अभी प्रमाणपत्र जोड़ या हटा नहीं सकता। जो डोमेन काम करता है, वह काम करता रहता है (रनबुक देखें)।',
 };
 export default messages;

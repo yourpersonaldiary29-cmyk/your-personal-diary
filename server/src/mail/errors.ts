@@ -13,6 +13,28 @@ import { ApiError } from '../errors';
 /** Catalogue key of the 503 answered while mail is not set up (forgot-password) / 400 for the test. */
 export const MAIL_NOT_CONFIGURED_KEY = 'server.mail.notConfigured';
 
+/**
+ * 400 VALIDATION (field 'host'), hosted servers only (`MailSettingsView.hostedRule`): `PUT /api/server/mail` with a host
+ * that is not Gmail's SMTP server (`isGmailHost` of mail/transport.ts is false). Nothing is saved.
+ */
+export const MAIL_GMAIL_ONLY_KEY = 'server.mail.gmailOnly';
+/**
+ * 400 VALIDATION (field 'username' or 'fromAddress', {address} = the website's original address), hosted servers whose
+ * release has an original address only: a `username`, or a non-empty `fromAddress`, that is not that address
+ * (compared as `sameContactAddress` does). Nothing is saved.
+ */
+export const MAIL_ACCOUNT_FIXED_KEY = 'server.mail.accountFixed';
+
+/** 400 VALIDATION (field 'host') 'server.mail.gmailOnly'. */
+export function mailGmailOnly(): ApiError {
+  return ApiError.validation(MAIL_GMAIL_ONLY_KEY, 'host');
+}
+
+/** 400 VALIDATION (field `field`) 'server.mail.accountFixed' with {address} = the website's original address. */
+export function mailAccountFixed(field: 'username' | 'fromAddress', address: string): ApiError {
+  return ApiError.validation(MAIL_ACCOUNT_FIXED_KEY, field, { address });
+}
+
 /** Catalogue key + parameters of a failed delivery (rendered in the request language by the caller). */
 export class SmtpError extends Error {
   constructor(

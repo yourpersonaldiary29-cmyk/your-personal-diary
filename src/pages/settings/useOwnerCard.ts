@@ -28,6 +28,13 @@
  * card's two requests. The read is forgotten when its last user unmounts: the
  * next visit of the Settings page asks the server again (both answers are live
  * there, e.g. `ownerConfigured` right after the owner set DIARY_OWNER_ID).
+ *
+ * The "Owner settings" page (src/pages/OwnerSettingsPage.tsx) shares the same
+ * 'isMailOwner' read: the page itself (`useOwnerAccessState`, which also says
+ * whether the read failed) and its Mail, Website, Domain and Server cards make
+ * one GET /api/server/info and one GET /api/server/settings per visit. Its "Try
+ * again" remounts every user of the read at once, so the read is forgotten and
+ * asked again.
  */
 import { useEffect } from 'react';
 import type { ServerInfo, ServerSettings } from '@shared/types';
@@ -37,7 +44,7 @@ import { isAbortError } from '@/utils/errors';
 
 export type OwnerFlag = keyof Pick<ServerSettings, 'isRemoteOwner' | 'isMailOwner'>;
 
-/** What the server answered for the owner cards on this visit of the Settings page. */
+/** What the server answered for the owner cards on this visit of the Settings page (or of the Owner settings page). */
 export interface OwnerAccess {
   /** `GET /api/server/info` as the server answered it just now; null when it gave nothing. */
   info: ServerInfo | null;
@@ -73,11 +80,20 @@ function sharedRead(flag: OwnerFlag): Promise<OwnerAccess> {
   return entry.promise;
 }
 
+/** The shared read as one user sees it: the answers, and whether the read failed. */
+export interface OwnerAccessState {
+  /** The server's answers (see `useOwnerAccess`), null until they arrived or when `GET /api/server/info` failed. */
+  access: OwnerAccess | null;
+  /** True when the read failed (`GET /api/server/info` threw; a failed settings read is `settings: null` instead). */
+  failed: boolean;
+}
+
 /**
- * The server's answers for the owner cards (see the module comment), null until they arrived (or when
- * `GET /api/server/info` failed). `enabled: false` asks nothing and joins no read.
+ * The shared read of `flag` (the same subscription and the same answer as `useOwnerAccess`), plus whether it failed:
+ * the "Owner settings" page tells "could not be read" from "still loading" by it. `enabled: false` asks nothing and
+ * joins no read.
  */
-export function useOwnerAccess(flag: OwnerFlag, enabled = true): OwnerAccess | null {
+export function useOwnerAccessState(flag: OwnerFlag, enabled = true): OwnerAccessState {
   // Declared before useApi: its effect registers this user before the read starts (or is joined).
   useEffect(() => {
     if (!enabled) return;
@@ -93,7 +109,16 @@ export function useOwnerAccess(flag: OwnerFlag, enabled = true): OwnerAccess | n
       if (mine.users === 0 && sharedReads.get(flag) === mine) sharedReads.delete(flag);
     };
   }, [flag, enabled]);
-  return useApi(() => sharedRead(flag), [flag], { enabled }).data;
+  const { data, error } = useApi(() => sharedRead(flag), [flag], { enabled });
+  return { access: data, failed: !!error };
+}
+
+/**
+ * The server's answers for the owner cards (see the module comment), null until they arrived (or when
+ * `GET /api/server/info` failed). `enabled: false` asks nothing and joins no read.
+ */
+export function useOwnerAccess(flag: OwnerFlag, enabled = true): OwnerAccess | null {
+  return useOwnerAccessState(flag, enabled).access;
 }
 
 export function useOwnerCard(flag: OwnerFlag): boolean {

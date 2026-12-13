@@ -8,10 +8,21 @@ import { useLayoutEffect } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
 import { LOCALE_CODES, hasMessage, type Locale } from '@shared/i18n';
+import type { UserProfile } from '@shared/types';
 import { trWith } from '@/i18n/runtime';
 import { FocusHeading } from '@/components/a11y/FocusHeading';
+import { RouteAnnouncer, documentTitleFor } from '@/components/a11y/RouteAnnouncer';
 import { clearLeaveGuard, useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
-import { LocationDisplay, Providers, currentPath, renderWithProviders, sampleUser, type ProviderOptions } from '@/test/render';
+import {
+  LocationDisplay,
+  Providers,
+  currentPath,
+  politeRegion,
+  renderWithProviders,
+  sampleOwner,
+  sampleUser,
+  type ProviderOptions,
+} from '@/test/render';
 import { __resetBackHandlerForTests, handleBack } from '@/utils/back-handler';
 import { formatFullDate, todayIso } from '@/utils/dates';
 import { MOBILE_UI_CLASS } from '@/utils/mobile-ui';
@@ -19,7 +30,7 @@ import { AppShell } from './AppShell';
 import { MAIN_MENU_ID } from './MainMenu';
 import { MOBILE_STYLE_ID, MobileShell } from './MobileShell';
 import { MobileDocument } from './useMobileDocument';
-import { MENU_PATHS, fabTargetFor, isTopLevelPath, menuNavItems, navSectionOf } from './mobile-nav';
+import { MENU_PATHS, fabTargetFor, iconForPath, isTopLevelPath, menuNavItems, navSectionOf } from './mobile-nav';
 
 const en = trWith('en');
 
@@ -134,6 +145,26 @@ describe('mobile navigation definitions', () => {
     expect(fabTargetFor('/day/not-a-date')).toBeNull();
     expect(fabTargetFor('/calendar')).toBeNull();
     expect(fabTargetFor('/new')).toBeNull();
+  });
+
+  it('"Owner settings" is a top-level page of its own for the owner only, and never one of MENU_PATHS', () => {
+    expect(MENU_PATHS).not.toContain('/owner-settings');
+    expect(isTopLevelPath('/owner-settings', true, true)).toBe(true);
+    // For anyone else it is an unknown page, with the back arrow of every unknown page.
+    expect(isTopLevelPath('/owner-settings', true)).toBe(false);
+    expect(isTopLevelPath('/owner-settings', true, false)).toBe(false);
+    expect(isTopLevelPath('/owner-settings', false, true)).toBe(false);
+    // The flag changes nothing else.
+    for (const path of MENU_PATHS) expect(isTopLevelPath(path, true, true), path).toBe(true);
+    expect(isTopLevelPath('/entry/12', true, true)).toBe(false);
+    expect(isTopLevelPath('/nowhere', true, true)).toBe(false);
+
+    // Its own section (not Settings'), its own icon, no floating button.
+    expect(navSectionOf('/owner-settings')).toBe('/owner-settings');
+    expect(navSectionOf('/settings')).toBe('/settings');
+    expect(iconForPath('/owner-settings')).toBe('owner');
+    expect(iconForPath('/settings')).toBe('settings');
+    expect(fabTargetFor('/owner-settings')).toBeNull();
   });
 
   it('the key of the old "More" tab is gone from all 20 catalogues', () => {
@@ -647,6 +678,158 @@ describe('MobileShell', () => {
       await user.click(within(dialog).getByRole('button', { name: en('mobile.guest.endTour') }));
       await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
     });
+  });
+});
+
+describe('"Owner settings" on the phone (the hosted server\'s owner only)', () => {
+  const OWNER = 'Owner settings';
+  const NOT_FOUND = 'Page not found';
+  const guestWithFlag = { ...sampleOwner, id: 'g_1', username: '_guest_1', firstName: '', lastName: '', email: '', guest: true };
+
+  /** The shell with the route announcer in front of it, as App.tsx renders them. */
+  const announcedShell = () => (
+    <>
+      <RouteAnnouncer />
+      <MobileShell>
+        <Page />
+      </MobileShell>
+    </>
+  );
+  const renderAnnounced = (options: ProviderOptions = {}) => renderWithProviders(announcedShell(), { auth: 'authenticated', locale: 'en', ...options });
+  /** The same tree with other auth options: the router (and its address) and the live regions stay. */
+  const withOptions = (options: ProviderOptions) => <Providers options={{ auth: 'authenticated', locale: 'en', ...options }}>{announcedShell()}</Providers>;
+  const barTitle = () => appBar().querySelector('.top-bar__title')?.textContent;
+  const backArrow = () => within(appBar()).queryByRole('button', { name: en('shell.back') });
+  /** Navigates as a link of the app does (an in-app change of address, announced by the RouteAnnouncer). */
+  const go = async (to: string) => {
+    act(() => {
+      void navigateFromOutside?.(to);
+    });
+    await waitFor(() => expect(currentPath()).toBe(to));
+  };
+
+  it('the owner\'s menu has 10 rows: "Owner settings" with its icon right after Settings, before Log out', async () => {
+    const { user } = renderShell({ user: sampleOwner });
+    await user.click(menuButton());
+    const links = within(menuNav()).getAllByRole('link');
+    expect(links).toHaveLength(10);
+    expect(links.map((a) => a.textContent)).toEqual([...DESTINATIONS.map((k) => en(k)), OWNER]);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([...MENU_PATHS, '/owner-settings']);
+    const row = links[9];
+    // A row of the same shape, in the same list as the destinations.
+    expect(row).toHaveClass('main-menu__item');
+    expect(row.closest('li')?.parentElement).toBe(links[8].closest('li')?.parentElement);
+    const icon = row.querySelector('svg');
+    expect(icon).toHaveAttribute('data-icon', 'owner');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(row).not.toHaveAttribute('aria-current');
+    // The actions (Log out) stay after the destinations, outside the navigation landmark.
+    const logout = within(menu()).getByRole('button', { name: en('shell.logout') });
+    expect(menuNav()).not.toContainElement(logout);
+    expect(row.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it.each<[string, UserProfile, number]>([
+    ['an account without the flag', sampleUser, 9],
+    ['an account the server marked as not the owner', { ...sampleUser, owner: false }, 9],
+    ['a guest, even with the flag (no Backup either)', guestWithFlag, 8],
+  ])('%s: no "Owner settings" row', async (_name, account, rows) => {
+    const { user } = renderShell({ user: account });
+    await user.click(menuButton());
+    const links = within(menuNav()).getAllByRole('link');
+    expect(links).toHaveLength(rows);
+    expect(within(menu()).queryByRole('link', { name: OWNER })).not.toBeInTheDocument();
+    expect(menu().querySelector('[data-icon="owner"]')).toBeNull();
+  });
+
+  it('choosing it opens the page and closes the menu; a top-level page ("Owner settings", no back arrow) whose row is the current one, and Back leads Home', async () => {
+    const { user } = renderShell({ user: sampleOwner, initialEntries: ['/', '/settings'] });
+    await user.click(menuButton());
+    await user.click(within(menuNav()).getByRole('link', { name: OWNER }));
+    await waitFor(() => expect(currentPath()).toBe('/owner-settings'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(barTitle()).toBe(OWNER);
+    expect(backArrow()).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: en('shell.nav.newEntry') })).not.toBeInTheDocument();
+
+    await user.click(menuButton());
+    const current = within(menuNav())
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(current.map((a) => a.textContent)).toEqual([OWNER]);
+    fireEvent(menu(), new Event('cancel', { cancelable: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    // The row replaced Settings in the history, as every row of the menu does.
+    await user.click(historyBack());
+    await waitFor(() => expect(currentPath()).toBe('/'));
+  });
+
+  it('the owner hears and sees "Owner settings" (document title, announcement, app bar) and gets no back arrow', async () => {
+    renderAnnounced({ user: sampleOwner });
+    await go('/owner-settings');
+    await waitFor(() => expect(politeRegion().textContent).toBe(OWNER));
+    expect(document.title).toBe(documentTitleFor(OWNER));
+    expect(barTitle()).toBe(OWNER);
+    expect(backArrow()).not.toBeInTheDocument();
+  });
+
+  it.each<[string, UserProfile]>([
+    ['an account without the flag', sampleUser],
+    ['a guest, even with the flag', guestWithFlag],
+  ])('%s at /owner-settings hears and sees only "Page not found" (with the back arrow of an unknown page)', async (_name, account) => {
+    renderAnnounced({ user: account });
+    await go('/owner-settings');
+    await waitFor(() => expect(politeRegion().textContent).toBe(NOT_FOUND));
+    expect(document.title).toBe(documentTitleFor(NOT_FOUND));
+    expect(barTitle()).toBe(NOT_FOUND);
+    expect(backArrow()).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain(OWNER);
+  });
+
+  it('the flag arrives late (a later /me, no change of status): the document title, the announcement and the app bar change from "Page not found" to "Owner settings"', async () => {
+    const { rerender } = renderAnnounced({ user: sampleUser });
+    await go('/owner-settings');
+    await waitFor(() => expect(politeRegion().textContent).toBe(NOT_FOUND));
+    expect(document.title).toBe(documentTitleFor(NOT_FOUND));
+    expect(barTitle()).toBe(NOT_FOUND);
+    expect(backArrow()).toBeInTheDocument();
+
+    // The answer of /me brings `owner: true`; the status stays 'authenticated' and the address stays.
+    rerender(withOptions({ user: sampleOwner }));
+    await waitFor(() => expect(politeRegion().textContent).toBe(OWNER));
+    expect(document.title).toBe(documentTitleFor(OWNER));
+    expect(barTitle()).toBe(OWNER);
+    expect(backArrow()).not.toBeInTheDocument();
+    expect(currentPath()).toBe('/owner-settings');
+
+    // And back, when the server no longer counts him as the owner.
+    rerender(withOptions({ user: sampleUser }));
+    await waitFor(() => expect(politeRegion().textContent).toBe(NOT_FOUND));
+    expect(document.title).toBe(documentTitleFor(NOT_FOUND));
+    expect(barTitle()).toBe(NOT_FOUND);
+  });
+
+  it('a start at the address says nothing, as on every page; the title still follows the flag, and another page is announced as before', async () => {
+    const { rerender } = renderAnnounced({ user: sampleUser, route: '/owner-settings' });
+    expect(document.title).toBe(documentTitleFor(NOT_FOUND));
+    rerender(withOptions({ user: sampleOwner }));
+    await waitFor(() => expect(document.title).toBe(documentTitleFor(OWNER)));
+    expect(barTitle()).toBe(OWNER);
+    // Nothing was said at the start, so nothing is corrected (the live region stays empty).
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+    });
+    expect(politeRegion().textContent).toBe('');
+
+    await go('/calendar');
+    await waitFor(() => expect(politeRegion().textContent).toBe(en('shell.route.calendar')));
+    // The flag changes on a page that is not owner-only: nothing more is said.
+    rerender(withOptions({ user: sampleUser }));
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+    });
+    expect(politeRegion().textContent).toBe(en('shell.route.calendar'));
   });
 });
 

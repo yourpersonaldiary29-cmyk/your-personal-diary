@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'Le lien et le code sont valables 30 minutes et ne peuvent servir qu’une fois. Si l’e-mail n’arrive pas d’ici quelques minutes, vérifiez aussi le dossier des spams.',
   'auth.forgot.notAvailable':
-    'La réinitialisation du mot de passe par e-mail n’est pas encore configurée pour ce journal. Le compte propriétaire de cet ordinateur peut la configurer dans les Paramètres, dans la carte « E-mail de réinitialisation du mot de passe ».',
+    'La réinitialisation du mot de passe par e-mail n’est pas encore configurée pour ce journal. Son propriétaire peut la configurer dans la carte « E-mail de réinitialisation du mot de passe ».',
   'auth.forgot.haveCode': 'Saisir le code reçu par e-mail',
   'auth.forgot.backToLogin': 'Retour à la connexion',
   'auth.reset.title': 'Réinitialiser le mot de passe',

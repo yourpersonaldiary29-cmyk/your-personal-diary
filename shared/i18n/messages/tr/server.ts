@@ -449,7 +449,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'Bu bilgisayarda e-postayla parola sıfırlama ayarlanmamış. Uygulamanın sahibi bunu Ayarlar > Parola sıfırlama e-postası bölümünden ayarlayabilir.',
+    'Bu günlük sunucusunda e-postayla parola sıfırlama ayarlanmamış. Sunucunun sahibi bunu "Parola sıfırlama e-postası" kartından ayarlayabilir.',
   'server.mail.unavailable': 'E-posta gönderme bu sürümde kullanılamıyor',
   'server.mail.localOnly': 'E-posta gönderimi yalnızca bilgisayarın kendisinde ayarlanabilir',
   'server.mail.notOwner': 'E-posta gönderimini yalnızca onu ayarlayan hesap görüntüleyebilir veya değiştirebilir.',
@@ -457,6 +457,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'Parola yanlış.',
   'server.mail.badBody': 'E-posta ayarları okunamadı',
   'server.mail.hostInvalid': 'SMTP sunucusu adı geçerli değil (Gmail için: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'Bu sunucuda e-posta yalnızca Gmail üzerinden gönderilir; giden posta sunucusu (SMTP): smtp.gmail.com.',
+  'server.mail.accountFixed': 'Bu sunucuda e-posta yalnızca web sitesinin orijinal adresinden gönderilir: {address}',
   'server.mail.portInvalid': 'Bağlantı noktası {min} ile {max} arasında bir tam sayı olmalıdır',
   'server.mail.securityInvalid': 'Bağlantı güvenliği SSL/TLS veya STARTTLS olmalıdır',
   'server.mail.usernameInvalid': 'Kullanıcı adı geçerli değil (Gmail için: Gmail adresinin tamamı)',
@@ -511,6 +516,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'E-posta adresiniz değiştirildi - Your Personal Diary',
   'server.email.emailChanged.body': '"{username}" günlük hesabınızın e-posta adresi {when} tarihinde değiştirildi. Parola sıfırlama e-postaları artık bu adrese değil, yeni adrese gidiyor.',
   'server.email.emailChanged.notYou': 'Bunu siz yapmadıysanız hemen günlüğe giriş yapın, parolanızı değiştirin ve Ayarlar > Hesap bölümünde kendi e-posta adresinizi yeniden girin.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'Günlük sunucusunun e-posta ayarları değiştirildi - Your Personal Diary',
+  'server.email.mailChanged.body':
+    '"Parola sıfırlama e-postası" kartının ayarları değiştirildi. Zaman: {when}. Günlük sunucusunun tüm e-postaları bu ayarlarla gönderilir.',
+  'server.email.mailChanged.notYou':
+    'Bunu siz yapmadıysanız parolanızı hemen değiştirin (Ayarlar > Hesap), sonra "Parola sıfırlama e-postası" kartındaki ayarları kontrol edin.',
   'server.email.test.subject': 'Test e-postası - Your Personal Diary',
   'server.email.test.body':
     'Bu bir test e-postasıdır. Gönderim çalışıyor: parola sıfırlama e-postaları şu adresten gönderilecek: {from}.',
@@ -569,10 +583,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Dosya kaydedilemedi, bu yüzden hiçbir şey yayımlanmadı. Lütfen daha sonra yeniden deneyin.',
   'server.email.downloads.published.subject': 'İndirmeler sayfasında bir dosya yayımlandı - Your Personal Diary',
   'server.email.downloads.published.body': 'Web sitesinin İndirmeler sayfasında bir kurulum dosyası yayımlandı. Zaman: {when}.',
-  'server.email.downloads.published.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin ve dosyayı Sunucu kartında kaldırın.',
+  'server.email.downloads.published.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin ve dosyayı uygulamada, "İndirmeler sayfasındaki dosyalar" kısmında kaldırın.',
   'server.email.downloads.removed.subject': 'İndirmeler sayfasından bir dosya kaldırıldı - Your Personal Diary',
   'server.email.downloads.removed.body': 'Web sitesinin İndirmeler sayfasından bir kurulum dosyası kaldırıldı. Zaman: {when}.',
-  'server.email.downloads.removed.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin. Dosyayı Sunucu kartında yeniden yayımlayabilirsiniz.',
+  'server.email.downloads.removed.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin. Dosyayı uygulamada, "İndirmeler sayfasındaki dosyalar" kısmında yeniden yayımlayabilirsiniz.',
   'server.email.downloads.platform': 'Sistem: {platform}',
   'server.email.downloads.version': 'Sürüm: {version}',
   'server.email.downloads.file': 'Dosya: {file}',
@@ -593,6 +607,117 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'Zorunlu güncelleme kapatıldı - Your Personal Diary',
   'server.email.appUpdate.off.body': '{platform} için zorunlu güncelleme kapatıldı. Zaman: {when}. Tüm sürümler yeniden kullanılabilir.',
   'server.email.appUpdate.notYou': 'Bunu siz yapmadıysanız parolanızı değiştirin ve Sunucu kartındaki zorunlu güncellemeyi kontrol edin.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': '"Bize ulaşın" formunun adresini değiştirme bu sunucuda kullanılamıyor.',
+  'server.site.badBody': 'İstek okunamadı.',
+  'server.site.addressInvalid': 'Bu geçerli bir e-posta adresi değil.',
+  'server.site.addressLatinOnly': 'Bir e-posta adresinde yalnızca İngilizce harfler, rakamlar ve birkaç işaret bulunur. Klavyenin İngilizce olarak ayarlı olduğunu ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanmadığınızı kontrol edin.',
+  'server.site.notGmail': 'Burada yalnızca bir Gmail adresi kullanılabilir: gizlilik politikası web sitesinin posta kutusunun bir Gmail posta kutusu olduğunu söylüyor. Başka bir sağlayıcı için önce gizlilik politikasının web sitesinin yeni bir sürümünde değiştirilmesi gerekir.',
+  'server.site.sameAsNow': 'Bu formun mesajları zaten bu adrese geliyor.',
+  'server.site.alreadyPublished': 'Bu formun mesajları zaten web sitesinde yazan adrese geliyor.',
+  'server.site.passwordRequired': 'Hesap parolanızı girin.',
+  'server.site.wrongPassword': 'Parola yanlış.',
+  'server.site.sendingOff': 'Kod gönderilemiyor: e-posta gönderimi ayarlanmamış ("Parola sıfırlama e-postası" kartı).',
+  'server.site.busy': 'Şu anda bir kod gönderiliyor. Biraz bekleyin, sonra yeniden deneyin.',
+  'server.site.tooManyCodes': 'Bir saatte en fazla {max, plural, one {# kod} other {# kod}} gönderilebilir. {minutes, plural, one {# dakika} other {# dakika}} sonra yeniden deneyin.',
+  'server.site.tooManyCodesDay': '24 saatte en fazla {max, plural, one {# kod} other {# kod}} gönderilebilir. {hours, plural, one {# saat} other {# saat}} sonra yeniden deneyin.',
+  'server.site.noPending': 'Kod bekleyen bir değişiklik yok: değişiklik iptal edildi veya süresi doldu ya da sunucu yeniden başlatıldı. Hiçbir şey değişmedi. Yeniden denemek için değişikliği baştan başlatın.',
+  'server.site.expired': 'Kodun süresi doldu, bu yüzden değişiklik iptal edildi. Hiçbir şey değişmedi. Yeniden denemek için değişikliği baştan başlatın.',
+  'server.site.codeMalformed': 'Kod 6 haneden oluşur.',
+  'server.site.codeWrong': 'Kod doğru değil. Değişiklik iptal edilmeden önce {left, plural, one {# deneme hakkınız} other {# deneme hakkınız}} kaldı.',
+  'server.site.codeWrongLast': 'Kod {max} kez yanlış girildi, bu yüzden değişiklik iptal edildi. Hiçbir şey değişmedi. Yeniden denemek için değişikliği baştan başlatın.',
+  'server.site.noResendsLeft': 'Bu değişiklik için kod artık yeniden gönderilemez. E-posta gelmezse değişikliği iptal edin ve adresi kontrol edin.',
+  'server.site.failed': 'Adres kaydedilemedi, bu yüzden hiçbir şey değişmedi. Lütfen daha sonra yeniden deneyin.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': '"Bize ulaşın" formu için kod - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Your Personal Diary web sitesinin ({url}) sahibi, sitedeki "Bize ulaşın" formunun mesajlarının bu e-posta adresine gelmesini istedi.',
+  'server.email.siteContact.code.codeIntro': 'Bu adresi onaylamak için bu kodu uygulamada, Sahip ayarları sayfasındaki "Web sitesi" kartına yazın:',
+  'server.email.siteContact.code.expiry': 'Kod {minutes} dakika geçerlidir.',
+  'server.email.siteContact.code.ignore': 'Bunu siz istemediyseniz bu e-postayı yok sayın; hiçbir şey değişmeyecek ve bu adrese mesaj gönderilmeyecek.',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': '"Bize ulaşın" formunun adresi değiştirildi - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Web sitesindeki "Bize ulaşın" formu için yeni bir adres belirlendi. Zaman: {when}. Formun mesajları artık şu adrese geliyor:',
+  'server.email.siteContact.changed.publishedBody': 'Web sitesindeki "Bize ulaşın" formu yeniden web sitesinde yazan adrese döndürüldü. Zaman: {when}. Formun mesajları artık şu adrese geliyor:',
+  'server.email.siteContact.changed.notYou': 'Bunu siz yapmadıysanız parolanızı hemen değiştirin (Ayarlar > Hesap). Sonra uygulamada, Sahip ayarları sayfasındaki "Web sitesi" kartında adresleri kontrol edin veya orada "Orijinal adrese dön" ve "Formu web sitesinde yazan adrese geri döndür" seçeneklerini seçin.',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': '"@" işaretinden önce bir Gmail adresinde yalnızca İngilizce harfler, rakamlar ve noktalar bulunur. Adresi kontrol edin.',
+  'server.site.shownSameAsNow': 'Web sitesi zaten bu adresi gösteriyor.',
+  'server.site.alreadyOriginal': 'Web sitesi zaten orijinal adresini gösteriyor.',
+  'server.site.shownUnavailable': 'Web sitesinde yazan adres bu sunucuda değiştirilemez.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'Web sitesinin e-posta adresi için kod - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Your Personal Diary web sitesinin ({url}) sahibi, bu e-posta adresinin web sitesinde iletişim adresi olarak yazılmasını istedi.',
+  'server.email.siteContact.code.shownIgnore':
+    'Bunu siz istemediyseniz bu e-postayı yok sayın; hiçbir şey değişmeyecek ve bu adres web sitesinde yazılmayacak.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'Web sitesindeki e-posta adresi değiştirildi - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'Web sitesi için yeni bir e-posta adresi belirlendi. Zaman: {when}. Web sitesi artık şu adresi gösteriyor:',
+  'server.email.siteContact.changed.shownBackBody': 'Web sitesi yeniden orijinal e-posta adresine döndürüldü. Zaman: {when}. Web sitesi artık şu adresi gösteriyor:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'Alan adı bağlama bu sunucuda kullanılamıyor.',
+  'server.domain.badBody': 'Alan adı isteği okunamadı.',
+  'server.domain.name.empty': 'Alan adını yazın.',
+  'server.domain.name.latinOnly': 'Bir alan adında yalnızca İngilizce harfler, rakamlar, noktalar ve kısa çizgiler bulunur. Klavyenin İngilizce olarak ayarlı olduğunu ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanmadığınızı kontrol edin.',
+  'server.domain.name.bad': 'Bu geçerli bir alan adı değil.',
+  'server.domain.name.oneWord': 'Bir alan adı, aralarında nokta bulunan en az iki bölümden oluşur.',
+  'server.domain.name.ip': 'Sayısal bir adres değil, bir alan adı yazın.',
+  'server.domain.name.ours': 'Bu ad zaten sunucuya ait veya satın alınamaz.',
+  'server.domain.name.wildcard': '* içeren bir ad bağlanamaz.',
+  'server.domain.noKey': 'Sunucunun geçerli bir alan adı anahtarı yok. Anahtarı "Alan adı" kartındaki kurulum satırıyla oluşturun.',
+  'server.domain.keyRefused': 'Fly.io alan adı anahtarını reddetti. Anahtarı "Alan adı" kartındaki kurulum satırıyla yeniden oluşturun.',
+  'server.domain.notOnFly': 'Bu sunucu Fly.io’da çalışmıyor, bu yüzden uygulamadan alan adı bağlanamaz.',
+  'server.domain.already': 'Zaten bir alan adı bağlı. Başka bir alan adı bağlamak için önce onu kaldırın.',
+  'server.domain.none': 'Bağlı bir alan adı yok.',
+  'server.domain.busy': 'Alan adı şu anda değiştiriliyor. Biraz bekleyin, sonra yeniden deneyin.',
+  'server.domain.flyUnavailable': 'Fly.io yanıt vermedi, bu yüzden hiçbir şey değişmedi. Birkaç dakika sonra yeniden deneyin.',
+  'server.domain.flyRefused': 'Fly.io bu adı reddetti, bu yüzden hiçbir şey değişmedi. Ad, Fly.io’daki başka bir uygulamaya zaten bağlı olabilir.',
+  'server.domain.flyChanged': 'Fly.io bu sunucunun tanımadığı bir biçimde yanıt verdi, bu yüzden hiçbir şey değişmedi.',
+  'server.domain.failed': 'Alan adı sunucuya kaydedilemedi, bu yüzden bağlanmadı. Lütfen daha sonra yeniden deneyin.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'Web sitesine bir alan adı bağlandı - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'Uygulamada bu alan adı web sitesine bağlandı. Zaman: {when}. Güvenlik sertifikası hazır olduğunda web sitesi bu alan adında açılır:',
+  'server.email.domain.removed.subject': 'Web sitesinin alan adı kaldırıldı - Your Personal Diary',
+  'server.email.domain.removed.body': 'Uygulamada bu alan adı web sitesinden kaldırıldı. Zaman: {when}. Web sitesi artık bu alan adında açılmıyor:',
+  'server.email.domain.notYou':
+    'Bunu siz yapmadıysanız parolanızı hemen değiştirin (Ayarlar > Hesap). Sonra uygulamada, Sahip ayarları sayfasındaki "Alan adı" kartında alan adını kontrol edin.',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'Disk büyütme bu sunucuda kullanılamıyor.',
   'server.disk.badBody': 'Disk isteği okunamadı.',
@@ -623,7 +748,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'Sunucunuzun diski büyütüldü - Your Personal Diary',
   'server.email.disk.done.body': 'Günlük sunucunuzun diski {fromGb} GB’tan {toGb} GB’a büyütüldü. Zaman: {when}. Önce diskin bir yedek kopyası (snapshot) alındı ve sunucu yeni alanı zaten kullanıyor.',
   'server.email.disk.restart.subject': 'Sunucunuzun diski büyütüldü - yeniden başlatma gerekiyor - Your Personal Diary',
-  'server.email.disk.restart.body': 'Günlük sunucunuzun diski {fromGb} GB’tan {toGb} GB’a büyütüldü. Zaman: {when}. Önce diskin bir yedek kopyası (snapshot) alındı. Sunucu yeni alanı yeniden başlatıldıktan sonra kullanır: uygulamada Ayarlar > Sunucu bölümünü açın ve "Sunucuyu şimdi yeniden başlat" düğmesine basın.',
+  'server.email.disk.restart.body': 'Günlük sunucunuzun diski {fromGb} GB’tan {toGb} GB’a büyütüldü. Zaman: {when}. Önce diskin bir yedek kopyası (snapshot) alındı. Sunucu yeni alanı yeniden başlatıldıktan sonra kullanır: uygulamada "Sunucu" kartını açın ve "Sunucuyu şimdi yeniden başlat" düğmesine basın.',
   'server.email.disk.failed.subject': 'Sunucunuzun diski büyütülemedi - Your Personal Diary',
   'server.email.disk.failed.body': 'Günlük sunucunuzun diskinin {fromGb} GB’tan {toGb} GB’a büyütülmesi başarılı olmadı. Zaman: {when}.',
   'server.email.disk.cost': 'Disk artık {sizeGb} GB ve ayda yaklaşık {cost} ABD doları tutuyor.',

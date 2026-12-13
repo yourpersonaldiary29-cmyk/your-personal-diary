@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'A link és a kód 30 percig érvényes, és csak egyszer használható. Ha az e-mail néhány percen belül nem érkezik meg, nézd meg a levélszemét mappát is.',
   'auth.forgot.notAvailable':
-    'Az e-mailes jelszó-visszaállítás ebben a naplóban még nincs beállítva. A számítógépet birtokló fiók a Beállításokban, „A jelszó visszaállításához használt e-mail” kártyán állíthatja be.',
+    'Az e-mailes jelszó-visszaállítás ebben a naplóban még nincs beállítva. A tulajdonosa „A jelszó visszaállításához használt e-mail” kártyán állíthatja be.',
   'auth.forgot.haveCode': 'Az e-mailben kapott kód megadása',
   'auth.forgot.backToLogin': 'Vissza a bejelentkezéshez',
   'auth.reset.title': 'Jelszó visszaállítása',

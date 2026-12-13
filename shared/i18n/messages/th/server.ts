@@ -446,7 +446,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'คอมพิวเตอร์เครื่องนี้ยังไม่ได้ตั้งค่าการรีเซ็ตรหัสผ่านทางอีเมล เจ้าของแอปตั้งค่าได้ที่ การตั้งค่า > อีเมลสำหรับรีเซ็ตรหัสผ่าน',
+    'เซิร์ฟเวอร์ไดอารี่นี้ยังไม่ได้ตั้งค่าการรีเซ็ตรหัสผ่านทางอีเมล เจ้าของเซิร์ฟเวอร์ตั้งค่าได้ที่การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน"',
   'server.mail.unavailable': 'การส่งอีเมลไม่พร้อมใช้งานในเวอร์ชันนี้',
   'server.mail.localOnly': 'ตั้งค่าการส่งอีเมลได้บนคอมพิวเตอร์เครื่องนั้นเท่านั้น',
   'server.mail.notOwner': 'เฉพาะบัญชีที่ตั้งค่าการส่งอีเมลไว้เท่านั้นที่ดูหรือเปลี่ยนการตั้งค่านี้ได้',
@@ -454,6 +454,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'รหัสผ่านไม่ถูกต้อง',
   'server.mail.badBody': 'อ่านการตั้งค่าอีเมลไม่ได้',
   'server.mail.hostInvalid': 'ชื่อเซิร์ฟเวอร์ SMTP ไม่ถูกต้อง (สำหรับ Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'บนเซิร์ฟเวอร์นี้ อีเมลจะส่งผ่าน Gmail เท่านั้น: เซิร์ฟเวอร์อีเมลขาออก (SMTP) คือ smtp.gmail.com',
+  'server.mail.accountFixed': 'บนเซิร์ฟเวอร์นี้ อีเมลจะส่งจากที่อยู่ดั้งเดิมของเว็บไซต์เท่านั้น: {address}',
   'server.mail.portInvalid': 'พอร์ตต้องเป็นจำนวนเต็มตั้งแต่ {min} ถึง {max}',
   'server.mail.securityInvalid': 'ความปลอดภัยของการเชื่อมต่อต้องเป็น SSL/TLS หรือ STARTTLS',
   'server.mail.usernameInvalid': 'ชื่อผู้ใช้ไม่ถูกต้อง (สำหรับ Gmail: ที่อยู่ Gmail แบบเต็ม)',
@@ -505,6 +510,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'ที่อยู่อีเมลของคุณถูกเปลี่ยนแล้ว - Your Personal Diary',
   'server.email.emailChanged.body': 'ที่อยู่อีเมลของบัญชีไดอารี่ "{username}" ของคุณถูกเปลี่ยนเมื่อ {when} จากนี้ไปอีเมลรีเซ็ตรหัสผ่านจะส่งไปที่ที่อยู่ใหม่ ไม่ใช่ที่อยู่นี้',
   'server.email.emailChanged.notYou': 'หากคุณไม่ได้ทำเอง ให้เข้าสู่ระบบไดอารี่ทันที เปลี่ยนรหัสผ่าน แล้วใส่ที่อยู่อีเมลของคุณอีกครั้งที่ การตั้งค่า > บัญชี',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'การตั้งค่าอีเมลของเซิร์ฟเวอร์ไดอารี่ถูกเปลี่ยนแล้ว - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'การตั้งค่าของการ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน" ถูกเปลี่ยนเมื่อ {when} อีเมลทุกฉบับของเซิร์ฟเวอร์ไดอารี่จะส่งตามการตั้งค่าเหล่านี้',
+  'server.email.mailChanged.notYou':
+    'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่านทันที (การตั้งค่า > บัญชี) แล้วตรวจสอบการตั้งค่าในการ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน"',
   'server.email.test.subject': 'อีเมลทดสอบ - Your Personal Diary',
   'server.email.test.body': 'นี่คืออีเมลทดสอบ การส่งทำงานได้ตามปกติ: อีเมลรีเซ็ตรหัสผ่านจะส่งจาก {from}',
 
@@ -562,10 +576,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'บันทึกไฟล์ไม่ได้ จึงไม่มีการเผยแพร่สิ่งใด โปรดลองอีกครั้งภายหลัง',
   'server.email.downloads.published.subject': 'มีการเผยแพร่ไฟล์ในหน้า "ดาวน์โหลด" - Your Personal Diary',
   'server.email.downloads.published.body': 'มีการเผยแพร่ไฟล์ติดตั้งในหน้า "ดาวน์โหลด" ของเว็บไซต์เมื่อ {when}',
-  'server.email.downloads.published.notYou': 'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่านและนำไฟล์ออกในการ์ด "เซิร์ฟเวอร์"',
+  'server.email.downloads.published.notYou': 'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่านและนำไฟล์ออกในแอป ในส่วน ไฟล์ในหน้า "ดาวน์โหลด"',
   'server.email.downloads.removed.subject': 'มีการนำไฟล์ออกจากหน้า "ดาวน์โหลด" - Your Personal Diary',
   'server.email.downloads.removed.body': 'มีการนำไฟล์ติดตั้งออกจากหน้า "ดาวน์โหลด" ของเว็บไซต์เมื่อ {when}',
-  'server.email.downloads.removed.notYou': 'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่าน คุณเผยแพร่ไฟล์อีกครั้งได้ในการ์ด "เซิร์ฟเวอร์"',
+  'server.email.downloads.removed.notYou': 'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่าน คุณเผยแพร่ไฟล์อีกครั้งได้ในแอป ในส่วน ไฟล์ในหน้า "ดาวน์โหลด"',
   'server.email.downloads.platform': 'ระบบ: {platform}',
   'server.email.downloads.version': 'เวอร์ชัน: {version}',
   'server.email.downloads.file': 'ไฟล์: {file}',
@@ -586,6 +600,117 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'มีการปิดการอัปเดตแบบบังคับ - Your Personal Diary',
   'server.email.appUpdate.off.body': 'มีการปิดการอัปเดตแบบบังคับสำหรับ {platform} เมื่อ {when}: ทุกเวอร์ชันใช้งานได้อีกครั้ง',
   'server.email.appUpdate.notYou': 'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่านและตรวจสอบการอัปเดตแบบบังคับในการ์ด "เซิร์ฟเวอร์"',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'เซิร์ฟเวอร์นี้ไม่รองรับการเปลี่ยนที่อยู่ของแบบฟอร์ม "ติดต่อเรา"',
+  'server.site.badBody': 'อ่านคำขอไม่ได้',
+  'server.site.addressInvalid': 'นี่ไม่ใช่ที่อยู่อีเมลที่ถูกต้อง',
+  'server.site.addressLatinOnly': 'ที่อยู่อีเมลมีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และเครื่องหมายบางตัวเท่านั้น โปรดตรวจสอบว่าแป้นพิมพ์เป็นภาษาอังกฤษ',
+  'server.site.notGmail': 'ที่นี่ใช้ได้เฉพาะที่อยู่ Gmail: นโยบายความเป็นส่วนตัวระบุว่ากล่องจดหมายของเว็บไซต์เป็นกล่องจดหมาย Gmail หากต้องการใช้ผู้ให้บริการอื่น ต้องแก้ไขนโยบายความเป็นส่วนตัวก่อนในเว็บไซต์เวอร์ชันใหม่',
+  'server.site.sameAsNow': 'ข้อความจากแบบฟอร์มนี้ส่งไปที่ที่อยู่นี้อยู่แล้ว',
+  'server.site.alreadyPublished': 'ข้อความจากแบบฟอร์มนี้ส่งไปที่ที่อยู่ที่ระบุไว้บนเว็บไซต์อยู่แล้ว',
+  'server.site.passwordRequired': 'โปรดใส่รหัสผ่านบัญชีของคุณ',
+  'server.site.wrongPassword': 'รหัสผ่านไม่ถูกต้อง',
+  'server.site.sendingOff': 'ส่งรหัสไม่ได้: ยังไม่ได้ตั้งค่าการส่งอีเมล (การ์ด "อีเมลสำหรับรีเซ็ตรหัสผ่าน")',
+  'server.site.busy': 'กำลังส่งรหัสอยู่ในขณะนี้ โปรดรอสักครู่แล้วลองอีกครั้ง',
+  'server.site.tooManyCodes': 'ส่งรหัสได้สูงสุด {max, plural, other {# ครั้ง}}ต่อชั่วโมง โปรดลองอีกครั้งในอีก {minutes, plural, other {# นาที}}',
+  'server.site.tooManyCodesDay': 'ส่งรหัสได้สูงสุด {max, plural, other {# ครั้ง}} ใน 24 ชั่วโมง โปรดลองอีกครั้งในอีก {hours, plural, other {# ชั่วโมง}}',
+  'server.site.noPending': 'ไม่มีการเปลี่ยนแปลงที่รอรหัสอยู่: การเปลี่ยนแปลงถูกยกเลิกหรือหมดอายุแล้ว หรือเซิร์ฟเวอร์ถูกรีสตาร์ต ไม่มีสิ่งใดเปลี่ยนแปลง หากต้องการลองอีกครั้ง ให้เริ่มการเปลี่ยนแปลงใหม่',
+  'server.site.expired': 'รหัสหมดอายุแล้ว การเปลี่ยนแปลงจึงถูกยกเลิก ไม่มีสิ่งใดเปลี่ยนแปลง หากต้องการลองอีกครั้ง ให้เริ่มการเปลี่ยนแปลงใหม่',
+  'server.site.codeMalformed': 'รหัสมีตัวเลข 6 หลัก',
+  'server.site.codeWrong': 'รหัสไม่ถูกต้อง เหลือโอกาสอีก {left, plural, other {# ครั้ง}} ก่อนที่การเปลี่ยนแปลงจะถูกยกเลิก',
+  'server.site.codeWrongLast': 'ใส่รหัสผิด {max} ครั้งแล้ว การเปลี่ยนแปลงจึงถูกยกเลิก ไม่มีสิ่งใดเปลี่ยนแปลง หากต้องการลองอีกครั้ง ให้เริ่มการเปลี่ยนแปลงใหม่',
+  'server.site.noResendsLeft': 'ส่งรหัสสำหรับการเปลี่ยนแปลงนี้อีกครั้งไม่ได้แล้ว หากไม่ได้รับอีเมล โปรดยกเลิกการเปลี่ยนแปลงและตรวจสอบที่อยู่',
+  'server.site.failed': 'บันทึกที่อยู่ไม่ได้ จึงไม่มีสิ่งใดเปลี่ยนแปลง โปรดลองอีกครั้งภายหลัง',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'รหัสสำหรับแบบฟอร์ม "ติดต่อเรา" - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'เจ้าของเว็บไซต์ Your Personal Diary ({url}) ขอให้ข้อความจากแบบฟอร์ม "ติดต่อเรา" ของเว็บไซต์นั้นส่งมาที่ที่อยู่อีเมลนี้',
+  'server.email.siteContact.code.codeIntro': 'หากต้องการยืนยันที่อยู่นี้ ให้พิมพ์รหัสนี้ในแอป ในการตั้งค่าสำหรับเจ้าของ ที่การ์ด "เว็บไซต์":',
+  'server.email.siteContact.code.expiry': 'รหัสใช้ได้ {minutes} นาที',
+  'server.email.siteContact.code.ignore': 'หากคุณไม่ได้ขอเรื่องนี้ โปรดเพิกเฉยต่ออีเมลนี้ จะไม่มีสิ่งใดเปลี่ยนแปลง และจะไม่มีข้อความใดส่งมาที่ที่อยู่นี้',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': 'ที่อยู่ของแบบฟอร์ม "ติดต่อเรา" ถูกเปลี่ยนแล้ว - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'มีการตั้งที่อยู่ใหม่ให้แบบฟอร์ม "ติดต่อเรา" ของเว็บไซต์เมื่อ {when} ตอนนี้ข้อความจากแบบฟอร์มส่งไปที่:',
+  'server.email.siteContact.changed.publishedBody': 'แบบฟอร์ม "ติดต่อเรา" ของเว็บไซต์ถูกเปลี่ยนกลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์เมื่อ {when} ตอนนี้ข้อความจากแบบฟอร์มส่งไปที่:',
+  'server.email.siteContact.changed.notYou': 'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่านทันที (การตั้งค่า > บัญชี) จากนั้นตรวจสอบที่อยู่ในแอป ในการตั้งค่าสำหรับเจ้าของ ที่การ์ด "เว็บไซต์" หรือเลือก "กลับไปใช้ที่อยู่ดั้งเดิม" และ "ให้แบบฟอร์มกลับไปใช้ที่อยู่ที่ระบุไว้บนเว็บไซต์" ที่นั่น',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'ก่อน "@" ที่อยู่ Gmail มีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และจุด โปรดตรวจสอบที่อยู่',
+  'server.site.shownSameAsNow': 'เว็บไซต์แสดงที่อยู่นี้อยู่แล้ว',
+  'server.site.alreadyOriginal': 'เว็บไซต์แสดงที่อยู่ดั้งเดิมอยู่แล้ว',
+  'server.site.shownUnavailable': 'เปลี่ยนที่อยู่ที่ระบุไว้บนเว็บไซต์บนเซิร์ฟเวอร์นี้ไม่ได้',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'รหัสสำหรับที่อยู่อีเมลของเว็บไซต์ - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'เจ้าของเว็บไซต์ Your Personal Diary ({url}) ขอให้ระบุที่อยู่อีเมลนี้ไว้บนเว็บไซต์เป็นที่อยู่สำหรับติดต่อ',
+  'server.email.siteContact.code.shownIgnore':
+    'หากคุณไม่ได้ขอเรื่องนี้ โปรดเพิกเฉยต่ออีเมลนี้ จะไม่มีสิ่งใดเปลี่ยนแปลง และที่อยู่นี้จะไม่ถูกระบุไว้บนเว็บไซต์',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'ที่อยู่อีเมลบนเว็บไซต์ถูกเปลี่ยนแล้ว - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'มีการตั้งที่อยู่อีเมลใหม่ให้เว็บไซต์เมื่อ {when} ตอนนี้เว็บไซต์แสดง:',
+  'server.email.siteContact.changed.shownBackBody': 'เว็บไซต์ถูกเปลี่ยนกลับไปใช้ที่อยู่อีเมลดั้งเดิมเมื่อ {when} ตอนนี้เว็บไซต์แสดง:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'เซิร์ฟเวอร์นี้ไม่รองรับการเชื่อมต่อโดเมน',
+  'server.domain.badBody': 'ไม่สามารถอ่านคำขอเกี่ยวกับโดเมนได้',
+  'server.domain.name.empty': 'โปรดพิมพ์ชื่อโดเมน',
+  'server.domain.name.latinOnly': 'ชื่อโดเมนมีได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข จุด และขีดกลางเท่านั้น โปรดตรวจสอบว่าแป้นพิมพ์เป็นภาษาอังกฤษ',
+  'server.domain.name.bad': 'นี่ไม่ใช่ชื่อโดเมนที่ถูกต้อง',
+  'server.domain.name.oneWord': 'ชื่อโดเมนมีอย่างน้อยสองส่วนโดยมีจุดคั่นกลาง',
+  'server.domain.name.ip': 'โปรดพิมพ์ชื่อโดเมน ไม่ใช่ที่อยู่แบบตัวเลข',
+  'server.domain.name.ours': 'ชื่อนี้เป็นของเซิร์ฟเวอร์อยู่แล้ว หรือไม่สามารถซื้อได้',
+  'server.domain.name.wildcard': 'เชื่อมต่อชื่อที่มี * ไม่ได้',
+  'server.domain.noKey': 'เซิร์ฟเวอร์ไม่มีคีย์โดเมนที่ถูกต้อง โปรดสร้างคีย์ด้วยคำสั่งตั้งค่าในการ์ด "โดเมน"',
+  'server.domain.keyRefused': 'Fly.io ปฏิเสธคีย์โดเมน โปรดสร้างคีย์อีกครั้งด้วยคำสั่งตั้งค่าในการ์ด "โดเมน"',
+  'server.domain.notOnFly': 'เซิร์ฟเวอร์นี้ไม่ได้ทำงานบน Fly.io จึงเชื่อมต่อโดเมนจากแอปไม่ได้',
+  'server.domain.already': 'มีโดเมนเชื่อมต่ออยู่แล้ว หากต้องการเชื่อมต่อโดเมนอื่น โปรดนำโดเมนเดิมออกก่อน',
+  'server.domain.none': 'ไม่มีโดเมนที่เชื่อมต่ออยู่',
+  'server.domain.busy': 'กำลังเปลี่ยนโดเมนอยู่ในขณะนี้ โปรดรอสักครู่แล้วลองอีกครั้ง',
+  'server.domain.flyUnavailable': 'Fly.io ไม่ตอบ จึงไม่มีสิ่งใดเปลี่ยนแปลง โปรดลองอีกครั้งในอีกไม่กี่นาที',
+  'server.domain.flyRefused': 'Fly.io ปฏิเสธชื่อนี้ จึงไม่มีสิ่งใดเปลี่ยนแปลง ชื่อนี้อาจเชื่อมต่อกับแอปอื่นที่ Fly.io อยู่แล้ว',
+  'server.domain.flyChanged': 'Fly.io ตอบกลับในรูปแบบที่เซิร์ฟเวอร์นี้ไม่รู้จัก จึงไม่มีสิ่งใดเปลี่ยนแปลง',
+  'server.domain.failed': 'บันทึกโดเมนบนเซิร์ฟเวอร์ไม่ได้ จึงไม่ได้เชื่อมต่อโดเมน โปรดลองอีกครั้งภายหลัง',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'มีการเชื่อมต่อโดเมนกับเว็บไซต์ - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'มีการเชื่อมต่อโดเมนนี้กับเว็บไซต์ในแอปเมื่อ {when} เว็บไซต์จะเปิดที่โดเมนนี้ได้เมื่อใบรับรองความปลอดภัยของโดเมนพร้อมแล้ว:',
+  'server.email.domain.removed.subject': 'โดเมนของเว็บไซต์ถูกนำออกแล้ว - Your Personal Diary',
+  'server.email.domain.removed.body': 'มีการนำโดเมนนี้ออกจากเว็บไซต์ในแอปเมื่อ {when} เว็บไซต์จะไม่เปิดที่โดเมนนี้อีกต่อไป:',
+  'server.email.domain.notYou':
+    'หากคุณไม่ได้ทำเอง โปรดเปลี่ยนรหัสผ่านทันที (การตั้งค่า > บัญชี) จากนั้นตรวจสอบโดเมนในแอป ในการตั้งค่าสำหรับเจ้าของ ที่การ์ด "โดเมน"',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'เซิร์ฟเวอร์นี้ไม่รองรับการขยายดิสก์',
   'server.disk.badBody': 'ไม่สามารถอ่านคำขอเกี่ยวกับดิสก์ได้',
@@ -616,7 +741,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'ดิสก์ของเซิร์ฟเวอร์คุณถูกขยายแล้ว - Your Personal Diary',
   'server.email.disk.done.body': 'ดิสก์ของเซิร์ฟเวอร์ไดอารี่ของคุณถูกขยายจาก {fromGb} GB เป็น {toGb} GB เมื่อ {when} ระบบสร้างสำเนาสำรอง (สแนปช็อต) ของดิสก์ไว้ก่อน และเซิร์ฟเวอร์ใช้พื้นที่ใหม่อยู่แล้ว',
   'server.email.disk.restart.subject': 'ดิสก์ของเซิร์ฟเวอร์คุณถูกขยายแล้ว - ต้องรีสตาร์ต - Your Personal Diary',
-  'server.email.disk.restart.body': 'ดิสก์ของเซิร์ฟเวอร์ไดอารี่ของคุณถูกขยายจาก {fromGb} GB เป็น {toGb} GB เมื่อ {when} ระบบสร้างสำเนาสำรอง (สแนปช็อต) ของดิสก์ไว้ก่อน เซิร์ฟเวอร์จะใช้พื้นที่ใหม่หลังจากรีสตาร์ต: ในแอป ให้เปิด การตั้งค่า > เซิร์ฟเวอร์ แล้วกด "รีสตาร์ตเซิร์ฟเวอร์ตอนนี้"',
+  'server.email.disk.restart.body': 'ดิสก์ของเซิร์ฟเวอร์ไดอารี่ของคุณถูกขยายจาก {fromGb} GB เป็น {toGb} GB เมื่อ {when} ระบบสร้างสำเนาสำรอง (สแนปช็อต) ของดิสก์ไว้ก่อน เซิร์ฟเวอร์จะใช้พื้นที่ใหม่หลังจากรีสตาร์ต: ในแอป ให้เปิดการ์ด "เซิร์ฟเวอร์" แล้วกด "รีสตาร์ตเซิร์ฟเวอร์ตอนนี้"',
   'server.email.disk.failed.subject': 'การขยายดิสก์ของเซิร์ฟเวอร์คุณไม่สำเร็จ - Your Personal Diary',
   'server.email.disk.failed.body': 'การขยายดิสก์ของเซิร์ฟเวอร์ไดอารี่ของคุณจาก {fromGb} GB เป็น {toGb} GB ไม่สำเร็จเมื่อ {when}',
   'server.email.disk.cost': 'ขณะนี้ดิสก์มีขนาด {sizeGb} GB และมีค่าใช้จ่ายประมาณ {cost} ดอลลาร์สหรัฐต่อเดือน',

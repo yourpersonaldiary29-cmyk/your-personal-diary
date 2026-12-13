@@ -8,6 +8,10 @@
  * - /forgot-password and /reset-password are public for everyone (a signed-in
  *   device may still need them: the reset signs the account out everywhere).
  * - "/" shows the WelcomePage without a session and the HomePage with one.
+ * - "/owner-settings" (the "Owner settings" page) needs a session like every guarded page, and then
+ *   shows the page to the hosted server's owner only (OwnerOnly, isOwnerUser); any other account,
+ *   and a guest, gets the 404 page ("Page not found") - the same title the RouteAnnouncer and the
+ *   phone's app bar give it (`visibleRoute`).
  * - There is no first-run language screen on any platform (docs/android-tasks/HOSTED-IMPL.md item
  *   13): the app starts in the language src/i18n/runtime.ts resolves (on Android the phone's system
  *   language, English when the app does not have it) and Settings -> Language changes it.
@@ -21,7 +25,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Spinner } from '@/components/ui/Spinner';
 import { PATHS, findRoute } from '@/constants/routes';
 import { T } from '@/constants/texts';
-import { useAuth } from '@/context/AuthContext';
+import { isOwnerUser, useAuth } from '@/context/AuthContext';
 import { useConnectionDisplay } from '@/context/ConnectionContext';
 import { useToast } from '@/context/ToastContext';
 import BackupPage from '@/pages/BackupPage';
@@ -37,6 +41,7 @@ import LoginPage from '@/pages/LoginPage';
 import NewEntryPage from '@/pages/NewEntryPage';
 import NoConnectionPage from '@/pages/NoConnectionPage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import OwnerSettingsPage from '@/pages/OwnerSettingsPage';
 import RegisterPage from '@/pages/RegisterPage';
 import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import SearchPage from '@/pages/SearchPage';
@@ -98,6 +103,16 @@ export function RequireAuth({ children, required }: RequireAuthProps) {
     return <RedirectToLogin />;
   }
   return <>{children}</>;
+}
+
+/**
+ * An owner-only page (inside RequireAuth): the page for the hosted server's owner (UserProfile.owner), the 404 page
+ * for any other account and for a guest. The server's owner routes stay the real gate; this keeps a non-owner from
+ * being offered anything there.
+ */
+export function OwnerOnly({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return isOwnerUser(user) ? <>{children}</> : <NotFoundPage />;
 }
 
 /** Login/register are pointless with a session: go home (or to `state.from`). */
@@ -162,6 +177,14 @@ function RouteTable() {
       <Route path={PATHS.search} element={guarded(<SearchPage />)} />
       <Route path={PATHS.backup} element={guarded(<BackupPage />)} />
       <Route path={PATHS.settings} element={<SettingsPage />} />
+      <Route
+        path={PATHS.ownerSettings}
+        element={guarded(
+          <OwnerOnly>
+            <OwnerSettingsPage />
+          </OwnerOnly>,
+        )}
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

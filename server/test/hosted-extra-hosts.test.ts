@@ -9,8 +9,11 @@
  *     X-Forwarded-Host is ignored as it always was; without the variable nothing changed;
  *   - nothing else changes with the host: HSTS, CSP, CORS, `ServerInfo.publicUrl` / `remoteUrl` and
  *     the link in the reset mail keep the PRIMARY public URL;
- *   - local mode is byte-identical: the variable is not read outside hosted mode.
- * Fictional names (.example) and TEST-NET addresses only.
+ *   - local mode is byte-identical: the variable is not read outside hosted mode;
+ *   - the live names of the Domain card (docs/server-tasks/OWNER-PAGE.md part C.7) are merged with
+ *     these names: read on every request, reported to `onLiveHost`, and served the website only
+ *     (`domainSiteOnly`), while the extra host keeps the API.
+ * Fictional names (.example, example.net) and TEST-NET addresses only.
  */
 import supertest from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
@@ -20,7 +23,7 @@ import { loadConfig, loadHostedEnv, parseExtraHosts } from '../src/config';
 import { startHosted, type RunningHosted } from '../src/hosted';
 import type { SmtpTransport } from '../src/mail/transport';
 import { HOSTED_HSTS_HEADER_VALUE } from '../src/middleware/access';
-import { isAcceptedHost } from '../src/middleware/hosted-host';
+import { isAcceptedHost, liveHostOf } from '../src/middleware/hosted-host';
 import { cleanupTempDirs, makeTestApp, tempDataDir, testHostedOptions } from './helpers';
 
 afterAll(cleanupTempDirs);
@@ -205,6 +208,76 @@ describe('hosted mode: the Host check with extra hosts', () => {
   });
 });
 
+describe('hosted mode: the live names of the Domain card next to the extra hosts (OWNER-PAGE.md C.7)', () => {
+  const DOMAIN = 'example.net';
+  const DOMAIN_WWW = `www.${DOMAIN}`;
+
+  it('reads the live names on every request: accepted while listed, 421 again once gone - the extra host is untouched', async () => {
+    const live: string[] = [];
+    const reached: string[] = [];
+    const app = await makeTestApp({ hosted: testHostedOptions({ extraHosts: [EXTRA], liveHosts: () => live, onLiveHost: (host) => void reached.push(host) }) });
+    const root = (host: string) => app.anon().get('/').set('Host', host);
+    expect((await root(DOMAIN)).status).toBe(421);
+    live.push(DOMAIN, DOMAIN_WWW);
+    for (const host of [DOMAIN, DOMAIN_WWW, DOMAIN.toUpperCase(), `${DOMAIN}:443`, `${DOMAIN_WWW}:80`, `${DOMAIN}.`]) {
+      const res = await root(host);
+      expect({ host, status: res.status, location: res.headers.location }).toEqual({ host, status: 302, location: '/about/' });
+    }
+    // Reported with the name as the list holds it, once per request.
+    expect(reached).toEqual([DOMAIN, DOMAIN_WWW, DOMAIN, DOMAIN, DOMAIN_WWW, DOMAIN]);
+    // A live name serves the website only; the extra host and the primary host keep the API.
+    expect((await app.anon().get('/api/server/info').set('Host', DOMAIN)).status).toBe(404);
+    expect((await app.anon().get('/api/server/info').set('Host', EXTRA)).status).toBe(200);
+    expect((await app.anon().get('/api/server/info').set('Host', PRIMARY)).status).toBe(200);
+    for (const host of [`sub.${DOMAIN}`, `${DOMAIN}:8443`, 'example.org']) expect({ host, status: (await root(host)).status }).toEqual({ host, status: 421 });
+    // Removed from the list: 421 at the next request, without a new app.
+    live.length = 0;
+    reached.length = 0;
+    for (const host of [DOMAIN, DOMAIN_WWW]) expect({ host, status: (await root(host)).status }).toEqual({ host, status: 421 });
+    expect(reached).toEqual([]);
+    expect((await app.anon().get('/api/server/info').set('Host', EXTRA)).status).toBe(200);
+  });
+
+  it('a live name that is also an extra host is still the website only; a failing hint never refuses the request', async () => {
+    const app = await makeTestApp({
+      hosted: testHostedOptions({
+        extraHosts: [EXTRA],
+        liveHosts: () => [EXTRA],
+        onLiveHost: () => {
+          throw new Error('fictional failure of the hint');
+        },
+      }),
+    });
+    const res = await app.anon().get('/').set('Host', EXTRA);
+    expect([res.status, res.headers.location]).toEqual([302, '/about/']);
+    expect((await app.anon().get('/api/server/info').set('Host', EXTRA)).status).toBe(404);
+    expect((await app.anon().get('/api/server/info').set('Host', PRIMARY)).status).toBe(200);
+  });
+
+  it('without live names nothing changed: no hint, no website-only rule', async () => {
+    const reached: string[] = [];
+    const app = await makeTestApp({ hosted: testHostedOptions({ extraHosts: [EXTRA], liveHosts: () => [], onLiveHost: (host) => void reached.push(host) }) });
+    expect((await app.anon().get('/api/server/info').set('Host', EXTRA)).status).toBe(200);
+    expect((await app.anon().get('/api/server/info').set('Host', DOMAIN)).status).toBe(421);
+    expect(reached).toEqual([]);
+  });
+
+  it('liveHostOf (pure): the listed name in lower case for the authority with or without its default port, else empty', () => {
+    const names = () => [DOMAIN, DOMAIN_WWW];
+    expect(liveHostOf(DOMAIN, names)).toBe(DOMAIN);
+    expect(liveHostOf(`${DOMAIN_WWW.toUpperCase()}:443`, names)).toBe(DOMAIN_WWW);
+    expect(liveHostOf(`${DOMAIN}:80`, names)).toBe(DOMAIN);
+    expect(liveHostOf(`${DOMAIN}.`, names)).toBe(DOMAIN);
+    expect(liveHostOf(`${DOMAIN}:8443`, names)).toBe('');
+    expect(liveHostOf(`sub.${DOMAIN}`, names)).toBe('');
+    expect(liveHostOf(EXTRA, names)).toBe('');
+    expect(liveHostOf(undefined, names)).toBe('');
+    expect(liveHostOf('', names)).toBe('');
+    expect(liveHostOf(DOMAIN, () => [])).toBe('');
+    expect(liveHostOf(DOMAIN, undefined)).toBe('');
+  });
+});
+
 describe('startHosted with DIARY_EXTRA_HOSTS', () => {
   const running: RunningHosted[] = [];
   afterEach(async () => {
@@ -219,7 +292,9 @@ describe('startHosted with DIARY_EXTRA_HOSTS', () => {
     const env = loadHostedEnv({ ...BASE, DIARY_BIND: '127.0.0.1', DIARY_EXTRA_HOSTS: `${EXTRA},${WWW}` });
     expect(env.extraHosts).toEqual([EXTRA, WWW]);
     const config = loadConfig(['--data-dir', dataDir], { DIARY_MODE: 'hosted' });
-    const srv = await startHosted(config, env, { port: 0, quiet: true, auth: FAST, ownerId: () => ownerId, mailTransport: transport });
+    // `release`: the fictional original address of this test, the one account the Mail card may send from on a hosted
+    // server (Owner settings, design B.13).
+    const srv = await startHosted(config, env, { port: 0, quiet: true, auth: FAST, ownerId: () => ownerId, mailTransport: transport, release: 'diary@example.net' });
     running.push(srv);
     const agent = supertest(srv.localUrl);
     const under = (host: string, token = '') => {
@@ -248,7 +323,7 @@ describe('startHosted with DIARY_EXTRA_HOSTS', () => {
     ownerId = owner.user.id;
     const saved = await under(EXTRA, owner.token).put('/api/server/mail', {
       enabled: true,
-      host: 'smtp.example.net',
+      host: 'smtp.gmail.com',
       port: 465,
       security: 'tls',
       username: 'diary@example.net',
@@ -258,6 +333,9 @@ describe('startHosted with DIARY_EXTRA_HOSTS', () => {
     });
     expect(saved.status).toBe(200);
     expect(saved.body).toMatchObject({ ready: true, smtpPasswordSet: true, hasOwner: true });
+    // The Mail card's notice of its own save (hosted-mail-rule.test.ts) is not the e-mail this test looks at.
+    await srv.mail.idle();
+    sent.length = 0;
 
     // Forgot-password asked under the www name: the mail carries the PRIMARY public URL, never the extra host.
     const forgot = await under(WWW).post('/api/auth/forgot-password', { email: 'ownertest@example.com' });

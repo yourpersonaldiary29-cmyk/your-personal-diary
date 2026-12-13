@@ -7,9 +7,11 @@
  *
  * Scanned: server/src without its tests and without the modules that only run under Node: the
  * lists of the alias plugin (remote/**, mail/node-transport.ts, middleware/host-check.ts,
- * server.ts, index.ts, hosted/fly-volume.ts - the plugin refuses to bundle those into the core)
- * and the modules that import one of them as a value (hosted.ts, hosted-index.ts, hosted/disk.ts -
- * the plugin refuses them just the same).
+ * server.ts, index.ts, hosted/fly-volume.ts, hosted/fly-certs.ts - the plugin refuses to bundle
+ * those into the core) and the modules that import one of them as a value (hosted.ts,
+ * hosted-index.ts, hosted/disk.ts - the plugin refuses them just the same). The Domain card's
+ * controller, hosted/site-domain.ts, imports hosted/fly-volume.ts as a type only and
+ * hosted/fly-certs.ts not at all (hosted.ts hands it the client), so it stays in the scan.
  *
  * The facade's one addition for the hosted server, `statfsSync` (routes/server-status.ts derives a
  * free-space percentage from it), is checked here as well: the numbers of the notional volume.

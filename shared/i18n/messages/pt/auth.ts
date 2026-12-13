@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'A ligação e o código são válidos durante 30 minutos e só podem ser usados uma vez. Se o e-mail não chegar dentro de alguns minutos, verifique também a pasta de spam.',
   'auth.forgot.notAvailable':
-    'A reposição da palavra-passe por e-mail ainda não está configurada neste diário. A conta proprietária deste computador pode configurá-la nas Definições, no cartão «E-mail para repor a palavra-passe».',
+    'A reposição da palavra-passe por e-mail ainda não está configurada neste diário. O proprietário deste diário pode configurá-la no cartão «E-mail para repor a palavra-passe».',
   'auth.forgot.haveCode': 'Introduzir o código do e-mail',
   'auth.forgot.backToLogin': 'Voltar ao início de sessão',
   'auth.reset.title': 'Repor palavra-passe',

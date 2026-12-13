@@ -146,9 +146,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Tu cuenta es la propietaria del acceso remoto y del correo para restablecer la contraseña en este ordenador. Al eliminarla, ambos se desactivan y se borran sus ajustes (dirección y token de DuckDNS, certificado, cuenta de envío y contraseña de aplicación); la cuenta más antigua que quede pasa a ser su propietaria y puede volver a configurarlos.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'Tu cuenta es la propietaria del servidor del diario. Al eliminarla, se dejan de enviar los correos para restablecer la contraseña a todas las cuentas y se borran los ajustes del correo (cuenta de envío y contraseña de aplicación). Ninguna otra cuenta pasa a ser la propietaria, así que nadie podrá abrir la tarjeta «Servidor» ni preparar un archivo del servidor. Si te vuelves a registrar, tu nueva cuenta tendrá un nuevo ID de cuenta, y habrá que volver a configurar DIARY_OWNER_ID con él en el servidor.',
+    'Tu cuenta es la propietaria del servidor del diario. Al eliminarla, se dejan de enviar los correos para restablecer la contraseña a todas las cuentas, dejan de llegar los mensajes del formulario «Contacto» del sitio web, y se borran los ajustes del correo (cuenta de envío y contraseña de aplicación) y las direcciones que elegiste para el sitio web, que vuelve a mostrar su dirección original. Un dominio conectado sigue funcionando. Ninguna otra cuenta pasa a ser la propietaria, así que nadie podrá abrir la página «Ajustes de propietario» ni preparar un archivo del servidor. Si te vuelves a registrar, tu nueva cuenta tendrá un nuevo ID de cuenta, y habrá que volver a configurar DIARY_OWNER_ID con él en el servidor.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnóstico',
@@ -398,6 +402,14 @@ const messages: Record<string, string> = {
     'Cuando alguien olvida su contraseña, el diario le envía por correo un enlace y un código para elegir una nueva. Para ello, el diario necesita una cuenta de correo desde la que enviar, por ejemplo la dirección de Gmail que creaste para el diario.',
   'settings.mail.ownerNote':
     'Solo tu cuenta puede ver o cambiar estos ajustes. Las demás cuentas de este ordenador no ven esta tarjeta.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'Cada cambio aquí se notifica por correo a la dirección de tu cuenta y a la dirección original del sitio web. En este servidor, el correo se envía solo a través de Gmail, y solo desde la dirección original del sitio web: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'En este servidor, el correo se envía solo a través de Gmail. Cada cambio aquí se notifica por correo a la dirección de tu cuenta.',
   'settings.mail.setupOwnerNote':
     'La cuenta que guarde estos ajustes será la única de este ordenador que pueda verlos o cambiarlos.',
   'settings.mail.switchLabel': 'Enviar correos para restablecer la contraseña',
@@ -458,7 +470,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Enviar correo de prueba',
   'settings.mail.testHint': 'Envía un correo breve a tu propia dirección: {email}.',
   'settings.mail.testNoEmail':
-    'Tu cuenta todavía no tiene dirección de correo. Añade una en la tarjeta «Cuenta» para recibir el correo de prueba.',
+    'Tu cuenta todavía no tiene dirección de correo. Añade una en Ajustes > Cuenta para recibir el correo de prueba.',
   'settings.mail.testSent':
     'Se ha enviado un correo de prueba a {email}. Revisa la bandeja de entrada (y la carpeta de spam).',
   'settings.mail.testFailed': 'No se ha podido enviar el correo de prueba. {message}',
@@ -607,7 +619,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'No se envía ningún correo cuando se publica o se quita un archivo: el envío de correo no está configurado (la tarjeta «Correo para restablecer la contraseña»).',
   'settings.server.downloads.emailNoAddress':
-    'No se envía ningún correo cuando se publica o se quita un archivo: tu cuenta no tiene dirección de correo (la tarjeta «Cuenta»).',
+    'No se envía ningún correo cuando se publica o se quita un archivo: tu cuenta no tiene dirección de correo (Ajustes > Cuenta).',
   'settings.server.downloads.publishTitle': 'Publicar una versión nueva',
   'settings.server.downloads.publishIntro':
     'El servidor da al archivo su nombre público y comprueba que de verdad es un archivo de instalación para el sistema elegido antes de que la página de Descargas lo ofrezca.',
@@ -632,7 +644,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Quitadas de la página al mismo tiempo: {versions}.',
   'settings.server.email.sent': 'Se ha enviado un correo sobre ello a la dirección de tu cuenta.',
   'settings.server.email.notConfigured': 'No se ha enviado ningún correo sobre ello: el envío de correo no está configurado (la tarjeta «Correo para restablecer la contraseña»).',
-  'settings.server.email.noAddress': 'No se ha enviado ningún correo sobre ello: tu cuenta no tiene dirección de correo (la tarjeta «Cuenta»).',
+  'settings.server.email.noAddress': 'No se ha enviado ningún correo sobre ello: tu cuenta no tiene dirección de correo (Ajustes > Cuenta).',
   'settings.server.email.failed': 'No se ha podido enviar el correo sobre ello.',
   'settings.server.diskSize.title': 'Tamaño del disco',
   'settings.server.diskSize.intro':
@@ -713,6 +725,303 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Esta versión es más reciente que la del servidor ({version}). Nadie la tiene todavía.',
   'settings.server.update.tooOld': 'La versión más antigua que se puede fijar aquí es la {version}.',
   'settings.server.update.emailNotConfigured': 'No se envía ningún correo cuando se cambia una regla: el envío de correo no está configurado (la tarjeta «Correo para restablecer la contraseña»).',
-  'settings.server.update.emailNoAddress': 'No se envía ningún correo cuando se cambia una regla: tu cuenta no tiene dirección de correo (la tarjeta «Cuenta»).',
+  'settings.server.update.emailNoAddress': 'No se envía ningún correo cuando se cambia una regla: tu cuenta no tiene dirección de correo (Ajustes > Cuenta).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'Los archivos de la página de Descargas están ahora en la tarjeta «Sitio web».',
+  'settings.site.title': 'Sitio web',
+  'settings.site.intro':
+    'El sitio web de Your Personal Diary: la dirección de correo que figura en él, adónde llegan los mensajes de su formulario «Contacto» y los archivos de su página de Descargas. Solo tú, como persona propietaria del sitio, ves esta tarjeta.',
+  'settings.site.refreshed': 'Se han actualizado los datos del sitio web.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'El formulario «Contacto»',
+  'settings.site.contact.arrivesAt': 'Los mensajes de este formulario llegan a: {address}',
+  'settings.site.contact.isPublished': 'Esta es la dirección que figura en el sitio web.',
+  'settings.site.contact.isOwn': 'Elegiste esta dirección el {date}.',
+  'settings.site.contact.none':
+    'No hay ninguna dirección configurada, así que el formulario no puede entregar mensajes: quien envía uno ve una página que dice que no se ha enviado.',
+  'settings.site.contact.savedUnreadable':
+    'No se pudo leer en el servidor la dirección que elegiste, así que los mensajes de este formulario van a la dirección que figura en el sitio web. Para volver a usar tu dirección, cámbiala aquí.',
+  'settings.site.contact.onlyFormNow':
+    'Allí solo van los mensajes de este formulario. El sitio web, la política de privacidad y las condiciones de uso siguen mostrando la dirección que figura en el sitio web: {published}',
+  'settings.site.contact.keepReading':
+    'Los mensajes de quien escribe directamente a esa dirección (por ejemplo, para eliminar una cuenta o con una pregunta sobre privacidad) siguen llegando allí, así que no dejes de leer también ese buzón.',
+  'settings.site.contact.sendingOff':
+    'El formulario no puede enviar mensajes ahora: el envío de correo no está configurado (la tarjeta «Correo para restablecer la contraseña»). Hasta que lo esté, quien envía un mensaje ve una página que dice que no se ha enviado, y la dirección no se puede cambiar.',
+  'settings.site.contact.formOff':
+    'El formulario está desactivado en este servidor: quien envía un mensaje ve una página que dice que no se ha enviado, y no se envía nada. Se vuelve a activar en el propio servidor (DIARY_CONTACT_FORM; consulta el manual de operaciones).',
+  'settings.site.contact.olderServer': 'Para cambiar la dirección de este formulario se necesita una versión más reciente del servidor.',
+  'settings.site.contact.noAddress':
+    'Tu cuenta no tiene dirección de correo (Ajustes > Cuenta), así que el correo sobre un cambio solo va a la dirección original del sitio web.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Cambiar la dirección del formulario',
+  'settings.site.contact.formTitle': 'Una nueva dirección para el formulario',
+  'settings.site.contact.onlyFormNew':
+    'A la nueva dirección solo irán los mensajes de este formulario. El sitio web, la política de privacidad y las condiciones de uso seguirán mostrando la dirección que figura en el sitio web: {published}',
+  'settings.site.contact.newAddress': 'Nueva dirección',
+  'settings.site.contact.newAddressHint':
+    'Solo una dirección de Gmail (que termine en @gmail.com). Se le envía un código, y los mensajes empiezan a llegar allí solo después de que escribas el código aquí.',
+  'settings.site.contact.duty':
+    'Elige un buzón de Gmail que solo leas tú, y no reenvíes su correo a otro proveedor: la política de privacidad se lo promete a quienes escriben. Los mensajes que ya llegaron se quedan donde están; respóndelos desde allí.',
+  'settings.site.contact.repeat': 'Repetir la nueva dirección',
+  'settings.site.contact.mismatch': 'Las dos direcciones no coinciden.',
+  'settings.site.contact.invalid': 'Introduce una dirección de correo válida, por ejemplo name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'Una dirección de correo solo tiene letras inglesas, números y algunos signos. Comprueba que el teclado esté en inglés.',
+  'settings.site.contact.notGmail':
+    'Aquí solo se puede usar una dirección de Gmail: la política de privacidad dice que el buzón del sitio web es un buzón de Gmail. Para usar otro proveedor, primero hay que cambiar la política de privacidad, en una nueva versión del sitio web.',
+  'settings.site.contact.sameAsNow': 'Los mensajes de este formulario ya llegan a esta dirección.',
+  'settings.site.contact.noticeHint':
+    'Después de cada cambio, se envía un correo sobre él a la dirección de tu cuenta y a la dirección original del sitio web.',
+  'settings.site.contact.sendCode': 'Enviar un código a la nueva dirección',
+  'settings.site.contact.cancelled': 'No se ha hecho ningún cambio.',
+  'settings.site.contact.codeFailed': 'No se pudo enviar el código, así que no ha cambiado nada. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Confirmar la nueva dirección',
+  'settings.site.contact.codeSent': 'Se ha enviado un código a la nueva dirección: {address}',
+  'settings.site.contact.codeUntil': 'Escríbelo aquí antes de las {time}. Hasta que lo escribas, los mensajes siguen llegando a la dirección de arriba.',
+  'settings.site.contact.noMail':
+    '¿No ha llegado ningún correo después de unos minutos? Mira también en la carpeta de spam. Si la dirección es incorrecta, selecciona «Cancelar el cambio» y empieza de nuevo.',
+  'settings.site.contact.pendingNotYou':
+    '¿No pediste este cambio? Selecciona «Cancelar el cambio» y cambia tu contraseña (Ajustes > Cuenta).',
+  'settings.site.contact.resend': 'Volver a enviar el código',
+  'settings.site.contact.resent': 'Se ha vuelto a enviar el mismo código. Vale hasta las {time}.',
+  'settings.site.contact.cancelChange': 'Cancelar el cambio',
+  'settings.site.contact.changeCancelled': 'Se ha cancelado el cambio. Los mensajes siguen llegando a la dirección de arriba.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
+  'settings.site.contact.changed': 'Hecho: los mensajes de este formulario llegan ahora a {address}.',
+  'settings.site.contact.checkIt': 'Para comprobar que funciona, envíate un mensaje con el formulario «Contacto» del sitio web.',
+  'settings.site.contact.publishedTyped':
+    'Esta es la dirección que figura en el sitio web, así que no hacía falta ningún código: los mensajes de este formulario vuelven a llegar allí.',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Devolver el formulario a la dirección del sitio web',
+  'settings.site.contact.backTitle': '¿Devolver el formulario a la dirección del sitio web?',
+  'settings.site.contact.backMessage': 'Los mensajes de este formulario volverán a llegar a la dirección que figura en el sitio web: {published}',
+  'settings.site.contact.backConfirm': 'Volver',
+  'settings.site.contact.backDone': 'Hecho: los mensajes de este formulario vuelven a llegar a la dirección que figura en el sitio web: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'Los ajustes del servidor del diario y de su sitio web. Solo tú, como persona propietaria, ves esta página.',
+  'settings.owner.loadFailed': 'No se pudieron leer los datos del servidor del diario.',
+  'settings.owner.notOwnerNow':
+    'El servidor del diario no considera ahora esta cuenta como su propietaria, así que no hay nada que mostrar aquí. La cuenta propietaria se establece en el propio servidor (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'Las tarjetas «Correo para restablecer la contraseña», «Sitio web», «Dominio» y «Servidor» están en la página «Ajustes de propietario», que solo ves tú. Está justo después de «Ajustes» en el menú.',
+  'settings.ownerPointer.open': 'Abrir Ajustes de propietario',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'La dirección que figura en el sitio web',
+  'settings.site.shown.now': 'El sitio web muestra esta dirección: {published}',
+  'settings.site.shown.isOriginal': 'Esta es la dirección original del sitio web.',
+  'settings.site.shown.where':
+    'Figura en las páginas del sitio web, en la página que indica que un mensaje no se ha enviado, y en la política de privacidad, las condiciones de uso, la página de asistencia y la página de eliminación de cuentas, en los 20 idiomas.',
+  'settings.site.shown.storesKeep':
+    'Las páginas de la aplicación en Google Play y en Microsoft Store siguen mostrando la dirección original hasta que la cambies tú allí: {original}',
+  'settings.site.shown.keepReading':
+    'Sigue leyendo también el buzón original: quien escribió allí antes puede volver a escribir, y allí llega un correo sobre cada cambio de estas direcciones.',
+  'settings.site.shown.unreadable':
+    'No se pudo leer en el servidor la dirección que elegiste para el sitio web, así que el sitio web muestra su dirección original. Para volver a mostrar tu dirección, cámbiala aquí.',
+  'settings.site.shown.unavailable':
+    'La dirección que figura en el sitio web no se puede cambiar en este servidor: las páginas del sitio web no contienen la dirección original (consulta el manual de operaciones).',
+  'settings.site.shown.sendingOff':
+    'Una dirección nueva necesita un código por correo, y el envío de correo no está configurado (la tarjeta «Correo para restablecer la contraseña»). «Volver a la dirección original» sigue funcionando.',
+  'settings.site.shown.otherWaiting':
+    'Un cambio de la dirección del formulario «Contacto» está esperando su código. Para cambiar la dirección que figura en el sitio web, primero confirma o cancela ese cambio.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'Un cambio de la dirección que figura en el sitio web está esperando su código. Para cambiar la dirección de este formulario, primero confirma o cancela ese cambio.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'Hay otro cambio abierto en esta tarjeta. Primero termínalo o cancélalo.',
+  'settings.site.shown.change': 'Cambiar la dirección que figura en el sitio web',
+  'settings.site.shown.formTitle': 'Una nueva dirección para el sitio web',
+  'settings.site.shown.hint':
+    'Solo una dirección de Gmail, con solo letras inglesas, números y puntos antes de la «@». Se le envía un código, y el sitio web la muestra solo después de que escribas el código aquí.',
+  'settings.site.shown.formFollows': 'Los mensajes del formulario «Contacto» también llegarán a la nueva dirección.',
+  'settings.site.shown.formStays': 'Los mensajes del formulario «Contacto» siguen llegando a la dirección que elegiste para el formulario: {address}',
+  'settings.site.shown.notGmailName':
+    'Antes de la «@», una dirección de Gmail solo tiene letras inglesas, números y puntos, sin un punto justo después de otro y sin un punto al principio o al final.',
+  'settings.site.shown.sameAsNow': 'El sitio web ya muestra esta dirección.',
+  'settings.site.shown.codeUntil': 'Escríbelo aquí antes de las {time}. Hasta que lo escribas, el sitio web sigue mostrando la dirección de arriba.',
+  'settings.site.shown.changeCancelled': 'Se ha cancelado el cambio. El sitio web sigue mostrando la dirección de arriba.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Hecho: el sitio web muestra ahora esta dirección: {address}',
+  'settings.site.shown.changedForm': 'Los mensajes del formulario «Contacto» también llegan allí.',
+  'settings.site.shown.changedFormStays': 'Los mensajes del formulario «Contacto» siguen llegando a la dirección que elegiste para el formulario: {address}',
+  'settings.site.shown.checkIt': 'Para verlo, vuelve a abrir una página del sitio web, por ejemplo la política de privacidad: allí figura la nueva dirección.',
+  'settings.site.shown.originalTyped': 'Esta es la dirección original del sitio web, así que no hacía falta ningún código: el sitio web vuelve a mostrarla.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Volver a la dirección original',
+  'settings.site.shown.backTitle': '¿Volver a la dirección original?',
+  'settings.site.shown.backMessage': 'El sitio web volverá a mostrar su dirección original: {original}',
+  'settings.site.shown.backFormFollows': 'Los mensajes del formulario «Contacto» también volverán a llegar allí.',
+  'settings.site.shown.backDone': 'Hecho: el sitio web vuelve a mostrar su dirección original: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Dominio',
+  'settings.domain.intro':
+    'Una dirección propia para el sitio web, por ejemplo yourpersonaldiary.app. Las aplicaciones y los correos siguen usando la dirección del servidor: {host}',
+  'settings.domain.olderServer': 'Para conectar un dominio hace falta una versión más reciente del servidor.',
+  'settings.domain.notOnFly': 'Este servidor no funciona en Fly.io, así que no se puede conectar un dominio desde la aplicación.',
+  'settings.domain.key.missing': 'El servidor todavía no tiene una clave de dominio. Créala con la línea de abajo; después, esta tarjeta muestra el siguiente paso por sí sola.',
+  'settings.domain.key.invalid': 'La clave de dominio del servidor no es una clave válida de Fly.io. Vuelve a crearla con la línea de abajo.',
+  'settings.domain.key.refused': 'Fly.io ha rechazado la clave de dominio: puede que se haya revocado o que haya caducado. Vuelve a crearla con la línea de abajo.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'Línea de configuración de la clave de dominio',
+  'settings.domain.key.copySetup': 'Copiar la línea de la clave de dominio',
+  'settings.domain.key.hint':
+    'Ejecútala una vez en PowerShell en tu propio ordenador. Después, el servidor se reinicia durante un minuto aproximadamente, y esta tarjeta muestra el siguiente paso por sí sola.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'La línea crea una clave de Fly.io, la limita, la comprueba y la guarda en el servidor. La clave puede leer la aplicación y añadir, comprobar y eliminar sus certificados de seguridad; según las pruebas en Fly.io, no puede cambiar nada más. Quien se hiciera con ella podría eliminar los certificados de tu dominio (el dominio deja entonces de funcionar hasta que se vuelva a conectar) o añadir certificados para otros nombres: los diez primeros de tu cuenta de Fly.io son gratuitos; cada uno más cuesta 0,10 dólares estadounidenses al mes, y uno comodín (wildcard), 1 dólar estadounidense al mes, sin límite en su número.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'La clave de dominio está lista.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Conectar un dominio',
+  'settings.domain.before':
+    'Primero compra el dominio en Cloudflare (Domain Registration) y comprueba allí que la renovación automática está activada. Después escribe aquí su nombre.',
+  'settings.domain.name': 'Nombre del dominio',
+  'settings.domain.nameHint': 'Sin https:// y sin www, por ejemplo yourpersonaldiary.app',
+  'settings.domain.www': 'También con www delante',
+  'settings.domain.connect': 'Conectar el dominio',
+  'settings.domain.error.empty': 'Escribe el nombre del dominio.',
+  'settings.domain.error.latinOnly': 'Un nombre de dominio solo tiene letras inglesas, números, puntos y guiones. Comprueba que el teclado esté en inglés.',
+  'settings.domain.error.bad': 'Este no es un nombre de dominio válido. Compáralo con el nombre que compraste.',
+  'settings.domain.error.oneWord': 'Un nombre de dominio tiene al menos dos partes con un punto entre ellas, por ejemplo yourpersonaldiary.app',
+  'settings.domain.error.ip': 'Escribe el nombre del dominio, no una dirección numérica.',
+  'settings.domain.error.ours': 'Este nombre ya pertenece al servidor o no se puede comprar. Escribe el dominio que compraste.',
+  'settings.domain.error.wildcard': 'Un nombre con * no se puede conectar aquí. Escribe el dominio en sí.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Solo se usa el nombre del dominio: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io ya conoce tu dominio. Siguiente paso: añade los registros de abajo en Cloudflare.',
+  'settings.domain.wwwFailed': 'Fly.io todavía no ha aceptado el nombre con www. Selecciona «Comprobar ahora» dentro de unos minutos para intentarlo de nuevo.',
+  'settings.domain.step1Title': 'Paso 1: añade estos registros en Cloudflare',
+  'settings.domain.step1Intro':
+    'En Cloudflare, abre tu dominio, luego DNS y luego Records. Para cada registro de abajo, selecciona «Add record», rellena cada campo como se muestra aquí (en Proxy status debe poner DNS only) y selecciona Save. Cada valor tiene su propio botón para copiar.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io todavía no ha proporcionado los registros. La tarjeta vuelve a preguntar por sí sola y los muestra aquí.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'Registro {n} de {count}',
+  'settings.domain.record.type': 'Tipo (Type)',
+  'settings.domain.record.name': 'Nombre (Name)',
+  'settings.domain.record.apex': '@ significa el propio dominio: escribe @ tal cual.',
+  'settings.domain.record.ipv4': 'Dirección IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'Dirección IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'Destino (Target)',
+  'settings.domain.record.copyName': 'Copiar el nombre del registro {n}',
+  'settings.domain.record.copyValue': 'Copiar el valor del registro {n}',
+  'settings.domain.record.proxy': 'Estado del proxy (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'Comprueba en cada registro que en Proxy status pone DNS only, no Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'Copiar los registros como archivo de zona (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'Paso 2: espera el certificado de seguridad',
+  'settings.domain.step2Intro':
+    'Cuando hayas guardado los registros, selecciona «Comprobar ahora». Obtener los certificados suele tardar unos minutos; mientras esta tarjeta esté abierta, los sigue por sí sola y anuncia cada cambio.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Esperando los registros. Cuando los hayas guardado, selecciona «Comprobar ahora».',
+  'settings.domain.state.proxied':
+    'El nombre todavía no apunta al servidor. En Cloudflare, pon Proxy status de cada registro de este nombre en DNS only, no Proxied, y compara su valor con el valor que se muestra aquí.',
+  'settings.domain.state.wrongAddress': 'El nombre apunta a otra dirección. Compara cada registro de este nombre con los valores que se muestran aquí.',
+  'settings.domain.state.missingAaaa': 'Falta el registro AAAA. Fly.io lo necesita para ver que el dominio es tuyo.',
+  'settings.domain.state.issuing': 'Los registros son correctos. Fly.io está obteniendo el certificado de seguridad, normalmente en pocos minutos.',
+  'settings.domain.state.ready': 'Listo: el nombre funciona con HTTPS.',
+  'settings.domain.state.rateLimited': "Let's Encrypt, que emite el certificado, pidió esperar. Fin de la espera: {time}. No tienes que hacer nada: Fly.io lo volverá a intentar por sí solo.",
+  'settings.domain.state.stalled':
+    'Esto está tardando más de lo habitual. Comprueba los registros en Cloudflare y que su Proxy status sea DNS only; si mañana todavía no está listo, consulta el manual de operaciones.',
+  'settings.domain.state.caa': "Un registro CAA en Cloudflare no permite Let's Encrypt. Elimina ese registro o añádele letsencrypt.org.",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io informa de un problema con este nombre. A continuación, sus propias palabras, en inglés.',
+  'settings.domain.state.notApex':
+    'Este nombre es parte de un dominio más grande, así que sus registros necesitarían un nombre distinto de @. Esta tarjeta solo conecta dominios completos: quítalo y escribe el dominio que compraste.',
+  'settings.domain.state.notAtFly': 'Fly.io no conoce este nombre. Selecciona «Comprobar ahora» para volver a añadirlo.',
+  'settings.domain.checkedAt': 'Última comprobación: {time}.',
+  'settings.domain.checkNow': 'Comprobar ahora',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Próxima consulta posible a Fly.io sobre este dominio: {time}.',
+  'settings.domain.noChange': 'Comprobado: no ha cambiado nada.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'Tu dominio funciona: {address}',
+  'settings.domain.copyAddress': 'Copiar la dirección',
+  'settings.domain.reached': 'Una visita a través de tu dominio llegó al servidor: {time}.',
+  'settings.domain.rootNote': 'La dirección abre el sitio web. Las aplicaciones y los correos siguen usando la dirección del servidor.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'Quitar el dominio',
+  'settings.domain.removeTitle': '¿Quitar el dominio?',
+  'settings.domain.removeMessage': 'El servidor dejará de responder en este dominio, y sus certificados en Fly.io se eliminarán: {domain}',
+  'settings.domain.removeNote':
+    'El dominio sigue siendo tuyo en Cloudflare. Conectar el mismo nombre más de cinco veces en una semana puede retrasar su certificado varios días.',
+  'settings.domain.removeConfirm': 'Quitar',
+  'settings.domain.removed':
+    'Hecho: se ha quitado el dominio. Ahora elimina sus registros en Cloudflare (DNS > Records), para que el nombre no pueda llevar más adelante a una dirección que el servidor ya no tiene.',
+  'settings.domain.removedFlyKept':
+    'Hecho: el servidor ya no responde en el dominio. No se pudo contactar con Fly.io para eliminar los certificados del dominio; no cuestan nada y se pueden eliminar más adelante en el panel de Fly.io. Ahora elimina los registros del dominio en Cloudflare (DNS > Records), para que el nombre no pueda llevar más adelante a una dirección que el servidor ya no tiene.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'El servidor no responde ahora mismo; la tarjeta sigue preguntando.',
+  'settings.domain.flyUnavailable': 'Fly.io no ha respondido, así que el estado de abajo puede estar desactualizado. La tarjeta sigue preguntando.',
+  'settings.domain.flyChanged':
+    'Fly.io ha respondido de una forma que este servidor no conoce, así que la tarjeta no puede añadir ni eliminar certificados ahora. Un dominio que funciona sigue funcionando (consulta el manual de operaciones).',
 };
 export default messages;

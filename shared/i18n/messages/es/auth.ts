@@ -60,7 +60,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sentNext':
     'El enlace y el código son válidos durante 30 minutos y solo se pueden usar una vez. Si el correo no llega en unos minutos, revisa también la carpeta de spam.',
   'auth.forgot.notAvailable':
-    'El restablecimiento de contraseña por correo aún no está configurado en este diario. La cuenta propietaria de este ordenador puede configurarlo en Ajustes, en la tarjeta «Correo para restablecer la contraseña».',
+    'El restablecimiento de contraseña por correo aún no está configurado en este diario. La persona propietaria del diario puede configurarlo en la tarjeta «Correo para restablecer la contraseña».',
   'auth.forgot.haveCode': 'Introducir el código del correo',
   'auth.forgot.backToLogin': 'Volver a iniciar sesión',
   'auth.reset.title': 'Restablecer contraseña',

@@ -1,6 +1,10 @@
 /**
- * "E-mail for password reset" card of the Settings page (right after the
- * Remote access card).
+ * "E-mail for password reset" card. Where it is: on the Settings page, right
+ * after the Remote access card - except for the hosted server's owner whose
+ * profile carries the owner flag (isOwnerUser, a 1.3.0 hosted server): his
+ * card is the first card of the "Owner settings" page
+ * (src/pages/OwnerSettingsPage.tsx), and Settings shows a pointer card in its
+ * place (OwnerPointerCard.tsx).
  *
  * Password reset by e-mail needs an account the diary can send from - the
  * owner's Gmail address with a Gmail App Password (Google refuses the normal
@@ -12,10 +16,12 @@
  *
  * Exactly like the Remote access card (RemoteAccessSection.tsx):
  *   - shown only on the computer itself (`server.info().isLocalRequest`): the
- *     endpoints answer loopback requests only;
+ *     endpoints answer loopback requests only - except on the hosted server,
+ *     which answers its configured owner from anywhere (useOwnerCard);
  *   - owned by the owner of this computer's diary - the account created first
  *     on it, from the start (or the account that set it up before that rule
- *     existed): every other account gets `isMailOwner: false` from
+ *     existed; on the hosted server the configured owner, DIARY_OWNER_ID):
+ *     every other account gets `isMailOwner: false` from
  *     GET /api/server/settings and the card is not rendered at all (useOwnerCard;
  *     the server would answer it 403 FORBIDDEN 'server.mail.notOwner');
  *   - three modes: `setup` (nothing configured: the form, with the account
@@ -31,6 +37,15 @@
  * connection security (SSL/TLS on 465 or STARTTLS on 587; switching one moves a
  * default port along). "Send test e-mail" sends a short e-mail to the signed-in
  * owner's own address (`POST /api/server/mail/test`).
+ *
+ * The hosted server's rule (`MailSettingsView.hostedRule`, present only there;
+ * docs/server-tasks/OWNER-PAGE.md B.13): e-mail goes out only through Gmail,
+ * and only from the website's original address. The card says so right after
+ * its owner note, with that address (`hostedRule`), or only the Gmail rule when
+ * the release has no original address (`hostedRuleGmail`); the server's two
+ * refusals of the rule reach their fields like any validation error: the SMTP
+ * server ('host', `server.mail.gmailOnly`, "Advanced" opened) and the Gmail
+ * address ('username' or 'fromAddress', `server.mail.accountFixed`).
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { MailSecurity, MailSettingsPatch, MailSettingsView } from '@shared/types';
@@ -53,6 +68,7 @@ import { useLock } from '@/context/LockContext';
 import { useApi } from '@/hooks/useApi';
 import { errorCode, errorField, errorMessage } from '@/utils/errors';
 import { emailProblem } from '../RegisterPage';
+import { withIsolated } from './isolated';
 import { DEFAULT_MAIL_ADDRESS, DEFAULT_MAIL_HOST, DEFAULT_MAIL_PORT, MAIL_SECURITY_PORTS, MT } from './mailTexts';
 import { useOwnerCard } from './useOwnerCard';
 import './mail-settings.css';
@@ -384,7 +400,10 @@ function MailCard() {
         const field = formFieldOf(errorField(e));
         const message = errorMessage(e);
         if (field) {
+          // The server's sentence is said with the count (the announcer reads them as one message): when Enter was
+          // pressed in that field the focus does not move, so the count alone would not tell what is wrong.
           showErrors({ [field]: message });
+          announce(message, 'assertive');
         } else {
           setOpError(message);
           announce(message, 'assertive');
@@ -428,6 +447,8 @@ function MailCard() {
   }
 
   const ownEmail = user?.email?.trim() ?? '';
+  /** The website's original address of the hosted rule; empty counts as none (only the Gmail rule is said then). */
+  const hostedAccount = view.hostedRule?.account?.trim() || null;
   const summary: DefinitionItem[] = [
     { term: MT.summaryState, value: view.enabled ? MT.summaryOn : MT.summaryOff },
     { term: MT.summaryAddress, value: <span dir="ltr">{view.fromAddress || view.username}</span> },
@@ -440,6 +461,12 @@ function MailCard() {
       <div className="stack">
         <p>{MT.intro}</p>
         <p className="mail-settings__owner">{view.hasOwner ? MT.ownerNote : MT.setupOwnerNote}</p>
+        {view.hostedRule && (
+          // The hosted server's rule (B.13), read right after the owner note: the address is isolated left to right.
+          <p className="mail-settings__rule">
+            {hostedAccount ? withIsolated(MT.hostedRule, hostedAccount, 'mail-settings__address') : MT.hostedRuleGmail}
+          </p>
+        )}
         {opError && <Alert kind="error" role="none">{opError}</Alert>}
         {testMessage && (
           // Announced through the live region; the box itself stays silent.

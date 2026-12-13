@@ -51,6 +51,9 @@ export const sampleUser: UserProfile = {
   createdAt: '2026-09-01T08:00:00.000Z',
 };
 
+/** The hosted server's owner (UserProfile.owner: true, set by a 1.3.0 hosted server): the "Owner settings" page is his. */
+export const sampleOwner: UserProfile = { ...sampleUser, owner: true };
+
 export type FakeAuthStatus = 'anonymous' | 'authenticated' | 'loading';
 
 export interface ProviderOptions {

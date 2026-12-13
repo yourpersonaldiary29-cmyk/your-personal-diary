@@ -140,9 +140,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'Contul tău este proprietarul accesului de la distanță și al e-mailului pentru resetarea parolei pe acest computer. La ștergere, ambele se opresc, iar setările lor (adresa și tokenul DuckDNS, certificatul, contul de trimitere și parola pentru aplicații) sunt șterse; cel mai vechi dintre conturile rămase devine proprietarul lor și le poate configura din nou.',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'Contul tău este proprietarul serverului jurnalului. La ștergere, e-mailurile pentru resetarea parolei nu mai sunt trimise pentru niciun cont, iar setările de e-mail (contul de trimitere și parola pentru aplicații) sunt șterse. Niciun alt cont nu devine proprietar, așa că nimeni nu va mai putea deschide cardul „Server” sau pregăti o arhivă a serverului. Dacă îți creezi din nou un cont, noul cont va avea un ID al contului nou, care trebuie setat din nou ca DIARY_OWNER_ID pe server.',
+    'Contul tău este proprietarul serverului jurnalului. La ștergere, nu mai sunt trimise nici e-mailurile pentru resetarea parolei pentru niciun cont, nici mesajele din formularul „Contactează-ne” de pe site, iar setările de e-mail (contul de trimitere și parola pentru aplicații) și adresele pe care le-ai ales pentru site sunt șterse; site-ul afișează apoi din nou adresa sa originală. Un domeniu conectat continuă să funcționeze. Niciun alt cont nu devine proprietar, așa că nimeni nu va mai putea deschide pagina „Setările proprietarului” sau pregăti o arhivă a serverului. Dacă îți creezi din nou un cont, noul cont va avea un ID al contului nou, care trebuie setat din nou ca DIARY_OWNER_ID pe server.',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': 'Diagnosticare',
@@ -371,6 +375,14 @@ const messages: Record<string, string> = {
     'Când cineva își uită parola, jurnalul îi trimite prin e-mail un link și un cod pentru a alege una nouă. Pentru asta, jurnalul are nevoie de un cont de e-mail din care să trimită – de exemplu adresa Gmail pe care ai creat-o pentru jurnal.',
   'settings.mail.ownerNote':
     'Doar contul tău poate vedea sau modifica aceste setări. Celelalte conturi de pe acest computer nu văd această secțiune.',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'Fiecare schimbare de aici este anunțată prin e-mail la adresa contului tău și la adresa originală a site-ului. Pe acest server, e-mailurile se trimit doar prin Gmail și doar de la adresa originală a site-ului: {address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'Pe acest server, e-mailurile se trimit doar prin Gmail. Fiecare schimbare de aici este anunțată prin e-mail la adresa contului tău.',
   'settings.mail.setupOwnerNote':
     'Contul care salvează aceste setări devine singurul cont de pe acest computer care le poate vedea sau modifica.',
   'settings.mail.switchLabel': 'Trimite e-mailuri pentru resetarea parolei',
@@ -431,7 +443,7 @@ const messages: Record<string, string> = {
   'settings.mail.test': 'Trimite un e-mail de test',
   'settings.mail.testHint': 'Trimite un e-mail scurt la propria ta adresă: {email}.',
   'settings.mail.testNoEmail':
-    'Contul tău nu are încă o adresă de e-mail. Adaug-o în cardul „Cont” ca să primești e-mailul de test.',
+    'Contul tău nu are încă o adresă de e-mail. Adaug-o în Setări > Cont ca să primești e-mailul de test.',
   'settings.mail.testSent': 'Un e-mail de test a fost trimis la {email}. Verifică Inboxul (și dosarul de spam).',
   'settings.mail.testFailed': 'E-mailul de test nu a putut fi trimis. {message}',
   'settings.mail.instructionsTitle': 'Cum obții o parolă pentru aplicații Gmail',
@@ -578,7 +590,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'Nu se trimite niciun e-mail când un fișier este publicat sau eliminat: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”).',
   'settings.server.downloads.emailNoAddress':
-    'Nu se trimite niciun e-mail când un fișier este publicat sau eliminat: contul tău nu are o adresă de e-mail (cardul „Cont”).',
+    'Nu se trimite niciun e-mail când un fișier este publicat sau eliminat: contul tău nu are o adresă de e-mail (Setări > Cont).',
   'settings.server.downloads.publishTitle': 'Publică o versiune nouă',
   'settings.server.downloads.publishIntro':
     'Serverul dă fișierului numele public și verifică dacă este într-adevăr un fișier de instalare pentru sistemul ales înainte ca pagina Descărcări să-l ofere.',
@@ -603,7 +615,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': 'Eliminate de pe pagină în același timp: {versions}.',
   'settings.server.email.sent': 'Un e-mail despre aceasta a fost trimis la adresa contului tău.',
   'settings.server.email.notConfigured': 'Nu s-a trimis niciun e-mail despre aceasta: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”).',
-  'settings.server.email.noAddress': 'Nu s-a trimis niciun e-mail despre aceasta: contul tău nu are o adresă de e-mail (cardul „Cont”).',
+  'settings.server.email.noAddress': 'Nu s-a trimis niciun e-mail despre aceasta: contul tău nu are o adresă de e-mail (Setări > Cont).',
   'settings.server.email.failed': 'E-mailul despre aceasta nu a putut fi trimis.',
   'settings.server.diskSize.title': 'Dimensiunea discului',
   'settings.server.diskSize.intro':
@@ -684,6 +696,303 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'Această versiune este mai nouă decât cea a serverului ({version}). Încă nu o are nimeni.',
   'settings.server.update.tooOld': 'Cea mai veche versiune care poate fi setată aici este {version}.',
   'settings.server.update.emailNotConfigured': 'Nu se trimite niciun e-mail când se schimbă o regulă: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”).',
-  'settings.server.update.emailNoAddress': 'Nu se trimite niciun e-mail când se schimbă o regulă: contul tău nu are o adresă de e-mail (cardul „Cont”).',
+  'settings.server.update.emailNoAddress': 'Nu se trimite niciun e-mail când se schimbă o regulă: contul tău nu are o adresă de e-mail (Setări > Cont).',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': 'Fișierele de pe pagina Descărcări sunt acum în cardul „Site”.',
+  'settings.site.title': 'Site',
+  'settings.site.intro':
+    'Site-ul Your Personal Diary: adresa de e-mail publicată pe el, adresa la care ajung mesajele din formularul „Contactează-ne” și fișierele de pe pagina Descărcări. Doar tu, ca proprietar, vezi acest card.',
+  'settings.site.refreshed': 'Datele site-ului au fost actualizate.',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': 'Formularul „Contactează-ne”',
+  'settings.site.contact.arrivesAt': 'Mesajele din acest formular ajung la: {address}',
+  'settings.site.contact.isPublished': 'Aceasta este adresa publicată pe site.',
+  'settings.site.contact.isOwn': 'Ai ales această adresă pe {date}.',
+  'settings.site.contact.none':
+    'Nu este setată nicio adresă, așa că formularul nu poate livra mesajele: oricine trimite un mesaj vede o pagină care spune că mesajul nu a fost trimis.',
+  'settings.site.contact.savedUnreadable':
+    'Adresa pe care ai ales-o nu a putut fi citită pe server, așa că mesajele din acest formular ajung la adresa publicată pe site. Ca să folosești din nou adresa ta, schimb-o aici.',
+  'settings.site.contact.onlyFormNow':
+    'Doar mesajele din acest formular ajung acolo. Site-ul, politica de confidențialitate și condițiile de utilizare afișează în continuare adresa publicată pe site: {published}',
+  'settings.site.contact.keepReading':
+    'Mesajele celor care scriu direct la acea adresă - de exemplu, ca să ceară ștergerea unui cont sau cu o întrebare despre confidențialitate - ajung tot acolo, așa că citește în continuare și acea căsuță de e-mail.',
+  'settings.site.contact.sendingOff':
+    'Formularul nu poate trimite mesaje acum: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”). Până când nu este configurată, oricine trimite un mesaj vede o pagină care spune că mesajul nu a fost trimis, iar adresa nu poate fi schimbată.',
+  'settings.site.contact.formOff':
+    'Formularul este dezactivat pe acest server: oricine trimite un mesaj vede o pagină care spune că mesajul nu a fost trimis și nu se trimite nimic. Se reactivează chiar pe server (DIARY_CONTACT_FORM; vezi manualul de operare).',
+  'settings.site.contact.olderServer': 'Pentru a schimba adresa acestui formular este nevoie de o versiune mai nouă a serverului.',
+  'settings.site.contact.noAddress':
+    'Contul tău nu are o adresă de e-mail (Setări > Cont), așa că e-mailul despre o schimbare ajunge doar la adresa originală a site-ului.',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'Schimbă adresa formularului',
+  'settings.site.contact.formTitle': 'O adresă nouă pentru formular',
+  'settings.site.contact.onlyFormNew':
+    'Doar mesajele din acest formular vor ajunge la adresa nouă. Site-ul, politica de confidențialitate și condițiile de utilizare afișează în continuare adresa publicată pe site: {published}',
+  'settings.site.contact.newAddress': 'Adresa nouă',
+  'settings.site.contact.newAddressHint':
+    'Doar o adresă Gmail (care se termină cu @gmail.com). La ea se trimite un cod, iar mesajele încep să ajungă acolo abia după ce introduci codul aici.',
+  'settings.site.contact.duty':
+    'Alege o căsuță Gmail pe care o citești doar tu și nu redirecționa e-mailurile din ea către alt furnizor: politica de confidențialitate le promite asta celor care scriu. Mesajele care au ajuns deja rămân unde sunt; răspunde-le de acolo.',
+  'settings.site.contact.repeat': 'Adresa nouă, din nou',
+  'settings.site.contact.mismatch': 'Cele două adrese nu sunt identice.',
+  'settings.site.contact.invalid': 'Introdu o adresă de e-mail validă, de exemplu name@gmail.com.',
+  'settings.site.contact.latinOnly':
+    'O adresă de e-mail are doar litere fără diacritice (a-z), cifre și câteva semne. Elimină literele cu diacritice și verifică limba tastaturii.',
+  'settings.site.contact.notGmail':
+    'Aici se poate folosi doar o adresă Gmail: politica de confidențialitate spune că căsuța de e-mail a site-ului este o căsuță Gmail. Pentru alt furnizor trebuie mai întâi schimbată politica de confidențialitate, într-o versiune nouă a site-ului.',
+  'settings.site.contact.sameAsNow': 'Mesajele din acest formular ajung deja la această adresă.',
+  'settings.site.contact.noticeHint':
+    'După fiecare schimbare, se trimite un e-mail despre ea la adresa contului tău și la adresa originală a site-ului.',
+  'settings.site.contact.sendCode': 'Trimite un cod la adresa nouă',
+  'settings.site.contact.cancelled': 'Nu s-a făcut nicio schimbare.',
+  'settings.site.contact.codeFailed': 'Codul nu a putut fi trimis, așa că nu s-a schimbat nimic. {message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': 'Confirmă adresa nouă',
+  'settings.site.contact.codeSent': 'Un cod a fost trimis la adresa nouă: {address}',
+  'settings.site.contact.codeUntil': 'Introdu-l aici până la ora {time}. Până când îl introduci, mesajele ajung în continuare la adresa de mai sus.',
+  'settings.site.contact.noMail':
+    'Nu a sosit niciun e-mail după câteva minute? Caută și în dosarul de spam. Dacă adresa este greșită, alege „Anulează schimbarea” și începe din nou.',
+  'settings.site.contact.pendingNotYou':
+    'Nu ai cerut această schimbare? Alege „Anulează schimbarea” și schimbă-ți parola (Setări > Cont).',
+  'settings.site.contact.resend': 'Trimite codul din nou',
+  'settings.site.contact.resent': 'Același cod a fost trimis din nou. Este valabil până la ora {time}.',
+  'settings.site.contact.cancelChange': 'Anulează schimbarea',
+  'settings.site.contact.changeCancelled': 'Schimbarea a fost anulată. Mesajele ajung în continuare la adresa de mai sus.',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
+  'settings.site.contact.changed': 'Gata: mesajele din acest formular ajung acum la {address}.',
+  'settings.site.contact.checkIt': 'Ca să vezi că funcționează, trimite-ți un mesaj prin formularul „Contactează-ne” de pe site.',
+  'settings.site.contact.publishedTyped':
+    'Aceasta este adresa publicată pe site, așa că nu a fost nevoie de niciun cod: mesajele din acest formular ajung din nou acolo.',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'Readu formularul la adresa publicată pe site',
+  'settings.site.contact.backTitle': 'Readuci formularul la adresa publicată pe site?',
+  'settings.site.contact.backMessage': 'Mesajele din acest formular vor ajunge din nou la adresa publicată pe site: {published}',
+  'settings.site.contact.backConfirm': 'Revino',
+  'settings.site.contact.backDone': 'Gata: mesajele din acest formular ajung din nou la adresa publicată pe site: {published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': 'Setările serverului jurnalului și ale site-ului său. Doar tu, ca proprietar, vezi această pagină.',
+  'settings.owner.loadFailed': 'Detaliile serverului jurnalului nu au putut fi citite.',
+  'settings.owner.notOwnerNow':
+    'Serverul jurnalului nu consideră acum acest cont proprietarul său, așa că nu există nimic de afișat aici. Proprietarul se setează chiar pe server (DIARY_OWNER_ID).',
+  'settings.ownerPointer.text':
+    'Cardurile „E-mail pentru resetarea parolei”, „Site”, „Domeniu” și „Server” se află pe pagina „Setările proprietarului”, pe care doar tu o vezi. Este imediat după „Setări” în meniu.',
+  'settings.ownerPointer.open': 'Deschide Setările proprietarului',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'Adresa publicată pe site',
+  'settings.site.shown.now': 'Site-ul afișează această adresă: {published}',
+  'settings.site.shown.isOriginal': 'Aceasta este adresa originală a site-ului.',
+  'settings.site.shown.where':
+    'Este scrisă pe paginile site-ului, pe pagina care spune că un mesaj nu a fost trimis, precum și în politica de confidențialitate, în condițiile de utilizare, pe pagina de asistență și pe pagina de ștergere a contului, în toate cele 20 de limbi.',
+  'settings.site.shown.storesKeep':
+    'Paginile aplicației din Google Play și din Microsoft Store afișează în continuare adresa originală până când o schimbi chiar tu acolo: {original}',
+  'settings.site.shown.keepReading':
+    'Citește în continuare și căsuța de e-mail originală: cei care i-au scris înainte îi pot scrie din nou, iar acolo ajunge un e-mail despre fiecare schimbare a acestor adrese.',
+  'settings.site.shown.unreadable':
+    'Adresa pe care ai ales-o pentru site nu a putut fi citită pe server, așa că site-ul afișează adresa sa originală. Ca să afișezi din nou adresa ta, schimb-o aici.',
+  'settings.site.shown.unavailable':
+    'Adresa publicată pe site nu poate fi schimbată pe acest server: paginile site-ului nu conțin adresa originală (vezi manualul de operare).',
+  'settings.site.shown.sendingOff':
+    'O adresă nouă are nevoie de un cod prin e-mail, iar trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”). „Revino la adresa originală” funcționează în continuare.',
+  'settings.site.shown.otherWaiting':
+    'O schimbare a adresei formularului „Contactează-ne” își așteaptă codul. Ca să schimbi adresa publicată pe site, confirmă sau anulează mai întâi acea schimbare.',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'O schimbare a adresei publicate pe site își așteaptă codul. Ca să schimbi adresa acestui formular, confirmă sau anulează mai întâi acea schimbare.',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'În acest card este deschisă o altă schimbare. Finalizeaz-o sau anuleaz-o mai întâi.',
+  'settings.site.shown.change': 'Schimbă adresa publicată pe site',
+  'settings.site.shown.formTitle': 'O adresă nouă pentru site',
+  'settings.site.shown.hint':
+    'Doar o adresă Gmail, cu numai litere fără diacritice (a-z), cifre și puncte înainte de „@”. La ea se trimite un cod, iar site-ul o afișează abia după ce introduci codul aici.',
+  'settings.site.shown.formFollows': 'Mesajele din formularul „Contactează-ne” vor ajunge și ele la adresa nouă.',
+  'settings.site.shown.formStays': 'Mesajele din formularul „Contactează-ne” ajung în continuare la adresa pe care ai ales-o pentru formular: {address}',
+  'settings.site.shown.notGmailName':
+    'Înainte de „@”, o adresă Gmail are doar litere fără diacritice (a-z), cifre și puncte, fără două puncte la rând și fără punct la început sau la sfârșit.',
+  'settings.site.shown.sameAsNow': 'Site-ul afișează deja această adresă.',
+  'settings.site.shown.codeUntil': 'Introdu-l aici până la ora {time}. Până când îl introduci, site-ul afișează în continuare adresa de mai sus.',
+  'settings.site.shown.changeCancelled': 'Schimbarea a fost anulată. Site-ul afișează în continuare adresa de mai sus.',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': 'Gata: site-ul afișează acum această adresă: {address}',
+  'settings.site.shown.changedForm': 'Mesajele din formularul „Contactează-ne” ajung și ele acolo.',
+  'settings.site.shown.changedFormStays': 'Mesajele din formularul „Contactează-ne” ajung în continuare la adresa pe care ai ales-o pentru formular: {address}',
+  'settings.site.shown.checkIt': 'Ca să vezi schimbarea, deschide din nou o pagină a site-ului, de exemplu politica de confidențialitate: noua adresă este scrisă acolo.',
+  'settings.site.shown.originalTyped': 'Aceasta este adresa originală a site-ului, așa că nu a fost nevoie de niciun cod: site-ul o afișează din nou.',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': 'Revino la adresa originală',
+  'settings.site.shown.backTitle': 'Revii la adresa originală?',
+  'settings.site.shown.backMessage': 'Site-ul va afișa din nou adresa sa originală: {original}',
+  'settings.site.shown.backFormFollows': 'Mesajele din formularul „Contactează-ne” vor ajunge și ele din nou acolo.',
+  'settings.site.shown.backDone': 'Gata: site-ul afișează din nou adresa sa originală: {original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'Domeniu',
+  'settings.domain.intro':
+    'O adresă proprie pentru site, de exemplu yourpersonaldiary.app. Aplicațiile și e-mailurile folosesc în continuare adresa serverului: {host}',
+  'settings.domain.olderServer': 'Pentru a conecta un domeniu este nevoie de o versiune mai nouă a serverului.',
+  'settings.domain.notOnFly': 'Acest server nu rulează pe Fly.io, așa că un domeniu nu poate fi conectat din aplicație.',
+  'settings.domain.key.missing': 'Serverul nu are încă o cheie de domeniu. Creeaz-o cu linia de mai jos; apoi acest card afișează singur pasul următor.',
+  'settings.domain.key.invalid': 'Cheia de domeniu de pe server nu este o cheie Fly.io validă. Creeaz-o din nou cu linia de mai jos.',
+  'settings.domain.key.refused': 'Fly.io a refuzat cheia de domeniu: poate a fost revocată sau a expirat. Creeaz-o din nou cu linia de mai jos.',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'Linia de configurare pentru cheia de domeniu',
+  'settings.domain.key.copySetup': 'Copiază linia cheii de domeniu',
+  'settings.domain.key.hint':
+    'Ruleaz-o o singură dată în PowerShell pe propriul computer. Apoi serverul repornește timp de aproximativ un minut, iar acest card afișează singur pasul următor.',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'Linia creează o cheie Fly.io, o limitează, o verifică și o salvează pe server. Cheia poate citi aplicația și îi poate adăuga, verifica și șterge certificatele de securitate; conform testelor de la Fly.io, nu poate schimba nimic altceva. Cine ar pune mâna pe ea ar putea șterge certificatele domeniului tău (domeniul nu mai funcționează atunci până când este conectat din nou) sau ar putea adăuga certificate pentru alte nume: primele zece din contul tău Fly.io sunt gratuite; fiecare în plus costă 0,10 dolari americani pe lună, iar un certificat wildcard 1 dolar american pe lună, fără limită de număr.',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'Cheia de domeniu este gata.',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'Conectarea unui domeniu',
+  'settings.domain.before':
+    'Mai întâi cumpără domeniul de la Cloudflare (Domain Registration) și verifică acolo că reînnoirea automată este activată. Apoi introdu aici numele lui.',
+  'settings.domain.name': 'Numele domeniului',
+  'settings.domain.nameHint': 'Fără https:// și fără www, de exemplu yourpersonaldiary.app',
+  'settings.domain.www': 'Și cu www în față',
+  'settings.domain.connect': 'Conectează domeniul',
+  'settings.domain.error.empty': 'Introdu numele domeniului.',
+  'settings.domain.error.latinOnly': 'Un nume de domeniu are doar litere fără diacritice (a-z), cifre, puncte și cratime. Elimină literele cu diacritice și verifică limba tastaturii.',
+  'settings.domain.error.bad': 'Acesta nu este un nume de domeniu valid. Compară-l cu numele pe care l-ai cumpărat.',
+  'settings.domain.error.oneWord': 'Un nume de domeniu are cel puțin două părți separate de un punct, de exemplu yourpersonaldiary.app',
+  'settings.domain.error.ip': 'Introdu numele domeniului, nu o adresă numerică.',
+  'settings.domain.error.ours': 'Acest nume aparține deja serverului sau nu poate fi cumpărat. Introdu domeniul pe care l-ai cumpărat.',
+  'settings.domain.error.wildcard': 'Un nume cu * nu poate fi conectat aici. Introdu domeniul propriu-zis.',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'Se folosește doar numele domeniului: {name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io cunoaște acum domeniul tău. Pasul următor: adaugă în Cloudflare înregistrările de mai jos.',
+  'settings.domain.wwwFailed': 'Fly.io nu a acceptat încă numele cu www. Ca să încerci din nou, alege „Verifică acum” peste câteva minute.',
+  'settings.domain.step1Title': 'Pasul 1: adaugă aceste înregistrări în Cloudflare',
+  'settings.domain.step1Intro':
+    'În Cloudflare, deschide domeniul tău, apoi DNS, apoi Records. Pentru fiecare înregistrare de mai jos, alege „Add record”, completează fiecare câmp așa cum apare aici - la Proxy status trebuie să scrie DNS only - și alege Save. Fiecare valoare are propriul buton de copiere.',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io nu a dat încă înregistrările. Cardul întreabă din nou singur și le afișează aici.',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'Înregistrarea {n} din {count}',
+  'settings.domain.record.type': 'Tip (Type)',
+  'settings.domain.record.name': 'Nume (Name)',
+  'settings.domain.record.apex': '@ înseamnă domeniul însuși: introdu @ exact așa.',
+  'settings.domain.record.ipv4': 'Adresă IPv4 (IPv4 address)',
+  'settings.domain.record.ipv6': 'Adresă IPv6 (IPv6 address)',
+  'settings.domain.record.target': 'Țintă (Target)',
+  'settings.domain.record.copyName': 'Copiază numele înregistrării {n}',
+  'settings.domain.record.copyValue': 'Copiază valoarea înregistrării {n}',
+  'settings.domain.record.proxy': 'Stare proxy (Proxy status)',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': 'Verifică la fiecare înregistrare că Proxy status este DNS only, nu Proxied.',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'Copiază înregistrările ca fișier de zonă (zone file)',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': 'Pasul 2: așteaptă certificatul de securitate',
+  'settings.domain.step2Intro':
+    'După ce salvezi înregistrările, alege „Verifică acum”. Obținerea certificatelor durează de obicei câteva minute; cât timp acest card este deschis, le urmărește singur și anunță fiecare schimbare.',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}: {state}',
+  'settings.domain.state.waitingDns': 'Se așteaptă înregistrările. După ce le salvezi, alege „Verifică acum”.',
+  'settings.domain.state.proxied':
+    'Numele nu indică încă spre server. În Cloudflare, setează Proxy status pentru fiecare înregistrare a acestui nume la DNS only, nu Proxied, și compară valoarea ei cu valoarea afișată aici.',
+  'settings.domain.state.wrongAddress': 'Numele indică spre altă adresă. Compară fiecare înregistrare a acestui nume cu valorile afișate aici.',
+  'settings.domain.state.missingAaaa': 'Lipsește înregistrarea AAAA. Fly.io are nevoie de ea ca să vadă că domeniul este al tău.',
+  'settings.domain.state.issuing': 'Înregistrările sunt corecte. Fly.io obține certificatul de securitate, de obicei în câteva minute.',
+  'settings.domain.state.ready': 'Gata: numele funcționează cu HTTPS.',
+  'settings.domain.state.rateLimited': 'Let’s Encrypt, care emite certificatul, a cerut să se aștepte până la {time}. Nu trebuie să faci nimic: Fly.io încearcă din nou singur.',
+  'settings.domain.state.stalled':
+    'Durează mai mult decât de obicei. Verifică înregistrările din Cloudflare și dacă Proxy status al lor este DNS only; dacă mâine tot nu este gata, vezi manualul de operare.',
+  'settings.domain.state.caa': 'O înregistrare CAA din Cloudflare nu permite Let’s Encrypt. Șterge acea înregistrare sau adaugă-i letsencrypt.org.',
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io raportează o problemă cu acest nume. Urmează chiar cuvintele lui, în engleză.',
+  'settings.domain.state.notApex':
+    'Acest nume face parte dintr-un domeniu mai mare, așa că înregistrările lui ar avea nevoie de alt nume decât @. Acest card conectează doar domenii întregi: elimină-l și introdu domeniul pe care l-ai cumpărat.',
+  'settings.domain.state.notAtFly': 'Fly.io nu cunoaște acest nume. Ca să-l adaugi din nou, alege „Verifică acum”.',
+  'settings.domain.checkedAt': 'Ultima verificare: {time}.',
+  'settings.domain.checkNow': 'Verifică acum',
+  // Announced (politely)
+  'settings.domain.checkWait': 'Fly.io poate fi întrebat din nou despre acest domeniu de la {time}.',
+  'settings.domain.noChange': 'Verificat: nu s-a schimbat nimic.',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'Domeniul tău funcționează: {address}',
+  'settings.domain.copyAddress': 'Copiază adresa',
+  'settings.domain.reached': 'O vizită prin domeniul tău a ajuns la server la {time}.',
+  'settings.domain.rootNote': 'Adresa deschide site-ul. Aplicațiile și e-mailurile folosesc în continuare adresa serverului.',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'Elimină domeniul',
+  'settings.domain.removeTitle': 'Elimini domeniul?',
+  'settings.domain.removeMessage': 'Serverul nu va mai răspunde pe acest domeniu, iar certificatele lui de la Fly.io vor fi șterse: {domain}',
+  'settings.domain.removeNote':
+    'Domeniul rămâne al tău la Cloudflare. Dacă același nume este conectat de mai mult de cinci ori într-o săptămână, certificatul lui poate întârzia cu câteva zile.',
+  'settings.domain.removeConfirm': 'Elimină',
+  'settings.domain.removed':
+    'Gata: domeniul a fost eliminat. Acum șterge înregistrările lui din Cloudflare (DNS > Records), ca numele să nu poată duce mai târziu la o adresă pe care serverul nu o mai are.',
+  'settings.domain.removedFlyKept':
+    'Gata: serverul nu mai răspunde pe domeniu. Fly.io nu a putut fi contactat ca să-i șteargă certificatele; acestea nu costă nimic și pot fi șterse mai târziu din panoul Fly.io. Acum șterge înregistrările domeniului din Cloudflare (DNS > Records), ca numele să nu poată duce mai târziu la o adresă pe care serverul nu o mai are.',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'Serverul nu răspunde acum; cardul întreabă în continuare.',
+  'settings.domain.flyUnavailable': 'Fly.io nu a răspuns, așa că starea de mai jos poate fi veche. Cardul întreabă în continuare.',
+  'settings.domain.flyChanged':
+    'Fly.io a răspuns într-un mod pe care acest server nu îl cunoaște, așa că deocamdată cardul nu poate adăuga sau șterge certificate. Un domeniu care funcționează continuă să funcționeze (vezi manualul de operare).',
 };
 export default messages;

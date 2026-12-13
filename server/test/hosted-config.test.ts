@@ -261,3 +261,34 @@ describe('the disk button (docs/server-tasks/SERVER-CARD-V2.md Part B)', () => {
     }
   });
 });
+
+describe('the Domain card (docs/server-tasks/OWNER-PAGE.md part C.2)', () => {
+  it('DIARY_FLY_DOMAIN_TOKEN: parsed like the disk key - secret, trimmed, with or without "FlyV1 "; a value that cannot be a key leaves the card at "invalid" but never stops the start or shows up', () => {
+    const macaroon = 'FlyV1 fm2_lJPECAAAAAAAAAfictional0123456789+/=,fm2_fictionalDischarge0123456789';
+    const plain = 'fo1_fictionalPlainToken0123';
+    expect(loadHostedEnv(BASE).flyDomainToken).toBeUndefined();
+    expect(loadHostedEnv(BASE).flyDomainTokenInvalid).toBeUndefined();
+    for (const empty of ['', '   ', '\n']) {
+      const env = loadHostedEnv({ ...BASE, DIARY_FLY_DOMAIN_TOKEN: empty });
+      expect({ empty, token: env.flyDomainToken, invalid: env.flyDomainTokenInvalid }).toEqual({ empty, token: undefined, invalid: undefined });
+    }
+    expect(loadHostedEnv({ ...BASE, DIARY_FLY_DOMAIN_TOKEN: `  ${macaroon}\n` }).flyDomainToken).toBe(macaroon);
+    expect(loadHostedEnv({ ...BASE, DIARY_FLY_DOMAIN_TOKEN: macaroon.slice('FlyV1 '.length) }).flyDomainToken).toBe(macaroon.slice('FlyV1 '.length));
+    expect(loadHostedEnv({ ...BASE, DIARY_FLY_DOMAIN_TOKEN: plain }).flyDomainToken).toBe(plain);
+    for (const bad of ['FlyV1 two parts with spaces', 'short', `FlyV1 fm2_abc\r\nX-Injected: 1${'a'.repeat(20)}`, `fm2_${'x'.repeat(16_400)}`, `FlyV1 fm2_${String.fromCharCode(0xfc)}nicodeToken0123456789`]) {
+      const env = loadHostedEnv({ ...BASE, DIARY_FLY_DOMAIN_TOKEN: bad });
+      expect({ bad: bad.slice(0, 24), token: env.flyDomainToken, invalid: env.flyDomainTokenInvalid }).toEqual({ bad: bad.slice(0, 24), token: undefined, invalid: true });
+    }
+    // Two separate secrets: neither stands in for the other, and one that cannot be a key leaves the other alone.
+    const disk = loadHostedEnv({ ...BASE, DIARY_FLY_API_TOKEN: macaroon });
+    expect({ disk: disk.flyApiToken, domain: disk.flyDomainToken, invalid: disk.flyDomainTokenInvalid }).toEqual({ disk: macaroon, domain: undefined, invalid: undefined });
+    const domain = loadHostedEnv({ ...BASE, DIARY_FLY_DOMAIN_TOKEN: plain });
+    expect({ disk: domain.flyApiToken, domain: domain.flyDomainToken }).toEqual({ disk: undefined, domain: plain });
+    const mixed = loadHostedEnv({ ...BASE, DIARY_FLY_API_TOKEN: 'short', DIARY_FLY_DOMAIN_TOKEN: plain });
+    expect({ diskInvalid: mixed.flyApiTokenInvalid, domain: mixed.flyDomainToken, domainInvalid: mixed.flyDomainTokenInvalid }).toEqual({ diskInvalid: true, domain: plain, domainInvalid: undefined });
+    const other = loadHostedEnv({ ...BASE, DIARY_FLY_API_TOKEN: macaroon, DIARY_FLY_DOMAIN_TOKEN: 'short' });
+    expect({ disk: other.flyApiToken, domainInvalid: other.flyDomainTokenInvalid }).toEqual({ disk: macaroon, domainInvalid: true });
+    // Hosted mode only: the local configuration never reads it.
+    expect(loadConfig(['--data-dir', tempDataDir()], { DIARY_FLY_DOMAIN_TOKEN: 'short' }).mode).toBe('local');
+  });
+});

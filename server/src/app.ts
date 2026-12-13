@@ -14,7 +14,7 @@ import { corsFor, globalRateLimit, HOSTED_ORIGINS, hostedHeaders, lanGuard, mark
 import { refuseGuest, requireAuth } from './middleware/auth';
 import { refuseDiskPaths } from './middleware/disk-paths';
 import { errorHandler, notFoundApi } from './middleware/error';
-import { hostedHostCheck } from './middleware/hosted-host';
+import { domainSiteOnly, hostedHostCheck, siteOnlyMiss } from './middleware/hosted-host';
 import { localeMiddleware, localeOf } from './middleware/locale';
 import { quotaGuard, restoreQuotaGuard } from './middleware/quota';
 import type { AuthService } from './security/session-types';
@@ -30,7 +30,9 @@ import { searchRouter } from './routes/search';
 import { serverRouter } from './routes/server';
 import { serverAppUpdateRouter } from './routes/server-app-update';
 import { serverDiskRouter } from './routes/server-disk';
+import { serverDomainRouter } from './routes/server-domain';
 import { serverDownloadsRouter } from './routes/server-downloads';
+import { serverSiteRouter } from './routes/server-site';
 import { serverStatusRouter } from './routes/server-status';
 import { settingsRouter } from './routes/settings';
 import { statsRouter } from './routes/stats';
@@ -99,7 +101,8 @@ export function createApp(deps: AppDeps): Express {
     // 127.0.0.1, not the public host. Any request it does not admit (not loopback, proxy headers, no
     // valid per-boot token) passes on untouched and gets the 404 / 421 of an unknown route below.
     if (hosted.admin) app.use('/api/admin', hosted.admin);
-    app.use(hostedHostCheck(hosted.publicHost, hosted.extraHosts));
+    // The live names of the Domain card (OWNER-PAGE.md part C) are read on every request.
+    app.use(hostedHostCheck(hosted.publicHost, hosted.extraHosts, hosted.liveHosts, hosted.onLiveHost));
     app.use(markHosted({ ...(hosted.clientIpHeader ? { clientIpHeader: hosted.clientIpHeader } : {}) }));
   } else {
     app.use(markLocal);
@@ -107,6 +110,10 @@ export function createApp(deps: AppDeps): Express {
   app.use(localeMiddleware);
   app.use(securityHeaders);
   if (hosted) app.use(hostedHeaders);
+  // The Domain card (OWNER-PAGE.md part C.7): on a live name the website only - '/' goes to /about/, the site and the
+  // legal pages and POST /api/contact pass, everything else is 404. After the security headers (its answers carry
+  // them), before CORS and every router. The public host and the DIARY_EXTRA_HOSTS names are not touched.
+  if (hosted?.liveHosts) app.use(domainSiteOnly(hosted.liveHosts));
   app.use(hosted ? corsFor(deps.config.dev, HOSTED_ORIGINS) : corsFor(deps.config.dev));
   // The LAN guard has no meaning behind a proxy (every request would be refused - finding 2).
   if (!hosted) app.use(lanGuard(() => deps.getServerSettings().lanEnabled));
@@ -167,6 +174,12 @@ export function createApp(deps: AppDeps): Express {
   // The files of the Downloads page (Part A): /api/server/downloads*, hosted only. The upload itself
   // (PUT .../upload/<token>, application/octet-stream) passes the JSON parser unread and is streamed.
   if (hosted) app.use('/api/server', smallJson, serverDownloadsRouter(deps));
+  // The Website card's "Contact us" address (docs/server-tasks/SITE-CARD.md): /api/server/site/contact*, hosted only,
+  // the owner over HTTPS only; the work is done by `hosted.siteContact` (hosted/site-contact.ts).
+  if (hosted) app.use('/api/server', smallJson, serverSiteRouter(deps));
+  // The Domain card (docs/server-tasks/OWNER-PAGE.md part C): /api/server/domain*, hosted only, the owner over HTTPS
+  // only; the work is done by `hosted.domain` (hosted/site-domain.ts).
+  if (hosted) app.use('/api/server', smallJson, serverDomainRouter(deps));
   // The required update (app version 1.1.0): /api/server/app-update, hosted only, the owner over HTTPS only.
   if (hosted) app.use('/api/server', smallJson, serverAppUpdateRouter(deps));
   app.use('/api/server', smallJson, serverRouter(deps));
@@ -207,6 +220,10 @@ export function createApp(deps: AppDeps): Express {
   // The public site's Downloads pages and installer files (hosted/downloads.ts): the image's list merged with
   // the files the owner uploaded. Before the static files - /about/files/<name> is answered there or 404.
   if (hosted?.downloads) app.use(hosted.downloads.site);
+  // The address written on the website (hosted/site-pages.ts, the Owner settings page): while the owner shows an
+  // address of his own, the pages of the site and the legal pages carry it in place of the original one. Before the
+  // static files; while nothing is shown it passes every request on, and they are served as built.
+  if (hosted?.shownPages) app.use(hosted.shownPages.handler);
 
   // Static UI for phones / browsers ------------------------------------------
   const staticDir = deps.config.staticDir;
@@ -227,6 +244,9 @@ export function createApp(deps: AppDeps): Express {
     } else {
       app.use(express.static(staticDir, { index: 'index.html', fallthrough: true, maxAge: 0 }));
     }
+    // On a live name of the Domain card, a page under a site folder that nothing above answered (/about/old-page/)
+    // is the live name's plain 404, never the web client's empty shell (design C.7: the website only).
+    if (hosted?.liveHosts) app.use(siteOnlyMiss(hosted.liveHosts));
     app.get(/^(?!\/api).*/, (_req: Request, res: Response) => {
       res.sendFile(path.join(staticDir, 'index.html'));
     });

@@ -1,5 +1,6 @@
 /**
- * "Files on the Downloads page" - the part of the owner's Server card (ServerSection.tsx) that manages
+ * "Files on the Downloads page" - the part of the owner's Website card (SiteSection.tsx; until app version 1.3.0
+ * it was a part of the Server card, ServerSection.tsx, and the older apps still show it there) that manages
  * the installation files of the public site's Downloads page (docs/server-tasks/SERVER-CARD-V2.md A4;
  * the routes of Part A: GET /api/server/downloads, POST .../upload-intent, PUT .../upload/<token>,
  * POST .../remove).
@@ -26,7 +27,7 @@
  * routes (404: older than this part) shows nothing of it; one built without them (403
  * 'server.downloads.unavailable') shows the server's sentence.
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { APP_VERSION } from '@shared/constants';
 import {
   SERVER_DOWNLOAD_EXTENSIONS,
@@ -55,6 +56,7 @@ import { useApi } from '@/hooks/useApi';
 import { formatLongDate, isValidIsoDate } from '@/utils/dates';
 import { errorCode, errorField, errorMessage, isAbortError } from '@/utils/errors';
 import { formatNumber, formatPercent, joinList } from '@/utils/format';
+import { withIsolated } from './isolated';
 import { DLT, SVT, emailOutcome, formatServerBytes } from './serverTexts';
 import { ST } from './texts';
 
@@ -134,19 +136,6 @@ export function publishedText(platform: ServerDownloadPlatform, result: ServerDo
   if (result.removedOlder.length) parts.push(DLT.removedOlder(joinList(result.removedOlder.map((row) => row.version))));
   parts.push(emailOutcome(result.email));
   return parts.join(' ');
-}
-
-/** `text(value)` with the value isolated for bidirectional text (a file name inside Hebrew or Arabic). */
-function withIsolated(text: (value: string) => string, value: string): ReactNode {
-  const mark = '\u0000';
-  const [before, after = ''] = text(mark).split(mark);
-  return (
-    <>
-      {before}
-      <bdi dir="ltr">{value}</bdi>
-      {after}
-    </>
-  );
 }
 
 /** The files of one system: a table, or the sentence that there is none yet. */

@@ -19,9 +19,10 @@ import { __resetConnectionForTests, ApiClientError, setServerInfo } from '@/api'
 import { T } from '@/constants/texts';
 import { LockContext } from '@/context/LockContext';
 import { trWith } from '@/i18n/runtime';
+import OwnerSettingsPage from '@/pages/OwnerSettingsPage';
 import SettingsPage from '@/pages/SettingsPage';
 import { serverArchiveFixture, serverStatusFixture } from '@/test/api-mock';
-import { assertiveRegion, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
+import { assertiveRegion, politeRegion, renderWithProviders, sampleOwner, sampleUser } from '@/test/render';
 import * as platform from '@/utils/platform';
 import {
   SERVER_PASSPHRASE_ID,
@@ -34,7 +35,7 @@ import {
   capacityCount,
   passphraseLength,
 } from './ServerSection';
-import { SVT, formatServerBytes, formatUptime } from './serverTexts';
+import { DLT, SVT, formatServerBytes, formatUptime } from './serverTexts';
 
 vi.mock('@/api', async (importOriginal) => {
   const { createApiMock } = await import('@/test/api-mock');
@@ -150,7 +151,7 @@ describe('helpers', () => {
 });
 
 describe('who sees the Server card', () => {
-  it('the hosted server\'s owner gets it on the Settings page, with one status read and no extra owner read', async () => {
+  it('the hosted server\'s owner without the owner flag in his profile (an older server\'s profile) gets it on the Settings page, with one status read and no extra owner read', async () => {
     renderWithProviders(<SettingsPage />, { auth: 'authenticated', user: sampleUser, locale: 'en' });
     expect(await screen.findByRole('heading', { level: 2, name: SVT.title })).toBeInTheDocument();
     await waitFor(() => expect(api.server.status).toHaveBeenCalledTimes(1));
@@ -159,6 +160,24 @@ describe('who sees the Server card', () => {
     expect(api.server.info).toHaveBeenCalledTimes(2);
     expect(api.server.getSettings).toHaveBeenCalledTimes(2);
     expect(api.server.archive).not.toHaveBeenCalled();
+  });
+
+  it('with the owner flag it is the last card of the "Owner settings" page, with one status read and the page\'s one owner read - and not on Settings', async () => {
+    const owner = renderWithProviders(<OwnerSettingsPage />, { auth: 'authenticated', user: sampleOwner, locale: 'en', route: '/owner-settings' });
+    expect(await screen.findByRole('heading', { level: 2, name: SVT.title })).toBeInTheDocument();
+    await waitFor(() => expect(api.server.status).toHaveBeenCalledTimes(1));
+    await settle();
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(titles[titles.length - 1]).toBe(SVT.title);
+    expect(api.server.info).toHaveBeenCalledTimes(1);
+    expect(api.server.getSettings).toHaveBeenCalledTimes(1);
+    owner.unmount();
+
+    renderWithProviders(<SettingsPage />, { auth: 'authenticated', user: sampleOwner, locale: 'en' });
+    await screen.findByRole('heading', { level: 2, name: en('settings.reminders.title') });
+    await settle();
+    expect(screen.queryByRole('heading', { level: 2, name: SVT.title })).not.toBeInTheDocument();
+    expect(api.server.status).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -193,12 +212,26 @@ describe('who sees the Server card', () => {
     expect(screen.queryByRole('heading', { level: 2, name: SVT.title })).not.toBeInTheDocument();
   });
 
+  it('the files of the Downloads page are not in this card any more: one sentence points to the Website card', async () => {
+    vi.mocked(api.server.downloads.list).mockClear();
+    renderCard();
+    const pointer = await within(await waitFor(card)).findByTestId('server-site-moved');
+    expect(pointer).toHaveTextContent(SVT.siteMoved);
+    expect(SVT.siteMoved).toBe('The files of the Downloads page are now in the "Website" card.');
+    // It stands where the part was: after the archive, before the required-update part.
+    const archive = within(card()).getByRole('heading', { level: 3, name: SVT.archiveTitle });
+    expect(archive.compareDocumentPosition(pointer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await settle();
+    expect(within(card()).queryByRole('heading', { level: 3, name: DLT.title })).not.toBeInTheDocument();
+    expect(api.server.downloads.list).not.toHaveBeenCalled();
+  });
+
   it('a lost connection shows the error in the card with Refresh', async () => {
     const lost = 'No connection to the diary server.';
     vi.mocked(api.server.status).mockRejectedValueOnce(new ApiClientError(0, { code: 'OTHER', message: lost }));
     const { user } = renderCard();
     expect(await within(await waitFor(card)).findByText(lost)).toBeInTheDocument();
-    await user.click(within(card()).getByRole('button', { name: SVT.refresh }));
+    await user.click(within(card()).getByRole('button', { name: `${SVT.refresh} ${SVT.title}` }));
     expect(await within(card()).findByText(SVT.version, { selector: 'dt' })).toBeInTheDocument();
   });
 });
@@ -336,7 +369,7 @@ describe('the status', () => {
       const accountsText: Record<number, string> = { 2901: '700 of at most 2,901', 2000: '700 of at most 2,000', 0: '700' };
       for (const maxAccounts of [2901, 2000, 0]) {
         vi.mocked(api.server.status).mockResolvedValueOnce(volume20({ maxAccounts, accounts: 700 }));
-        await user.click(within(card()).getByRole('button', { name: SVT.refresh }));
+        await user.click(within(card()).getByRole('button', { name: `${SVT.refresh} ${SVT.title}` }));
         await waitFor(() => expect(valueOf(SVT.accounts)).toBe(accountsText[maxAccounts]));
         expect({ maxAccounts, note: capacityRow().note }).toEqual({ maxAccounts, note: null });
       }
@@ -385,12 +418,12 @@ describe('the status', () => {
       expect(within(card()).queryByText(SVT.capacity, { selector: 'dt' })).not.toBeInTheDocument();
       const { capacity: _left, ...older } = serverStatusFixture({ accounts: 13 });
       vi.mocked(api.server.status).mockResolvedValueOnce(older as ServerStatus);
-      await user.click(within(card()).getByRole('button', { name: SVT.refresh }));
+      await user.click(within(card()).getByRole('button', { name: `${SVT.refresh} ${SVT.title}` }));
       await waitFor(() => expect(valueOf(SVT.accounts)).toBe(SVT.accountsValue('13', '100')));
       expect(within(card()).queryByText(SVT.capacity, { selector: 'dt' })).not.toBeInTheDocument();
       // The default fixture (3 GiB: 435 and 43) has it, below the disk; 435 shows as "About 440", 43 exactly.
       vi.mocked(api.server.status).mockResolvedValueOnce(serverStatusFixture());
-      await user.click(within(card()).getByRole('button', { name: SVT.refresh }));
+      await user.click(within(card()).getByRole('button', { name: `${SVT.refresh} ${SVT.title}` }));
       expect(await within(card()).findByText(SVT.capacity, { selector: 'dt' })).toBeInTheDocument();
       expect(capacityRow().value).toBe('About 440 users (writing every day for two to three years); at least 43 even if every diary fills its 10.0 MB quota');
     });
@@ -407,7 +440,7 @@ describe('the status', () => {
       });
       expect(api.server.status).toHaveBeenCalledTimes(1);
       vi.mocked(api.server.status).mockResolvedValueOnce(serverStatusFixture({ accounts: 13 }));
-      await user.click(within(card()).getByRole('button', { name: SVT.refresh }));
+      await user.click(within(card()).getByRole('button', { name: `${SVT.refresh} ${SVT.title}` }));
       await waitFor(() => expect(valueOf(SVT.accounts)).toBe(SVT.accountsValue('13', '100')));
       expect(api.server.status).toHaveBeenCalledTimes(2);
       await waitFor(() => expect(politeRegion()).toHaveTextContent(SVT.refreshed));

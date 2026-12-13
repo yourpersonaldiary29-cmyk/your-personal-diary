@@ -3,8 +3,10 @@
  *
  * Every page of the site (/about/...) ends with a plain HTML form - first name, last name, e-mail
  * address, message - that posts here as `application/x-www-form-urlencoded`. This module turns one
- * such request into ONE e-mail to the contact address of legal/settings.json, with the visitor's
- * address as Reply-To, and answers - always - with a 303 to one of the site's two result pages:
+ * such request into ONE e-mail to the contact address - the address the owner chose in his Website
+ * card (hosted/site-contact.ts, read once per message), otherwise the published address of
+ * legal/settings.json - with the visitor's address as Reply-To, and answers - always - with a 303
+ * to one of the site's two result pages:
  *
  *   /about/[<lang>/]contact/sent/     the message was handed to the mail server (or a robot was let go)
  *   /about/[<lang>/]contact/error/    anything else
@@ -23,7 +25,9 @@
  *   4. another site: a browser that says the form was posted from somewhere else (`Sec-Fetch-Site`,
  *      `Origin`, else `Referer`; `Origin: null` without `Sec-Fetch-Site: same-origin`) -> "error". A
  *      request that says nothing of it is accepted - a client that is no browser can claim anything
- *      anyway, and the limits below are what holds;
+ *      anyway, and the limits below are what holds. The site's own origins are the public URL, the
+ *      DIARY_EXTRA_HOSTS names and the live names of the Domain card (`liveHosts`, read per post, so a
+ *      domain connected or removed in the card counts at the next message);
  *   5. the switch `DIARY_CONTACT_FORM=off`, no contact address, e-mail sending not set up -> "error";
  *   6. `CONTACT_MAX_SENDING` messages already on their way to the mail server -> "error" (a slow
  *      mail server cannot make work pile up);
@@ -111,10 +115,12 @@ export function contactRedirect(lang: unknown, outcome: ContactOutcome): string 
 // The recipient ------------------------------------------------------------------------------------
 
 /**
- * Where the messages go: `contactEmail` of legal/settings.json - the one place where the owner sets
- * it, and the address the site prints next to the form. Only that field is imported (a named import
- * of one JSON field, as shared/legal.ts does with its two dates), so the bundle carries nothing else
- * of the file. null while it is not set, or is not an address: the form then answers "error".
+ * The published address: `contactEmail` of legal/settings.json - set by a release, and the address
+ * the site prints next to the form. The messages go there unless the owner chose another address in
+ * his Website card (`ContactFormOptions.recipient`, given by the hosted composition). Only that field
+ * is imported (a named import of one JSON field, as shared/legal.ts does with its two dates), so the
+ * bundle carries nothing else of the file. Every recipient passes this check, the owner's too. null
+ * while it is not set, or is not an address: the form then answers "error".
  */
 export function contactRecipient(value: unknown = contactEmail): string | null {
   if (typeof value !== 'string') return null;
@@ -198,7 +204,10 @@ function originOf(value: string): string {
   }
 }
 
-/** The origins the site is served from: the public URL, and the owner's own domain when one is connected. */
+/**
+ * The fixed origins the site is served from: the public URL and the DIARY_EXTRA_HOSTS names. Built once; the live
+ * names of the Domain card are added per post (`createContactForm`, option `liveHosts`).
+ */
 function ownOrigins(publicUrl: string, extraHosts: readonly string[]): ReadonlySet<string> {
   const origins = new Set<string>();
   const primary = originOf(publicUrl);
@@ -407,10 +416,22 @@ export interface ContactFormOptions {
   publicUrl: string;
   /** Further host names the site answers to (`DIARY_EXTRA_HOSTS`, the owner's own domain). */
   extraHosts?: readonly string[];
+  /**
+   * The live names of the Domain card (hosted/site-domain.ts `liveNames()`): DNS names without a port, served by the
+   * same TLS edge. Read once per post, so `https://<name>` of a domain connected or removed in the card is one of the
+   * site's origins from the next message on, without a restart. Absent = none.
+   */
+  liveHosts?: () => readonly string[];
   /** `DIARY_CONTACT_FORM`: false = every message is answered "error" and nothing is sent. Default: on. */
   enabled?: boolean;
-  /** The recipient; default: `contactEmail` of legal/settings.json. null = none: every message is answered "error". */
-  recipient?: string | null;
+  /**
+   * The recipient; default: `contactEmail` of legal/settings.json. null = none: every message is answered "error".
+   * A function is read ONCE per message, just before the "no contact address" check, and that same value is the
+   * recipient of the e-mail - the hosted composition passes the Website card's `recipient()` (hosted/site-contact.ts),
+   * so a new address takes effect at the next message, without a restart and without a disk read. Every value,
+   * fixed or read, must pass `contactRecipient()`; anything else counts as no address.
+   */
+  recipient?: string | null | (() => string | null);
   perAddressPerHour?: number;
   perAddressPerDay?: number;
   perDay?: number;
@@ -467,8 +488,19 @@ export function createContactForm(opts: ContactFormOptions): ContactForm {
   const now = opts.now ?? Date.now;
   const say = outcomeLog(opts.log ?? ((line: string) => console.error(`[diary-server] ${line}`)), now);
   const enabled = opts.enabled !== false;
-  const recipient = opts.recipient === undefined ? contactRecipient() : contactRecipient(opts.recipient);
+  // A fixed recipient is checked once; one read per message is checked every time it is read.
+  const recipientOption = opts.recipient;
+  const fixedRecipient = typeof recipientOption === 'function' ? null : recipientOption === undefined ? contactRecipient() : contactRecipient(recipientOption);
+  const recipientNow = (): string | null => (typeof recipientOption === 'function' ? contactRecipient(recipientOption()) : fixedRecipient);
   const origins = ownOrigins(opts.publicUrl, opts.extraHosts ?? []);
+  /** The site's origins for this post: the fixed ones, plus `https://<name>` for each live name of the Domain card. */
+  const originsNow = (): ReadonlySet<string> => {
+    const live = opts.liveHosts?.() ?? [];
+    if (!live.length) return origins;
+    const all = new Set(origins);
+    for (const host of live) all.add(`https://${host.toLowerCase()}`);
+    return all;
+  };
   const maxSending = opts.maxSending ?? CONTACT_MAX_SENDING;
   const limiter = new ContactLimiter({
     ...(opts.perAddressPerHour !== undefined ? { perAddressPerHour: opts.perAddressPerHour } : {}),
@@ -497,8 +529,10 @@ export function createContactForm(opts: ContactFormOptions): ContactForm {
     }
     const message = parseContactFields(fields);
     if (!message) return refuse('invalid input');
-    if (fromAnotherSite(req, origins)) return refuse('another site');
+    if (fromAnotherSite(req, originsNow())) return refuse('another site');
     if (!enabled) return refuse('switched off');
+    // Read once for this message: the address checked here is the address the e-mail goes to.
+    const recipient = recipientNow();
     if (!recipient) return refuse('no contact address');
     if (!opts.mail.ready()) return refuse('e-mail sending is not set up');
     // Before the limits: a message that is turned away here does not use up the sender's hour.

@@ -1,6 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { APP_VERSION } from '@shared/constants';
-import { t, type Locale } from '@shared/i18n';
+import { isLocale, t, type Locale } from '@shared/i18n';
 import type {
   MailSettingsView,
   MailTestResult,
@@ -14,6 +14,7 @@ import type { AppDeps } from '../app';
 import { ApiError } from '../errors';
 import { hostedOwnerGate } from '../hosted/owner';
 import { mailApiError, MAIL_NOT_CONFIGURED_KEY } from '../mail/errors';
+import type { MailChangeNotice } from '../mail/settings';
 import { isSecureRequest, rateLimit } from '../middleware/access';
 import { ctxOf, requireAuth } from '../middleware/auth';
 import { localeOf } from '../middleware/locale';
@@ -110,8 +111,13 @@ export interface MailController {
   ownerId(): string;
   /** True while password-reset e-mails can be sent. */
   ready(): boolean;
-  /** Saves a settings patch for `actorId`, who must be the owner (checked again at write time; stored as the owner). */
-  update(body: unknown, actorId: string): MailSettingsView;
+  /**
+   * Saves a settings patch for `actorId`, who must be the owner (checked again at write time; stored as the owner).
+   * `notice` names the account that made the change: on a hosted server (Owner settings, design B.13) every accepted
+   * change is logged and reported by e-mail to that account's address and to the website's original address; every
+   * other server ignores it.
+   */
+  update(body: unknown, actorId: string, notice?: MailChangeNotice): MailSettingsView;
   /** The owner account is gone: mail off and the settings forgotten. False when `userId` is not the stored owner. */
   releaseOwner(userId: string): boolean;
   /** Like `RemoteController.pinOwner`: unowned settings with something set up become the first account's. */
@@ -147,9 +153,12 @@ export async function pinUnownedSettings(deps: AppDeps): Promise<void> {
  * (HTTPS closed, router port removed) and forgotten - owner, DuckDNS token, name and certificate - and
  * so are its mail settings (password reset by e-mail); only then does the next-oldest account own them
  * on a computer (security/owner.ts). On a hosted server nobody inherits anything: the owner is
- * DIARY_OWNER_ID alone. Best effort, never throws: the account is already gone, and an owner without an
- * account is released on the next remote / mail request or server start (until then nobody else can
- * see or save over its settings).
+ * DIARY_OWNER_ID alone; there, the address it chose for the website's "Contact us" form in the Website
+ * card (`hosted.siteContact`, hosted/site-contact.ts) is forgotten as well, together with a change of it
+ * that waits for its code - and only when `userId` is that address's owner: registration is open on a
+ * public server, and any other account's deletion must change nothing. Best effort, never throws: the
+ * account is already gone, and an owner without an account is released on the next remote / mail
+ * request or server start (until then nobody else can see or save over its settings).
  */
 export async function releaseDeletedOwner(deps: AppDeps, userId: string): Promise<void> {
   const { remote, mail } = deps as ServerRouterDeps;
@@ -165,6 +174,15 @@ export async function releaseDeletedOwner(deps: AppDeps, userId: string): Promis
       mail.releaseOwner(userId);
     } catch (e) {
       console.error(`[diary-server] The mail settings could not be released after deleting their owner: ${(e as Error).message}`);
+    }
+  }
+  const siteContact = deps.hosted?.siteContact;
+  if (siteContact) {
+    try {
+      siteContact.releaseOwner(userId);
+    } catch {
+      // No value in this line: the privacy policy keeps e-mail addresses out of the technical log.
+      console.error('[diary-server] The address of the contact form could not be released after deleting its owner.');
     }
   }
 }
@@ -461,9 +479,13 @@ export function serverRouter(deps: AppDeps): Router {
       const { password, ...patch } = raw as Record<string, unknown>;
       // Always required - also for the first setup - and checked before anything is validated or saved.
       if (typeof password !== 'string' || password === '') throw ApiError.validation(MAIL_PASSWORD_REQUIRED_KEY, 'password');
-      const ok = await deps.auth.verifyPassword(ctxOf(req).account, password);
+      const account = ctxOf(req).account;
+      const ok = await deps.auth.verifyPassword(account, password);
       if (!ok) throw ApiError.localized(400, 'WRONG_PASSWORD', MAIL_WRONG_PASSWORD_KEY, undefined, 'password');
-      const view: MailSettingsView = mail.update(patch, userId);
+      // The account's own address and language: on a hosted server the notice of the change goes there (B.13 rule 5),
+      // after this answer; a local server ignores it.
+      const notice: MailChangeNotice = { to: account.email ?? '', firstName: account.firstName, locale: isLocale(account.language) ? account.language : localeOf(req) };
+      const view: MailSettingsView = mail.update(patch, userId, notice);
       res.json(view);
     }),
   );

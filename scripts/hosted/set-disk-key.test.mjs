@@ -37,7 +37,7 @@ const psString = (text) => `([Text.Encoding]::UTF8.GetString([Convert]::FromBase
 /** Dot-sources the script with -FunctionsOnly, then runs `body`; returns its standard output. */
 function ps(body) {
   const command = `$ErrorActionPreference = 'Stop'; . '${script.replace(/'/g, "''")}' -FunctionsOnly; ${body}`;
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', timeout: 120000 });
+  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', windowsHide: true, timeout: 120000 });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   return result.stdout.trim();
 }
@@ -294,7 +294,7 @@ test("the checks of the limited key against a fake Fly: what stops them, and a s
 });
 
 test('-DryRun prints the plan, calls nothing and exits 0 (flyctl does not exist here)', { skip }, () => {
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script, '-DryRun', '-FlyctlPath', 'C:\\does-not-exist\\flyctl.exe'], { encoding: 'utf8', timeout: 120000 });
+  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script, '-DryRun', '-FlyctlPath', 'C:\\does-not-exist\\flyctl.exe'], { encoding: 'utf8', windowsHide: true, timeout: 120000 });
   const out = `${result.stdout}\n${result.stderr}`;
   assert.equal(result.status, 0, out);
   assert.match(out, /DRY RUN/);
@@ -314,7 +314,7 @@ test('-DryRun prints the plan, calls nothing and exits 0 (flyctl does not exist 
 test('a stop after the deploy token was made names that token and how to revoke it', { skip }, () => {
   const name = 'Server card disk button 2026-11-18 14:03 UTC';
   const command = `. '${script.replace(/'/g, "''")}' -FunctionsOnly; $script:MadeToken = '${name}'; Stop-Setup 'a fictional reason'`;
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', timeout: 120000 });
+  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', windowsHide: true, timeout: 120000 });
   const out = `${result.stdout}\n${result.stderr}`;
   assert.equal(result.status, 1, out);
   assert.match(out, /STOPPED: a fictional reason/);
@@ -342,7 +342,7 @@ test('a run that ends some other way after the deploy token was made (an unexpec
   assert.doesNotMatch(storing, /remove it if/);
   // After Stop-Setup has named the token, the finally block adds nothing.
   const command = `. '${script.replace(/'/g, "''")}' -FunctionsOnly; $script:MadeToken = '${name}'; try { Stop-Setup 'a fictional reason' } finally { Write-StopAdvice }`;
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', timeout: 120000 });
+  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', windowsHide: true, timeout: 120000 });
   const out = `${result.stdout}\n${result.stderr}`;
   assert.equal(result.status, 1, out);
   assert.match(out.replace(/\s+/g, ' '), /stored nowhere\. If flyctl tokens list/);

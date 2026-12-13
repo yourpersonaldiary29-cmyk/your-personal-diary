@@ -19,8 +19,19 @@
  * `useHostedServer`): what a hosted server does not offer is not shown - no Diagnostics card (no
  * local server to inspect or restart), no phone access on the home network (PrivacySection), and
  * the remote-access card hides itself through the server flags (`isRemoteOwner` is always false
- * there); the e-mail card stays for the configured owner, and the "Server" card (status, encrypted server
- * archive - settings/ServerSection) is shown to that owner only. The Privacy card says where the diary is.
+ * there). The Privacy card says where the diary is.
+ *
+ * The owner cards (design A.7): since app version 1.3.0 the hosted server's owner has his own page,
+ * "Owner settings" (src/pages/OwnerSettingsPage.tsx), with the "E-mail for password reset", "Website",
+ * "Domain" and "Server" cards. They leave this page ONLY while the profile says that page exists
+ * (`isOwnerUser`: UserProfile.owner, which only a 1.3.0 hosted server sets); a short pointer card
+ * (settings/OwnerPointerCard.tsx) then stands where the Mail card stood, after Remote access and before
+ * Security. Without the flag - an older server, a stale profile, the local modes - this page keeps them
+ * with their gates of before: the e-mail card for the configured owner, and the "Website" card (where the
+ * messages of the website's "Contact us" form arrive, the files of its Downloads page - settings/SiteSection)
+ * and the "Server" card (status, encrypted server archive - settings/ServerSection) for that owner only. So
+ * the app never hides a card that its server cannot show elsewhere. What every account has stays here:
+ * Account (with the owner's Account ID row) and Delete account (with its owner note).
  */
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Card } from '@/components/ui/Card';
@@ -28,7 +39,7 @@ import { PageTitle } from '@/components/ui/PageTitle';
 import { Spinner } from '@/components/ui/Spinner';
 import { PATHS } from '@/constants/routes';
 import { T } from '@/constants/texts';
-import { isGuestUser, useAuth } from '@/context/AuthContext';
+import { isGuestUser, isOwnerUser, useAuth } from '@/context/AuthContext';
 import { useHostedServer } from '@/context/ConnectionContext';
 import { isTauri } from '@/utils/platform';
 import { GuestAccountCard } from './onboarding/GuestAccountCard';
@@ -41,9 +52,11 @@ import { DiagnosticsSection } from './settings/DiagnosticsSection';
 import { DisplaySection } from './settings/DisplaySection';
 import { LanguageSection } from './settings/LanguageSection';
 import { MailSection } from './settings/MailSection';
+import { OwnerPointerCard } from './settings/OwnerPointerCard';
 import { RemindersSection } from './settings/RemindersSection';
 import { SecuritySection } from './settings/SecuritySection';
 import { ServerSection } from './settings/ServerSection';
+import { SiteSection } from './settings/SiteSection';
 import { ST } from './settings/texts';
 import './settings/settings.css';
 
@@ -71,6 +84,8 @@ export default function SettingsPage() {
   const phone = typeof __MOBILE__ !== 'undefined' && __MOBILE__;
   // The guest of the tour mode: started only in the Android app, on the phone's own core or the hosted server (nowhere else can a guest exist).
   const guest = isGuestUser(user);
+  // The hosted server's owner, as the server marked his profile: his cards are on the "Owner settings" page (never a guest).
+  const ownerPage = isOwnerUser(user);
 
   return (
     <div className="settings-page stack">
@@ -87,9 +102,13 @@ export default function SettingsPage() {
           {/* Show themselves only on the computer (server.info().isLocalRequest), and only to
               the owner (ServerSettings.isRemoteOwner / isMailOwner, see settings/useOwnerCard). */}
           {!phone && !guest && <RemoteAccessSection />}
-          {!guest && <MailSection />}
+          {/* The owner of a 1.3.0 hosted server: his cards are on the "Owner settings" page; this card points there. */}
+          {ownerPage && <OwnerPointerCard />}
+          {!guest && !ownerPage && <MailSection />}
+          {/* The hosted server's owner only (ServerSettings.isServerOwner): the website's "Contact us" form and the files of its Downloads page. */}
+          {!guest && hosted && !ownerPage && <SiteSection />}
           {/* The hosted server's owner only (ServerSettings.isServerOwner): status and the encrypted server archive. */}
-          {!guest && hosted && <ServerSection />}
+          {!guest && hosted && !ownerPage && <ServerSection />}
           {!guest && <SecuritySection />}
           <RemindersSection />
           <DataSection />

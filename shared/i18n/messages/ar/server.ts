@@ -446,7 +446,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير مُعَدّة على هذا الحاسوب. يمكن لمالك التطبيق إعدادها من الإعدادات > البريد الإلكتروني لإعادة تعيين كلمة المرور.',
+    'إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير مُعَدّة على خادم اليوميات هذا. يمكن لمالكه إعدادها في بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور».',
   'server.mail.unavailable': 'إرسال البريد الإلكتروني غير متاح في هذا الإصدار',
   'server.mail.localOnly': 'لا يمكن إعداد إرسال البريد الإلكتروني إلا على الحاسوب نفسه',
   'server.mail.notOwner': 'لا يمكن عرض إعدادات إرسال البريد أو تغييرها إلا من الحساب الذي أعدّها.',
@@ -454,6 +454,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'كلمة المرور غير صحيحة.',
   'server.mail.badBody': 'تعذّرت قراءة إعدادات البريد الإلكتروني',
   'server.mail.hostInvalid': 'اسم خادم SMTP غير صالح (لـ Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'على هذا الخادم، لا يُرسَل البريد الإلكتروني إلا عبر Gmail: خادم البريد الصادر (SMTP) هو smtp.gmail.com.',
+  'server.mail.accountFixed': 'على هذا الخادم، لا يُرسَل البريد الإلكتروني إلا من العنوان الأصلي للموقع: {address}',
   'server.mail.portInvalid': 'يجب أن يكون المنفذ عددًا صحيحًا من {min} إلى {max}',
   'server.mail.securityInvalid': 'يجب أن يكون أمان الاتصال SSL/TLS أو STARTTLS',
   'server.mail.usernameInvalid': 'اسم المستخدم غير صالح (لـ Gmail: عنوان Gmail الكامل)',
@@ -507,6 +512,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'تم تغيير عنوان بريدك الإلكتروني - Your Personal Diary',
   'server.email.emailChanged.body': 'تم تغيير عنوان البريد الإلكتروني لحساب اليوميات "{username}" في {when}. من الآن فصاعدًا تُرسل رسائل إعادة تعيين كلمة المرور إلى العنوان الجديد، وليس إلى هذا العنوان.',
   'server.email.emailChanged.notYou': 'إذا لم تقم بذلك، فسجّل الدخول إلى اليوميات فورًا، وغيّر كلمة المرور، ثم أدخل عنوان بريدك الإلكتروني مرة أخرى في الإعدادات > الحساب.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'تغيّرت إعدادات البريد في خادم اليوميات - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'تغيّرت إعدادات بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور» (الوقت: {when}). كل رسائل البريد الإلكتروني من خادم اليوميات تُرسَل بهذه الإعدادات.',
+  'server.email.mailChanged.notYou':
+    'إذا لم تقم بذلك، فغيّر كلمة المرور فورًا (الإعدادات > الحساب)، ثم تحقّق من الإعدادات في بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور».',
   'server.email.test.subject': 'رسالة تجريبية - Your Personal Diary',
   'server.email.test.body': 'هذه رسالة تجريبية. الإرسال يعمل: ستُرسَل رسائل إعادة تعيين كلمة المرور من {from}.',
 
@@ -564,10 +578,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'تعذّر حفظ الملف، لذلك لم يُنشر أي شيء. يُرجى المحاولة لاحقًا.',
   'server.email.downloads.published.subject': 'نُشر ملف في صفحة التنزيلات - Your Personal Diary',
   'server.email.downloads.published.body': 'نُشر ملف تثبيت في صفحة التنزيلات على الموقع (الوقت: {when}).',
-  'server.email.downloads.published.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور وأزِل الملف في بطاقة «الخادم».',
+  'server.email.downloads.published.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور وأزِل الملف في التطبيق، في قسم «الملفات في صفحة التنزيلات».',
   'server.email.downloads.removed.subject': 'أُزيل ملف من صفحة التنزيلات - Your Personal Diary',
   'server.email.downloads.removed.body': 'أُزيل ملف تثبيت من صفحة التنزيلات على الموقع (الوقت: {when}).',
-  'server.email.downloads.removed.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور. يمكنك نشر الملف مرة أخرى في بطاقة «الخادم».',
+  'server.email.downloads.removed.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور. يمكنك نشر الملف مرة أخرى في التطبيق، في قسم «الملفات في صفحة التنزيلات».',
   'server.email.downloads.platform': 'النظام: {platform}',
   'server.email.downloads.version': 'الإصدار: {version}',
   'server.email.downloads.file': 'الملف: {file}',
@@ -588,6 +602,117 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'أُوقف تحديث إلزامي - Your Personal Diary',
   'server.email.appUpdate.off.body': 'أُوقف التحديث الإلزامي لـ {platform} (الوقت: {when}): يمكن استخدام كل الإصدارات مرة أخرى.',
   'server.email.appUpdate.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور وتحقّق من التحديث الإلزامي في بطاقة «الخادم».',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'تغيير عنوان نموذج «اتصل بنا» غير متاح على هذا الخادم.',
+  'server.site.badBody': 'تعذّرت قراءة الطلب.',
+  'server.site.addressInvalid': 'هذا ليس عنوان بريد إلكتروني صالحًا.',
+  'server.site.addressLatinOnly': 'يتكوّن عنوان البريد الإلكتروني من أحرف إنجليزية وأرقام وبعض العلامات فقط. تحقّق من أن لوحة المفاتيح مضبوطة على الإنجليزية.',
+  'server.site.notGmail': 'يمكن استخدام عنوان Gmail فقط هنا: فسياسة الخصوصية تقول إن صندوق بريد الموقع هو صندوق بريد في Gmail. استخدام مزوّد آخر يتطلب أولًا تغيير سياسة الخصوصية، في إصدار جديد من الموقع.',
+  'server.site.sameAsNow': 'رسائل هذا النموذج تصل بالفعل إلى هذا العنوان.',
+  'server.site.alreadyPublished': 'رسائل هذا النموذج تصل بالفعل إلى العنوان المكتوب على الموقع.',
+  'server.site.passwordRequired': 'يُرجى إدخال كلمة مرور حسابك.',
+  'server.site.wrongPassword': 'كلمة المرور غير صحيحة.',
+  'server.site.sendingOff': 'لا يمكن إرسال الرمز: إرسال البريد الإلكتروني غير مُعدّ (بطاقة «البريد الإلكتروني لإعادة تعيين كلمة المرور»).',
+  'server.site.busy': 'يجري إرسال رمز الآن. انتظر قليلًا، ثم حاول مرة أخرى.',
+  'server.site.tooManyCodes': 'يمكن إرسال {max, plural, zero {# رمز} one {رمز واحد} two {رمزين} few {# رموز} many {# رمزًا} other {# رمز}} على الأكثر خلال ساعة. يُرجى المحاولة مرة أخرى بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'server.site.tooManyCodesDay': 'يمكن إرسال {max, plural, zero {# رمز} one {رمز واحد} two {رمزين} few {# رموز} many {# رمزًا} other {# رمز}} على الأكثر خلال 24 ساعة. يُرجى المحاولة مرة أخرى بعد {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
+  'server.site.noPending': 'لا يوجد تغيير ينتظر رمزًا: فقد أُلغي أو انتهت صلاحيته، أو أُعيد تشغيل الخادم. لم يتغيّر أي شيء. للمحاولة مرة أخرى، ابدأ التغيير من جديد.',
+  'server.site.expired': 'انتهت صلاحية الرمز، لذلك أُلغي التغيير. لم يتغيّر أي شيء. للمحاولة مرة أخرى، ابدأ التغيير من جديد.',
+  'server.site.codeMalformed': 'يتكوّن الرمز من 6 أرقام.',
+  'server.site.codeWrong': 'الرمز غير صحيح. {left, plural, zero {بقيت # محاولة} one {بقيت محاولة واحدة} two {بقيت محاولتان} few {بقيت # محاولات} many {بقيت # محاولة} other {بقيت # محاولة}} قبل أن يُلغى التغيير.',
+  'server.site.codeWrongLast': 'كُتب الرمز خطأً {max, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}، لذلك أُلغي التغيير. لم يتغيّر أي شيء. للمحاولة مرة أخرى، ابدأ التغيير من جديد.',
+  'server.site.noResendsLeft': 'لا يمكن إرسال الرمز مرة أخرى لهذا التغيير. إذا لم تصل الرسالة، فألغِ التغيير وتحقّق من العنوان.',
+  'server.site.failed': 'تعذّر حفظ العنوان، لذلك لم يتغيّر أي شيء. يُرجى المحاولة لاحقًا.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'رمز لنموذج «اتصل بنا» - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'طلب مالك موقع Your Personal Diary أن تصل رسائل نموذج «اتصل بنا» في الموقع إلى عنوان البريد الإلكتروني هذا. عنوان الموقع: {url}',
+  'server.email.siteContact.code.codeIntro': 'لتأكيد هذا العنوان، اكتب هذا الرمز في التطبيق، في إعدادات المالك، في بطاقة «الموقع»:',
+  'server.email.siteContact.code.expiry': 'الرمز صالح لمدة {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'server.email.siteContact.code.ignore': 'إذا لم تطلب ذلك، فتجاهل هذه الرسالة - لن يتغيّر أي شيء، ولن تُرسَل أي رسائل إلى هذا العنوان.',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': 'تغيّر عنوان نموذج «اتصل بنا» - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'ضُبط عنوان جديد لنموذج «اتصل بنا» في الموقع (الوقت: {when}). تصل رسائله الآن إلى:',
+  'server.email.siteContact.changed.publishedBody': 'أُعيد نموذج «اتصل بنا» في الموقع إلى العنوان المكتوب على الموقع (الوقت: {when}). تصل رسائله الآن إلى:',
+  'server.email.siteContact.changed.notYou': 'إذا لم تقم بذلك، فغيّر كلمة المرور فورًا (الإعدادات > الحساب). ثم تحقّق من العناوين في التطبيق، في إعدادات المالك، في بطاقة «الموقع»، أو اختر هناك «العودة إلى العنوان الأصلي» و«إعادة النموذج إلى عنوان الموقع».',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'لا يحتوي عنوان Gmail قبل العلامة «@» إلا على أحرف إنجليزية وأرقام ونقاط. تحقّق من العنوان.',
+  'server.site.shownSameAsNow': 'يعرض الموقع هذا العنوان بالفعل.',
+  'server.site.alreadyOriginal': 'يعرض الموقع عنوانه الأصلي بالفعل.',
+  'server.site.shownUnavailable': 'لا يمكن تغيير العنوان المكتوب على الموقع على هذا الخادم.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'رمز لعنوان البريد الإلكتروني للموقع - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'طلب مالك موقع Your Personal Diary أن يُكتب عنوان البريد الإلكتروني هذا على الموقع بوصفه عنوان التواصل. عنوان الموقع: {url}',
+  'server.email.siteContact.code.shownIgnore':
+    'إذا لم تطلب ذلك، فتجاهل هذه الرسالة - لن يتغيّر أي شيء، ولن يُكتب هذا العنوان على الموقع.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'تغيّر عنوان البريد الإلكتروني على الموقع - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'ضُبط عنوان بريد إلكتروني جديد للموقع (الوقت: {when}). يعرض الموقع الآن:',
+  'server.email.siteContact.changed.shownBackBody': 'أُعيد الموقع إلى عنوان بريده الإلكتروني الأصلي (الوقت: {when}). يعرض الموقع الآن:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'ربط نطاق غير متاح على هذا الخادم.',
+  'server.domain.badBody': 'تعذّرت قراءة طلب النطاق.',
+  'server.domain.name.empty': 'يُرجى كتابة اسم النطاق.',
+  'server.domain.name.latinOnly': 'يتكوّن اسم النطاق من أحرف إنجليزية وأرقام ونقاط وشرطات فقط. تحقّق من أن لوحة المفاتيح مضبوطة على الإنجليزية.',
+  'server.domain.name.bad': 'هذا ليس اسم نطاق صالحًا.',
+  'server.domain.name.oneWord': 'يتكوّن اسم النطاق من جزأين على الأقل بينهما نقطة.',
+  'server.domain.name.ip': 'يُرجى كتابة اسم نطاق، لا عنوان رقمي.',
+  'server.domain.name.ours': 'هذا الاسم يخص الخادم بالفعل أو لا يمكن شراؤه.',
+  'server.domain.name.wildcard': 'لا يمكن ربط اسم يحتوي على *.',
+  'server.domain.noKey': 'لا يوجد لدى الخادم مفتاح نطاق صالح. أنشئه بسطر الإعداد في بطاقة «النطاق».',
+  'server.domain.keyRefused': 'رفض Fly.io مفتاح النطاق. أنشئه من جديد بسطر الإعداد في بطاقة «النطاق».',
+  'server.domain.notOnFly': 'لا يعمل هذا الخادم على Fly.io، لذلك لا يمكن ربط نطاق من التطبيق.',
+  'server.domain.already': 'هناك نطاق مربوط بالفعل. لربط نطاق آخر، أزِله أولًا.',
+  'server.domain.none': 'لا يوجد نطاق مربوط.',
+  'server.domain.busy': 'يجري تغيير النطاق الآن. انتظر قليلًا، ثم حاول مرة أخرى.',
+  'server.domain.flyUnavailable': 'لم يستجب Fly.io، لذلك لم يتغيّر أي شيء. حاول مرة أخرى بعد بضع دقائق.',
+  'server.domain.flyRefused': 'رفض Fly.io هذا الاسم، لذلك لم يتغيّر أي شيء. ربما يكون مربوطًا بالفعل بتطبيق آخر على Fly.io.',
+  'server.domain.flyChanged': 'أجاب Fly.io بطريقة لا يعرفها هذا الخادم، لذلك لم يتغيّر أي شيء.',
+  'server.domain.failed': 'تعذّر حفظ النطاق على الخادم، لذلك لم يُربط. يُرجى المحاولة لاحقًا.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'رُبط نطاق بالموقع - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'رُبط هذا النطاق بالموقع في التطبيق (الوقت: {when}). سيُفتح الموقع عليه عندما تصبح شهادة الأمان الخاصة به جاهزة:',
+  'server.email.domain.removed.subject': 'أُزيل نطاق الموقع - Your Personal Diary',
+  'server.email.domain.removed.body': 'أُزيل هذا النطاق من الموقع في التطبيق (الوقت: {when}). لم يعد الموقع يُفتح عليه:',
+  'server.email.domain.notYou':
+    'إذا لم تقم بذلك، فغيّر كلمة المرور فورًا (الإعدادات > الحساب). ثم تحقّق من النطاق في التطبيق، في إعدادات المالك، في بطاقة «النطاق».',
+
   // The disk of the server in the Server card --------------------------------------------------
   'server.disk.unavailable': 'توسيع القرص غير متاح على هذا الخادم.',
   'server.disk.badBody': 'تعذّرت قراءة طلب القرص.',
@@ -618,7 +743,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'تم توسيع قرص خادمك - Your Personal Diary',
   'server.email.disk.done.body': 'تم توسيع قرص خادم يومياتك من {fromGb} غيغابايت إلى {toGb} غيغابايت (الوقت: {when}). أُنشئت أولًا نسخة احتياطية (snapshot) من القرص، والخادم يستخدم المساحة الجديدة بالفعل.',
   'server.email.disk.restart.subject': 'تم توسيع قرص خادمك - يلزم إعادة التشغيل - Your Personal Diary',
-  'server.email.disk.restart.body': 'تم توسيع قرص خادم يومياتك من {fromGb} غيغابايت إلى {toGb} غيغابايت (الوقت: {when}). أُنشئت أولًا نسخة احتياطية (snapshot) من القرص. يستخدم الخادم المساحة الجديدة بعد إعادة التشغيل: في التطبيق، افتح الإعدادات > الخادم واضغط «إعادة تشغيل الخادم الآن».',
+  'server.email.disk.restart.body': 'تم توسيع قرص خادم يومياتك من {fromGb} غيغابايت إلى {toGb} غيغابايت (الوقت: {when}). أُنشئت أولًا نسخة احتياطية (snapshot) من القرص. يستخدم الخادم المساحة الجديدة بعد إعادة التشغيل: في التطبيق، افتح بطاقة «الخادم» واضغط «إعادة تشغيل الخادم الآن».',
   'server.email.disk.failed.subject': 'فشل توسيع قرص خادمك - Your Personal Diary',
   'server.email.disk.failed.body': 'لم ينجح توسيع قرص خادم يومياتك من {fromGb} غيغابايت إلى {toGb} غيغابايت (الوقت: {when}).',
   'server.email.disk.cost': 'أصبح حجم القرص الآن {sizeGb} غيغابايت، وتكلفته نحو {cost} دولار أمريكي شهريًا.',

@@ -448,7 +448,7 @@ const messages: Record<string, string> = {
 
   // Sending e-mail (routes/server.ts, mail/*.ts) --------------------------------------------------
   'server.mail.notConfigured':
-    'Resetarea parolei prin e-mail nu este configurată pe acest computer. Proprietarul aplicației o poate configura în Setări > E-mail pentru resetarea parolei.',
+    'Resetarea parolei prin e-mail nu este configurată pe acest server al jurnalului. Proprietarul serverului o poate configura în cardul „E-mail pentru resetarea parolei”.',
   'server.mail.unavailable': 'Trimiterea de e-mailuri nu este disponibilă în această versiune',
   'server.mail.localOnly': 'Trimiterea de e-mailuri poate fi configurată doar pe computerul propriu-zis',
   'server.mail.notOwner': 'Doar contul care a configurat trimiterea de e-mailuri o poate vedea sau modifica.',
@@ -456,6 +456,11 @@ const messages: Record<string, string> = {
   'server.mail.wrongPassword': 'Parola este greșită.',
   'server.mail.badBody': 'Setările de e-mail nu au putut fi citite',
   'server.mail.hostInvalid': 'Numele serverului SMTP nu este valid (pentru Gmail: smtp.gmail.com)',
+  // The rule of the Mail card on a hosted server (server/src/mail/errors.ts mailGmailOnly and mailAccountFixed;
+  // docs/server-tasks/OWNER-PAGE.md B.13). Translator note: "SMTP" and smtp.gmail.com stay as they are; {address} is the
+  // website's original address (an e-mail address): keep it at the end, after the colon.
+  'server.mail.gmailOnly': 'Pe acest server, e-mailurile se trimit doar prin Gmail: serverul de e-mail de ieșire (SMTP) este smtp.gmail.com.',
+  'server.mail.accountFixed': 'Pe acest server, e-mailurile se trimit doar de la adresa originală a site-ului: {address}',
   'server.mail.portInvalid': 'Portul trebuie să fie un număr întreg între {min} și {max}',
   'server.mail.securityInvalid': 'Securitatea conexiunii trebuie să fie SSL/TLS sau STARTTLS',
   'server.mail.usernameInvalid': 'Numele de utilizator nu este valid (pentru Gmail: adresa Gmail completă)',
@@ -509,6 +514,15 @@ const messages: Record<string, string> = {
   'server.email.emailChanged.subject': 'Adresa ta de e-mail a fost schimbată - Your Personal Diary',
   'server.email.emailChanged.body': 'Adresa de e-mail a contului tău de jurnal „{username}” a fost schimbată pe {when}. E-mailurile pentru resetarea parolei ajung acum la noua adresă, nu la aceasta.',
   'server.email.emailChanged.notYou': 'Dacă nu ai făcut tu asta, conectează-te imediat la jurnal, schimbă parola și introdu din nou adresa ta de e-mail în Setări > Cont.',
+  // The notice after every change of the e-mail settings on a hosted server, to the owner's account address and a copy
+  // to the website's original address (docs/server-tasks/OWNER-PAGE.md B.13): the greeting, body, notYou, the footer.
+  // Translator note: {when} is a date and time; "E-mail for password reset" is exactly settings.mail.title, and
+  // "Settings > Account" is settings.title, " > " and settings.account.title.
+  'server.email.mailChanged.subject': 'Setările de e-mail ale serverului jurnalului au fost schimbate - Your Personal Diary',
+  'server.email.mailChanged.body':
+    'Pe {when} au fost schimbate setările cardului „E-mail pentru resetarea parolei”. Toate e-mailurile serverului jurnalului sunt trimise cu aceste setări.',
+  'server.email.mailChanged.notYou':
+    'Dacă nu ai făcut tu asta, schimbă-ți imediat parola (Setări > Cont), apoi verifică setările din cardul „E-mail pentru resetarea parolei”.',
   'server.email.test.subject': 'E-mail de test - Your Personal Diary',
   'server.email.test.body':
     'Acesta este un e-mail de test. Trimiterea funcționează: e-mailurile pentru resetarea parolei vor fi trimise de la {from}.',
@@ -568,10 +582,10 @@ const messages: Record<string, string> = {
   'server.downloads.failed': 'Fișierul nu a putut fi salvat, așa că nu s-a publicat nimic. Încearcă din nou mai târziu.',
   'server.email.downloads.published.subject': 'Un fișier a fost publicat pe pagina Descărcări - Your Personal Diary',
   'server.email.downloads.published.body': 'Un fișier de instalare a fost publicat pe pagina Descărcări a site-ului pe {when}.',
-  'server.email.downloads.published.notYou': 'Dacă nu ai făcut tu asta, schimbă-ți parola și elimină fișierul din cardul „Server”.',
+  'server.email.downloads.published.notYou': 'Dacă nu ai făcut tu asta, schimbă-ți parola și elimină fișierul din aplicație, din secțiunea „Fișierele de pe pagina Descărcări”.',
   'server.email.downloads.removed.subject': 'Un fișier a fost eliminat de pe pagina Descărcări - Your Personal Diary',
   'server.email.downloads.removed.body': 'Un fișier de instalare a fost eliminat de pe pagina Descărcări a site-ului pe {when}.',
-  'server.email.downloads.removed.notYou': 'Dacă nu ai făcut tu asta, schimbă-ți parola. Poți publica din nou fișierul din cardul „Server”.',
+  'server.email.downloads.removed.notYou': 'Dacă nu ai făcut tu asta, schimbă-ți parola. Poți publica din nou fișierul din aplicație, din secțiunea „Fișierele de pe pagina Descărcări”.',
   'server.email.downloads.platform': 'Sistem: {platform}',
   'server.email.downloads.version': 'Versiune: {version}',
   'server.email.downloads.file': 'Fișier: {file}',
@@ -592,6 +606,117 @@ const messages: Record<string, string> = {
   'server.email.appUpdate.off.subject': 'A fost dezactivată o actualizare obligatorie - Your Personal Diary',
   'server.email.appUpdate.off.body': 'Pe {when} a fost dezactivată actualizarea obligatorie pentru {platform}: toate versiunile pot fi folosite din nou.',
   'server.email.appUpdate.notYou': 'Dacă nu ai făcut tu asta, schimbă-ți parola și verifică actualizarea obligatorie din cardul „Server”.',
+  // The address of the website's "Contact us" form in the owner's Website card (server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts; docs/server-tasks/SITE-CARD.md): the answers of the owner's routes,
+  // then the two e-mails (mail/templates.ts) - the brand "Your Personal Diary" stays in English. The address written on
+  // the website (the card's other part) has its own keys after server.email.siteContact.changed.notYou; the answers
+  // and e-mails below that name no part serve both parts. Notes for translators:
+  // - "Website" is the card's name (settings.site.title); "Contact us" is exactly contact.heading of
+  //   site/content/site-<language>.json; "E-mail for password reset" is exactly settings.mail.title; "Settings >
+  //   Account" is settings.title, " > " and settings.account.title; "Owner settings" is shell.route.ownerSettings.
+  // - "Back to the original address" and "Set the form back to the website's address" are exactly those buttons of the
+  //   card (settings.site.shown.back, settings.site.contact.back).
+  // - "Files on the Downloads page" in server.email.downloads.published.notYou and .removed.notYou (above) is exactly
+  //   settings.server.downloads.title.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // - The code e-mail goes to the NEW address and has no greeting. {url} = the public address of the website;
+  //   {when} = a date and time; {minutes}, {hours}, {max} and {left} = numbers.
+  'server.site.unavailable': 'Schimbarea adresei formularului „Contactează-ne” nu este disponibilă pe acest server.',
+  'server.site.badBody': 'Cererea nu a putut fi citită.',
+  'server.site.addressInvalid': 'Aceasta nu este o adresă de e-mail validă.',
+  'server.site.addressLatinOnly': 'O adresă de e-mail are doar litere fără diacritice (a-z), cifre și câteva semne. Elimină literele cu diacritice și verifică limba tastaturii.',
+  'server.site.notGmail': 'Aici se poate folosi doar o adresă Gmail: politica de confidențialitate spune că căsuța de e-mail a site-ului este o căsuță Gmail. Pentru alt furnizor trebuie mai întâi schimbată politica de confidențialitate, într-o versiune nouă a site-ului.',
+  'server.site.sameAsNow': 'Mesajele din acest formular ajung deja la această adresă.',
+  'server.site.alreadyPublished': 'Mesajele din acest formular ajung deja la adresa publicată pe site.',
+  'server.site.passwordRequired': 'Introdu parola contului.',
+  'server.site.wrongPassword': 'Parola este greșită.',
+  'server.site.sendingOff': 'Codul nu poate fi trimis: trimiterea e-mailurilor nu este configurată (cardul „E-mail pentru resetarea parolei”).',
+  'server.site.busy': 'Chiar acum se trimite un cod. Așteaptă puțin, apoi încearcă din nou.',
+  'server.site.tooManyCodes': 'Limita este de {max, plural, one {# cod} few {# coduri} other {# de coduri}} pe oră. Încearcă din nou peste {minutes, plural, one {# minut} few {# minute} other {# de minute}}.',
+  'server.site.tooManyCodesDay': 'Limita este de {max, plural, one {# cod} few {# coduri} other {# de coduri}} în 24 de ore. Încearcă din nou peste {hours, plural, one {# oră} few {# ore} other {# de ore}}.',
+  'server.site.noPending': 'Nu există nicio schimbare care să aștepte un cod: a fost anulată sau a expirat, ori serverul a fost repornit. Nu s-a schimbat nimic. Ca să încerci din nou, reia schimbarea de la început.',
+  'server.site.expired': 'Codul a expirat, așa că schimbarea a fost anulată. Nu s-a schimbat nimic. Ca să încerci din nou, reia schimbarea de la început.',
+  'server.site.codeMalformed': 'Codul are 6 cifre.',
+  'server.site.codeWrong': 'Codul nu este corect. {left, plural, one {Mai ai # încercare} few {Mai ai # încercări} other {Mai ai # de încercări}} până când schimbarea este anulată.',
+  'server.site.codeWrongLast': 'Codul a fost introdus greșit {max, plural, one {o dată} few {de # ori} other {de # de ori}}, așa că schimbarea a fost anulată. Nu s-a schimbat nimic. Ca să încerci din nou, reia schimbarea de la început.',
+  'server.site.noResendsLeft': 'Codul nu mai poate fi trimis din nou pentru această schimbare. Dacă e-mailul nu ajunge, anulează schimbarea și verifică adresa.',
+  'server.site.failed': 'Adresa nu a putut fi salvată, așa că nu s-a schimbat nimic. Încearcă din nou mai târziu.',
+  // The code e-mail, to the NEW address: intro, codeIntro, the code, expiry, ignore, the footer (no greeting, no name)
+  'server.email.siteContact.code.subject': 'Cod pentru formularul „Contactează-ne” - Your Personal Diary',
+  'server.email.siteContact.code.intro': 'Proprietarul site-ului Your Personal Diary ({url}) a cerut ca mesajele din formularul „Contactează-ne” al site-ului să ajungă la această adresă de e-mail.',
+  'server.email.siteContact.code.codeIntro': 'Ca să confirmi această adresă, introdu acest cod în aplicație, în Setările proprietarului, în cardul „Site”:',
+  'server.email.siteContact.code.expiry': 'Codul este valabil {minutes, plural, one {# minut} few {# minute} other {# de minute}}.',
+  'server.email.siteContact.code.ignore': 'Dacă nu ai cerut acest lucru, ignoră e-mailul – nu se va schimba nimic și nu se vor trimite mesaje la această adresă.',
+  // The e-mail after a change, to the owner's account address and as a copy to the original address of the website:
+  // the greeting, ownBody or publishedBody (it ends with a colon: the address follows on a line of its own), notYou,
+  // the footer
+  'server.email.siteContact.changed.subject': 'Adresa formularului „Contactează-ne” a fost schimbată - Your Personal Diary',
+  'server.email.siteContact.changed.ownBody': 'Pe {when} a fost setată o adresă nouă pentru formularul „Contactează-ne” de pe site. Mesajele din formular ajung acum la:',
+  'server.email.siteContact.changed.publishedBody': 'Pe {when} formularul „Contactează-ne” de pe site a revenit la adresa publicată pe site. Mesajele din formular ajung acum la:',
+  'server.email.siteContact.changed.notYou': 'Dacă nu ai făcut tu asta, schimbă-ți imediat parola (Setări > Cont). Apoi verifică adresele în aplicație, în Setările proprietarului, în cardul „Site”, sau alege acolo „Revino la adresa originală” și „Readu formularul la adresa publicată pe site”.',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The address written on the website (the Website card's other part; server/src/hosted/site-errors.ts,
+  // hosted/site-contact.ts, routes/server-site.ts), then the Domain card (server/src/hosted/domain-errors.ts,
+  // hosted/domain.ts, routes/server-domain.ts) - the answers of the owner's routes, then their e-mails
+  // (mail/templates.ts). Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Website" = settings.site.title; "Domain" = settings.domain.title;
+  //   "Settings > Account" = settings.title, " > " and settings.account.title; "Owner settings" (written without
+  //   quotes) = shell.route.ownerSettings.
+  // - Keep in English in every language: Your Personal Diary, Gmail, Fly.io, Cloudflare, Let's Encrypt; DNS, HTTPS, www
+  //   and @.
+  // - Write the sentences in the style of the rest of this catalogue (its form of address and its dash " - ").
+  // The address written on the website: the answers of the owner's routes. The password answers are
+  // server.site.passwordRequired and .wrongPassword, and the code answers (busy, tooManyCodes, noPending, expired,
+  // codeMalformed, codeWrong, codeWrongLast, noResendsLeft, failed) are the ones above, which serve both parts.
+  'server.site.shownName': 'Înainte de „@”, o adresă Gmail are doar litere fără diacritice (a-z), cifre și puncte. Verifică adresa.',
+  'server.site.shownSameAsNow': 'Site-ul afișează deja această adresă.',
+  'server.site.alreadyOriginal': 'Site-ul afișează deja adresa sa originală.',
+  'server.site.shownUnavailable': 'Adresa publicată pe site nu poate fi schimbată pe acest server.',
+  // The code e-mail of this part, to the NEW address: shownIntro, codeIntro (above), the code, expiry (above),
+  // shownIgnore, the footer (no greeting, no name). {url} = the public address of the website.
+  'server.email.siteContact.code.shownSubject': 'Cod pentru adresa de e-mail a site-ului - Your Personal Diary',
+  'server.email.siteContact.code.shownIntro':
+    'Proprietarul site-ului Your Personal Diary ({url}) a cerut ca această adresă de e-mail să fie publicată pe site ca adresă de contact.',
+  'server.email.siteContact.code.shownIgnore':
+    'Dacă nu ai cerut acest lucru, ignoră e-mailul – nu se va schimba nimic, iar această adresă nu va fi publicată pe site.',
+  // The e-mail after a change of this part, to the owner's account address and as a copy to the original address of
+  // the website: the greeting, shownBody or shownBackBody (it ends with a colon: the address follows on a line of its
+  // own), notYou (above), the footer. {when} = a date and time.
+  'server.email.siteContact.changed.shownSubject': 'Adresa de e-mail de pe site a fost schimbată - Your Personal Diary',
+  'server.email.siteContact.changed.shownBody': 'Pe {when} a fost setată o adresă de e-mail nouă pentru site. Site-ul afișează acum:',
+  'server.email.siteContact.changed.shownBackBody': 'Pe {when} site-ul a revenit la adresa sa de e-mail originală. Site-ul afișează acum:',
+  // The Domain card: the answers of the owner's routes. The password answers are server.site.passwordRequired and
+  // .wrongPassword. "The set-up line of the "Domain" card" is the line labelled settings.domain.key.setupCommand.
+  'server.domain.unavailable': 'Conectarea unui domeniu nu este disponibilă pe acest server.',
+  'server.domain.badBody': 'Cererea privind domeniul nu a putut fi citită.',
+  'server.domain.name.empty': 'Introdu numele domeniului.',
+  'server.domain.name.latinOnly': 'Un nume de domeniu are doar litere fără diacritice (a-z), cifre, puncte și cratime. Elimină literele cu diacritice și verifică limba tastaturii.',
+  'server.domain.name.bad': 'Acesta nu este un nume de domeniu valid.',
+  'server.domain.name.oneWord': 'Un nume de domeniu are cel puțin două părți separate de un punct.',
+  'server.domain.name.ip': 'Introdu un nume de domeniu, nu o adresă numerică.',
+  'server.domain.name.ours': 'Acest nume aparține deja serverului sau nu poate fi cumpărat.',
+  'server.domain.name.wildcard': 'Un nume cu * nu poate fi conectat.',
+  'server.domain.noKey': 'Serverul nu are o cheie de domeniu validă. Creeaz-o cu linia de configurare din cardul „Domeniu”.',
+  'server.domain.keyRefused': 'Fly.io a refuzat cheia de domeniu. Creeaz-o din nou cu linia de configurare din cardul „Domeniu”.',
+  'server.domain.notOnFly': 'Acest server nu rulează pe Fly.io, așa că un domeniu nu poate fi conectat din aplicație.',
+  'server.domain.already': 'Un domeniu este deja conectat. Ca să conectezi altul, elimină-l mai întâi.',
+  'server.domain.none': 'Niciun domeniu nu este conectat.',
+  'server.domain.busy': 'Domeniul este schimbat chiar acum. Așteaptă puțin, apoi încearcă din nou.',
+  'server.domain.flyUnavailable': 'Fly.io nu a răspuns, așa că nu s-a schimbat nimic. Încearcă din nou peste câteva minute.',
+  'server.domain.flyRefused': 'Fly.io a refuzat acest nume, așa că nu s-a schimbat nimic. Poate este deja conectat la altă aplicație de pe Fly.io.',
+  'server.domain.flyChanged': 'Fly.io a răspuns într-un mod pe care acest server nu îl cunoaște, așa că nu s-a schimbat nimic.',
+  'server.domain.failed': 'Domeniul nu a putut fi salvat pe server, așa că nu a fost conectat. Încearcă din nou mai târziu.',
+  // The owner's e-mail after a domain was connected or removed, to the owner's account address: the greeting, the body
+  // (it ends with a colon: the domain follows on a line of its own), notYou, the footer. {when} = a date and time.
+  'server.email.domain.connected.subject': 'Un domeniu a fost conectat la site - Your Personal Diary',
+  'server.email.domain.connected.body':
+    'Pe {when} acest domeniu a fost conectat la site din aplicație. Site-ul se deschide la acest domeniu imediat ce certificatul său de securitate este gata:',
+  'server.email.domain.removed.subject': 'Domeniul site-ului a fost eliminat - Your Personal Diary',
+  'server.email.domain.removed.body': 'Pe {when} acest domeniu a fost eliminat de pe site din aplicație. Site-ul nu se mai deschide la acest domeniu:',
+  'server.email.domain.notYou':
+    'Dacă nu ai făcut tu asta, schimbă-ți imediat parola (Setări > Cont). Apoi verifică domeniul în aplicație, în Setările proprietarului, în cardul „Domeniu”.',
+
   // The disk of the server in the Server card ---------------------------------------------------
   'server.disk.unavailable': 'Mărirea discului nu este disponibilă pe acest server.',
   'server.disk.badBody': 'Cererea privind discul nu a putut fi citită.',
@@ -622,7 +747,7 @@ const messages: Record<string, string> = {
   'server.email.disk.done.subject': 'Discul serverului tău a fost mărit - Your Personal Diary',
   'server.email.disk.done.body': 'Discul serverului tău de jurnal a fost mărit de la {fromGb} GB la {toGb} GB pe {when}. Mai întâi s-a făcut o copie de rezervă (snapshot) a discului, iar serverul folosește deja spațiul nou.',
   'server.email.disk.restart.subject': 'Discul serverului tău a fost mărit - este nevoie de o repornire - Your Personal Diary',
-  'server.email.disk.restart.body': 'Discul serverului tău de jurnal a fost mărit de la {fromGb} GB la {toGb} GB pe {when}. Mai întâi s-a făcut o copie de rezervă (snapshot) a discului. Serverul folosește spațiul nou după o repornire: în aplicație, deschide Setări > Server și apasă „Repornește serverul acum”.',
+  'server.email.disk.restart.body': 'Discul serverului tău de jurnal a fost mărit de la {fromGb} GB la {toGb} GB pe {when}. Mai întâi s-a făcut o copie de rezervă (snapshot) a discului. Serverul folosește spațiul nou după o repornire: în aplicație, deschide cardul „Server” și apasă „Repornește serverul acum”.',
   'server.email.disk.failed.subject': 'Mărirea discului serverului tău nu a reușit - Your Personal Diary',
   'server.email.disk.failed.body': 'Mărirea discului serverului tău de jurnal de la {fromGb} GB la {toGb} GB nu a reușit pe {when}.',
   'server.email.disk.cost': 'Discul are acum {sizeGb} GB și costă aproximativ {cost} dolari americani pe lună.',

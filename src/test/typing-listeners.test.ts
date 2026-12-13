@@ -65,6 +65,8 @@ const KNOWN: Record<string, string> = {
   "/src/pages/entries/EntryForm.tsx: window.addEventListener('keydown')":
     'Bubble phase, after React; Ctrl/Cmd+S only, with preventDefault (no text is inserted).',
   "/src/pages/habits/PhoneRemindersNotice.tsx: document.addEventListener('visibilitychange')": 'Not a typing event, never dispatched inside one.',
+  "/src/pages/settings/DomainSection.tsx: document.addEventListener('visibilitychange')":
+    'Not a typing event, never dispatched inside one: it pauses or resumes the reading chain of the Domain card.',
 };
 
 const WINDOW_OR_DOCUMENT = /^(window|document|document\.body|document\.documentElement|globalThis)$/;

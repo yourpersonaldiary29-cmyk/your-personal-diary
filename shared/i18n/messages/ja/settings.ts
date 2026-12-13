@@ -138,9 +138,13 @@ const messages: Record<string, string> = {
   'settings.deleteAccount.ownerBoth':
     'あなたのアカウントは、このパソコンのリモートアクセスとパスワード再設定用メールの所有者です。削除すると両方ともオフになり、それらの設定（DuckDNSアドレスとトークン、証明書、送信に使うアカウントとアプリパスワード）は消去されます。残っているアカウントのうち最も古いものが所有者になり、改めて設定できます。',
   // The owner line on the Your Personal Diary server (hosted mode): its owner is DIARY_OWNER_ID only, and deleting
-  // the owner erases the mail settings and promotes nobody (server/src/hosted/owner.ts, docs/API.md "בעלות").
+  // the owner erases the mail settings and the addresses chosen for the website (the address written on it and the
+  // address of its "Contact us" form), and promotes nobody (server/src/hosted/owner.ts, server/src/hosted/site-contact.ts,
+  // docs/API.md "בעלות"). It names the page exactly as its title: "Owner settings" (shell.route.ownerSettings). A
+  // connected domain is not bound to the owner account, so it keeps working (docs/server-tasks/OWNER-PAGE.md, decision
+  // I.17); if the Domain card waits for a later version, the sentence "A connected domain keeps working." is left out.
   'settings.deleteAccount.ownerHosted':
-    'あなたのアカウントは日記サーバーの所有者です。削除すると、すべてのアカウントのパスワード再設定メールが送信されなくなり、メールの設定（送信に使うアカウントとアプリパスワード）は消去されます。ほかのアカウントが所有者になることはないため、だれも「サーバー」カードを開いたりサーバーアーカイブを作成したりできなくなります。再登録すると新しいアカウントには新しいアカウント ID が付くので、サーバーで DIARY_OWNER_ID をその ID に設定し直す必要があります。',
+    'あなたのアカウントは日記サーバーの所有者です。削除すると、すべてのアカウントのパスワード再設定メールが送信されなくなり、ウェブサイトの「お問い合わせ」フォームのメッセージも届かなくなります。また、メールの設定（送信に使うアカウントとアプリパスワード）と、ウェブサイト用に選択したアドレスは消去され、ウェブサイトには再び元のアドレスが表示されます。接続したドメインは引き続き機能します。ほかのアカウントが所有者になることはないため、だれも「所有者の設定」ページを開いたり、サーバーアーカイブを作成したりできなくなります。再登録すると新しいアカウントには新しいアカウント ID が付くので、サーバーで DIARY_OWNER_ID をその ID に設定し直す必要があります。',
 
   // Diagnostics card (src/pages/settings/DiagnosticsSection.tsx, desktop only)
   'settings.diagnostics.title': '診断',
@@ -367,6 +371,14 @@ const messages: Record<string, string> = {
   'settings.mail.intro':
     'パスワードを忘れた人には、日記から新しいパスワードを設定するためのリンクとコードがメールで届きます。そのために、日記が送信に使うメールアカウントが必要です。たとえば、日記のために作成したGmailアドレスなどです。',
   'settings.mail.ownerNote': 'この設定を表示・変更できるのは、あなたのアカウントだけです。このパソコンのほかのアカウントには、このカードは表示されません。',
+  // The Mail card on a hosted server (MailSettingsView.hostedRule; docs/server-tasks/OWNER-PAGE.md B.13): one of these
+  // two paragraphs, right after the owner note. Translator note: {address} is the website's original address (an
+  // e-mail address, shown left to right): keep it at the end, after the colon.
+  'settings.mail.hostedRule':
+    'ここでの変更はすべて、アカウントのアドレスとウェブサイトの元のアドレスにメールで知らされます。このサーバーでは、メールはGmail経由で、ウェブサイトの元のアドレスからのみ送信されます：{address}',
+  // The same, when the release has no original address (only the Gmail rule applies)
+  'settings.mail.hostedRuleGmail':
+    'このサーバーでは、メールはGmail経由でのみ送信されます。ここでの変更はすべて、アカウントのアドレスにメールで知らされます。',
   'settings.mail.setupOwnerNote': 'この設定を保存したアカウントが、このパソコンで設定を表示・変更できる唯一のアカウントになります。',
   'settings.mail.switchLabel': 'パスワード再設定メールを送信する',
   'settings.mail.switchHint': 'オンの間、日記がメールサーバーに接続するのは、パスワード再設定メールとテストメールを送信するときだけです。',
@@ -415,7 +427,7 @@ const messages: Record<string, string> = {
   'settings.mail.editCancelled': '変更は行われませんでした。設定は再びロックされています。',
   'settings.mail.test': 'テストメールを送信',
   'settings.mail.testHint': 'ご自分のアドレスに短いメールを送信します：{email}',
-  'settings.mail.testNoEmail': 'アカウントにまだメールアドレスがありません。テストメールを受け取るには、「アカウント」カードでアドレスを追加してください。',
+  'settings.mail.testNoEmail': 'アカウントにまだメールアドレスがありません。テストメールを受け取るには、「設定 > アカウント」でアドレスを追加してください。',
   'settings.mail.testSent': 'テストメールを{email}に送信しました。受信トレイ（と迷惑メールフォルダ）を確認してください。',
   'settings.mail.testFailed': 'テストメールを送信できませんでした。{message}',
   'settings.mail.instructionsTitle': 'Gmailのアプリパスワードの取得方法',
@@ -548,7 +560,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.emailNotConfigured':
     'ファイルを公開または削除しても、メールは送信されません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。',
   'settings.server.downloads.emailNoAddress':
-    'ファイルを公開または削除しても、メールは送信されません。アカウントにメールアドレスが登録されていません（「アカウント」カード）。',
+    'ファイルを公開または削除しても、メールは送信されません。アカウントにメールアドレスが登録されていません（「設定 > アカウント」）。',
   'settings.server.downloads.publishTitle': '新しいバージョンを公開',
   'settings.server.downloads.publishIntro':
     'サーバーはファイルに公開用の名前を付け、「ダウンロード」ページで提供する前に、選んだシステム向けのインストール用ファイルであることを確認します。',
@@ -573,7 +585,7 @@ const messages: Record<string, string> = {
   'settings.server.downloads.removedOlder': '同時にページから削除したもの：{versions}。',
   'settings.server.email.sent': 'このことを知らせるメールを、アカウントのアドレスに送信しました。',
   'settings.server.email.notConfigured': 'このことについてのメールは送信されていません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。',
-  'settings.server.email.noAddress': 'このことについてのメールは送信されていません。アカウントにメールアドレスが登録されていません（「アカウント」カード）。',
+  'settings.server.email.noAddress': 'このことについてのメールは送信されていません。アカウントにメールアドレスが登録されていません（「設定 > アカウント」）。',
   'settings.server.email.failed': 'このことについてのメールを送信できませんでした。',
   'settings.server.diskSize.title': 'ディスクのサイズ',
   'settings.server.diskSize.intro':
@@ -654,6 +666,303 @@ const messages: Record<string, string> = {
   'settings.server.update.tooNew': 'このバージョンはサーバーのバージョン（{version}）より新しいです。まだ誰も持っていません。',
   'settings.server.update.tooOld': 'ここで設定できる最も古いバージョンは {version} です。',
   'settings.server.update.emailNotConfigured': 'ルールを変更しても、メールは送信されません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。',
-  'settings.server.update.emailNoAddress': 'ルールを変更しても、メールは送信されません。アカウントにメールアドレスが登録されていません（「アカウント」カード）。',
+  'settings.server.update.emailNoAddress': 'ルールを変更しても、メールは送信されません。アカウントにメールアドレスが登録されていません（「設定 > アカウント」）。',
+
+  // Website card (src/pages/settings/SiteSection.tsx, docs/server-tasks/SITE-CARD.md): hosted server, its owner only,
+  // on the Owner settings page. Three parts: the address written on the website (the settings.site.shown.* keys at the
+  // end of this file), where the messages of the website's "Contact us" form arrive, and the files of the Downloads
+  // page (the settings.server.downloads.* keys above, shown in this card now). Notes for translators:
+  // - "Website" (settings.site.title) is the card's name; the other texts quote it exactly.
+  // - "Contact us" is exactly contact.heading of site/content/site-<language>.json: the form's name on the website.
+  // - "Files on the Downloads page" is exactly settings.server.downloads.title, and "E-mail for password reset" is
+  //   exactly settings.mail.title.
+  // - "Cancel the change", quoted inside other sentences, is exactly that button (settings.site.contact.cancelChange).
+  //   "Set the form back to the website's address" (settings.site.contact.back) and "Back to the original address"
+  //   (settings.site.shown.back) are quoted in server.ts and in settings.site.shown.sendingOff.
+  // - "Settings > Account" is settings.title, " > " and settings.account.title: the Account card stays in Settings.
+  // - Keep {address} and {published} (e-mail addresses, always shown left to right) at the end of the sentence, after
+  //   a colon where the English has one.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language: a
+  //   leading "@" is a neutral character and jumps to the wrong side.
+  // - Address the person as the rest of this catalogue does (the informal form).
+  // {date} = a long date; {time} = a clock time on the device; {message} = the server's sentence about a failed e-mail.
+  // The Server card's pointer, where the files of the Downloads page used to be (src/pages/settings/ServerSection.tsx)
+  'settings.server.siteMoved': '「ダウンロード」ページのファイルは、「ウェブサイト」カードに移動しました。',
+  'settings.site.title': 'ウェブサイト',
+  'settings.site.intro':
+    'Your Personal Diaryのウェブサイトの設定です。ウェブサイトに記載するメールアドレス、「お問い合わせ」フォームのメッセージの届け先、「ダウンロード」ページのファイルを扱います。このカードは、ウェブサイトの所有者であるあなたにだけ表示されます。',
+  'settings.site.refreshed': 'ウェブサイトの情報を更新しました。',
+  // The "Contact us" form: where its messages arrive now
+  'settings.site.contact.title': '「お問い合わせ」フォーム',
+  'settings.site.contact.arrivesAt': 'このフォームのメッセージは次のアドレスに届きます：{address}',
+  'settings.site.contact.isPublished': 'これはウェブサイトに記載されているアドレスです。',
+  'settings.site.contact.isOwn': 'このアドレスは{date}にあなたが選択しました。',
+  'settings.site.contact.none':
+    'アドレスが設定されていないため、フォームはメッセージを届けられません。メッセージを送信した人には、送信されなかったことを知らせるページが表示されます。',
+  'settings.site.contact.savedUnreadable':
+    'あなたが選択したアドレスをサーバーで読み取れなかったため、このフォームのメッセージはウェブサイトに記載されているアドレスに届きます。あなたのアドレスをもう一度使うには、ここで変更してください。',
+  'settings.site.contact.onlyFormNow':
+    'そこに届くのはこのフォームのメッセージだけです。ウェブサイト、プライバシーポリシー、利用規約には、引き続きウェブサイトに記載されているアドレスが表示されます：{published}',
+  'settings.site.contact.keepReading':
+    'そのアドレスに直接送られたメッセージ（たとえばアカウントの削除の依頼や、プライバシーに関する質問）は、引き続きそこに届きます。そのメールボックスも引き続き確認してください。',
+  'settings.site.contact.sendingOff':
+    '現在、フォームはメッセージを送信できません。メールの送信が設定されていません（「パスワード再設定用のメール」カード）。設定されるまで、メッセージを送信した人には送信されなかったことを知らせるページが表示され、アドレスも変更できません。',
+  'settings.site.contact.formOff':
+    'このサーバーではフォームがオフになっています。メッセージを送信した人には送信されなかったことを知らせるページが表示され、何も送信されません。オンに戻すには、サーバー自体で設定します（DIARY_CONTACT_FORM、運用手順書を参照）。',
+  'settings.site.contact.olderServer': 'このフォームのアドレスを変更するには、新しいバージョンのサーバーが必要です。',
+  'settings.site.contact.noAddress':
+    'アカウントにメールアドレスが登録されていないため（「設定 > アカウント」）、変更を知らせるメールはウェブサイトの元のアドレスにだけ送信されます。',
+  // A new address: the form that sends a code to it
+  'settings.site.contact.change': 'フォームのアドレスを変更',
+  'settings.site.contact.formTitle': 'フォームの新しいアドレス',
+  'settings.site.contact.onlyFormNew':
+    '新しいアドレスに届くのはこのフォームのメッセージだけです。ウェブサイト、プライバシーポリシー、利用規約には、引き続きウェブサイトに記載されているアドレスが表示されます：{published}',
+  'settings.site.contact.newAddress': '新しいアドレス',
+  'settings.site.contact.newAddressHint':
+    'Gmailのアドレス（末尾が@gmail.comのもの）だけが使えます。このアドレスにコードが送信され、ここでコードを入力した後で、メッセージがそこに届くようになります。',
+  'settings.site.contact.duty':
+    'あなただけが読むGmailのメールボックスを選び、そのメールをほかのメールサービスに転送しないでください。プライバシーポリシーで、メッセージを送る人にそう約束しているためです。すでに届いたメッセージは今の場所に残るので、そこから返信してください。',
+  'settings.site.contact.repeat': '新しいアドレス（確認）',
+  'settings.site.contact.mismatch': '2つのアドレスが一致しません。',
+  'settings.site.contact.invalid': '有効なメールアドレスを入力してください（例：name@gmail.com）。',
+  'settings.site.contact.latinOnly':
+    'メールアドレスに使えるのは、半角英字、数字、いくつかの記号だけです。キーボードが英語入力になっているか確認してください。',
+  'settings.site.contact.notGmail':
+    'ここではGmailのアドレスしか使えません。プライバシーポリシーに、ウェブサイトのメールボックスはGmailのメールボックスだと書かれているためです。ほかのメールサービスを使うには、まずウェブサイトの新しいバージョンでプライバシーポリシーを変更する必要があります。',
+  'settings.site.contact.sameAsNow': 'このフォームのメッセージは、すでにこのアドレスに届いています。',
+  'settings.site.contact.noticeHint':
+    '変更するたびに、そのことを知らせるメールがアカウントのアドレスと、ウェブサイトの元のアドレスに送信されます。',
+  'settings.site.contact.sendCode': '新しいアドレスにコードを送信',
+  'settings.site.contact.cancelled': '何も変更されませんでした。',
+  'settings.site.contact.codeFailed': 'コードを送信できなかったため、何も変更されませんでした。{message}',
+  // The change that waits for its code (on every device of the owner)
+  'settings.site.contact.pendingTitle': '新しいアドレスの確認',
+  'settings.site.contact.codeSent': '新しいアドレスにコードを送信しました：{address}',
+  'settings.site.contact.codeUntil': '{time}までにここで入力してください。入力するまで、メッセージは引き続き上のアドレスに届きます。',
+  'settings.site.contact.noMail':
+    '数分たってもメールが届きませんか？迷惑メールフォルダも確認してください。アドレスが間違っている場合は、「変更を取り消す」を選んで最初からやり直してください。',
+  'settings.site.contact.pendingNotYou':
+    'この変更に心当たりがない場合は、「変更を取り消す」を選び、パスワードを変更してください（「設定 > アカウント」）。',
+  'settings.site.contact.resend': 'コードを再送信',
+  'settings.site.contact.resent': '同じコードをもう一度送信しました。{time}まで有効です。',
+  'settings.site.contact.cancelChange': '変更を取り消す',
+  'settings.site.contact.changeCancelled': '変更を取り消しました。メッセージは引き続き上のアドレスに届きます。',
+  // Results (each followed by the outcome of the e-mail about it: settings.server.email.*, or
+  // settings.site.contact.noAddress when the account has no e-mail address and the copy went to the original address
+  // of the website)
+  'settings.site.contact.changed': '完了しました。このフォームのメッセージは、今後次のアドレスに届きます：{address}',
+  'settings.site.contact.checkIt': '動作を確認するには、ウェブサイトの「お問い合わせ」フォームから自分宛てにメッセージを送ってください。',
+  'settings.site.contact.publishedTyped':
+    'これはウェブサイトに記載されているアドレスなので、コードは必要ありませんでした。このフォームのメッセージは、再びそこに届きます。',
+  // Set the form back to the address written on the website (a confirmation dialog with the account password). The
+  // two names differ from the buttons of the address written on the website (settings.site.shown.change and .back):
+  // both parts are in one card, and a list of buttons reads them side by side.
+  'settings.site.contact.back': 'フォームをウェブサイトのアドレスに戻す',
+  'settings.site.contact.backTitle': 'フォームをウェブサイトのアドレスに戻しますか？',
+  'settings.site.contact.backMessage': 'このフォームのメッセージは、再びウェブサイトに記載されているアドレスに届くようになります：{published}',
+  'settings.site.contact.backConfirm': '戻す',
+  'settings.site.contact.backDone': '完了しました。このフォームのメッセージは、再びウェブサイトに記載されているアドレスに届きます：{published}',
+
+  // Owner settings (docs/server-tasks/OWNER-PAGE.md) ----------------------------------------------------------------
+  // The page of settings that only the hosted server's owner sees, the pointer card in Settings, the address written
+  // on the website (a new part of the Website card) and the Domain card. Notes for translators, for every key below:
+  // - Quoted names are exact copies of these keys: "Owner settings" = shell.route.ownerSettings; "Settings" (the menu
+  //   item) = shell.nav.settings; "Website" = settings.site.title; "Domain" = settings.domain.title; "Server" =
+  //   settings.server.title; "E-mail for password reset" = settings.mail.title; "Contact us" = contact.heading of
+  //   site/content/site-<language>.json; "Back to the original address" = settings.site.shown.back; "Check now" =
+  //   settings.domain.checkNow.
+  // - Keep in English in every language: Your Personal Diary, Gmail, gmail.com, Fly.io, Cloudflare, Let's Encrypt,
+  //   PowerShell; DNS, HTTPS, IPv4, IPv6, A, AAAA, CNAME, CAA, TTL, www, @, YES and DIARY_OWNER_ID; and Cloudflare's
+  //   own screen words: Domain Registration, DNS, Records, Add record, Type, Name, IPv4 address, IPv6 address, Target,
+  //   Proxy status, DNS only, Proxied, TTL, Auto, Save, Import and Export. A translation may come before such a screen
+  //   word, with the English in parentheses, as the Hebrew does. No text names a setting by a colour ("grey cloud",
+  //   "orange cloud"): the texts use the words Proxied and DNS only.
+  // - Keep the placeholders that hold an address, a host or a domain ({published}, {original}, {address}, {host},
+  //   {domain}, {name}) at the end of the sentence, after a colon.
+  // - In right-to-left languages write "gmail.com", never "@gmail.com", right after a letter of the language.
+  // - Write the buttons and the sentences in the style of the rest of this catalogue (its form of address, its button
+  //   labels and its dash " - ").
+  // The Owner settings page (src/pages/OwnerSettingsPage.tsx) and its pointer card in Settings (the card's title is
+  // shell.route.ownerSettings). settings.owner.loadFailed is followed by the button shell.retry ("Try again").
+  'settings.owner.intro': '日記サーバーとそのウェブサイトの設定です。このページは、所有者であるあなたにだけ表示されます。',
+  'settings.owner.loadFailed': '日記サーバーの情報を読み取れませんでした。',
+  'settings.owner.notOwnerNow':
+    '日記サーバーは現在、このアカウントを所有者として扱っていないため、ここに表示するものはありません。所有者はサーバー自体で設定します（DIARY_OWNER_ID）。',
+  'settings.ownerPointer.text':
+    '「パスワード再設定用のメール」「ウェブサイト」「ドメイン」「サーバー」の各カードは、あなただけに表示される「所有者の設定」ページにあります。メニューでは「設定」のすぐ後にあります。',
+  'settings.ownerPointer.open': '所有者の設定を開く',
+  // The Website card: the address written on the website (src/pages/settings/SiteShown.tsx), the first part of the
+  // card. "The address written on the website" is the phrase of the card's other part (settings.site.contact.*); "the
+  // original address" is the one the release wrote into the pages. Keep {published}, {original} and {address} (e-mail
+  // addresses, shown left to right) at the end, after a colon. {time} = a clock time on the device.
+  // settings.site.contact.otherWaiting is shown in the part of the "Contact us" form. Reused in this part:
+  // settings.site.contact.isOwn, .newAddress, .repeat, .mismatch, .invalid, .latinOnly, .duty, .sendCode,
+  // .pendingTitle, .codeSent, .noMail, .resend, .resent, .cancelChange, .backConfirm, and settings.server.email.*.
+  'settings.site.shown.title': 'ウェブサイトに記載されているアドレス',
+  'settings.site.shown.now': 'ウェブサイトには次のアドレスが表示されています：{published}',
+  'settings.site.shown.isOriginal': 'これはウェブサイトの元のアドレスです。',
+  'settings.site.shown.where':
+    'このアドレスは、ウェブサイトの各ページ、メッセージが送信されなかったことを知らせるページ、プライバシーポリシー、利用規約、サポートページ、アカウント削除ページに、20の言語すべてで記載されています。',
+  'settings.site.shown.storesKeep':
+    'Google PlayとMicrosoft Storeのアプリのページには、あなたがそこで変更するまで、元のアドレスが表示され続けます：{original}',
+  'settings.site.shown.keepReading':
+    '元のメールボックスも引き続き確認してください。以前そこに連絡した人がまた連絡してくることがあり、これらのアドレスが変更されるたびに、そのことを知らせるメールもそこに届きます。',
+  'settings.site.shown.unreadable':
+    'ウェブサイト用に選択したアドレスをサーバーで読み取れなかったため、ウェブサイトには元のアドレスが表示されています。あなたのアドレスをもう一度表示するには、ここで変更してください。',
+  'settings.site.shown.unavailable':
+    'このサーバーでは、ウェブサイトに記載されているアドレスを変更できません。ページに元のアドレスが含まれていないためです（運用手順書を参照）。',
+  'settings.site.shown.sendingOff':
+    '新しいアドレスにはメールで送るコードが必要ですが、メールの送信が設定されていません（「パスワード再設定用のメール」カード）。「元のアドレスに戻す」は引き続き使えます。',
+  'settings.site.shown.otherWaiting':
+    '「お問い合わせ」フォームのアドレスの変更がコードを待っています。ウェブサイトに記載されているアドレスを変更するには、先にその変更を確定するか取り消してください。',
+  // Shown in the part of the "Contact us" form while a change of the address written on the website waits for its code
+  'settings.site.contact.otherWaiting':
+    'ウェブサイトに記載されているアドレスの変更がコードを待っています。このフォームのアドレスを変更するには、先にその変更を確定するか取り消してください。',
+  // Shown in either part of the card in place of its "Change" button while the change form of the other part is open
+  // (the card opens one form at a time); the button comes back when that form closes
+  'settings.site.otherFormOpen': 'このカードでは別の変更が開いています。先にそれを完了するか取り消してください。',
+  'settings.site.shown.change': 'ウェブサイトに記載されているアドレスを変更',
+  'settings.site.shown.formTitle': 'ウェブサイトの新しいアドレス',
+  'settings.site.shown.hint':
+    'Gmailのアドレスで、「@」の前が半角英字、数字、ピリオドだけのものに限ります。このアドレスにコードが送信され、ここでコードを入力した後で、ウェブサイトに表示されるようになります。',
+  'settings.site.shown.formFollows': '「お問い合わせ」フォームのメッセージも新しいアドレスに届くようになります。',
+  'settings.site.shown.formStays': '「お問い合わせ」フォームのメッセージは、引き続きフォーム用に選択したアドレスに届きます：{address}',
+  'settings.site.shown.notGmailName':
+    'Gmailのアドレスの「@」の前に使えるのは、半角英字、数字、ピリオドだけです。ピリオドを2つ続けることや、先頭や末尾に置くことはできません。',
+  'settings.site.shown.sameAsNow': 'ウェブサイトにはすでにこのアドレスが表示されています。',
+  'settings.site.shown.codeUntil': '{time}までにここで入力してください。入力するまで、ウェブサイトには引き続き上のアドレスが表示されます。',
+  'settings.site.shown.changeCancelled': '変更を取り消しました。ウェブサイトには引き続き上のアドレスが表示されます。',
+  // Results (each followed by the outcome of the e-mail about it, as in the part of the form)
+  'settings.site.shown.changed': '完了しました。ウェブサイトには今後次のアドレスが表示されます：{address}',
+  'settings.site.shown.changedForm': '「お問い合わせ」フォームのメッセージもそこに届きます。',
+  'settings.site.shown.changedFormStays': '「お問い合わせ」フォームのメッセージは、引き続きフォーム用に選択したアドレスに届きます：{address}',
+  'settings.site.shown.checkIt': '確認するには、ウェブサイトのページ（たとえばプライバシーポリシー）をもう一度開いてください。新しいアドレスが記載されています。',
+  'settings.site.shown.originalTyped': 'これはウェブサイトの元のアドレスなので、コードは必要ありませんでした。ウェブサイトには再びこのアドレスが表示されます。',
+  // Back to the original address (a confirmation dialog with the account password; its button is settings.site.contact.backConfirm)
+  'settings.site.shown.back': '元のアドレスに戻す',
+  'settings.site.shown.backTitle': '元のアドレスに戻しますか？',
+  'settings.site.shown.backMessage': 'ウェブサイトには再び元のアドレスが表示されるようになります：{original}',
+  'settings.site.shown.backFormFollows': '「お問い合わせ」フォームのメッセージも再びそこに届くようになります。',
+  'settings.site.shown.backDone': '完了しました。ウェブサイトには再び元のアドレスが表示されます：{original}',
+  // The Domain card (src/pages/settings/DomainSection.tsx): an address of the owner's own for the website. Keep
+  // Cloudflare's English screen words (above); the Hebrew adds a translation before some of them, with the English in
+  // parentheses. {host} is the server's own address (yourpersonaldiary.fly.dev); {domain} and {name} are domain names;
+  // {address} is "https://" followed by the domain - keep them at the end, after a colon. {time} is a clock time on the
+  // device when the moment is today, and a date and a clock time otherwise (for example "12 December 2026, 14:30"):
+  // the sentence must read well with both. {n} and {count} are numbers; {state} is one of the settings.domain.state.*
+  // sentences. Reused: shell.sync.action.copied and .copyFailed (Copy), server.site.passwordRequired and
+  // .wrongPassword, settings.server.email.* (the e-mail outcome) and shell.retry. In a right-to-left language, put a
+  // LEFT-TO-RIGHT MARK (U+200E, written \u200E) right after "https://" in settings.domain.nameHint: without it the line
+  // shows "//:https".
+  // The frame and the domain key
+  'settings.domain.title': 'ドメイン',
+  'settings.domain.intro':
+    'ウェブサイト用の独自のアドレスです（例：yourpersonaldiary.app）。アプリとメールでは引き続きサーバーのアドレスが使われます：{host}',
+  'settings.domain.olderServer': 'ドメインを接続するには、新しいバージョンのサーバーが必要です。',
+  'settings.domain.notOnFly': 'このサーバーは Fly.io で動作していないため、アプリからドメインを接続することはできません。',
+  'settings.domain.key.missing': 'サーバーにはまだドメインキーがありません。下のコマンドで作成してください。その後、このカードに次の手順が自動的に表示されます。',
+  'settings.domain.key.invalid': 'サーバーに保存されているドメインキーは、有効な Fly.io のキーではありません。下のコマンドでもう一度作成してください。',
+  'settings.domain.key.refused': 'Fly.io がドメインキーを拒否しました。キーが取り消されたか、期限切れになった可能性があります。下のコマンドでもう一度作成してください。',
+  // The group label, the Copy button and the description of the set-up line (its own, not the disk part's)
+  'settings.domain.key.setupCommand': 'ドメインキーの設定コマンド',
+  'settings.domain.key.copySetup': 'ドメインキーのコマンドをコピー',
+  'settings.domain.key.hint':
+    'ご自身のパソコンの PowerShell で一度だけ実行してください。その後サーバーが1分ほど再起動し、このカードに次の手順が自動的に表示されます。',
+  // A paragraph after the set-up line
+  'settings.domain.key.risk':
+    'このコマンドは Fly.io のキーを作成し、その権限を制限し、確認したうえでサーバーに保存します。このキーでできるのは、アプリの読み取りと、そのセキュリティ証明書の追加・確認・削除です。Fly.io で行ったテストによると、それ以外は何も変更できません。このキーを手に入れた人は、あなたのドメインの証明書を削除したり（その場合、ドメインはもう一度接続するまで機能しなくなります）、ほかの名前の証明書を追加したりできます。証明書は Fly.io のアカウントで最初の10件までは無料で、それ以降は1件につき月額 0.10 米ドル、ワイルドカード証明書（wildcard）は月額 1 米ドルかかり、件数に上限はありません。',
+  // Announced (politely) when the key became ready while the card was open
+  'settings.domain.key.readyNow': 'ドメインキーの準備ができました。',
+  // The form that connects a domain
+  'settings.domain.connectTitle': 'ドメインの接続',
+  'settings.domain.before':
+    'まず Cloudflare でドメインを購入し（Domain Registration）、そこで自動更新がオンになっていることを確認してください。そのあと、ここにドメイン名を入力してください。',
+  'settings.domain.name': 'ドメイン名',
+  'settings.domain.nameHint': 'https:// と www を付けずに入力します（例：yourpersonaldiary.app）',
+  'settings.domain.www': '先頭に www を付けた名前も',
+  'settings.domain.connect': 'ドメインを接続',
+  'settings.domain.error.empty': 'ドメイン名を入力してください。',
+  'settings.domain.error.latinOnly': 'ドメイン名に使えるのは、半角英字、数字、ピリオド、ハイフンだけです。キーボードが英語入力になっているか確認してください。',
+  'settings.domain.error.bad': '有効なドメイン名ではありません。購入した名前と比べてください。',
+  'settings.domain.error.oneWord': 'ドメイン名は、ピリオドで区切られた2つ以上の部分からなります（例：yourpersonaldiary.app）',
+  'settings.domain.error.ip': '数字のアドレスではなく、ドメイン名を入力してください。',
+  'settings.domain.error.ours': 'この名前はすでにサーバーのものか、購入できない名前です。購入したドメインを入力してください。',
+  'settings.domain.error.wildcard': '* を含む名前はここでは接続できません。ドメインそのものを入力してください。',
+  // Announced (politely) when the name typed was cleaned (a scheme, a path, a trailing dot or "www." removed)
+  'settings.domain.note.cleaned': 'ドメイン名の部分だけを使います：{name}',
+  // Step 1: the records. connectedNow is only announced (politely): after Connect, once the focus is on the step-1
+  // heading, or when the records arrive later.
+  'settings.domain.connectedNow': 'Fly.io があなたのドメインを認識しました。次に、下のレコードを Cloudflare で追加してください。',
+  'settings.domain.wwwFailed': 'Fly.io は www 付きの名前をまだ受け付けていません。数分後に「今すぐ確認」を選んで、もう一度お試しください。',
+  'settings.domain.step1Title': '手順1：Cloudflare でこれらのレコードを追加',
+  'settings.domain.step1Intro':
+    'Cloudflare でドメインを開き、DNS、Records の順に開きます。下の各レコードについて「Add record」を選び、ここに表示されているとおりに各欄を入力して（Proxy status は DNS only にします）、Save を選んでください。各値にはそれぞれコピーボタンがあります。',
+  // Shown in step 1 in place of the list while Fly.io has not given the records yet; after a Connect whose answer has
+  // no records it is also announced (politely) in place of connectedNow
+  'settings.domain.recordsPending': 'Fly.io からまだレコードが届いていません。カードが自動的に問い合わせ直し、届いたらここに表示します。',
+  // The heading of each record group, and the names of its rows (the values of Proxy status and TTL are "DNS only" and
+  // "Auto", in English)
+  'settings.domain.record.label': 'レコード {n}（全{count}件）',
+  'settings.domain.record.type': '種類（Type）',
+  'settings.domain.record.name': '名前（Name）',
+  'settings.domain.record.apex': '@ はドメインそのものを表します。@ をそのまま入力してください。',
+  'settings.domain.record.ipv4': 'IPv4 アドレス（IPv4 address）',
+  'settings.domain.record.ipv6': 'IPv6 アドレス（IPv6 address）',
+  'settings.domain.record.target': 'ターゲット（Target）',
+  'settings.domain.record.copyName': 'レコード {n} の名前をコピー',
+  'settings.domain.record.copyValue': 'レコード {n} の値をコピー',
+  'settings.domain.record.proxy': 'プロキシの状態（Proxy status）',
+  'settings.domain.record.ttl': 'TTL',
+  'settings.domain.dnsOnly': '各レコードの Proxy status が Proxied ではなく DNS only になっていることを確認してください。',
+  // A button after the list: the records as the lines of a zone file, for Cloudflare's Import
+  'settings.domain.copyZone': 'レコードをゾーンファイルとしてコピー',
+  // Step 2: the certificate and the state of each name
+  'settings.domain.step2Title': '手順2：セキュリティ証明書を待つ',
+  'settings.domain.step2Intro':
+    'レコードを保存したら、「今すぐ確認」を選んでください。証明書の取得には通常数分かかります。このカードを開いている間は、カードが自動的に状況を追い、変化があるたびに知らせます。',
+  // Announced only (a name, then its new state)
+  'settings.domain.status.announce': '{name}：{state}',
+  'settings.domain.state.waitingDns': 'レコードを待っています。保存したら、「今すぐ確認」を選んでください。',
+  'settings.domain.state.proxied':
+    'この名前はまだサーバーを指していません。Cloudflare で、この名前の各レコードの Proxy status を Proxied ではなく DNS only に設定し、値をここに表示されている値と比べてください。',
+  'settings.domain.state.wrongAddress': 'この名前は別のアドレスを指しています。この名前の各レコードを、ここに表示されている値と比べてください。',
+  'settings.domain.state.missingAaaa': 'AAAA レコードがありません。ドメインがあなたのものであることを Fly.io が確認するために必要です。',
+  'settings.domain.state.issuing': 'レコードは正しく設定されています。Fly.io がセキュリティ証明書を取得しています。通常は数分で完了します。',
+  'settings.domain.state.ready': '準備完了：この名前は HTTPS で利用できます。',
+  'settings.domain.state.rateLimited': "証明書を発行する Let's Encrypt から、{time}まで待つよう求められました。操作は不要です。Fly.io が自動的に再試行します。",
+  'settings.domain.state.stalled':
+    '通常より時間がかかっています。Cloudflare のレコードと、その Proxy status が DNS only になっていることを確認してください。明日になっても完了しない場合は、運用手順書を参照してください。',
+  'settings.domain.state.caa': "Cloudflare の CAA レコードが Let's Encrypt を許可していません。そのレコードを削除するか、letsencrypt.org を追加してください。",
+  // Fly.io's own English sentence follows (lang="en")
+  'settings.domain.state.flyProblem': 'Fly.io がこの名前について問題を報告しています。以下は Fly.io 自身の英語のメッセージです。',
+  'settings.domain.state.notApex':
+    'この名前はより大きなドメインの一部なので、レコードには @ 以外の名前が必要になります。このカードで接続できるのはドメイン全体だけです。この名前を削除して、購入したドメインを入力してください。',
+  'settings.domain.state.notAtFly': 'Fly.io はこの名前を認識していません。「今すぐ確認」を選ぶと、もう一度追加されます。',
+  'settings.domain.checkedAt': '最終確認：{time}',
+  'settings.domain.checkNow': '今すぐ確認',
+  // Announced (politely)
+  'settings.domain.checkWait': '{time}以降、このドメインについてもう一度 Fly.io に問い合わせできます。',
+  'settings.domain.noChange': '確認しました。変化はありません。',
+  // Ready ({time} of reached: a hint only, with its date when it is not today)
+  'settings.domain.works': 'ドメインは機能しています：{address}',
+  'settings.domain.copyAddress': 'アドレスをコピー',
+  'settings.domain.reached': 'あなたのドメイン経由のアクセスが{time}にサーバーに届きました。',
+  'settings.domain.rootNote': 'このアドレスでウェブサイトが開きます。アプリとメールでは引き続きサーバーのアドレスが使われます。',
+  // Removal (a confirmation dialog with the account password)
+  'settings.domain.remove': 'ドメインを削除',
+  'settings.domain.removeTitle': 'ドメインを削除しますか？',
+  'settings.domain.removeMessage': 'サーバーはこのドメインでの応答を停止し、Fly.io にあるその証明書は削除されます：{domain}',
+  'settings.domain.removeNote':
+    'ドメインは引き続き Cloudflare であなたのものです。同じ名前を1週間に5回を超えて接続すると、証明書の発行が数日遅れることがあります。',
+  'settings.domain.removeConfirm': '削除',
+  'settings.domain.removed':
+    '完了しました。ドメインを削除しました。名前があとでサーバーにはもうないアドレスにつながらないよう、Cloudflare でそのレコードを削除してください（DNS > Records）。',
+  'settings.domain.removedFlyKept':
+    '完了しました。サーバーはこのドメインでは応答しなくなりました。証明書を削除するために Fly.io に接続できませんでした。証明書に費用はかからず、あとで Fly.io のダッシュボードで削除できます。名前があとでサーバーにはもうないアドレスにつながらないよう、Cloudflare でドメインのレコードを削除してください（DNS > Records）。',
+  // Trouble (notAnswering is announced politely while the server restarts: the card keeps its last view)
+  'settings.domain.notAnswering': 'サーバーが現在応答していません。カードは問い合わせを続けます。',
+  'settings.domain.flyUnavailable': 'Fly.io から応答がなかったため、下の状態は古い可能性があります。カードは問い合わせを続けます。',
+  'settings.domain.flyChanged':
+    'Fly.io がこのサーバーの知らない形式で応答したため、カードは現在、証明書の追加も削除もできません。機能しているドメインは引き続き機能します（運用手順書を参照）。',
 };
 export default messages;

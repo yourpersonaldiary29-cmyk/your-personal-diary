@@ -3,7 +3,9 @@
  *   - a back arrow on the inline-start side (the right edge in Hebrew and Arabic, where the arrow
  *     itself points right) on every page that is not a top-level destination; it goes back in
  *     history, or home when there is nothing behind the page, and honours the unsaved-changes guard;
- *   - the page title from the route table (the brand name on the welcome page);
+ *   - the page title from the route table (the brand name on the welcome page); an owner-only page
+ *     ("Owner settings") is "Page not found" for everyone but the owner (`visibleRoute`), and the
+ *     owner's is a top-level page (no back arrow), as every destination of the menu;
  *   - on the home page of a signed-in user, today's date as the subtitle;
  *   - with a session (a signed-in user, or a guest in the tour), the "Menu" button on the inline-end
  *     side (the left edge in Hebrew and Arabic, opposite the back arrow): an icon AND the visible word
@@ -14,9 +16,9 @@
  */
 import type { RefObject } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { PATHS, findRoute, notFoundTitle } from '@/constants/routes';
+import { PATHS, notFoundTitle, visibleRoute } from '@/constants/routes';
 import { T } from '@/constants/texts';
-import { useAuth } from '@/context/AuthContext';
+import { isOwnerUser, useAuth } from '@/context/AuthContext';
 import { confirmNavigation, hasActiveLeaveGuard } from '@/hooks/useUnsavedChangesGuard';
 import { dir } from '@/i18n/runtime';
 import { canGoBack } from '@/utils/navigation';
@@ -37,10 +39,11 @@ export function TopAppBar({ onMenu, menuOpen = false, menuButtonRef }: TopAppBar
   const navigate = useNavigate();
   const { status, user } = useAuth();
   const authenticated = status === 'authenticated' && !!user;
+  const owner = isOwnerUser(user);
   const atHome = location.pathname === PATHS.home;
   const brand = atHome && !authenticated;
-  const title = brand ? T.appName : (findRoute(location.pathname)?.title ?? notFoundTitle());
-  const showBack = !isTopLevelPath(location.pathname, authenticated);
+  const title = brand ? T.appName : (visibleRoute(location.pathname, owner)?.title ?? notFoundTitle());
+  const showBack = !isTopLevelPath(location.pathname, authenticated, owner);
 
   const goBack = () => {
     const go = () => {

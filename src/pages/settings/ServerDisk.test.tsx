@@ -19,7 +19,7 @@ import { T } from '@/constants/texts';
 import { LockContext } from '@/context/LockContext';
 import { trWith } from '@/i18n/runtime';
 import { pinLocaleForTests } from '@/i18n/test-utils';
-import { serverDiskChangeFixture, serverDiskFixture, serverDownloadsFixture, serverStatusFixture } from '@/test/api-mock';
+import { serverDiskChangeFixture, serverDiskFixture, serverStatusFixture } from '@/test/api-mock';
 import { assertiveRegion, politeRegion, renderWithProviders, sampleUser } from '@/test/render';
 import { formatTimestamp } from '@/utils/dates';
 import * as platform from '@/utils/platform';
@@ -40,7 +40,7 @@ import {
   stepsOf,
 } from './ServerDisk';
 import { ServerSection } from './ServerSection';
-import { DKT, DLT, DRT, SVT, emailOutcome, formatUsd } from './serverTexts';
+import { DKT, DRT, SVT, UPT, emailOutcome, formatUsd } from './serverTexts';
 
 vi.mock('@/api', async (importOriginal) => {
   const { createApiMock } = await import('@/test/api-mock');
@@ -129,7 +129,6 @@ beforeEach(() => {
   vi.mocked(api.server.info).mockReset().mockResolvedValue({ ...hostedInfo });
   vi.mocked(api.server.getSettings).mockReset().mockResolvedValue({ ...ownerSettings });
   vi.mocked(api.server.status).mockReset().mockResolvedValue(serverStatusFixture());
-  vi.mocked(api.server.downloads.list).mockReset().mockResolvedValue(serverDownloadsFixture());
   vi.mocked(api.server.disk.get).mockReset().mockResolvedValue(serverDiskFixture());
   vi.mocked(api.server.disk.extend).mockReset();
   vi.mocked(api.server.disk.restart).mockReset();
@@ -177,13 +176,14 @@ describe('helpers', () => {
 });
 
 describe('the disk size, set up', () => {
-  it('comes after the downloads part and before the deletion helper, with the size now, the use, the cost and the changes left', async () => {
+  it('comes after the required-update part and before the deletion helper, with the size now, the use, the cost and the changes left', async () => {
     renderCard();
     const section = await part();
     const card = screen.getByRole('heading', { level: 2, name: SVT.title }).closest('section') as HTMLElement;
-    const downloads = await within(card).findByRole('heading', { level: 3, name: DLT.title });
+    // The files of the Downloads page are in the Website card now (app version 1.3.0): the update part comes before this one.
+    const update = await within(card).findByRole('heading', { level: 3, name: UPT.title });
     const deletion = within(card).getByRole('heading', { level: 3, name: DRT.title });
-    expect(downloads.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(update.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(section.compareDocumentPosition(deletion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(section).getByText(DKT.intro)).toBeInTheDocument();
     expect(section.querySelector('dl')).toHaveAttribute('aria-label', DKT.title);
@@ -525,7 +525,7 @@ describe('the disk size, not set up', () => {
   it('a server from before this part shows nothing of it (404); one built without it shows its sentence (403)', async () => {
     vi.mocked(api.server.disk.get).mockRejectedValue(new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found' }));
     const first = renderCard();
-    await screen.findByRole('heading', { level: 3, name: DLT.title });
+    await screen.findByRole('heading', { level: 3, name: SVT.archiveTitle });
     await waitFor(() => expect(api.server.disk.get).toHaveBeenCalled());
     await act(async () => new Promise<void>((r) => setTimeout(r, 20)));
     expect(screen.queryByRole('heading', { level: 3, name: DKT.title })).not.toBeInTheDocument();

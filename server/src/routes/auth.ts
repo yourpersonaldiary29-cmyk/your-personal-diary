@@ -9,12 +9,20 @@
  * lock, password change, account deletion. Error messages are catalogue keys
  * ('server.auth.*', 'server.reset.*', 'server.error.*') rendered in the request language by the
  * error middleware.
+ *
+ * The owner flag (the "Owner settings" page, docs/server-tasks/OWNER-PAGE.md): on a hosted server the
+ * answers of register, login, GET /me and PUT /profile carry `owner: true` in the profile of the
+ * configured owner (DIARY_OWNER_ID, while it names an existing account - hosted/owner.ts), and only
+ * there. Every other account, a guest of the tour, and every account of a local server or of the
+ * phone's core get no `owner` field at all. The flag is added to the answer only: it is never stored
+ * and never goes into `ctx.user`, the account record, a log line or an export.
  */
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { isLocale, t, type Locale } from '@shared/i18n';
 import type { AuthResponse, ForgotPasswordResponse, ResetPasswordResponse, SessionInfo, UserProfile } from '@shared/types';
 import type { AppDeps } from '../app';
 import { ApiError } from '../errors';
+import { hostedOwnerGate } from '../hosted/owner';
 import { MAIL_NOT_CONFIGURED_KEY } from '../mail/errors';
 import { clientIp, isRemoteRequest, limiterKey } from '../middleware/access';
 import { ctxOf, refuseGuest, requireAuth } from '../middleware/auth';
@@ -79,10 +87,14 @@ export function toAccountListItem(a: AccountRecord): AccountListItem {
   return { ...toAccountSummary(a), email: a.email ?? '' };
 }
 
-function authResponse(token: string, session: Session, account: AccountRecord): AuthResponse {
+/**
+ * The answer of register, login and the guest start. `user` is the profile as the router gives it (`withOwner` in
+ * `authRouter` marks the hosted server's owner, which this module-level function cannot see).
+ */
+function authResponse(token: string, session: Session, user: UserProfile): AuthResponse {
   return {
     token,
-    user: toUserProfile(account),
+    user,
     expiresAt: session.expiresAt,
     rememberMe: session.rememberMe,
     ...(session.guest ? { guest: true } : {}),
@@ -114,6 +126,20 @@ function wrap(fn: Handler) {
 export function authRouter(deps: AppDeps): Router {
   const r = Router();
   const guard = requireAuth(deps.auth);
+
+  // The owner of a hosted server, built exactly as routes/server.ts builds it: DIARY_OWNER_ID and nothing else,
+  // asked on every answer and never cached, so the flag follows the variable and the owner account the way the
+  // owner routes do. Null on a local server and in the phone's core: nobody is marked there.
+  const accountExists = (id: string) => deps.auth.listAccounts().some((a) => a.id === id);
+  const hostedOwner = deps.hosted ? hostedOwnerGate({ ownerId: deps.hosted.ownerId, accountExists }) : null;
+  /**
+   * `user` as its own account sees it: a copy with `owner: true` (UserProfile.owner) for the hosted server's
+   * configured owner only - never for a guest; `user` itself unchanged, without an `owner` field, for everyone else.
+   * The client offers the "Owner settings" page by this flag alone. `isOwner` reads the account list only for the
+   * configured id, and it writes no log line.
+   */
+  const withOwner = (user: UserProfile, session: Session): UserProfile =>
+    hostedOwner && !session.guest && user.guest !== true && hostedOwner.isOwner(user.id) ? { ...user, owner: true } : user;
 
   r.post(
     '/register',
@@ -152,7 +178,7 @@ export function authRouter(deps: AppDeps): Router {
         console.error(`[diary-server] Settings without an owner could not be given to the first account: ${(e as Error).message}`);
       }
       if (req.hosted) deps.hosted?.registration.registered();
-      res.status(201).json(authResponse(token, session, account));
+      res.status(201).json(authResponse(token, session, withOwner(toUserProfile(account), session)));
     }),
   );
 
@@ -165,7 +191,7 @@ export function authRouter(deps: AppDeps): Router {
         fromNetwork: !req.isLocal,
         ...(req.hosted ? { bucket: limiterKey(clientIp(req)) } : {}),
       });
-      res.json(authResponse(token, session, account));
+      res.json(authResponse(token, session, withOwner(toUserProfile(account), session)));
     }),
   );
 
@@ -192,7 +218,8 @@ export function authRouter(deps: AppDeps): Router {
           deviceName: normalizeDeviceName(body.deviceName, language ?? locale),
           ...(language ? { language } : {}),
         });
-        res.status(201).json(authResponse(token, session, account));
+        // A guest is never the owner: `withOwner` refuses its session (and the gate does not list it).
+        res.status(201).json(authResponse(token, session, withOwner(toUserProfile(account), session)));
       }),
     );
   }
@@ -277,7 +304,8 @@ export function authRouter(deps: AppDeps): Router {
     guard,
     wrap((req, res) => {
       const ctx = ctxOf(req);
-      res.json({ user: ctx.user, session: toSessionInfo(ctx.session, ctx.session.id) });
+      // A copy with the owner flag; `ctx.user` itself stays as the auth service built it.
+      res.json({ user: withOwner(ctx.user, ctx.session), session: toSessionInfo(ctx.session, ctx.session.id) });
     }),
   );
 
@@ -301,7 +329,9 @@ export function authRouter(deps: AppDeps): Router {
           console.error(`[diary-server] The e-mail change notice could not be queued: ${(e as Error).message}`);
         }
       }
-      const user: UserProfile = toUserProfile(account);
+      // With the owner flag like every answer about the account itself (the client reloads the user through
+      // GET /me anyway).
+      const user: UserProfile = withOwner(toUserProfile(account), ctx.session);
       res.json(user);
     }),
   );
@@ -394,8 +424,10 @@ export function authRouter(deps: AppDeps): Router {
       await pinUnownedSettings(deps);
       await deps.auth.deleteAccount(ctx, password);
       // Remote access and mail settings set up by this account go with it - turned off and forgotten;
-      // only then does the next-oldest account own them (security/owner.ts). Best effort: the account
-      // is already gone. The operator's deletion (routes/admin.ts) does exactly the same.
+      // only then does the next-oldest account own them (security/owner.ts). On a hosted server, the
+      // address of the "Contact us" form it chose in the Website card goes too - only when this account
+      // is that address's owner. Best effort: the account is already gone. The operator's deletion
+      // (routes/admin.ts) does exactly the same.
       await releaseDeletedOwner(deps, ctx.account.id);
       res.status(204).end();
     }),

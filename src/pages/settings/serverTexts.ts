@@ -37,6 +37,10 @@ export const SVT = {
   get refreshed() {
     return tr('settings.server.refreshed');
   },
+  /** The pointer where the files of the Downloads page used to be: they are in the Website card now (SiteSection.tsx). */
+  get siteMoved() {
+    return tr('settings.server.siteMoved');
+  },
   get version() {
     return tr('settings.server.version');
   },

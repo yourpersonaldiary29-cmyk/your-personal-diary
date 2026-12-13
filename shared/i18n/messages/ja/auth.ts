@@ -57,7 +57,7 @@ const messages: Record<string, string> = {
   'auth.forgot.sendAgain': 'もう一度送信',
   'auth.forgot.sent': 'このアドレスが登録されている場合は、リンクとコードを送信しました。',
   'auth.forgot.sentNext': 'リンクとコードの有効期限は30分で、1回だけ使えます。数分たってもメールが届かない場合は、迷惑メールフォルダも確認してください。',
-  'auth.forgot.notAvailable': 'この日記では、メールによるパスワードの再設定がまだ設定されていません。このパソコンの所有者のアカウントが、設定の「パスワード再設定用のメール」カードで設定できます。',
+  'auth.forgot.notAvailable': 'この日記では、メールによるパスワードの再設定がまだ設定されていません。日記の所有者が「パスワード再設定用のメール」カードで設定できます。',
   'auth.forgot.haveCode': 'メールに記載されたコードを入力',
   'auth.forgot.backToLogin': 'ログインに戻る',
   'auth.reset.title': 'パスワードの再設定',
