@@ -11,7 +11,8 @@
  * question in every language (App Store "Support URL" rule, docs/apple-tasks/APPSTORE-FACTS.md 2.10), and the
  * policy names all five ways in, and its Mac item says nothing about Apple's signature in any of the 20 languages
  * (the owner's decision of 2026-11-23: the sentence was deleted), the account-deletion page says that nothing else
- * is kept ON THE SERVER, in every language (the owner's decision of 2026-12-09), and the Terms of Use carry the one-account rule and the owner's other promises. src/components/legal/legal-pages.test.ts covers the rest (vitest).
+ * is kept ON THE SERVER, in every language (the owner's decision of 2026-12-09), the policy's device bullet names the
+ * list of habit reminders already shown, in every language (the owner's decision of 2026-12-12), and the Terms of Use carry the one-account rule and the owner's other promises. src/components/legal/legal-pages.test.ts covers the rest (vitest).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -380,6 +381,106 @@ test('real tree: the account-deletion page says "Nothing else is kept on the ser
   for (const l of LOCALES) {
     const { first } = keptOnServer(sources[l.code]);
     assert.ok(files.get(`delete-account/${l.code}/index.html`).includes(`<li>${first}`), `delete-account/${l.code}: the page carries the sentence`);
+  }
+});
+
+/**
+ * THE OWNER'S DECISION OF 2026-12-12 ("להוסיף משפטים במדיניות" - add sentences in the policy). Since db9b756 the
+ * computer apps, the website and a phone whose notifications are off keep the list of habit reminders already shown
+ * (`mpd.habitReminders.<userId>`: `<habit id>:<date>`, never a name; removed at sign-out - src/hooks/habit-reminders.ts).
+ * The device bullet of the policy (section 5, its first list item) names it after the list of event reminders, in all
+ * 20 languages, and its "both removed when you sign out" became "all three".
+ *
+ * The rule needs no table of translations: the bullet holds exactly three bracketed groups ("so you stay signed in",
+ * the event list's, the habit list's), and the closing words of the last two - the text after the last separator
+ * inside the brackets, "never its name" in that language - are the same words, give or take the noun or its gender
+ * (Arabic اسمه/اسمها, German "sein"/"ihr", Russian "события"/"привычки", Chinese 日程/习惯): once their common beginning
+ * and end are taken away, what is left on each side lies inside one word (no space) and is shorter than half of its
+ * closing words. A dropped word ("nie", "jamais", 決して) leaves a space or a long piece and fails. Every old line (two
+ * groups) fails it.
+ *
+ * "All three": the old "both" word of each language (a list of the 20 OLD words, not of translations) must no longer
+ * follow the bullet's last bracket.
+ */
+const OLD_BOTH = { en: 'both', he: 'שתיהן', ar: 'كلتاهما', bg: 'и двете', cs: 'obojí', de: 'beides', el: 'και τα δύο', es: 'ambas', fr: 'toutes deux', hi: 'दोनों', hu: 'mindkettő', it: 'entrambi', ja: 'どちらも', pl: 'jak i lista', pt: 'ambas', ro: 'ambele', ru: 'и то и другое', th: 'ทั้งสองอย่าง', tr: 'ikisi de', zh: '两者' };
+const GROUP = /[(（][^()（）]*[)）]/g;
+
+/** The device bullet (section 5, first list item - by position) of a policy source. */
+function deviceBullet(source) {
+  const section = source.replace(/\r\n/g, '\n').split(/^## /m).slice(1)[5];
+  // Without its heading line: "5. What is stored ..." would read as a numbered item.
+  return listItems(section.slice(section.indexOf('\n')))[0];
+}
+
+/** The closing words of a bracketed group: after the last separator inside it (Thai: after the last space). */
+function closingWords(group) {
+  const inner = group.slice(1, -1).trim();
+  const cut = Math.max(...[',', '،', '、', '。', ';', '，'].map((s) => inner.lastIndexOf(s)));
+  return (cut >= 0 ? inner.slice(cut + 1) : inner.slice(inner.lastIndexOf(' ') + 1)).trim();
+}
+
+/** What is wrong with the device bullet of a policy source (empty = as the owner decided). */
+function habitListProblems(source, code) {
+  const bullet = deviceBullet(source);
+  const groups = bullet.match(GROUP) ?? [];
+  if (groups.length !== 3) return [`the device bullet holds ${groups.length} bracketed groups - three: sign-in, the event list, the habit list`];
+  const problems = [];
+  const [a, b] = groups.slice(1).map(closingWords);
+  const [x, y] = [[...a], [...b]];
+  const shorter = Math.min(x.length, y.length);
+  let start = 0;
+  while (start < shorter && x[start] === y[start]) start++;
+  let end = 0;
+  while (end < shorter - start && x[x.length - 1 - end] === y[y.length - 1 - end]) end++;
+  const rest = [x.slice(start, x.length - end), y.slice(start, y.length - end)];
+  const lengths = [x.length, y.length];
+  if (rest.some((r, i) => r.some((c) => /\s/.test(c)) || r.length * 2 >= lengths[i])) {
+    problems.push(`the habit list does not end like the event list ("${a}" / "${b}")`);
+  }
+  const tail = bullet.slice(Math.max(bullet.lastIndexOf(')'), bullet.lastIndexOf('）')) + 1);
+  if (tail.includes(OLD_BOTH[code])) problems.push(`the bullet still says "${OLD_BOTH[code]}" after its last bracket - all three are removed`);
+  return problems;
+}
+
+test('real tree: the policy names the list of habit reminders a device keeps, in every language (the owner, 2026-12-12)', () => {
+  const policy = PAGES.find((page) => page.id === 'privacy');
+  const sources = Object.fromEntries(LOCALES.map((l) => [l.code, readFileSync(sourceFile(ROOT, policy, l.code), 'utf8')]));
+  for (const l of LOCALES) assert.deepEqual(habitListProblems(sources[l.code], l.code), [],`legal/privacy/privacy-${l.code}.md`);
+  // English and the owner's own Hebrew, word for word.
+  const en = "your sign-in token (so you stay signed in), the last user name, your language and display preferences, your recent search questions and, in the Windows and Mac apps, on the website and on a phone whose notifications for the app are off, the list of calendar-event reminders already shown (the event's internal numbers, date, start time and reminder choice, never its name) and the list of habit reminders already shown (the habit's internal number and the date, never its name) - all three removed when you sign out.";
+  const he = 'אסימון הכניסה שלכם (כדי שתישארו מחוברים), שם המשתמש האחרון, העדפות השפה והתצוגה, השאלות האחרונות ששאלתם בחיפוש, ובאפליקציות Windows ו-Mac, באתר ובטלפון שההתראות של האפליקציה כבויות בו - רשימת התזכורות של אירועים בלוח השנה שכבר הוצגו (המספרים הפנימיים של האירוע, התאריך, שעת ההתחלה ובחירת התזכורת, אף פעם לא השם) ורשימת התזכורות של הרגלים שכבר הוצגו (המספר הפנימי של ההרגל והתאריך, אף פעם לא השם) - שלושתן נמחקות כשאתם מתנתקים.';
+  assert.equal(deviceBullet(sources.en), en);
+  assert.equal(deviceBullet(sources.he), he);
+  // The rule is not blind: the old bullets (without the habit list), a bullet whose habit group was moved out of it,
+  // and a third group that does not end like the event's fail it.
+  const changed = (code, from, to) => {
+    const source = sources[code].replace(from, () => to);
+    assert.notEqual(source, sources[code], `${code}: the text is in the source`);
+    return habitListProblems(source, code);
+  };
+  const habitEn = " and the list of habit reminders already shown (the habit's internal number and the date, never its name)";
+  assert.equal(changed('en', habitEn, '').length, 1);
+  assert.equal(changed('en', en, en.replace(habitEn, '')).length, 1);
+  assert.equal(changed('en', `${en}\n`, `${en.replace(habitEn, '')}\n\nThe list of habit reminders already shown (the habit's internal number and the date, never its name).\n`).length, 1);
+  assert.equal(changed('he', ' ורשימת התזכורות של הרגלים שכבר הוצגו (המספר הפנימי של ההרגל והתאריך, אף פעם לא השם)', '').length, 1);
+  assert.equal(changed('en', '(the habit\'s internal number and the date, never its name)', '(the habit\'s internal number and the date)').length, 1);
+  // Only the negation dropped, so that the policy would say the name IS kept (the reviewers' cases), and an old
+  // "both" back in place of "all three".
+  assert.equal(changed('de', 'das Datum, nie ihr Name)', 'das Datum, ihr Name)').length, 1);
+  assert.equal(changed('fr', 'la date, jamais son nom)', 'la date, son nom)').length, 1);
+  assert.equal(changed('ja', '習慣の名前は決して含みません）', '習慣の名前は含みません）').length, 1);
+  assert.equal(changed('zh', '从不包含习惯名称）', '包含习惯名称）').length, 1);
+  assert.equal(changed('de', 'alle drei werden beim Abmelden', 'beides wird beim Abmelden').length, 1);
+  assert.equal(changed('zh', '三者', '两者').length, 1);
+  assert.equal(changed('en', 'all three removed', 'both removed').length, 1);
+  // The published pages say the same.
+  const files = buildAll({ settings: FILLED });
+  assert.equal(files.get('privacy/index.html'), files.get('privacy/en/index.html'));
+  assert.ok(files.get('privacy/en/index.html').includes(`<li>${en}</li>`), 'privacy/en: the bullet word for word');
+  assert.ok(files.get('privacy/he/index.html').includes(`<li>${he}</li>`), 'privacy/he: the bullet word for word');
+  for (const l of LOCALES) {
+    const [group] = deviceBullet(sources[l.code]).match(GROUP).slice(2);
+    assert.ok(files.get(`privacy/${l.code}/index.html`).includes(group), `privacy/${l.code}: the page carries the habit list`);
   }
 });
 
