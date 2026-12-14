@@ -67,8 +67,10 @@ The section numbers below (A.1 ... C.15, E, F) are those of the design, because 
     allows `$hostname:` on the three document lines only; Fly.io's "no AAAA record" error is not a problem state;
     no code for a CAA failure is known, so none is used; the Android core's derived list of Node-only modules stays
     as it was. To watch at the first real connect, on staging first: the self-test's read of the certificate LIST
-    (never probed), an add refused together with its certificate, a validation code other than the missing AAAA
-    record (shown as `flyProblem` 'other'), and `certificates: null` in a read (counts as 'changed').
+    (not probed before 2026-12-14; that day it passed on staging, when the key script ran end to end with a
+    temporary key that was then unset and revoked), an add refused together with its certificate, a validation
+    code other than the missing AAAA record (shown as `flyProblem` 'other'), and `certificates: null` in a read
+    (counts as 'changed').
 
 ### Decisions of the design that the code cites
 
